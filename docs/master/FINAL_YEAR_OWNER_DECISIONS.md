@@ -130,3 +130,23 @@ See [CR-014](CR-014_OPEN_METEO_WEATHER_CONTEXT.md) for endpoint fields, timestam
 - **M7 (licences):** the 14-source licence and attribution table in the checklist §3 is accepted as recorded. The CFM-DSS reservoir dashboard is marked **"cited as source, no published terms"**, and CR-016/CR-021 bounds apply.
 - **M8 (mentor review):** an owner action, not blocking G6. The owner schedules two dates: a draft review now and the final demo.
 - **B40 and B42:** parked as superseded by the Open-Meteo live cycle (CR-021). No gauge or IMD observations are ingested, and recomputation driven by incoming observations is out of scope; both are noted in the Limitations.
+
+## OD-2026-11-14 — Citywide realistic 3D twin with Mapbox and Open Buildings heights (recorded 2026-11-14)
+
+**Decision-maker:** project owner, relayed by the coordinator session ("General (fork)"). The owner's words, in order:
+- "the current style i did not satisfied"
+- "why building are not height levels … those reference images looks like a real flood in the city"
+- "it looks good, but … i need to build this for entire chennai our boundary fully, so first change it for all chennai then we move further"
+
+1. **Centre map:**
+   - The digital-twin centre map moves from CesiumJS to **Mapbox GL JS** (Standard 3D style). Cesium stays as an optional satellite view.
+   - The owner created a free Mapbox token, stored as `VITE_MAPBOX_TOKEN` in git-ignored `frontend/.env.local` (covered by `*.local`). It is never committed and never sent to `/api/ai`.
+   - Mapbox public tokens are visible client-side, so any shared build uses a URL-restricted token (as for Google and Cesium; see OD-2026-11-10b).
+2. **Building heights:**
+   - Heights come from **Google Open Buildings 2.5D Temporal (2023)**, with footprints from **Open Buildings v3** (confidence ≥ 0.7), exported through Google Earth Engine project `twinguard-ee` (registered for non-commercial Community-tier use, no billing).
+   - The export goes to `data/features/buildings/ob_heights_cma/` (git-ignored) via `tools/ui/export_open_buildings_heights.py`.
+   - Licence: Open Buildings is CC BY 4.0 / ODbL. It is added to the M7 sources table along with Mapbox and Earth Engine terms.
+3. **Flood rendering:** a **3D water surface at the simulated depth**, drawn as a three.js custom layer in Mapbox. The prototype is `frontend/city-3d.html` (Velachery 30 m run).
+4. **Resolution target:** **30 m flood detail for the whole CMA boundary.**
+5. **Superseded:** the unregistered "night-control-room" Cesium restyle brief. The Cesium UI from B48/B56 stays until B60 replaces the centre map.
+6. **Still binding:** run_kind/source_mode labels, generated/ASSUMPTION markers, the disclaimer "Model forecast — not an official warning", and visible attribution for Mapbox, OpenStreetMap, Google Open Buildings and any Google or Cesium layer. No fabricated value is shown as observed. Building heights are modelled 2.5D estimates, labelled as such.

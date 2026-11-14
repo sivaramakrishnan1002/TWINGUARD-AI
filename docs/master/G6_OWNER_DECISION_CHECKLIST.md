@@ -42,6 +42,9 @@
 | Kaggle Chennai reservoir levels | Track B replay | Dataset licence on Kaggle (confirm) | Dataset citation |
 | Google Map Tiles / Photorealistic 3D Tiles | 3D city in the UI | Google Maps Platform terms (attribution and logo visible; no caching beyond terms) | On-map Google attribution (kept) |
 | CesiumJS / Cesium ion | 3D engine, terrain | CesiumJS Apache-2.0; Cesium ion terms (free tier, non-commercial) | Cesium credit (on map) |
+| Google Open Buildings v3 footprints + 2.5D Temporal heights (2023) | Building footprints and heights for the 3D twin (OD-2026-11-14) | CC BY 4.0 / ODbL (dataset terms) | "Google Open Buildings" credit (on map and in docs) |
+| Google Earth Engine (`twinguard-ee`, Community tier) | Exporting Open Buildings data | Earth Engine non-commercial terms | Earth Engine acknowledgement in docs |
+| Mapbox GL JS + Mapbox Standard style | 3D centre map (OD-2026-11-14) | Mapbox terms of service (free tier); Mapbox GL JS licence | Mapbox logo and attribution visible on the map |
 | Census data (if used) | — | Confirm whether any census table is used; WorldPop is the population source | — |
 
 **Decision:** the owner confirms each row, or marks it "use removed". The handbook's `16_References_and_Attribution.md` (B55) and the final report (A29) carry the confirmed list.

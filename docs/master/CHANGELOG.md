@@ -805,3 +805,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-11 08:58:39 Finished B57: done
 
 - 2026-11-11 08:59:53 B57 verified (1391f33).
+
+- 2026-11-14 22:01:29 OD-2026-11-14 recorded (Mapbox GL 3D centre map, Open Buildings 2.5D heights via Earth Engine, 3D water layer, 30 m CMA target); registered A30, B59 and I28 (ready) and B60 (after A30/B59/I28); M7 table adds Open Buildings, Earth Engine and Mapbox; UI fix 973fba1 noted on B56.

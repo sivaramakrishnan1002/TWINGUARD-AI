@@ -12,20 +12,21 @@
 
 ## Ready tasks by lane A
 
-- None.
+- **A30 — Citywide 30 m static bundle and Dec 2015 GPU run at 30 m (OD-2026-11-14)** (ready)
 
 ## Ready tasks by lane B
 
-- None.
+- **B59 — Large-grid /v3 delivery: binary/tiled depth and flow, C4 v3 draft, live-mode feasibility (OD-2026-11-14)** (ready)
 
 ## Ready tasks by lane I
 
-- None.
+- **I28 — Citywide Open Buildings height export, vector tiles and 3D water prototype (General session, OD-2026-11-14)** (ready)
 
 ## Blocked tasks
 
 - **M4 — Create GitHub repo/push** (blocked_manual)
 - **M8 — Mentor review dates** (blocked_manual)
+- **B60 — Integrate the Mapbox 3D twin (Open Buildings heights, 3D water) into the main app on all tabs - ui session** (blocked_prerequisite)
 
 ## Running tasks
 

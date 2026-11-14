@@ -74,8 +74,16 @@ def a25_members() -> int:
     return 3 if os.environ.get("TWINGUARD_V3_A25_MEMBERS", "1") == "3" else 1
 
 
+CITYWIDE_CELL_M = (30, 60, 90, 120)  # B59: 30 m citywide (A30) and a 60 m option alongside A25's 90/120 m
+
+
 def a25_citywide_cell_m() -> int:
-    return 90 if os.environ.get("TWINGUARD_V3_A25_CITYWIDE_M", "120") == "90" else 120
+    """TWINGUARD_V3_A25_CITYWIDE_M selects the citywide grid (bundle grid citywide_<m>m); default 120."""
+    try:
+        value = int(os.environ.get("TWINGUARD_V3_A25_CITYWIDE_M", "120"))
+    except ValueError:
+        return 120
+    return value if value in CITYWIDE_CELL_M else 120
 
 
 def product_static_dir() -> Path:

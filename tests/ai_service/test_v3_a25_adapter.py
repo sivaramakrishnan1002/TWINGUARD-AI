@@ -315,3 +315,24 @@ def test_live_cycle_passes_reservoir_snapshot_to_a28(env, monkeypatch):
     assert next(i for i in latest["inputs"] if i["name"] == "reservoir_outlet_inflow")["source_mode"] == "SCENARIO_INPUT"
     assert next(i for i in latest["inputs"] if i["name"] == "reservoir_snapshot")["fetched_at"] == "2026-11-10T04:39:36Z"
     assert any(i.get("fetched_at") == "2026-11-10T04:39:36Z" for i in run["provenance"]["inputs"])
+
+
+# ------------------------------------------------------------------------------------------------- B59 binary flow
+def test_flow_binary_and_tiles_from_a27_sidecar(env):
+    from app.v3 import binary
+
+    client = env["client"]
+    run_id = run_and_wait_a25(client, custom_request([3.0, 3.0, 3.0]))
+    r = client.get(RUN.format(run_id=run_id) + "/flow.bin?frame_index=3", headers={"accept-encoding": "gzip"})
+    assert r.status_code == 200 and r.headers["content-type"] == "application/octet-stream"
+    kind, header, payload = binary.unpack(r.content)
+    assert kind == binary.KIND_FLOW and header["encoding"]["planes"] == ["u", "v", "wse"] and header["encoding"]["scale"] == 0.01
+    planes = np.frombuffer(payload, "<i2").reshape(3, ROWS, COLS)
+    assert planes[0, 0, 0] == 25 and planes[1, 0, 0] == -10 and planes[2, 0, 0] == 650  # 0.25 m/s, -0.10 m/s, 6.50 m
+    assert planes[0, 0, -1] == binary.FLOW_NODATA and planes[2, 0, -1] == binary.FLOW_NODATA
+    dry = binary.unpack(client.get(RUN.format(run_id=run_id) + "/flow.bin?frame_index=0").content)[2]
+    assert np.frombuffer(dry, "<i2").reshape(3, ROWS, COLS)[2, 0, 0] == binary.FLOW_NODATA  # dry: wse missing
+    tile = client.get(RUN.format(run_id=run_id) + "/flow-tiles/0/0/0?frame_index=3")
+    assert tile.status_code == 200 and binary.unpack(tile.content)[1]["tile"]["level"] == 0
+    assert client.get(RUN.format(run_id=run_id) + "/flow-tiles/0/0/0?frame_index=0").status_code == 204
+    assert (MANAGER.run_dir(run_id) / "flow_u.npy").exists()  # converted once into memory-mapped planes

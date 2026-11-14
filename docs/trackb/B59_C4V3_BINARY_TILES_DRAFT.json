@@ -1,0 +1,622 @@
+{
+ "x-c4-v3-product-api": {
+  "proposed_paths": {
+   "/v3/simulations/{run_id}/depth.bin": {
+    "get": {
+     "operationId": "v3GetDepthFrameBinary",
+     "summary": "Depth frame (or peak) as uint16 mm, optionally a WGS84 bbox window and/or every stride-th cell.",
+     "tags": [
+      "c4-v3",
+      "binary"
+     ],
+     "parameters": [
+      {
+       "name": "run_id",
+       "in": "path",
+       "required": true,
+       "schema": {
+        "type": "string",
+        "pattern": "^(sim|evt|whatif)-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}$"
+       }
+      },
+      {
+       "name": "frame_index",
+       "in": "query",
+       "required": false,
+       "schema": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      {
+       "name": "layer",
+       "in": "query",
+       "required": false,
+       "schema": {
+        "enum": [
+         "depth_mean",
+         "depth_p05",
+         "depth_p95"
+        ],
+        "type": "string",
+        "default": "depth_mean"
+       }
+      },
+      {
+       "name": "bbox",
+       "in": "query",
+       "required": false,
+       "schema": {
+        "type": "string",
+        "pattern": "^-?[0-9.]+,-?[0-9.]+,-?[0-9.]+,-?[0-9.]+$"
+       }
+      },
+      {
+       "name": "stride",
+       "in": "query",
+       "required": false,
+       "schema": {
+        "type": "integer",
+        "maximum": 16,
+        "minimum": 1,
+        "default": 1
+       }
+      }
+     ],
+     "responses": {
+      "200": {
+       "description": "TGV3 binary frame: magic 'TGV3', uint8 version (1), uint8 kind (1 depth, 2 flow), uint16 reserved, uint32 header length H, H bytes of UTF-8 header JSON (grid of the returned lattice, window in run cells, encoding, times), zero padding to a multiple of 8 bytes, then the little-endian row-major payload (north row first). Depth payload: uint16 mm, 0 = dry, 65535 = outside the domain. Flow payload: three int16 planes u, v, wse at 0.01 (m/s, m/s, m; EPSG:32644 axes, wse on EGM2008), -32768 = missing; dry cells u = v = 0 and wse missing. Content-Encoding gzip when accepted.",
+       "content": {
+        "application/octet-stream": {
+         "schema": {
+          "type": "string",
+          "format": "binary"
+         }
+        }
+       }
+      },
+      "404": {
+       "description": "Run or tile not found.",
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+         }
+        }
+       }
+      },
+      "422": {
+       "description": "Request failed validation (frame, layer, stride, bbox, level, cell cap).",
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+         }
+        }
+       }
+      },
+      "503": {
+       "description": "Run results or flow output unavailable; no partial body.",
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+         }
+        }
+       }
+      }
+     },
+     "x-current-runtime-status": "proposed (mounted in Lane B commit, pending promotion)",
+     "x-owner": "Lane B (B59)"
+    }
+   },
+   "/v3/simulations/{run_id}/flow.bin": {
+    "get": {
+     "operationId": "v3GetFlowFrameBinary",
+     "summary": "Flow frame as three int16 planes (u, v, wse at 0.01), optionally windowed/strided.",
+     "tags": [
+      "c4-v3",
+      "binary"
+     ],
+     "parameters": [
+      {
+       "name": "run_id",
+       "in": "path",
+       "required": true,
+       "schema": {
+        "type": "string",
+        "pattern": "^(sim|evt|whatif)-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}$"
+       }
+      },
+      {
+       "name": "frame_index",
+       "in": "query",
+       "required": true,
+       "schema": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      {
+       "name": "bbox",
+       "in": "query",
+       "required": false,
+       "schema": {
+        "type": "string",
+        "pattern": "^-?[0-9.]+,-?[0-9.]+,-?[0-9.]+,-?[0-9.]+$"
+       }
+      },
+      {
+       "name": "stride",
+       "in": "query",
+       "required": false,
+       "schema": {
+        "type": "integer",
+        "maximum": 16,
+        "minimum": 1,
+        "default": 1
+       }
+      }
+     ],
+     "responses": {
+      "200": {
+       "description": "TGV3 binary frame: magic 'TGV3', uint8 version (1), uint8 kind (1 depth, 2 flow), uint16 reserved, uint32 header length H, H bytes of UTF-8 header JSON (grid of the returned lattice, window in run cells, encoding, times), zero padding to a multiple of 8 bytes, then the little-endian row-major payload (north row first). Depth payload: uint16 mm, 0 = dry, 65535 = outside the domain. Flow payload: three int16 planes u, v, wse at 0.01 (m/s, m/s, m; EPSG:32644 axes, wse on EGM2008), -32768 = missing; dry cells u = v = 0 and wse missing. Content-Encoding gzip when accepted.",
+       "content": {
+        "application/octet-stream": {
+         "schema": {
+          "type": "string",
+          "format": "binary"
+         }
+        }
+       }
+      },
+      "404": {
+       "description": "Run or tile not found.",
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+         }
+        }
+       }
+      },
+      "422": {
+       "description": "Request failed validation (frame, layer, stride, bbox, level, cell cap).",
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+         }
+        }
+       }
+      },
+      "503": {
+       "description": "Run results or flow output unavailable; no partial body.",
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+         }
+        }
+       }
+      }
+     },
+     "x-current-runtime-status": "proposed (mounted in Lane B commit, pending promotion)",
+     "x-owner": "Lane B (B59)"
+    }
+   },
+   "/v3/simulations/{run_id}/depth-tiles/{level}/{ty}/{tx}": {
+    "get": {
+     "operationId": "v3GetDepthTile",
+     "summary": "Cell-aligned 256x256 depth tile at stride 2**level (TGV3 uint16 mm); 204 when nothing is wet.",
+     "tags": [
+      "c4-v3",
+      "binary"
+     ],
+     "parameters": [
+      {
+       "name": "run_id",
+       "in": "path",
+       "required": true,
+       "schema": {
+        "type": "string",
+        "pattern": "^(sim|evt|whatif)-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}$"
+       }
+      },
+      {
+       "name": "level",
+       "in": "path",
+       "required": true,
+       "schema": {
+        "type": "integer"
+       }
+      },
+      {
+       "name": "ty",
+       "in": "path",
+       "required": true,
+       "schema": {
+        "type": "integer"
+       }
+      },
+      {
+       "name": "tx",
+       "in": "path",
+       "required": true,
+       "schema": {
+        "type": "integer"
+       }
+      },
+      {
+       "name": "frame_index",
+       "in": "query",
+       "required": false,
+       "schema": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      {
+       "name": "layer",
+       "in": "query",
+       "required": false,
+       "schema": {
+        "enum": [
+         "depth_mean",
+         "depth_p05",
+         "depth_p95"
+        ],
+        "type": "string",
+        "default": "depth_mean"
+       }
+      }
+     ],
+     "responses": {
+      "200": {
+       "description": "TGV3 binary frame: magic 'TGV3', uint8 version (1), uint8 kind (1 depth, 2 flow), uint16 reserved, uint32 header length H, H bytes of UTF-8 header JSON (grid of the returned lattice, window in run cells, encoding, times), zero padding to a multiple of 8 bytes, then the little-endian row-major payload (north row first). Depth payload: uint16 mm, 0 = dry, 65535 = outside the domain. Flow payload: three int16 planes u, v, wse at 0.01 (m/s, m/s, m; EPSG:32644 axes, wse on EGM2008), -32768 = missing; dry cells u = v = 0 and wse missing. Content-Encoding gzip when accepted.",
+       "content": {
+        "application/octet-stream": {
+         "schema": {
+          "type": "string",
+          "format": "binary"
+         }
+        }
+       }
+      },
+      "204": {
+       "description": "All cells in the tile are dry or outside the domain (depth), or no cell is wet (flow); no body."
+      },
+      "404": {
+       "description": "Run or tile not found.",
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+         }
+        }
+       }
+      },
+      "422": {
+       "description": "Request failed validation (frame, layer, stride, bbox, level, cell cap).",
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+         }
+        }
+       }
+      },
+      "503": {
+       "description": "Run results or flow output unavailable; no partial body.",
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+         }
+        }
+       }
+      }
+     },
+     "x-current-runtime-status": "proposed (mounted in Lane B commit, pending promotion)",
+     "x-owner": "Lane B (B59)"
+    }
+   },
+   "/v3/simulations/{run_id}/flow-tiles/{level}/{ty}/{tx}": {
+    "get": {
+     "operationId": "v3GetFlowTile",
+     "summary": "Cell-aligned 256x256 flow tile (TGV3 int16 u, v, wse); 204 when no cell is wet.",
+     "tags": [
+      "c4-v3",
+      "binary"
+     ],
+     "parameters": [
+      {
+       "name": "run_id",
+       "in": "path",
+       "required": true,
+       "schema": {
+        "type": "string",
+        "pattern": "^(sim|evt|whatif)-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}$"
+       }
+      },
+      {
+       "name": "level",
+       "in": "path",
+       "required": true,
+       "schema": {
+        "type": "integer"
+       }
+      },
+      {
+       "name": "ty",
+       "in": "path",
+       "required": true,
+       "schema": {
+        "type": "integer"
+       }
+      },
+      {
+       "name": "tx",
+       "in": "path",
+       "required": true,
+       "schema": {
+        "type": "integer"
+       }
+      },
+      {
+       "name": "frame_index",
+       "in": "query",
+       "required": true,
+       "schema": {
+        "type": "integer",
+        "minimum": 0
+       }
+      }
+     ],
+     "responses": {
+      "200": {
+       "description": "TGV3 binary frame: magic 'TGV3', uint8 version (1), uint8 kind (1 depth, 2 flow), uint16 reserved, uint32 header length H, H bytes of UTF-8 header JSON (grid of the returned lattice, window in run cells, encoding, times), zero padding to a multiple of 8 bytes, then the little-endian row-major payload (north row first). Depth payload: uint16 mm, 0 = dry, 65535 = outside the domain. Flow payload: three int16 planes u, v, wse at 0.01 (m/s, m/s, m; EPSG:32644 axes, wse on EGM2008), -32768 = missing; dry cells u = v = 0 and wse missing. Content-Encoding gzip when accepted.",
+       "content": {
+        "application/octet-stream": {
+         "schema": {
+          "type": "string",
+          "format": "binary"
+         }
+        }
+       }
+      },
+      "204": {
+       "description": "All cells in the tile are dry or outside the domain (depth), or no cell is wet (flow); no body."
+      },
+      "404": {
+       "description": "Run or tile not found.",
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+         }
+        }
+       }
+      },
+      "422": {
+       "description": "Request failed validation (frame, layer, stride, bbox, level, cell cap).",
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+         }
+        }
+       }
+      },
+      "503": {
+       "description": "Run results or flow output unavailable; no partial body.",
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+         }
+        }
+       }
+      }
+     },
+     "x-current-runtime-status": "proposed (mounted in Lane B commit, pending promotion)",
+     "x-owner": "Lane B (B59)"
+    }
+   },
+   "/v3/simulations/{run_id}/tiles": {
+    "get": {
+     "operationId": "v3GetTileIndex",
+     "summary": "Tile pyramid of a run and, per level, the tiles that hold wet cells in this frame (or the peak).",
+     "tags": [
+      "c4-v3",
+      "binary"
+     ],
+     "parameters": [
+      {
+       "name": "run_id",
+       "in": "path",
+       "required": true,
+       "schema": {
+        "type": "string",
+        "pattern": "^(sim|evt|whatif)-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}$"
+       }
+      },
+      {
+       "name": "frame_index",
+       "in": "query",
+       "required": false,
+       "schema": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      {
+       "name": "layer",
+       "in": "query",
+       "required": false,
+       "schema": {
+        "enum": [
+         "depth_mean",
+         "depth_p05",
+         "depth_p95"
+        ],
+        "type": "string",
+        "default": "depth_mean"
+       }
+      }
+     ],
+     "responses": {
+      "200": {
+       "description": "OK",
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/x-c4-v3-product-api/components/schemas/TileIndex"
+         }
+        }
+       }
+      },
+      "404": {
+       "description": "Run or tile not found.",
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+         }
+        }
+       }
+      },
+      "422": {
+       "description": "Request failed validation (frame, layer, stride, bbox, level, cell cap).",
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+         }
+        }
+       }
+      },
+      "503": {
+       "description": "Run results or flow output unavailable; no partial body.",
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+         }
+        }
+       }
+      }
+     },
+     "x-current-runtime-status": "proposed (mounted in Lane B commit, pending promotion)",
+     "x-owner": "Lane B (B59)"
+    }
+   }
+  },
+  "components": {
+   "schemas": {
+    "TileIndex": {
+     "type": "object",
+     "required": [
+      "run_id",
+      "grid",
+      "tile_size",
+      "format",
+      "levels",
+      "source_mode"
+     ],
+     "description": "Cell-aligned tile pyramid of a run: tile (level, ty, tx) covers run rows ty*256*s.. and columns tx*256*s.. sampled every s = 2^level cells.",
+     "properties": {
+      "run_id": {
+       "type": "string"
+      },
+      "frame_index": {
+       "type": [
+        "integer",
+        "null"
+       ],
+       "minimum": 0
+      },
+      "layer": {
+       "type": "string",
+       "enum": [
+        "depth_mean",
+        "depth_p05",
+        "depth_p95"
+       ]
+      },
+      "grid": {
+       "$ref": "#/x-c4-v3-product-api/components/schemas/GridSpec"
+      },
+      "tile_size": {
+       "type": "integer",
+       "const": 256
+      },
+      "format": {
+       "const": "TGV3"
+      },
+      "depth_url": {
+       "type": "string"
+      },
+      "flow_url": {
+       "type": "string"
+      },
+      "source_mode": {
+       "const": "SIMULATED"
+      },
+      "levels": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "level",
+         "stride",
+         "cell_size_m",
+         "tiles_y",
+         "tiles_x",
+         "wet_tiles"
+        ],
+        "properties": {
+         "level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+         },
+         "stride": {
+          "type": "integer",
+          "minimum": 1
+         },
+         "cell_size_m": {
+          "type": "number",
+          "minimum": 1
+         },
+         "tiles_y": {
+          "type": "integer",
+          "minimum": 1
+         },
+         "tiles_x": {
+          "type": "integer",
+          "minimum": 1
+         },
+         "wet_tiles": {
+          "type": "array",
+          "items": {
+           "type": "array",
+           "minItems": 2,
+           "maxItems": 2,
+           "items": {
+            "type": "integer",
+            "minimum": 0
+           }
+          },
+          "description": "[ty, tx] pairs with at least one wet cell in this frame (or the peak)."
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "_note": "B59 draft (Lane B, 2026-11-14) for the Integrator to merge into docs/api/ai-service.yaml. Additive; existing JSON /depth and /flow are unchanged."
+}

@@ -16,6 +16,7 @@ import numpy as np
 
 from . import analysis, config, simulate, static, weather
 from . import device as device_mod
+from . import frames as frames_mod
 
 
 def _write(path: Path, doc: dict, best_effort: bool = False) -> None:
@@ -79,7 +80,7 @@ def execute(run_dir: Path) -> dict:
     out = simulate.run(grid, forcing, req["duration_hours"], req["frame_interval_minutes"], extra, tide, progress)
     n_frames = out["depth_mean"].shape[0]
     times = analysis.frame_times(out["frame_start"], n_frames, req["frame_interval_minutes"])
-    np.savez_compressed(run_dir / "frames.npz", **{k: out[k] for k in ("depth_mean", "depth_p05", "depth_p95", "velocity_mps")})
+    frames_mod.write(run_dir, out["depth_mean"], {k: out[k] for k in ("depth_p05", "depth_p95", "velocity_mps")})
     forcing.save(run_dir / "forcing.npz")
     try:
         product = static.product()
@@ -167,21 +168,24 @@ def _execute_a25(run_dir: Path, job: dict, progress) -> dict:
     engine_dir = engine_runs / doc["run_id"]
     grid = static.grid(req["resolution"], req.get("focus_area"))
     with np.load(engine_dir / "frames.npz", allow_pickle=False) as z:
-        cm = z["depth_cm"]
-    depth = np.where(cm == 65535, np.nan, cm.astype(np.float32) / 100.0)
-    depth = np.where(grid.active[None], depth, np.nan).astype(np.float32)
-    frames = {"depth_mean": depth}
+        cm = np.asarray(z["depth_cm"], dtype=np.uint16)  # engine cm frames, 65535 = NoData
+    cm[:, ~grid.active] = frames_mod.NODATA_CM
+    peak_only = {}
     with np.load(engine_dir / "peak.npz", allow_pickle=False) as z:
         for key in ("depth_p05", "depth_p95", "velocity_mps"):  # peak-only layers in A25
             if key in z.files:
-                frames[key] = np.where(grid.active, z[key], np.nan).astype(np.float32)[None]
-    np.savez_compressed(run_dir / "frames.npz", **frames)
+                peak_only[key] = np.where(grid.active, z[key], np.nan).astype(np.float32)[None]
+    frames_mod.write(run_dir, cm, peak_only)  # memory-mapped uint16 cm stack (B59: 30 m citywide)
+    frames = frames_mod.load(run_dir)
+    depth = frames["depth_mean"]
     times = [f["valid_time_utc"] for f in doc["frames"]]
     try:
         product = static.product()
     except static.StaticUnavailable:
         product = None
     summary = analysis.summary(grid, product, {"depth_mean": depth}, times)
+    layer_names = sorted(frames)
+    del frames, depth, cm  # release the memory-mapped stack before writing results (Windows file locks)
     provenance = doc.get("provenance") or {}
     inputs = list(provenance.get("inputs") or []) + [
         {"name": "model grid", "source": f"A25 static bundle {grid.directory.name}", "source_mode": "STATIC_REFERENCE",
@@ -195,7 +199,7 @@ def _execute_a25(run_dir: Path, job: dict, progress) -> dict:
                                   "fallback_reason": dev.get("engine_fallback") or (dev["reason"] if dev["reason"] and ("rerun on CPU" in dev["reason"] or forced) else None)},
                        "run_id": job["run_id"], "forcing_sha256": provenance.get("forcing_sha256"),
                        "static_assets_version": grid.version, "inputs": inputs},
-        "diagnostics": {"engine_run_id": doc["run_id"], "engine_cached": bool(doc.get("cached")), "layers": sorted(frames),
+        "diagnostics": {"engine_run_id": doc["run_id"], "engine_cached": bool(doc.get("cached")), "layers": layer_names,
                         "device": dev, "engine_timing": doc.get("timing"), "engine_runtime_s": doc.get("runtime_seconds"),
                         "engine_kernel_mode": ((doc.get("diagnostics") or {}).get("central") or {}).get("kernel_mode"),
                         "reservoir_coupling": doc.get("reservoir_coupling"), "forecast_check": doc.get("forecast_check")},

@@ -61,19 +61,22 @@ def risk_level(max_depth: float | None, fraction: float | None) -> str:
 
 
 # --------------------------------------------------------------------------------------------------- depth access
+def _stack(layer):
+    """Accept a frames.DepthStack/FloatStack or a plain [F,R,C] array (tests, worker)."""
+    from .frames import FloatStack
+    return layer if hasattr(layer, "peak") else FloatStack(layer)
+
+
 def frame_depth(frames: dict, frame_index: int | None, layer: str = "depth_mean") -> np.ndarray:
-    stack = frames[layer]
+    stack = _stack(frames[layer])
     if frame_index is None:
-        with np.errstate(all="ignore"):
-            return np.nanmax(stack, axis=0) if np.isfinite(stack).any() else stack[0]
+        return stack.peak(None)[0] if len(stack) > 1 else stack[0]
     return stack[frame_index]
 
 
 def peak_until(frames: dict, frame_index: int | None) -> tuple[np.ndarray, np.ndarray]:
     """Per-cell max of depth_mean over frames 0..frame_index (all frames if None) and its frame index."""
-    stack = frames["depth_mean"] if frame_index is None else frames["depth_mean"][: frame_index + 1]
-    filled = np.where(np.isfinite(stack), stack, -1.0)
-    return np.where(np.isfinite(stack[0]), filled.max(axis=0), np.nan), filled.argmax(axis=0)
+    return _stack(frames["depth_mean"]).peak(frame_index)
 
 
 # --------------------------------------------------------------------------------------------------- roads
@@ -296,8 +299,9 @@ def summary(grid: Grid, product: Product | None, frames: dict, frame_times: list
     cell_km2 = (grid.cell_size_m / 1000.0) ** 2
     flooded = land & (np.nan_to_num(peak, nan=0.0) >= config.FLOOD_THRESHOLD_M)
     pop = np.where(active, grid.arrays["population"], 0.0)
-    stack = frames["depth_mean"] if frame_index is None else frames["depth_mean"][: frame_index + 1]
-    areas = [(np.nan_to_num(f, nan=0.0)[land] >= config.FLOOD_THRESHOLD_M).sum() for f in stack]
+    stack = _stack(frames["depth_mean"])
+    last = len(stack) if frame_index is None else frame_index + 1
+    areas = [(np.nan_to_num(stack[i], nan=0.0)[land] >= config.FLOOD_THRESHOLD_M).sum() for i in range(last)]
     wards = grid.arrays.get("ward_id")
     peak_idx = int(np.argmax(areas)) if len(areas) else 0
     return {

@@ -121,8 +121,11 @@ class RunManager:
     def frames(self, run_id: str) -> dict:
         with self.lock:
             if run_id not in self.frames_cache:
-                with np.load(self.run_dir(run_id) / "frames.npz", allow_pickle=False) as z:
-                    self.frames_cache[run_id] = {k: z[k] for k in z.files}
+                from . import frames as frames_mod
+                layers = frames_mod.load(self.run_dir(run_id))
+                if "depth_mean" not in layers:
+                    raise OSError("run has no depth frames")
+                self.frames_cache[run_id] = layers
                 while len(self.frames_cache) > 6:
                     self.frames_cache.pop(next(iter(self.frames_cache)))
             return self.frames_cache[run_id]
@@ -196,16 +199,18 @@ class RunManager:
     def estimate_s(self, request: dict) -> int:
         if config.a25_enabled():  # measured by Lane A: ~105 s per 24 h citywide 120 m member incl. products
             citywide = request.get("resolution", "citywide") == "citywide"
+            # Finer citywide grids (B59: 60/30 m) scale by cell count until A30 reports measured timings.
+            scale = (120.0 / config.a25_citywide_cell_m()) ** 2 if citywide else 1.0
             from . import device
             if device.resolve(device.engine_supports_gpu())["used"] == "cuda":
                 # Measured via /v3 with A26 943ae77 (CUDA graphs), 48 h citywide 120 m: warm persistent worker 17 s end to end,
                 # cold per-run child 31 s. Nested focus ~2-3x citywide.
                 warm = config.worker_mode() == "persistent"
                 per_hour = (0.3 if warm else 0.45) * (1.0 if citywide else 2.5)
-                return int(per_hour * request["duration_hours"] * config.a25_members()) + (3 if warm else 10)
+                return int(per_hour * scale * request["duration_hours"] * config.a25_members()) + (3 if warm else 10)
             else:
                 per_hour = 4.4 if citywide else 20.0  # CPU; focus: 6-26 min per 48 h
-            return int(per_hour * request["duration_hours"] * config.a25_members()) + 10
+            return int(per_hour * scale * request["duration_hours"] * config.a25_members()) + 10
         from .simulate import members
         hours = request["duration_hours"] + 24
         return int(ESTIMATE_S_PER_MEMBER_HOUR * hours * len(members())) + 2

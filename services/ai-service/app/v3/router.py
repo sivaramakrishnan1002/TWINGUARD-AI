@@ -20,6 +20,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from . import analysis, config, device, live, resources, static, weather
+from . import binary as binfmt
 from .runs import MANAGER, QueueFull, TooSoon, public
 
 router = APIRouter(prefix="/v3", tags=["v3"])
@@ -522,6 +523,163 @@ def _json_maybe_gzip(request: Request, body: dict) -> Response:
     return Response(content=raw, media_type="application/json", headers=headers)
 
 
+# ------------------------------------------------------------------------------------------------ binary + tiles (B59)
+FLOWS = _Lru(2)
+BIN_DEPTH_LAYERS = ("depth_mean", "depth_p05", "depth_p95")
+
+
+def _bin_response(request: Request, kind: int, header: dict, payload: bytes) -> Response:
+    raw = binfmt.pack(kind, header, payload)
+    body, extra = binfmt.maybe_gzip(request.headers.get("accept-encoding", ""), raw)
+    headers = {"Cache-Control": "no-store", "Vary": "Accept-Encoding", **extra}
+    return Response(content=body, media_type="application/octet-stream", headers=headers)
+
+
+def _depth_cm(doc: dict, frame_index: int | None, layer: str) -> np.ndarray:
+    frames = _frames(doc)
+    if layer not in frames:
+        raise V3Error(422, f"layer {layer} is not available for this run (A25 p05/p95 need 3 members).")
+    stack = frames[layer]
+    if len(stack) == 1 and len(doc["frames"]) > 1:
+        if frame_index is not None:
+            raise V3Error(422, f"layer {layer} is peak-only for this run; omit frame_index.")
+        return stack.cm(0) if hasattr(stack, "cm") else binfmt.frames_to_cm(stack[0])
+    return stack.cm(frame_index)
+
+
+def _flow_planes(doc: dict) -> binfmt.FlowPlanes:
+    engine_run = doc.get("_engine_run_id")
+    source = config.runs_dir() / "_a25" / str(engine_run) / "flow.npz"
+    if doc.get("_engine", "a06") != "a25" or not engine_run or not source.exists():
+        raise V3Error(503, "This run has no flow output (A06 pilot or computed before engine 2.1.0 / A27).")
+    try:
+        return FLOWS.get(("flow", doc["run_id"]), lambda: binfmt.FlowPlanes(MANAGER.run_dir(doc["run_id"]), source))
+    except (OSError, KeyError, ValueError):
+        raise V3Error(503, "Flow output for this run is unreadable.") from None
+
+
+def _depth_header(doc: dict, frame_index, layer, win, stride, out_shape) -> dict:
+    row0, _row1, col0, _col1 = win
+    return {"format": "TGV3", "kind": "depth", "run_id": doc["run_id"], "frame_index": frame_index, "layer": layer,
+            "valid_time_utc": doc["frames"][frame_index]["valid_time_utc"] if frame_index is not None else None,
+            "source_mode": "SIMULATED", "grid": binfmt.lattice(doc["grid"], row0, col0, stride, *out_shape),
+            "window": {"row0": row0, "col0": col0, "stride": stride, "rows": out_shape[0], "cols": out_shape[1]},
+            "encoding": {"dtype": "uint16", "unit": "mm", "scale": 0.001, "dry": 0, "nodata": binfmt.DEPTH_NODATA,
+                         "byte_order": "little", "order": "row-major, north row first"}}
+
+
+def _flow_header(doc: dict, frame_index, win, stride, out_shape, planes) -> dict:
+    row0, _row1, col0, _col1 = win
+    return {"format": "TGV3", "kind": "flow", "run_id": doc["run_id"], "frame_index": frame_index,
+            "valid_time_utc": doc["frames"][frame_index]["valid_time_utc"], "source_mode": "SIMULATED",
+            "grid": binfmt.lattice(doc["grid"], row0, col0, stride, *out_shape),
+            "window": {"row0": row0, "col0": col0, "stride": stride, "rows": out_shape[0], "cols": out_shape[1]},
+            "encoding": {"dtype": "int16", "planes": ["u", "v", "wse"], "units": ["m/s", "m/s", "m"],
+                         "scale": planes.meta.get("scale", 0.01), "nodata": binfmt.FLOW_NODATA, "byte_order": "little",
+                         "axes": "u eastward (+x), v northward (+y), EPSG:32644", "wse_vertical_datum": "EGM2008",
+                         "wet_threshold_m": round(planes.meta.get("wet_threshold_m", 0.01), 6)}}
+
+
+@router.get("/simulations/{run_id}/depth.bin", operation_id="v3GetDepthFrameBinary", responses=errors(404, 422, 503))
+def get_depth_binary(run_id: str, request: Request, frame_index: int | None = Query(default=None, ge=0),
+                     layer: Literal["depth_mean", "depth_p05", "depth_p95"] = Query(default="depth_mean"),
+                     bbox: str | None = Query(default=None, pattern=BBOX), stride: int = Query(default=1, ge=1, le=16)):
+    """Depth frame (or peak) as uint16 mm, optionally a WGS84 bbox window and/or every stride-th cell."""
+    doc = _run(run_id)
+    frame_index = _frame_index(doc, frame_index)
+    win = binfmt.window_from_bbox(doc["grid"], _bbox(bbox))
+    row0, row1, col0, col1 = win
+    out_shape = (len(range(row0, row1, stride)), len(range(col0, col1, stride)))
+    if out_shape[0] * out_shape[1] > binfmt.MAX_CELLS:
+        raise V3Error(422, f"{out_shape[0] * out_shape[1]} cells exceed {binfmt.MAX_CELLS}; use bbox, stride or tiles.")
+    cm = _depth_cm(doc, frame_index, layer)[row0:row1:stride, col0:col1:stride]
+    payload = binfmt.depth_mm(cm).astype("<u2").tobytes()
+    return _bin_response(request, binfmt.KIND_DEPTH, _depth_header(doc, frame_index, layer, win, stride, out_shape), payload)
+
+
+@router.get("/simulations/{run_id}/flow.bin", operation_id="v3GetFlowFrameBinary", responses=errors(404, 422, 503))
+def get_flow_binary(run_id: str, request: Request, frame_index: int = Query(ge=0),
+                    bbox: str | None = Query(default=None, pattern=BBOX), stride: int = Query(default=1, ge=1, le=16)):
+    """Flow frame as three int16 planes (u, v, wse at 0.01), optionally windowed/strided."""
+    doc = _run(run_id)
+    frame_index = _frame_index(doc, frame_index)
+    planes = _flow_planes(doc)
+    win = binfmt.window_from_bbox(doc["grid"], _bbox(bbox))
+    row0, row1, col0, col1 = win
+    out_shape = (len(range(row0, row1, stride)), len(range(col0, col1, stride)))
+    if out_shape[0] * out_shape[1] > binfmt.MAX_CELLS:
+        raise V3Error(422, f"{out_shape[0] * out_shape[1]} cells exceed {binfmt.MAX_CELLS}; use bbox, stride or tiles.")
+    data = planes.window(frame_index, row0, row1, col0, col1, stride).astype("<i2").tobytes()
+    return _bin_response(request, binfmt.KIND_FLOW, _flow_header(doc, frame_index, win, stride, out_shape, planes), data)
+
+
+def _tile(doc: dict, level: int, ty: int, tx: int):
+    if not 0 <= level <= binfmt.MAX_LEVEL:
+        raise V3Error(422, f"level must be 0..{binfmt.MAX_LEVEL}")
+    win = binfmt.tile_window(doc["grid"], level, ty, tx)
+    if win is None:
+        raise V3Error(404, "Tile is outside the run grid.")
+    return win
+
+
+@router.get("/simulations/{run_id}/depth-tiles/{level}/{ty}/{tx}", operation_id="v3GetDepthTile",
+            responses={204: {"description": "All cells dry or outside the domain (no body)."}, **errors(404, 422, 503)})
+def get_depth_tile(run_id: str, level: int, ty: int, tx: int, request: Request,
+                   frame_index: int | None = Query(default=None, ge=0),
+                   layer: Literal["depth_mean", "depth_p05", "depth_p95"] = Query(default="depth_mean")):
+    """Cell-aligned 256x256 depth tile at stride 2**level (TGV3 uint16 mm); 204 when nothing is wet."""
+    doc = _run(run_id)
+    frame_index = _frame_index(doc, frame_index)
+    row0, row1, col0, col1, stride = _tile(doc, level, ty, tx)
+    cm = _depth_cm(doc, frame_index, layer)[row0:row1:stride, col0:col1:stride]
+    if not np.any((cm > 0) & (cm != binfmt.NODATA_CM)):
+        return Response(status_code=204, headers={"Cache-Control": "no-store"})
+    header = _depth_header(doc, frame_index, layer, (row0, row1, col0, col1), stride, cm.shape)
+    header["tile"] = {"level": level, "ty": ty, "tx": tx, "size": binfmt.TILE}
+    return _bin_response(request, binfmt.KIND_DEPTH, header, binfmt.depth_mm(cm).astype("<u2").tobytes())
+
+
+@router.get("/simulations/{run_id}/flow-tiles/{level}/{ty}/{tx}", operation_id="v3GetFlowTile",
+            responses={204: {"description": "No wet cells in the tile (no body)."}, **errors(404, 422, 503)})
+def get_flow_tile(run_id: str, level: int, ty: int, tx: int, request: Request, frame_index: int = Query(ge=0)):
+    """Cell-aligned 256x256 flow tile (TGV3 int16 u, v, wse); 204 when no cell is wet."""
+    doc = _run(run_id)
+    frame_index = _frame_index(doc, frame_index)
+    row0, row1, col0, col1, stride = _tile(doc, level, ty, tx)
+    planes = _flow_planes(doc)
+    data = planes.window(frame_index, row0, row1, col0, col1, stride)
+    if not np.any(data[2] != binfmt.FLOW_NODATA):  # wse is missing wherever the cell is dry or outside
+        return Response(status_code=204, headers={"Cache-Control": "no-store"})
+    header = _flow_header(doc, frame_index, (row0, row1, col0, col1), stride, data.shape[1:], planes)
+    header["tile"] = {"level": level, "ty": ty, "tx": tx, "size": binfmt.TILE}
+    return _bin_response(request, binfmt.KIND_FLOW, header, data.astype("<i2").tobytes())
+
+
+@router.get("/simulations/{run_id}/tiles", operation_id="v3GetTileIndex", responses=errors(404, 422, 503))
+def get_tile_index(run_id: str, response: Response, frame_index: int | None = Query(default=None, ge=0),
+                   layer: Literal["depth_mean", "depth_p05", "depth_p95"] = Query(default="depth_mean")) -> dict:
+    """Tile pyramid of a run and, per level, the tiles that hold wet cells in this frame (or the peak)."""
+    _no_store(response)
+    doc = _run(run_id)
+    frame_index = _frame_index(doc, frame_index)
+    cm = _depth_cm(doc, frame_index, layer)
+    wet = (cm > 0) & (cm != binfmt.NODATA_CM)
+    levels = []
+    for level in range(binfmt.MAX_LEVEL + 1):
+        n_ty, n_tx = binfmt.tile_counts(doc["grid"], level)
+        span = binfmt.TILE * 2 ** level
+        padded = np.zeros((n_ty * span, n_tx * span), bool)
+        padded[: wet.shape[0], : wet.shape[1]] = wet
+        any_wet = padded.reshape(n_ty, span, n_tx, span).any(axis=(1, 3))
+        levels.append({"level": level, "stride": 2 ** level, "cell_size_m": float(doc["grid"]["cell_size_m"]) * 2 ** level,
+                       "tiles_y": n_ty, "tiles_x": n_tx,
+                       "wet_tiles": [[int(y), int(x)] for y, x in zip(*np.nonzero(any_wet))]})
+    return {"run_id": run_id, "frame_index": frame_index, "layer": layer, "grid": doc["grid"], "tile_size": binfmt.TILE,
+            "format": "TGV3", "depth_url": f"/v3/simulations/{run_id}/depth-tiles/{{level}}/{{ty}}/{{tx}}",
+            "flow_url": f"/v3/simulations/{run_id}/flow-tiles/{{level}}/{{ty}}/{{tx}}", "levels": levels,
+            "source_mode": "SIMULATED"}
+
+
 @router.get("/simulations/{run_id}/buildings", operation_id="v3GetBuildingDepths", responses=errors(400, 404, 422, 503))
 def get_buildings(run_id: str, response: Response, frame_index: int | None = Query(default=None, ge=0),
                   bbox: str | None = Query(default=None, pattern=BBOX), cursor: str | None = Query(default=None),
@@ -572,21 +730,37 @@ def _ward_rows(doc: dict, frame_index: int | None) -> list[dict]:
     bcells = grid.building_cell(product)
     bward = np.where(bcells >= 0, ward_grid.ravel()[np.clip(bcells, 0, None)], 0)
     bdepth = np.where(bcells >= 0, peak.ravel()[np.clip(bcells, 0, None)], np.nan)
+    # One vectorised pass per quantity (B59): a 30 m citywide grid has ~2.4 M cells, too many for a per-ward mask loop.
+    n = int(max(names) if names else 0) + 1
+    w = ward_grid.ravel()
+    flat = peak.ravel()
+    valid = grid.active.ravel() & np.isfinite(flat) & (w > 0) & (w < n)
+    wv, dv = w[valid], flat[valid]
+    wet = dv >= config.FLOOD_THRESHOLD_M
+    known = np.bincount(wv, minlength=n)
+    flooded_n = np.bincount(wv, weights=wet, minlength=n)
+    flooded_sum = np.bincount(wv, weights=np.where(wet, dv, 0.0), minlength=n)
+    max_d = np.full(n, -np.inf)
+    np.maximum.at(max_d, wv, dv)
+    pop_flat = pop.ravel()[valid]
+    pop_exposed = np.bincount(wv, weights=np.where(wet, pop_flat, 0.0), minlength=n)
+    sw_ok = (seg_ward > 0) & (seg_ward < n) & (seg_state == analysis.STATE_BLOCKED)
+    blocked_m = np.bincount(seg_ward[sw_ok].astype(np.int64), weights=roads["seg_length_m"][sw_ok], minlength=n)
+    bw_ok = (bward > 0) & (bward < n) & (np.nan_to_num(bdepth, nan=-1.0) >= config.FLOOD_THRESHOLD_M)
+    buildings = np.bincount(bward[bw_ok].astype(np.int64), minlength=n)
     rows = []
     for ward_id, (name, zone) in sorted(names.items()):
-        cells = (ward_grid == ward_id) & grid.active
-        d = peak[cells]
-        d = d[np.isfinite(d)]
-        flooded = d >= config.FLOOD_THRESHOLD_M
-        frac = float(flooded.mean()) if d.size else None
-        mx = float(d.max()) if d.size else None
-        blocked = (seg_ward == ward_id) & (seg_state == analysis.STATE_BLOCKED)
-        rows.append({"ward_id": ward_id, "ward_name": name, "zone": zone, "max_depth_m": analysis.r2(max(mx, 0.0)) if mx is not None else None,
-                     "mean_flooded_depth_m": analysis.r2(d[flooded].mean()) if flooded.any() else (0.0 if d.size else None),
-                     "flooded_area_km2": analysis.r2(flooded.sum() * cell_km2) if d.size else None, "flooded_fraction": analysis.r2(frac),
-                     "buildings_affected": int(np.sum((bward == ward_id) & (bdepth >= config.FLOOD_THRESHOLD_M))),
-                     "population_exposed": int(round(float(pop[cells][np.nan_to_num(peak[cells], nan=0) >= config.FLOOD_THRESHOLD_M].sum()))),
-                     "roads_blocked_km": analysis.r2(roads["seg_length_m"][blocked].sum() / 1000), "shelters_reachable": None,
+        k = int(known[ward_id])
+        frac = float(flooded_n[ward_id] / k) if k else None
+        mx = float(max_d[ward_id]) if k else None
+        rows.append({"ward_id": ward_id, "ward_name": name, "zone": zone,
+                     "max_depth_m": analysis.r2(max(mx, 0.0)) if mx is not None else None,
+                     "mean_flooded_depth_m": analysis.r2(flooded_sum[ward_id] / flooded_n[ward_id]) if flooded_n[ward_id]
+                     else (0.0 if k else None),
+                     "flooded_area_km2": analysis.r2(flooded_n[ward_id] * cell_km2) if k else None,
+                     "flooded_fraction": analysis.r2(frac), "buildings_affected": int(buildings[ward_id]),
+                     "population_exposed": int(round(float(pop_exposed[ward_id]))),
+                     "roads_blocked_km": analysis.r2(blocked_m[ward_id] / 1000), "shelters_reachable": None,
                      "risk_level": analysis.risk_level(mx, frac)})
     rows.sort(key=lambda r: (-["low", "moderate", "high", "severe"].index(r["risk_level"]), -(r["max_depth_m"] or 0)))
     return rows

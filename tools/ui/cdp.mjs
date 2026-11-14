@@ -8,11 +8,13 @@ import { tmpdir } from 'node:os';
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => existsSync(p));
 
-export async function launch({ port = 9391, width = 1600, height = 1000, gpu = true } = {}) {
+/** Extra Chrome switches, e.g. ['--use-adapter-luid=0,61337'] to pin a GPU adapter by LUID (high,low in decimal; LUIDs
+ *  are listed under HKLM\SOFTWARE\Microsoft\DirectX). Also read from TG_CHROME_ARGS (space separated). */
+export async function launch({ port = 9391, width = 1600, height = 1000, gpu = true, args = (process.env.TG_CHROME_ARGS ?? '').split(' ').filter(Boolean) } = {}) {
   if (!CHROME) throw new Error('Chrome or Edge not found');
   const gfx = gpu ? ['--use-angle=d3d11', '--enable-gpu-rasterization', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
   const proc = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'tg-cdp-'))}`, ...gfx,
-    '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--hide-scrollbars', `--window-size=${width},${height}`, 'about:blank'], { stdio: 'ignore' });
+    '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--hide-scrollbars', `--window-size=${width},${height}`, ...args, 'about:blank'], { stdio: 'ignore' });
   let page;
   for (let i = 0; i < 60 && !page; i += 1) {
     try { page = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page'); } catch { /* starting */ }

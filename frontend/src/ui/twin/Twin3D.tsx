@@ -73,6 +73,45 @@ function calloutCanvas(text: string): HTMLCanvasElement {
 const BOUNDS = { west: 79.99, south: 12.84, east: 80.36, north: 13.30 };
 const MAX_ZOOM_DISTANCE_M = 80000;
 /** One Cesium viewer (one WebGL context) shared by every tab; it is re-parented into the visible map host. */
+/**
+ * Black-globe guard. On Intel iGPUs (ANGLE / D3D11) the first globe tiles created while a ClippingPolygonCollection
+ * is attached can stay unloaded: imagery arrives (HTTP 200) but `globe.tilesLoaded` never turns true and the ground
+ * renders black under the overlays; re-enabling the clip invalidates the globe surface and the tiles then load.
+ * For 45 s after a clip or terrain change (and when the page becomes visible again): a globe whose load queue is
+ * empty but which still is not loaded for ~2 s gets its clip re-enabled (at most 3 times). Public API only; a no-op
+ * when tiles load normally. (Deferring the clip until first load was tried and dropped: enabling it later
+ * invalidates every tile, so the city blanks out again while it reloads.)
+ */
+const CLIP_WATCH = new WeakMap<Cesium.Viewer, () => void>();
+function watchClippedGlobe(v: Cesium.Viewer) {
+  CLIP_WATCH.get(v)?.();
+  let queue = -1;
+  let stalledSince = 0;
+  let kicks = 0;
+  const t0 = performance.now();
+  const offProgress = v.scene.globe.tileLoadProgressEvent.addEventListener((n: number) => { queue = n; });
+  const timer = window.setInterval(() => {
+    if (v.isDestroyed()) { stop(); return; }
+    const g = v.scene.globe;
+    const now = performance.now();
+    v.scene.requestRender();
+    if (g.tilesLoaded || now - t0 > 45000 || kicks >= 3) { if (g.tilesLoaded || now - t0 > 45000) stop(); return; }
+    if (queue !== 0) { stalledSince = 0; return; }
+    if (!stalledSince) { stalledSince = now; return; }
+    if (now - stalledSince < 2000 || !g.clippingPolygons) return;
+    const cp = g.clippingPolygons;
+    cp.enabled = false;
+    v.scene.render();
+    cp.enabled = true;
+    v.scene.requestRender();
+    kicks += 1;
+    stalledSince = 0;
+    console.info(`[TwinGuard] globe tiles stalled under the CMA clip; re-enabled the clip to reload them (${kicks})`);
+  }, 700);
+  const stop = () => { window.clearInterval(timer); offProgress(); CLIP_WATCH.delete(v); };
+  CLIP_WATCH.set(v, stop);
+}
+
 /** Static map layers (city roads, rivers, CMA outline, locality labels, callouts) kept on the shared viewer across
  *  tab switches: rebuilding them cost ~1 s of main thread per tab. Keyed by layer, valid while `sig` matches. */
 const STATIC_LAYERS = new Map<string, { sig: string; prim: { show: boolean; isDestroyed(): boolean }; extra?: unknown }>();
@@ -689,6 +728,13 @@ export function Twin3D({ mode, layers, terrain, frame, flow = null, contextFrame
       else v.camera.flyToBoundingSphere(new Cesium.BoundingSphere(Cesium.Cartesian3.fromDegrees(cl, ca, ll.height), 1), { offset: new Cesium.HeadingPitchRange(v.camera.heading, v.camera.pitch, Math.min(range, MAX_ZOOM_DISTANCE_M)), duration: 0.6 });
     };
     const removeMove = v.camera.moveEnd.addEventListener(clamp);
+    // A page that was hidden or occluded gets no animation frames, so Cesium neither renders nor requests tiles and the
+    // canvas stays black with "Loading map tiles" up. In request-render mode nothing asks for a frame on return:
+    // request one (and resize) whenever the page becomes visible, gains focus or the window is resized.
+    const wake = () => { if (document.visibilityState !== 'visible' || v.isDestroyed()) return; v.resize(); v.scene.requestRender(); if (!CLIP_WATCH.has(v)) watchClippedGlobe(v); };
+    document.addEventListener('visibilitychange', wake);
+    window.addEventListener('focus', wake);
+    window.addEventListener('pageshow', wake);
     let lastPending = -1;
     let lastCheck = 0;
     const removeProgress = v.scene.postRender.addEventListener(() => {
@@ -724,6 +770,7 @@ export function Twin3D({ mode, layers, terrain, frame, flow = null, contextFrame
     }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
     return () => {
       removeCam(); removeMove(); removeProgress(); window.clearInterval(staleTimer); handler.destroy();
+      document.removeEventListener('visibilitychange', wake); window.removeEventListener('focus', wake); window.removeEventListener('pageshow', wake);
       for (const [k, p] of Object.entries(prims.current)) {
         if (k === 'google' || k === 'osm' || k === 'dusk' || !p) continue;
         if (STATIC_LAYERS.get(k)?.prim === (p as unknown)) { (p as { show: boolean }).show = false; continue; }
@@ -774,7 +821,7 @@ export function Twin3D({ mode, layers, terrain, frame, flow = null, contextFrame
       v.scene.requestRender();
     };
     if (ION_TOKEN && v.terrainProvider instanceof Cesium.CesiumTerrainProvider) return () => { cancelled = true; };
-    if (ION_TOKEN) Cesium.CesiumTerrainProvider.fromIonAssetId(ION_ASSETS.worldTerrain).then((tp) => { if (!cancelled && viewer.current === v) { v.terrainProvider = tp; v.scene.requestRender(); } }).catch(useDem);
+    if (ION_TOKEN) Cesium.CesiumTerrainProvider.fromIonAssetId(ION_ASSETS.worldTerrain).then((tp) => { if (!cancelled && viewer.current === v) { v.terrainProvider = tp; v.scene.requestRender(); watchClippedGlobe(v); } }).catch(useDem);
     else useDem();
     return () => { cancelled = true; };
   }, [terrain]);
@@ -1094,8 +1141,9 @@ export function Twin3D({ mode, layers, terrain, frame, flow = null, contextFrame
     const ts = prims.current.google as Cesium.Cesium3DTileset | null | undefined;
     if (ts && !ts.isDestroyed() && !ts.clippingPolygons) ts.clippingPolygons = makeClip(boundary);
     const sig = `${boundary.features.length}|${terrain ? 1 : 0}|${datum}`;
-    if (reuseStatic('boundary', sig) && v.scene.globe.clippingPolygons) return;
+    if (reuseStatic('boundary', sig) && v.scene.globe.clippingPolygons) { watchClippedGlobe(v); return; }
     v.scene.globe.clippingPolygons = makeClip(boundary);
+    watchClippedGlobe(v);
     const old = prims.current.boundary;
     if (old) v.scene.primitives.remove(old);
     const coll = new Cesium.PrimitiveCollection();

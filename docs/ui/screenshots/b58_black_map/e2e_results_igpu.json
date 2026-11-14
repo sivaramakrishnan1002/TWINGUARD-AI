@@ -1,0 +1,501 @@
+{
+ "base": "http://localhost:5173/",
+ "started": "2026-11-14T15:58:26.317Z",
+ "finished": "2026-11-14T16:03:40.075Z",
+ "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "passed": 65,
+ "failed": 1,
+ "checks": [
+  {
+   "name": "default view opens on a run with a run-kind badge",
+   "ok": true,
+   "detail": "LIVE FORECAST · 21:12 IST"
+  },
+  {
+   "name": "disclaimer visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "live run: badge shows LIVE FORECAST with the /v3 issue time",
+   "ok": true,
+   "detail": "LIVE FORECAST · 21:12 IST vs issued 2026-11-14T15:42:12Z"
+  },
+  {
+   "name": "live run: run picker shows the /v3 latest live run",
+   "ok": true,
+   "detail": "sim-20261114T154303Z-7d7a1f9d"
+  },
+  {
+   "name": "live run: source health shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "first load: map not black (live run)",
+   "ok": true,
+   "detail": "lit 47 %, globe tiles loaded, imagery layers 1"
+  },
+  {
+   "name": "Google / Cesium attribution on the map",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Dec 2015 replay run listed",
+   "ok": true,
+   "detail": "evt-20261108T152128Z-59eba744"
+  },
+  {
+   "name": "switch to replay shows REPLAY badge",
+   "ok": true,
+   "detail": "REPLAY"
+  },
+  {
+   "name": "back to the latest live forecast",
+   "ok": true,
+   "detail": "LIVE FORECAST · 21:12 IST"
+  },
+  {
+   "name": "scrub timeline to frame 51",
+   "ok": true,
+   "detail": "frame 51"
+  },
+  {
+   "name": "overview Max depth = /v3 depth max_value (frame 51)",
+   "ok": true,
+   "detail": "UI 2.32 m, API 2.32"
+  },
+  {
+   "name": "overview Wards affected = /v3 wards (≥ 0.10 m)",
+   "ok": true,
+   "detail": "UI 199/200, API 199/200"
+  },
+  {
+   "name": "playback advances frames",
+   "ok": true,
+   "detail": "7 frames in 10 s at 30.3 fps"
+  },
+  {
+   "name": "playback ≥ 30 fps",
+   "ok": true,
+   "detail": "30.3 fps, p95 67 ms"
+  },
+  {
+   "name": "pan ≥ 30 fps",
+   "ok": true,
+   "detail": "79.3 fps, p95 49.5 ms"
+  },
+  {
+   "name": "view mode 2D Map",
+   "ok": true,
+   "detail": "scene.mode 2"
+  },
+  {
+   "name": "view mode 2D Map: map not black",
+   "ok": true,
+   "detail": "lit 65 %, globe tiles still loading, imagery layers 1"
+  },
+  {
+   "name": "view mode Satellite",
+   "ok": true,
+   "detail": "scene.mode 3"
+  },
+  {
+   "name": "view mode Satellite: map not black",
+   "ok": true,
+   "detail": "lit 71 %, globe tiles loaded, imagery layers 1"
+  },
+  {
+   "name": "view mode 3D Digital Twin",
+   "ok": true,
+   "detail": "scene.mode 3"
+  },
+  {
+   "name": "view mode 3D Digital Twin: map not black",
+   "ok": true,
+   "detail": "lit 25 %, globe tiles loaded, imagery layers 1"
+  },
+  {
+   "name": "view mode 2D Map",
+   "ok": true,
+   "detail": "scene.mode 2"
+  },
+  {
+   "name": "view mode 2D Map: map not black",
+   "ok": true,
+   "detail": "lit 67 %, globe tiles loaded, imagery layers 1"
+  },
+  {
+   "name": "view mode 3D Digital Twin",
+   "ok": true,
+   "detail": "scene.mode 3"
+  },
+  {
+   "name": "view mode 3D Digital Twin: map not black",
+   "ok": true,
+   "detail": "lit 24 %, globe tiles loaded, imagery layers 1"
+  },
+  {
+   "name": "area search finds Royapuram",
+   "ok": true,
+   "detail": "Royapuramsuburb · Ward 50 · V Royapuram"
+  },
+  {
+   "name": "camera flies to Royapuram",
+   "ok": true,
+   "detail": "80.284, 13.096, 1128.450"
+  },
+  {
+   "name": "tab switching ≥ 30 fps",
+   "ok": false,
+   "detail": "22 fps, p95 133.3 ms, 102 frames > 50 ms"
+  },
+  {
+   "name": "tab overview: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tab overview: map rendered, not black",
+   "ok": true,
+   "detail": "lit 49 %, globe tiles loaded, imagery layers 1"
+  },
+  {
+   "name": "simulation Peak extent = /v3 summary.flooded_area_km2",
+   "ok": true,
+   "detail": "UI 368.5km², API 368.54"
+  },
+  {
+   "name": "simulation Roads screened = /v3 summary.roads_blocked_km",
+   "ok": true,
+   "detail": "UI 3282km, API 3282.17"
+  },
+  {
+   "name": "simulation run details show the run_id",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tab simulation: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tab simulation: map rendered, not black",
+   "ok": true,
+   "detail": "lit 36 %, globe tiles loaded, imagery layers 1"
+  },
+  {
+   "name": "emergency: incident queue populated",
+   "ok": true,
+   "detail": "150 rows"
+  },
+  {
+   "name": "tab emergency: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tab emergency: map rendered, not black",
+   "ok": true,
+   "detail": "lit 91 %, globe tiles loaded, imagery layers 1"
+  },
+  {
+   "name": "routing: route request answered",
+   "ok": true,
+   "detail": "R1 · avoid blocked 4 min 2.6 km Assessed passable / R2 · avoid blocked and unknown 4 min 2.6 km Assessed passable / R3 · shortest dry 4 min 2.6 km Assessed passable / Dry baseline 2 min 1.3 km no flooding"
+  },
+  {
+   "name": "tab routing: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tab routing: map rendered, not black",
+   "ok": true,
+   "detail": "lit 33 %, globe tiles loaded, imagery layers 1"
+  },
+  {
+   "name": "what-if: run completes",
+   "ok": true,
+   "detail": "Completed: What-if on Chennai floods, Dec 2015 (6 s)"
+  },
+  {
+   "name": "what-if: comparison table filled",
+   "ok": true,
+   "detail": "Inundation extent 368.5 km² 423.5 km² ▲ +55 / Max depth 7.85 m 9.73 m ▲ +1.88 / Wards affected 197 197 0"
+  },
+  {
+   "name": "tab what-if: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tab what-if: map rendered, not black",
+   "ok": true,
+   "detail": "lit 36 %, globe tiles loaded, imagery layers 1"
+  },
+  {
+   "name": "reservoirs: published snapshot shown",
+   "ok": true,
+   "detail": "Chembarambakkam 22.99 m Storage 38.4 MCM Published 2026-11-14 / Cholavaram 15.56 m Storage 4.8 MCM Published 2026-11-14 / Poondi 38.69 m Storage 16.5 MCM Published 2026-11-14 / Red Hills 13.92 m Storage 67.0 MCM Published 2026-11-14 / Thervoy Kandigai 32.70 m Storage 7.1 MCM Published 2026-11-14"
+  },
+  {
+   "name": "tab reservoirs: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tab reservoirs: map rendered, not black",
+   "ok": true,
+   "detail": "lit 23 %, globe tiles loaded, imagery layers 1"
+  },
+  {
+   "name": "tab twin: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tab twin: map rendered, not black",
+   "ok": true,
+   "detail": "lit 33 %, globe tiles loaded, imagery layers 1"
+  },
+  {
+   "name": "layout 1366x768 overview: map ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 1010x560 (54%)"
+  },
+  {
+   "name": "layout 1366x768 simulation: map ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 734x538 (38%)"
+  },
+  {
+   "name": "layout 1366x768 emergency: map ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 734x538 (38%)"
+  },
+  {
+   "name": "layout 1366x768 routing: map ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 734x620 (43%)"
+  },
+  {
+   "name": "layout 1366x768 what-if: map ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 734x538 (38%)"
+  },
+  {
+   "name": "layout 1366x768 reservoirs: map ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 734x620 (43%)"
+  },
+  {
+   "name": "layout 1366x768 twin: map ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 734x620 (43%)"
+  },
+  {
+   "name": "layout 1920x1080 overview: map ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 1558x620 (47%)"
+  },
+  {
+   "name": "layout 1920x1080 simulation: map ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 1282x850 (53%)"
+  },
+  {
+   "name": "layout 1920x1080 emergency: map ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 1282x850 (53%)"
+  },
+  {
+   "name": "layout 1920x1080 routing: map ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 1282x932 (58%)"
+  },
+  {
+   "name": "layout 1920x1080 what-if: map ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 1282x850 (53%)"
+  },
+  {
+   "name": "layout 1920x1080 reservoirs: map ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 1282x932 (58%)"
+  },
+  {
+   "name": "layout 1920x1080 twin: map ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 1282x932 (58%)"
+  },
+  {
+   "name": "no Cesium/Google key in any /api/ai request",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "fps": {
+  "playback": {
+   "secs": 10.11,
+   "fps": 30.3,
+   "p50ms": 16.8,
+   "p95ms": 67,
+   "maxms": 216.5,
+   "janky": 43,
+   "sceneRenders": 307,
+   "sceneFps": 30.4,
+   "framesAdvanced": 7
+  },
+  "idle": {
+   "secs": 4.01,
+   "fps": 23.2,
+   "p50ms": 49.9,
+   "p95ms": 66.4,
+   "maxms": 67.8,
+   "janky": 26,
+   "sceneRenders": 94,
+   "sceneFps": 23.4
+  },
+  "pan": {
+   "secs": 12.13,
+   "fps": 79.3,
+   "p50ms": 0,
+   "p95ms": 49.5,
+   "maxms": 116.6,
+   "janky": 25,
+   "sceneRenders": 481,
+   "sceneFps": 39.7
+  },
+  "tabSwitch": {
+   "secs": 22.99,
+   "fps": 22,
+   "p50ms": 33.3,
+   "p95ms": 133.3,
+   "maxms": 549.6,
+   "janky": 102,
+   "sceneRenders": 942,
+   "sceneFps": 41
+  }
+ },
+ "layout": {
+  "1366x768": {
+   "overview": {
+    "map": [
+     1010,
+     560
+    ],
+    "share": 0.54,
+    "overflowX": false
+   },
+   "simulation": {
+    "map": [
+     734,
+     538
+    ],
+    "share": 0.38,
+    "overflowX": false
+   },
+   "emergency": {
+    "map": [
+     734,
+     538
+    ],
+    "share": 0.38,
+    "overflowX": false
+   },
+   "routing": {
+    "map": [
+     734,
+     620
+    ],
+    "share": 0.43,
+    "overflowX": false
+   },
+   "what-if": {
+    "map": [
+     734,
+     538
+    ],
+    "share": 0.38,
+    "overflowX": false
+   },
+   "reservoirs": {
+    "map": [
+     734,
+     620
+    ],
+    "share": 0.43,
+    "overflowX": false
+   },
+   "twin": {
+    "map": [
+     734,
+     620
+    ],
+    "share": 0.43,
+    "overflowX": false
+   }
+  },
+  "1920x1080": {
+   "overview": {
+    "map": [
+     1558,
+     620
+    ],
+    "share": 0.47,
+    "overflowX": false
+   },
+   "simulation": {
+    "map": [
+     1282,
+     850
+    ],
+    "share": 0.53,
+    "overflowX": false
+   },
+   "emergency": {
+    "map": [
+     1282,
+     850
+    ],
+    "share": 0.53,
+    "overflowX": false
+   },
+   "routing": {
+    "map": [
+     1282,
+     932
+    ],
+    "share": 0.58,
+    "overflowX": false
+   },
+   "what-if": {
+    "map": [
+     1282,
+     850
+    ],
+    "share": 0.53,
+    "overflowX": false
+   },
+   "reservoirs": {
+    "map": [
+     1282,
+     932
+    ],
+    "share": 0.58,
+    "overflowX": false
+   },
+   "twin": {
+    "map": [
+     1282,
+     932
+    ],
+    "share": 0.58,
+    "overflowX": false
+   }
+  }
+ }
+}

@@ -29,6 +29,21 @@ const badge = () => b.evaluate(`${q('.tg-top .tg-badge')}?.textContent ?? ''`);
 const setValue = (sel, value, ev = 'change') => b.evaluate(`(() => { const el = ${q(sel)}; if (!el) return false; const proto = el instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, ${JSON.stringify(String(value))}); el.dispatchEvent(new Event(${JSON.stringify(ev)}, { bubbles: true })); return true; })()`);
 const clickText = (selector, label) => b.evaluate(`(() => { const el = [...document.querySelectorAll(${JSON.stringify(selector)})].find((x) => x.textContent.trim() === ${JSON.stringify(label)} || x.getAttribute('aria-label') === ${JSON.stringify(label)}); if (!el) return false; el.click(); return true; })()`);
 const errorsSince = (n) => b.errors.slice(n);
+// Map paint check (B58): read the frame back inside Cesium's postRender (the WebGL buffer is intact there) and count lit
+// pixels. The black-map failure shows overlays only (< ~15 % lit) with the globe never loaded. Painted = an imagery
+// layer and >= 15 % lit, and either the globe tiles loaded or the frame clearly painted (>= 30 %: a close-up keeps
+// streaming detail tiles, so tilesLoaded can stay false while the map is fully drawn).
+const MAP_PAINT = `new Promise((resolve) => { const v = window.__tgViewer; if (!v || v.isDestroyed()) { resolve(null); return; }
+  const off = v.scene.postRender.addEventListener(() => { off(); const gl = v.scene.context._gl; const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight; const px = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    let lit = 0, n = 0; for (let y = 0; y < H; y += 8) for (let x = 0; x < W; x += 8) { const i = (y * W + x) * 4; n += 1; if (px[i] + px[i + 1] + px[i + 2] > 60) lit += 1; }
+    resolve({ lit: +(lit / n).toFixed(3), tilesLoaded: v.scene.globe.tilesLoaded, imagery: v.imageryLayers.length }); });
+  v.scene.requestRender(); })`;
+const painted = (p) => p == null || (p.imagery >= 1 && p.lit >= 0.15 && (p.tilesLoaded || p.lit >= 0.3));
+const mapPainted = async (timeoutMs = 25000) => {
+  const t0 = Date.now(); let p = null;
+  while (Date.now() - t0 < timeoutMs) { p = await b.evaluate(MAP_PAINT); if (painted(p)) break; await sleep(1000); }
+  return { ok: painted(p), detail: p ? `lit ${Math.round(p.lit * 100)} %, globe tiles ${p.tilesLoaded ? 'loaded' : 'still loading'}, imagery layers ${p.imagery}` : 'viewer not exposed (production build): skipped', p };
+};
 const sceneMode = () => b.evaluate('window.__tgViewer && !window.__tgViewer.isDestroyed() ? window.__tgViewer.scene.mode : null');
 const measure = async (fn) => { await b.evaluate('window.__tgMeter.start(); true'); await fn(); return b.evaluate('window.__tgMeter.stop()'); };
 const shot = async (name) => { await b.evaluate('window.scrollTo(0, 0); true'); await sleep(600); const p = join(OUT, `${name}.png`); writeFileSync(p, await b.screenshot()); results.screenshots.push(p); };
@@ -54,6 +69,7 @@ try {
     check('live run: run picker shows the /v3 latest live run', (await b.evaluate(`${q('select[aria-label="Run on map"]')}?.value`)) === (live.latest.run_id), live.latest.run_id);
     check('live run: source health shown', /Open-Meteo/.test(await text()) && /CFM-DSS/.test(await text()));
   } else check('live run available', false, 'GET /v3/live/status has no latest run (live mode off?)');
+  { const paint = await mapPainted(); check('first load: map not black (live run)', paint.ok, paint.detail); }
   check('Google / Cesium attribution on the map', await b.evaluate(`/Google/.test(document.querySelector('.cesium-widget-credits')?.innerHTML ?? '') && !!document.querySelector('.cesium-credit-logoContainer')`));
   await shot('00_overview_live_run');
 
@@ -110,6 +126,8 @@ try {
     await sleep(3500);
     const m = await sceneMode();
     check(`view mode ${label}`, (m == null || m === mode) && !errorsSince(n).length, `scene.mode ${m}${errorsSince(n).length ? ` errors: ${errorsSince(n).join(' | ')}` : ''}`);
+    const paint = await mapPainted();
+    check(`view mode ${label}: map not black`, paint.ok, paint.detail);
   }
 
   /* 6. area search */
@@ -172,7 +190,8 @@ try {
     }
     const errs = errorsSince(n);
     check(`tab ${id}: 0 console errors`, errs.length === 0, errs.join(' | '));
-    check(`tab ${id}: map rendered`, await b.evaluate(`!!${q('.cesium-widget canvas')} && ${q('.cesium-widget canvas')}.width > 300`));
+    const paint = await mapPainted();
+    check(`tab ${id}: map rendered, not black`, paint.ok && await b.evaluate(`!!${q('.cesium-widget canvas')} && ${q('.cesium-widget canvas')}.width > 300`), paint.detail);
     await shot(`${String(TABS.findIndex((t) => t[0] === id) + 1).padStart(2, '0')}_${id.replace('-', '_')}`);
   }
   /* 9. layout passes: every tab at 1366x768 and 1920x1080 (map share of the window, no horizontal scroll) */

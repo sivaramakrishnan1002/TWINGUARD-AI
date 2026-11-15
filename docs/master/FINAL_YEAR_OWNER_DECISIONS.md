@@ -150,3 +150,10 @@ See [CR-014](CR-014_OPEN_METEO_WEATHER_CONTEXT.md) for endpoint fields, timestam
 4. **Resolution target:** **30 m flood detail for the whole CMA boundary.**
 5. **Superseded:** the unregistered "night-control-room" Cesium restyle brief. The Cesium UI from B48/B56 stays until B60 replaces the centre map.
 6. **Still binding:** run_kind/source_mode labels, generated/ASSUMPTION markers, the disclaimer "Model forecast — not an official warning", and visible attribution for Mapbox, OpenStreetMap, Google Open Buildings and any Google or Cesium layer. No fabricated value is shown as observed. Building heights are modelled 2.5D estimates, labelled as such.
+
+## OD-2026-11-15 — Live mode at citywide 30 m (recorded 2026-11-15)
+
+**Decision-maker:** the coordinator session, under the owner's live-mode delegation (OD-2026-11-10). The owner's words, relayed: "do the best decision and run".
+- **Decision:** CR-022 is approved. Live cycles run citywide at 30 m on the GPU, with a 60 m CPU fallback, user runs first, and retention of at most 16 runs and 3 GB.
+- **Condition:** the default flips only after A31's depth sanity check.
+- **Amends:** CR-021's 120 m live resolution. All other CR-021 rules (3 h cycle, 600 s refresh, no overlap, disclaimer, budgets) are unchanged.

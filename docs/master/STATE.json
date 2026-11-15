@@ -7065,7 +7065,7 @@
       "lane": "B",
       "title": "Large-grid /v3 delivery: binary/tiled depth and flow, C4 v3 draft, live-mode feasibility (OD-2026-11-14)",
       "phase": "B",
-      "status": "running",
+      "status": "done_with_caveats",
       "depends_on": [
         "B47",
         "B49",
@@ -7089,11 +7089,17 @@
         "Implement it after the contract is recorded, with schema and parity tests, fail-closed errors and bounded payloads.",
         "Live-mode feasibility at 30 m: using A30's timings, report whether a 3 h live cycle can run at 30 m on the RTX 3050 (or propose 120 m live with 30 m on demand), and do not change live mode without an Integrator CR."
       ],
-      "evidence": [],
+      "evidence": [
+        "services/ai-service/app/v3/binary.py",
+        "services/ai-service/app/v3/frames.py",
+        "tests/ai_service/test_v3_binary.py",
+        "docs/trackb/B59_C4V3_BINARY_TILES_DRAFT.json",
+        "docs/trackb/B59_LIVE_30M_FEASIBILITY.md"
+      ],
       "session": "Lane B",
       "claimed_at": "2026-11-15T11:36:46+0530",
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-15T11:51:09+0530",
+      "commit": "ba09bc8",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
@@ -7101,7 +7107,9 @@
       "notes": [
         "2026-11-14 Registered by Integrator under OD-2026-11-14 (citywide realistic 3D twin; Mapbox + Open Buildings heights; 30 m CMA flood). Post-v1.0 work; v1.0 stays as tagged.",
         "Already briefed by the coordinator.",
-        "2026-11-15 Integrator: the B59 contract draft (docs/trackb/B59_C4V3_BINARY_TILES_DRAFT.json) is reviewed and recorded; the 5 binary/tile operations and TileIndex are promoted to top-level paths after a runtime-parity check (209 tests pass). They were mounted before the draft (sequencing deviation; accepted because they are read-only and additive). B59 closeout still pending: live-mode feasibility at 30 m from A30 timings."
+        "2026-11-15 Integrator: the B59 contract draft (docs/trackb/B59_C4V3_BINARY_TILES_DRAFT.json) is reviewed and recorded; the 5 binary/tile operations and TileIndex are promoted to top-level paths after a runtime-parity check (209 tests pass). They were mounted before the draft (sequencing deviation; accepted because they are read-only and additive). B59 closeout still pending: live-mode feasibility at 30 m from A30 timings.",
+        "TGV3 binary depth.bin/flow.bin (uint16 mm; int16 u,v,wse at 0.01), cell-aligned 256x256 depth/flow tiles at stride 2^level with 204 for dry tiles, /tiles wet-tile index; memory-mapped uint16 depth stacks for 30 m runs; multi-root grid lookup; 30/60 m citywide; vectorised wards; resolution-independent incidents (120 m blocks). Commits 8b8b758, 55b782e, ba09bc8. Tests 194 passed incl. JSON parity and runtime-vs-draft schema. Real 30 m /v3 run evt-20261115T061300Z-37889c9e (cuda, 235 s for 24 h) serves every endpoint. Live proposal: 30 m GPU live with 60 m CPU fallback, size-based retention, user-runs-first (CR needed). Caveats: mounted before the Integrator recorded the contract draft (sent; recording pending); 72 h at 30 m not measured; the running :8000 needs a restart for the incident fix; my 30 m test overlapped one live cycle on the GPU.",
+        "2026-11-15 Integrator: B59 closed (ba09bc8); live 30 m feasibility in docs/trackb/B59_LIVE_30M_FEASIBILITY.md (24 h, 30 m citywide in 235 s on CUDA; 72 h about 14-15 min). Follow-on scope is in B61."
       ]
     },
     {
@@ -7185,6 +7193,84 @@
       "notes": [
         "2026-11-14 Registered by Integrator under OD-2026-11-14 (citywide realistic 3D twin; Mapbox + Open Buildings heights; 30 m CMA flood). Post-v1.0 work; v1.0 stays as tagged.",
         "Starts after A30, B59 and I28. Supersedes the unregistered night-control-room Cesium restyle brief."
+      ]
+    },
+    {
+      "id": "A31",
+      "lane": "A",
+      "title": "Sanity check of the deepest 30 m cells (CR-022 gate)",
+      "phase": "A",
+      "status": "ready",
+      "depends_on": [
+        "A30"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "pipelines/a25_hires/A30_CITYWIDE_30M.md",
+        "docs/master/CR-022_LIVE_30M_PROPOSAL.md"
+      ],
+      "outputs": [
+        "pipelines/a25_hires/",
+        "tests/flood_engine/"
+      ],
+      "acceptance": [
+        "For the Dec 2015 48 h 30 m run (evt-20261114T163242Z-9ddd951d), list the deepest 0.1% of cells (max depth about 12.4 m against 7.8 m at 120 m) and classify them against land cover, OSM water bodies/tanks/quarries/channels and DEM sinks: real water body or channel, DEM artefact (pit, void, bridge or building), or plausible low-lying flood.",
+        "If artefacts drive the deep tail, propose a documented fix (e.g. a permanent-water mask or a pit-fill threshold) without silently changing existing outputs, and state whether the UI should cap or mask those cells.",
+        "Report a short GO / NO-GO for flipping the live default to 30 m. B61 flips it only on GO."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-15 Registered by Integrator under OD-2026-11-15 / CR-022 (live mode at citywide 30 m)."
+      ]
+    },
+    {
+      "id": "B61",
+      "lane": "B",
+      "title": "Per-run cell size and 30 m live scheduler switch (CR-022)",
+      "phase": "B",
+      "status": "ready",
+      "depends_on": [
+        "B59",
+        "A30"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "docs/api/ai-service.yaml",
+        "docs/master/CR-022_LIVE_30M_PROPOSAL.md",
+        "docs/trackb/B59_LIVE_30M_FEASIBILITY.md"
+      ],
+      "outputs": [
+        "services/ai-service/",
+        "tests/ai_service/",
+        "docker-compose.yml",
+        "docker-compose.b11.yml",
+        "docker-compose.gpu.yml"
+      ],
+      "acceptance": [
+        "Mount SimulationRequest.cell_m (30/60/90/120; citywide only, 422 with focus; cache key; echoed) and LiveStatus.cell_size_m / cpu_fallback_cell_size_m exactly as recorded in C4 v3, with schema and parity tests. Runs without cell_m are read by their stored grid.",
+        "Live: TWINGUARD_V3_LIVE_CELL_M (default 120) and TWINGUARD_V3_LIVE_CPU_CELL_M=60; the GPU 30 m path with CPU 60 m fallback recorded in Provenance.device and grid; user runs first; retention capped at 16 runs and 3 GB (oldest live runs pruned first; measure real 72 h sizes). start_live.ps1 -LiveCellM.",
+        "Flip the live default to 30 only after A31 reports GO, as a separate commit naming A31.",
+        "Produce a 30 m Dec 2015 48 h replay in the v3 store (cell_m=30) for the UI (B60). Packaged or local check of one 30 m live cycle with timing, VRAM and size."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-15 Registered by Integrator under OD-2026-11-15 / CR-022 (live mode at citywide 30 m)."
       ]
     }
   ],

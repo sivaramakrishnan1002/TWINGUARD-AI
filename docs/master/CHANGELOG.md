@@ -819,3 +819,7 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-15 11:44:05 A30 verified (f525c43).
 
 - 2026-11-15 11:44:53 CR-022 proposal (live mode at citywide 30 m on GPU, 60 m CPU fallback) drafted; awaiting the owner or coordinator decision.
+
+- 2026-11-15 11:51:09 Finished B59: done_with_caveats
+
+- 2026-11-15 11:54:03 OD-2026-11-15: CR-022 approved (30 m live on GPU, 60 m CPU fallback, retention 16 runs / 3 GB, default flip gated on A31); C4 v3 cell_m and LiveStatus cell-size fields recorded; A31 and B61 registered; B59 closeout recorded.

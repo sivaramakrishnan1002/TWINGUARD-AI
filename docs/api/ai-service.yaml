@@ -8896,6 +8896,16 @@
                 30
               ],
               "default": 30
+            },
+            "cell_m": {
+              "type": "integer",
+              "enum": [
+                30,
+                60,
+                90,
+                120
+              ],
+              "description": "Optional citywide cell size in metres (CR-022). Only with resolution=citywide; 422 with resolution=focus. Default: the service setting TWINGUARD_V3_A25_CITYWIDE_M (120). Part of the request identity (cache key) and echoed in SimulationRun.request. SimulationRun.grid.cell_size_m always reports the grid actually used; runs without cell_m are read by their stored grid. Accepted by the runtime only once mounted (B61)."
             }
           },
           "example": {
@@ -11598,6 +11608,30 @@
             },
             "disclaimer": {
               "const": "Model forecast \u2014 not an official warning"
+            },
+            "cell_size_m": {
+              "type": "integer",
+              "enum": [
+                30,
+                60,
+                90,
+                120
+              ],
+              "description": "Citywide cell size the next live cycle will use (CR-022). Each LIVE_FORECAST run records its own grid."
+            },
+            "cpu_fallback_cell_size_m": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "enum": [
+                30,
+                60,
+                90,
+                120,
+                null
+              ],
+              "description": "Cell size used if CUDA is unavailable or fails (60 under CR-022); null when no fallback is configured."
             }
           },
           "example": {

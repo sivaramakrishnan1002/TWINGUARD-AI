@@ -104,3 +104,8 @@ B47 moves an operation from `x-c4-v3-product-api.paths` into the top-level `path
   - **Format:** TGV3 binary. The header is magic, version, kind and a JSON header with the grid, window, encoding and times. Depth is uint16 mm (0 = dry, 65535 = outside the domain). Flow is three int16 planes (u, v, wse) at 0.01; -32768 = missing; wse uses the EGM2008 datum.
   - **Unchanged:** the JSON `/depth` and `/flow` operations.
   - **Sequencing deviation:** Lane B mounted these before sending the draft (8b8b758, 55b782e). They are read-only and additive, and the Integrator's runtime check matched every operationId and response. They are therefore recorded straight into `paths` (status 200) instead of `planned_paths`. Validator: 39 paths, 41 operations; tests: 209 passed, including parity.
+- **2026-11-15 cell size (CR-022), additive and optional; drafted by Lane B before mounting:**
+  - `SimulationRequest.cell_m` takes 30, 60, 90 or 120. It applies to citywide runs only; it returns 422 with `resolution=focus`; it defaults to the service setting (120); it is part of the cache key.
+  - `LiveStatus.cell_size_m` and `LiveStatus.cpu_fallback_cell_size_m` are added.
+  - `SimulationRun.grid.cell_size_m` remains the truth for each run.
+  - The runtime accepts `cell_m` only after B61 mounts it.

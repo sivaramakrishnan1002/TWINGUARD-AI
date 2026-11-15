@@ -12,11 +12,11 @@
 
 ## Ready tasks by lane A
 
-- None.
+- **A31 — Sanity check of the deepest 30 m cells (CR-022 gate)** (ready)
 
 ## Ready tasks by lane B
 
-- None.
+- **B61 — Per-run cell size and 30 m live scheduler switch (CR-022)** (ready)
 
 ## Ready tasks by lane I
 
@@ -30,7 +30,7 @@
 
 ## Running tasks
 
-- **B59 — Large-grid /v3 delivery: binary/tiled depth and flow, C4 v3 draft, live-mode feasibility (OD-2026-11-14)** (running)
+- None.
 
 ## Next gate
 

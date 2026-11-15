@@ -1,6 +1,8 @@
 # CR-022 — Live forecast mode at citywide 30 m (proposal)
 
-**Status:** proposed by the Integrator on 2026-11-15. **Awaiting the owner's decision** (or the coordinator's, under the owner's "run by your order" delegation of OD-2026-11-10). If approved, it amends CR-021, which set the live run at 72 h citywide **120 m**. Nothing changes until it is approved.
+**Status: APPROVED 2026-11-15 (OD-2026-11-15), with a condition.** The coordinator decided under the owner's live-mode delegation (OD-2026-11-10, "run by your order"). Lane B relayed the coordinator's request, which quotes the owner: "do the best decision and run". The coordinator's own message to the Integrator asked for this decision to be made. **Condition:** the live default switches to 30 m only after A31 (sanity check of the deepest 30 m cells) closes without findings that block it.
+
+*Original proposal text follows.* If approved, it amends CR-021, which set the live run at 72 h citywide **120 m**. Nothing changes until it is approved.
 
 ## Evidence (A30, commit f525c43; `pipelines/a25_hires/A30_CITYWIDE_30M.md`)
 
@@ -29,3 +31,14 @@
 - **B61 (Lane B):** a scheduler option `TWINGUARD_V3_LIVE_CELL_M=30` with the GPU-to-60 m CPU fallback, retention by size, tests, and a packaged check.
 - **A31 (Lane A, small):** a sanity check of the deepest 30 m cells (top 0.1 %) against land cover and water bodies.
 - **B60** (UI) consumes the result unchanged.
+
+## Decision record (2026-11-15)
+
+- **Approved:**
+  - 30 m citywide live runs on the GPU, falling back to 60 m on CPU and 120 m as last resort;
+  - B59's binary and tile delivery for the map;
+  - user-triggered runs take priority over the live cycle;
+  - retention capped by **size**: at most 16 live runs and at most **3 GB** in total, pruning the oldest live runs first. Lane B measures the real 72 h sizes.
+- **Gate:** `TWINGUARD_V3_LIVE_CELL_M` defaults to 120 until A31 closes. B61 then sets the default to 30.
+- **Tasks:** A31 (Lane A) and B61 (Lane B) are registered.
+- **Contract:** `SimulationRequest.cell_m` and the `LiveStatus` cell-size fields are recorded (additive).

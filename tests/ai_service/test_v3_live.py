@@ -251,3 +251,56 @@ def test_disclaimer_is_exact_utf8_everywhere(env):
     assert status["disclaimer"] == status["latest"]["disclaimer"] == "Model forecast \u2014 not an official warning"
     run = client.get(f"/v3/simulations/{status['last_good_run_id']}").json()
     assert run["live"]["disclaimer"] == "Model forecast \u2014 not an official warning"
+
+
+def test_retention_slims_older_live_runs_keeps_summary(env, monkeypatch):
+    """B61: only the newest KEEP_HEAVY live runs keep frames/flow; older ones keep run document and summary."""
+    client, sched, clock = env["client"], env["sched"], env["clock"]
+    monkeypatch.setattr(live, "KEEP_LAST", 5)
+    monkeypatch.setattr(live, "KEEP_HEAVY", 2)
+    custom = client.post("/v3/simulations", json=custom_request([5.0, 5.0])).json()["run_id"]
+    assert MANAGER.wait_idle(60)
+    ids = []
+    for _ in range(4):
+        ids.append(sched.run_cycle("scheduled"))
+        clock.advance(hours=3)
+    for old in ids[:2]:
+        run = assert_contract(client.get(f"/v3/simulations/{old}"), "/v3/simulations/{run_id}")
+        assert run["state"] == "completed" and run["summary"]
+        assert not (MANAGER.run_dir(old) / "depth_cm.npy").exists() and (MANAGER.run_dir(old) / "run.json").exists()
+        gone = client.get(f"/v3/simulations/{old}/depth.bin", params={"frame_index": 0})
+        assert gone.status_code == 503 and "retention" in gone.json()["detail"]
+    for kept in ids[2:]:
+        assert (MANAGER.run_dir(kept) / "depth_cm.npy").exists()
+        assert client.get(f"/v3/simulations/{kept}/depth.bin", params={"frame_index": 0}).status_code == 200
+    assert (MANAGER.run_dir(custom) / "depth_cm.npy").exists()  # user runs are never slimmed
+
+
+_IDS: list = []
+
+
+def test_user_runs_go_before_live_cycles(env):
+    """B61: a user run is queued ahead of a queued live run, and a due scheduled cycle waits for user runs."""
+    client, sched = env["client"], env["sched"]
+    MANAGER._start_thread = lambda: None  # hold the queue so the order can be inspected
+    try:
+        _check_user_first(client, sched)
+    finally:
+        del MANAGER._start_thread
+    MANAGER._start_thread()
+    assert MANAGER.wait_idle(60)
+    user, live_id = _IDS
+    assert MANAGER.get(user)["completed_at"] <= MANAGER.get(live_id)["completed_at"]
+    assert MANAGER.user_busy() is False and sched._defer_for_users("scheduled") is False
+
+
+def _check_user_first(client, sched):
+    live_doc, _ = MANAGER.submit(dict(live.LIVE_REQUEST), {"label": "live", "engine": "a06"})
+    user = client.post("/v3/simulations", json=custom_request([5.0, 5.0])).json()["run_id"]
+    assert list(MANAGER.queue) == [user, live_doc["run_id"]]
+    assert MANAGER.user_busy() is True
+    assert sched._defer_for_users("scheduled") is True and sched._defer_for_users("catch_up") is True
+    assert sched._defer_for_users("manual") is False  # a user-triggered refresh is a user request itself
+    sched.deferred_since -= live.USER_PRIORITY_MAX_WAIT_S + 1
+    assert sched._defer_for_users("scheduled") is False  # waits at most 30 min
+    _IDS[:] = [user, live_doc["run_id"]]

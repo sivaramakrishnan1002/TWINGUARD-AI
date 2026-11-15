@@ -20,6 +20,9 @@ from . import config
 
 log = logging.getLogger("twinguard.v3")
 SERVICE_ROOT = Path(__file__).resolve().parents[2]  # services/ai-service
+# B61 size-based retention: derived per-frame files dropped from older live runs (run.json/result.json stay).
+HEAVY_RUN_FILES = ("depth_cm.npy", "peak_cm.npy", "peak_frame.npy", "frames.npz", "flow_u.npy", "flow_v.npy", "flow_wse.npy")
+HEAVY_ENGINE_FILES = ("frames.npz", "flow.npz", "peak.npz")  # engine run.json etc. stay (what-if bases need them)
 PREFIX = {"event": "evt", "custom": "sim", "forecast": "sim", "what_if": "whatif", "live": "sim"}
 RUN_KIND = {"event": "REPLAY", "custom": "CUSTOM", "forecast": "FORECAST", "what_if": "WHAT_IF", "live": "LIVE_FORECAST"}
 ESTIMATE_S_PER_MEMBER_HOUR = 0.08
@@ -167,7 +170,11 @@ class RunManager:
             _write(path / "run.json", doc)
             self.docs[run_id] = doc
             self.keys[key] = run_id
-            self.queue.append(run_id)
+            if request["mode"] == "live":
+                self.queue.append(run_id)
+            else:  # B61: user-submitted runs go ahead of any queued live cycle
+                pos = next((i for i, rid in enumerate(self.queue) if self.docs[rid]["mode"] == "live"), len(self.queue))
+                self.queue.insert(pos, run_id)
             self._start_thread()
             self.wakeup.set()
             return doc, "queued"
@@ -195,6 +202,38 @@ class RunManager:
             shutil.rmtree(self.run_dir(run_id), ignore_errors=True)
             if engine_run and "/" not in engine_run and "\\" not in engine_run and ".." not in engine_run:
                 shutil.rmtree(self.run_dir("_a25") / engine_run, ignore_errors=True)
+
+    def slim_run(self, run_id: str) -> int:
+        """B61: drop the large derived files (frames, flow, caches) of a completed run; keep its run document and summary.
+        Frame/flow endpoints then answer 503. Returns the bytes freed."""
+        with self.lock:
+            doc = self.docs.get(run_id)
+            if doc is None or doc["state"] != "completed":
+                return 0
+            self.frames_cache.pop(run_id, None)
+            targets = [self.run_dir(run_id) / name for name in HEAVY_RUN_FILES]
+            engine_run = doc.get("_engine_run_id")
+            if engine_run and "/" not in engine_run and "\\" not in engine_run and ".." not in engine_run:
+                targets += [self.run_dir("_a25") / engine_run / name for name in HEAVY_ENGINE_FILES]
+            freed = 0
+            for path in targets:
+                try:
+                    size = path.stat().st_size
+                    path.unlink()
+                    freed += size
+                except OSError:
+                    pass  # absent, or memory-mapped by a reader (Windows); retried at the next cycle
+            if not doc.get("_slimmed") and not any(p.exists() for p in targets):
+                doc["_slimmed"] = now_iso()
+                _write(self.run_dir(run_id) / "run.json", doc)
+            return freed
+
+    def user_busy(self) -> bool:
+        """True while a user-submitted (non-live) run is queued or running (B61: they go before scheduled live cycles)."""
+        with self.lock:
+            self._ensure()
+            ids = list(self.queue) + ([self.running] if self.running else [])
+            return any(self.docs[rid]["mode"] != "live" for rid in ids if rid in self.docs)
 
     def estimate_s(self, request: dict) -> int:
         if config.a25_enabled():  # measured by Lane A: ~105 s per 24 h citywide 120 m member incl. products

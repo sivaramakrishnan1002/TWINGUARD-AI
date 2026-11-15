@@ -7,7 +7,7 @@ Each cycle, under one live lock (never overlapping):
 3. Apply the reservoir coupling rule. Until A28 lands this is a labelled stub with zero inflow; the inflows are
    model assumptions and are never shown as observed releases.
 4. Run the engine for 72 h citywide (persistent GPU worker when available, CPU fallback) as mode "live",
-   run_kind LIVE_FORECAST, and publish it as the latest live run. Keep the last 16 live runs; prune only live runs.
+   run_kind LIVE_FORECAST, and publish it as the latest live run. Keep the last 16 live runs; prune only live runs; only the newest 4 keep frames/flow (B61).
 On failure the last good run keeps being served and last_error is set. Every live response carries DISCLAIMER.
 Results stay source_mode SIMULATED; inputs keep MODEL_FORECAST / PUBLISHED_SNAPSHOT.
 """
@@ -29,6 +29,8 @@ log = logging.getLogger("twinguard.v3.live")
 DISCLAIMER = "Model forecast — not an official warning"
 CYCLE_HOURS = 3
 KEEP_LAST = 16
+KEEP_HEAVY = 4  # B61: only the newest 4 live runs keep frames/flow; older ones keep run document + summary
+USER_PRIORITY_MAX_WAIT_S = 1800  # B61: a scheduled cycle waits up to 30 min for user-submitted runs to finish
 MANUAL_MIN_INTERVAL_S = 600
 DAILY_CALL_BUDGET = 5000
 RESERVOIR_MAX_AGE_S = 24 * 3600
@@ -94,6 +96,7 @@ class LiveScheduler:
         self.lock = threading.Lock()   # the single live lock: no overlapping cycles
         self.state_lock = threading.Lock()
         self.running_run_id: str | None = None
+        self.deferred_since: float | None = None  # B61: when a due cycle started waiting for user runs
         self.stop_event = threading.Event()
         self.thread: threading.Thread | None = None
 
@@ -159,12 +162,30 @@ class LiveScheduler:
     def stop(self) -> None:
         self.stop_event.set()
 
+    def _defer_for_users(self, kind: str) -> bool:
+        """B61: hold a scheduled/catch-up cycle while user runs are queued or running, for at most 30 min."""
+        from .runs import MANAGER
+        if kind == "manual":
+            return False  # a user-triggered refresh is itself a user request
+        if not MANAGER.user_busy():
+            self.deferred_since = None
+            return False
+        now = time.time()
+        if self.deferred_since is None:
+            self.deferred_since = now
+            log.info("live %s cycle deferred: user runs are queued or running", kind)
+        if now - self.deferred_since < USER_PRIORITY_MAX_WAIT_S:
+            return True
+        log.info("live %s cycle starts after waiting %d s for user runs", kind, int(now - self.deferred_since))
+        self.deferred_since = None
+        return False
+
     def _loop(self) -> None:
         while not self.stop_event.is_set():
             try:
                 if enabled():
                     kind = self.due()
-                    if kind:
+                    if kind and not self._defer_for_users(kind):
                         self.run_cycle(kind)
             except LiveBusy:
                 pass
@@ -348,6 +369,8 @@ class LiveScheduler:
             for stale in sorted(self._dir().glob("forecast_*.npz"))[:-KEEP_LAST]:
                 stale.unlink(missing_ok=True)
             st["runs"] = runs[-KEEP_LAST:]
+            for older in st["runs"][:-KEEP_HEAVY]:
+                MANAGER.slim_run(older)
             st["last_good_run_id"] = run_id
             st["last_error"] = None
             self.save(st)

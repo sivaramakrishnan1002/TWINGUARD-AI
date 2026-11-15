@@ -84,3 +84,8 @@ A service started from a Claude session (the app's preview runner or a session's
 - **Live cycles:** use `TWINGUARD_V3_LIVE_CELL_M` on CUDA (default 120, per CR-021) and `TWINGUARD_V3_LIVE_CPU_CELL_M` without CUDA (default 60, never finer than the CUDA size). `GET /v3/live/status` reports `cell_size_m` and `cpu_fallback_cell_size_m`.
 - **CR-022:** it approves 30 m on CUDA once A31 clears. Then start with `start_live.ps1 -Background -LiveCellM 30`.
 - **Large grids:** use the binary and tile operations (`depth.bin`, `flow.bin`, `depth-tiles`, `flow-tiles`, `tiles`) rather than JSON `/depth`.
+
+### Live retention and priority (B61)
+
+- **Retention:** the service keeps the last 16 live runs. Only the newest 4 keep their frame and flow files (`depth_cm.npy`, `flow_*.npy`, `frames.npz`, and the engine's `frames.npz`, `flow.npz` and `peak.npz`). Older live runs keep `run.json` and their summary; their frame, depth and flow endpoints answer 503. User runs (event, custom, forecast, what-if) are never pruned or trimmed.
+- **User runs first:** a user-submitted run is queued ahead of a queued live run. A due scheduled or catch-up cycle waits while user runs are queued or running, for up to 30 min. A manual `POST /v3/live/refresh` does not wait.

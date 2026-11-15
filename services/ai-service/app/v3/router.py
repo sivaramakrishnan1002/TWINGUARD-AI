@@ -237,6 +237,9 @@ def _run(run_id: str, completed: bool = True) -> dict:
 
 
 def _frames(doc: dict) -> dict:
+    if doc.get("_slimmed"):
+        raise V3Error(503, "Frames of this older live run were removed by retention (newest 4 live runs keep them); "
+                           "its summary stays available.")
     try:
         return MANAGER.frames(doc["run_id"])
     except (OSError, KeyError, ValueError):
@@ -570,6 +573,8 @@ def _depth_cm(doc: dict, frame_index: int | None, layer: str) -> np.ndarray:
 def _flow_planes(doc: dict) -> binfmt.FlowPlanes:
     engine_run = doc.get("_engine_run_id")
     source = config.runs_dir() / "_a25" / str(engine_run) / "flow.npz"
+    if doc.get("_slimmed"):
+        raise V3Error(503, "Flow of this older live run was removed by retention (newest 4 live runs keep it).")
     if doc.get("_engine", "a06") != "a25" or not engine_run or not source.exists():
         raise V3Error(503, "This run has no flow output (A06 pilot or computed before engine 2.1.0 / A27).")
     try:

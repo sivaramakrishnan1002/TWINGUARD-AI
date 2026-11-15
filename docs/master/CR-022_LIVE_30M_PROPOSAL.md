@@ -1,6 +1,6 @@
 # CR-022 — Live forecast mode at citywide 30 m (proposal)
 
-**Status: APPROVED 2026-11-15 (OD-2026-11-15), with a condition.** The coordinator decided under the owner's live-mode delegation (OD-2026-11-10, "run by your order"). Lane B relayed the coordinator's request, which quotes the owner: "do the best decision and run". The coordinator's own message to the Integrator asked for this decision to be made. **Condition:** the live default switches to 30 m only after A31 (sanity check of the deepest 30 m cells) closes without findings that block it.
+**Status: APPROVED 2026-11-15 (OD-2026-11-15)** by the coordinator under the owner's delegation ("do the best decision and run"), with the four conditions in the decision record below.
 
 *Original proposal text follows.* If approved, it amends CR-021, which set the live run at 72 h citywide **120 m**. Nothing changes until it is approved.
 
@@ -32,13 +32,15 @@
 - **A31 (Lane A, small):** a sanity check of the deepest 30 m cells (top 0.1 %) against land cover and water bodies.
 - **B60** (UI) consumes the result unchanged.
 
-## Decision record (2026-11-15)
+## Decision record (2026-11-15, confirmed directly by the coordinator)
 
-- **Approved:**
-  - 30 m citywide live runs on the GPU, falling back to 60 m on CPU and 120 m as last resort;
-  - B59's binary and tile delivery for the map;
-  - user-triggered runs take priority over the live cycle;
-  - retention capped by **size**: at most 16 live runs and at most **3 GB** in total, pruning the oldest live runs first. Lane B measures the real 72 h sizes.
-- **Gate:** `TWINGUARD_V3_LIVE_CELL_M` defaults to 120 until A31 closes. B61 then sets the default to 30.
-- **Tasks:** A31 (Lane A) and B61 (Lane B) are registered.
-- **Contract:** `SimulationRequest.cell_m` and the `LiveStatus` cell-size fields are recorded (additive).
+**Decision-maker:** the coordinator ("General"), acting on the owner's delegation. The owner's words: "do the best decision and run". The owner has repeatedly delegated technical ordering and decisions ("choose yourself the best decision", "run by your order"). **CR-022 is APPROVED** with these conditions (they supersede the Integrator's provisional terms recorded earlier the same day):
+
+1. A **60 m CPU fallback** (120 m as last resort).
+2. **Size-based retention:** large derived files (frames, flow, binary or tile caches) are kept only for the **newest 4 live runs**. Older live runs keep their summary and run document.
+3. **User-submitted runs take priority** over a scheduled live cycle.
+4. **One measured 72 h, 30 m live run must pass** before the default flips. Pass means within the 3 h cycle (about 15 min expected, about 8 %), mass balance ≤ 1 %, VRAM within 4 GB, and all /v3 outputs schema-valid.
+
+**Additional Integrator gate (the coordinator may waive it):** A31's check of the deepest 30 m cells (max 12.4 m against 7.8 m) returns GO, so that DEM artefacts are not drawn as flood.
+
+The Open-Meteo budget is unchanged. Live mode stays at 120 m until condition 4 (and A31, unless waived) passes. Tasks: A31 (Lane A) and B61 (Lane B). Contract: `SimulationRequest.cell_m` and the `LiveStatus` cell-size fields are recorded (additive).

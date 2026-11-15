@@ -7200,7 +7200,7 @@
       "lane": "A",
       "title": "Sanity check of the deepest 30 m cells (CR-022 gate)",
       "phase": "A",
-      "status": "ready",
+      "status": "running",
       "depends_on": [
         "A30"
       ],
@@ -7219,8 +7219,8 @@
         "Report a short GO / NO-GO for flipping the live default to 30 m. B61 flips it only on GO."
       ],
       "evidence": [],
-      "session": null,
-      "claimed_at": null,
+      "session": "A31 deep-cell sanity check (Lane A)",
+      "claimed_at": "2026-11-15T11:55:46+0530",
       "finished_at": null,
       "commit": null,
       "heavy": false,
@@ -7256,8 +7256,8 @@
       ],
       "acceptance": [
         "Mount SimulationRequest.cell_m (30/60/90/120; citywide only, 422 with focus; cache key; echoed) and LiveStatus.cell_size_m / cpu_fallback_cell_size_m exactly as recorded in C4 v3, with schema and parity tests. Runs without cell_m are read by their stored grid.",
-        "Live: TWINGUARD_V3_LIVE_CELL_M (default 120) and TWINGUARD_V3_LIVE_CPU_CELL_M=60; the GPU 30 m path with CPU 60 m fallback recorded in Provenance.device and grid; user runs first; retention capped at 16 runs and 3 GB (oldest live runs pruned first; measure real 72 h sizes). start_live.ps1 -LiveCellM.",
-        "Flip the live default to 30 only after A31 reports GO, as a separate commit naming A31.",
+        "Live: TWINGUARD_V3_LIVE_CELL_M (default 120) and TWINGUARD_V3_LIVE_CPU_CELL_M=60; the GPU 30 m path with CPU 60 m fallback (120 m last resort) recorded in Provenance.device and grid; user-submitted runs take priority over a scheduled live cycle; size-based retention keeping large derived files (frames, flow, binary/tile caches) only for the newest 4 live runs, with older live runs keeping summary and run document. start_live.ps1 -LiveCellM.",
+        "Flip the live default to 30 only after (a) one measured 72 h, 30 m live run passes (within the 3 h cycle, mass balance <= 1%, VRAM within 4 GB, all /v3 outputs schema-valid; record timing and sizes) and (b) A31 reports GO unless the coordinator waives it. Do it in a separate commit naming the evidence.",
         "Produce a 30 m Dec 2015 48 h replay in the v3 store (cell_m=30) for the UI (B60). Packaged or local check of one 30 m live cycle with timing, VRAM and size."
       ],
       "evidence": [],
@@ -7270,7 +7270,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-15 Registered by Integrator under OD-2026-11-15 / CR-022 (live mode at citywide 30 m)."
+        "2026-11-15 Registered by Integrator under OD-2026-11-15 / CR-022 (live mode at citywide 30 m).",
+        "2026-11-15 Updated to the coordinator's directly confirmed CR-022 conditions (retention: newest 4 live runs keep large files; gate: one measured 72 h 30 m run, plus A31 unless waived)."
       ]
     }
   ],

@@ -153,7 +153,11 @@ See [CR-014](CR-014_OPEN_METEO_WEATHER_CONTEXT.md) for endpoint fields, timestam
 
 ## OD-2026-11-15 — Live mode at citywide 30 m (recorded 2026-11-15)
 
-**Decision-maker:** the coordinator session, under the owner's live-mode delegation (OD-2026-11-10). The owner's words, relayed: "do the best decision and run".
-- **Decision:** CR-022 is approved. Live cycles run citywide at 30 m on the GPU, with a 60 m CPU fallback, user runs first, and retention of at most 16 runs and 3 GB.
-- **Condition:** the default flips only after A31's depth sanity check.
-- **Amends:** CR-021's 120 m live resolution. All other CR-021 rules (3 h cycle, 600 s refresh, no overlap, disclaimer, budgets) are unchanged.
+**Decision-maker:** the coordinator ("General"), acting on the owner's delegation. The owner's words: "do the best decision and run" (also "choose yourself the best decision", "run by your order").
+- **Decision:** CR-022 is approved. Live cycles run citywide at 30 m on CUDA, with:
+  1. a 60 m CPU fallback;
+  2. large derived files kept only for the newest 4 live runs;
+  3. user runs ahead of scheduled live cycles;
+  4. one measured 72 h, 30 m run passing before the default flips.
+- **Additional gate:** the Integrator's A31 check of the deepest cells, which the coordinator may waive.
+- **Unchanged:** the Open-Meteo budget and all other CR-021 rules.

@@ -12,7 +12,7 @@
 
 ## Ready tasks by lane A
 
-- **A31 — Sanity check of the deepest 30 m cells (CR-022 gate)** (ready)
+- None.
 
 ## Ready tasks by lane B
 
@@ -30,7 +30,7 @@
 
 ## Running tasks
 
-- None.
+- **A31 — Sanity check of the deepest 30 m cells (CR-022 gate)** (running)
 
 ## Next gate
 

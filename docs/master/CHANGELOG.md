@@ -823,3 +823,7 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-15 11:51:09 Finished B59: done_with_caveats
 
 - 2026-11-15 11:54:03 OD-2026-11-15: CR-022 approved (30 m live on GPU, 60 m CPU fallback, retention 16 runs / 3 GB, default flip gated on A31); C4 v3 cell_m and LiveStatus cell-size fields recorded; A31 and B61 registered; B59 closeout recorded.
+
+- 2026-11-15 11:55:46 Claimed A31 by A31 deep-cell sanity check (Lane A)
+
+- 2026-11-15 11:56:07 CR-022 decision record updated to the coordinator's confirmed four conditions (newest-4 retention; flip after a measured 72 h 30 m run, plus A31 unless waived); B61 acceptance updated.

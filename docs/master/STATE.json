@@ -7179,7 +7179,8 @@
         "Replace the Cesium centre map with Mapbox GL JS (Standard 3D) on all 7 tabs, keeping Cesium as an optional satellite view. Read the token from VITE_MAPBOX_TOKEN in .env.local; never commit or send it to /api/ai.",
         "Render buildings with Open Buildings 2.5D heights (I28 tiles), coloured by simulated depth class, and the flood as a 3D water surface at simulated depth (three.js layer) with time playback and flow animation, citywide at 30 m via the B59 large-grid endpoints, falling back to 120 m.",
         "Keep every B52/B56 behaviour: live/replay/what-if badges, the disclaimer, source health, Refresh, run pinning, all panels bound to /v3, >= 30 FPS on the RTX 3050 (record it), attribution for Mapbox, OSM and Google Open Buildings, and building heights labelled as modelled estimates.",
-        "Extend tests/e2e/ui_7tabs_e2e.mjs to the Mapbox map (no black or blank map, 3D buildings present, water layer visible at a flooded frame) and record a run with screenshots under docs/ui/."
+        "Extend tests/e2e/ui_7tabs_e2e.mjs to the Mapbox map (no black or blank map, 3D buildings present, water layer visible at a flooded frame) and record a run with screenshots under docs/ui/.",
+        "A31 display (CR-022 condition): apply the A31 display mask on 30 m runs. Water bodies, channels and quarries are drawn as water features, not flood depth. DEM-artefact cells are shown only when depth is >= 1 m, hatched or labelled 'DEM pit \u2014 uncertain'. Cap the depth colour scale at 3 m (>= 3 m in one class) with the true value in the tooltip. Use the B61 mask endpoint once recorded. See pipelines/a25_hires/A31_DEEP_CELLS.md."
       ],
       "evidence": [],
       "session": null,
@@ -7192,7 +7193,8 @@
       "target_day": null,
       "notes": [
         "2026-11-14 Registered by Integrator under OD-2026-11-14 (citywide realistic 3D twin; Mapbox + Open Buildings heights; 30 m CMA flood). Post-v1.0 work; v1.0 stays as tagged.",
-        "Starts after A30, B59 and I28. Supersedes the unregistered night-control-room Cesium restyle brief."
+        "Starts after A30, B59 and I28. Supersedes the unregistered night-control-room Cesium restyle brief.",
+        "2026-11-15 Integrator: the A31 display mask and 3 m colour cap were added to acceptance; the 30 m live default flips only once these are in the UI (CR-022 gate)."
       ]
     },
     {
@@ -7200,7 +7202,7 @@
       "lane": "A",
       "title": "Sanity check of the deepest 30 m cells (CR-022 gate)",
       "phase": "A",
-      "status": "running",
+      "status": "done",
       "depends_on": [
         "A30"
       ],
@@ -7218,17 +7220,21 @@
         "If artefacts drive the deep tail, propose a documented fix (e.g. a permanent-water mask or a pit-fill threshold) without silently changing existing outputs, and state whether the UI should cap or mask those cells.",
         "Report a short GO / NO-GO for flipping the live default to 30 m. B61 flips it only on GO."
       ],
-      "evidence": [],
+      "evidence": [
+        "pipelines/a25_hires/A31_DEEP_CELLS.md"
+      ],
       "session": "A31 deep-cell sanity check (Lane A)",
       "claimed_at": "2026-11-15T11:55:46+0530",
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-15T12:02:52+0530",
+      "commit": "0e2e241",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-15 Registered by Integrator under OD-2026-11-15 / CR-022 (live mode at citywide 30 m)."
+        "2026-11-15 Registered by Integrator under OD-2026-11-15 / CR-022 (live mode at citywide 30 m).",
+        "GO for 30 m live default, conditional on the UI display mask (data/features/simulation/a31_deep_cells_v1/display_mask_citywide_30m.npz: 1 water body / 2 channel drawn as water, 3 quarry hidden, 4 DEM artefact shown only >=1 m and hatched) and a 3 m colour cap. Deep 0.1% (1,176 cells >=4.68 m): channel 50.2%, water body 28.3%, quarry 1.5% (max 12.41 m, Pallavaram quarry), DEM artefact 10.1%, plausible 9.9% (mostly tank margins). Real-land p99 2.11 m, p99.9 3.37 m. Proposed (not applied): versioned stats rule excluding classes 1-3 and a pit-fill citywide_30m_v2 bundle. No run output changed; 42 engine tests pass; raw audit 157/157.",
+        "2026-11-15 Integrator verification: commit 0e2e241 touches only Lane A paths; test_a31_deep_cells.py passes (2). GO for the 30 m live default, conditional on the display mask (data/features/simulation/a31_deep_cells_v1/display_mask_citywide_30m.npz: 0 plausible, 1 water body, 2 channel, 3 quarry, 4 DEM artefact, 255 outside) and a 3 m colour cap with the true value in the tooltip. The deep tail is mostly real water (channels 50 %, water bodies 28 %, quarries 1.5 %); DEM artefacts are about 10 %; real-land p99 is 2.11 m. The stats-exclusion rule and pit-filled citywide_30m_v2 bundle are proposed only (not blockers, not built)."
       ]
     },
     {
@@ -7257,8 +7263,9 @@
       "acceptance": [
         "Mount SimulationRequest.cell_m (30/60/90/120; citywide only, 422 with focus; cache key; echoed) and LiveStatus.cell_size_m / cpu_fallback_cell_size_m exactly as recorded in C4 v3, with schema and parity tests. Runs without cell_m are read by their stored grid.",
         "Live: TWINGUARD_V3_LIVE_CELL_M (default 120) and TWINGUARD_V3_LIVE_CPU_CELL_M=60; the GPU 30 m path with CPU 60 m fallback (120 m last resort) recorded in Provenance.device and grid; user-submitted runs take priority over a scheduled live cycle; size-based retention keeping large derived files (frames, flow, binary/tile caches) only for the newest 4 live runs, with older live runs keeping summary and run document. start_live.ps1 -LiveCellM.",
-        "Flip the live default to 30 only after (a) one measured 72 h, 30 m live run passes (within the 3 h cycle, mass balance <= 1%, VRAM within 4 GB, all /v3 outputs schema-valid; record timing and sizes) and (b) A31 reports GO unless the coordinator waives it. Do it in a separate commit naming the evidence.",
-        "Produce a 30 m Dec 2015 48 h replay in the v3 store (cell_m=30) for the UI (B60). Packaged or local check of one 30 m live cycle with timing, VRAM and size."
+        "Flip the live default to 30 only after all of: (a) one measured 72 h, 30 m live run passes (within the 3 h cycle, mass balance <= 1%, VRAM within 4 GB, all /v3 outputs schema-valid; record timing and sizes); (b) A31 GO (received 2026-11-15, commit 0e2e241); (c) the A31 display mask and 3 m colour cap are in the UI that displays live runs (B60, or the current UI if B60 is not yet live). Do it in a separate commit naming the evidence.",
+        "Produce a 30 m Dec 2015 48 h replay in the v3 store (cell_m=30) for the UI (B60). Packaged or local check of one 30 m live cycle with timing, VRAM and size.",
+        "Serve the A31 display mask (cell_class per citywide_30m cell, from data/features/simulation/a31_deep_cells_v1/display_mask_citywide_30m.npz) to the UI, e.g. as a static binary or tile layer aligned to the 30 m grid. Send the additive C4 v3 draft to the Integrator BEFORE mounting."
       ],
       "evidence": [],
       "session": null,

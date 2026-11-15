@@ -44,3 +44,14 @@
 **Additional Integrator gate (the coordinator may waive it):** A31's check of the deepest 30 m cells (max 12.4 m against 7.8 m) returns GO, so that DEM artefacts are not drawn as flood.
 
 The Open-Meteo budget is unchanged. Live mode stays at 120 m until condition 4 (and A31, unless waived) passes. Tasks: A31 (Lane A) and B61 (Lane B). Contract: `SimulationRequest.cell_m` and the `LiveStatus` cell-size fields are recorded (additive).
+
+## A31 result (2026-11-15)
+
+**GO** (commit 0e2e241; `pipelines/a25_hires/A31_DEEP_CELLS.md`), on condition that the UI applies the A31 display mask and a 3 m colour cap. The deep tail is mostly real water: channels 50 %, water bodies 28 %, quarries 1.5 %. DEM artefacts are about 10 %. The 12.41 m maximum is a quarry near Pallavaram, and real-land depth p99 is 2.11 m.
+
+The default flip now needs all three of:
+1. the measured 72 h, 30 m run (condition 4);
+2. A31 GO (met);
+3. the mask and cap present in the UI that shows live runs (B60). B61 serves the mask through an additive contract operation, drafted first.
+
+Lane A's stats-exclusion rule and the pit-filled `citywide_30m_v2` bundle are proposals only and are not blockers.

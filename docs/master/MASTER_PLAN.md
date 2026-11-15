@@ -10,7 +10,7 @@ Build an auditable flood digital twin for the Chennai Metropolitan Area. Current
 
 - G0: `ready`; C1-C8: frozen at v0.
 - Gate status: G0 `ready` ([report](GATE_G0_REPORT.md)); G1 `ready` ([report](GATE_G1_REPORT.md)); G2 `ready` ([report](GATE_G2_REPORT.md)); G3 `ready` ([report](GATE_G3_REPORT.md)); G4 `ready` ([report](GATE_G4_REPORT.md)); G5 `ready` ([report](GATE_G5_REPORT.md)); G6 `ready` ([report](GATE_G6_REPORT.md)).
-- Running tasks: A31.
+- Running tasks: none.
 - Selector-ready tasks: A: none; B: B61; I: I28.
 
 <!-- CURRENT STATE END -->
@@ -66,6 +66,7 @@ Some lane reports live with their owned code, because their lanes do not own `do
 - **A27** per-frame flow velocity and water-surface export (engine 2.1.0 `flow.npz`; commit b90c0c6): [pipelines/a25_hires/A27_FLOW.md](../../pipelines/a25_hires/A27_FLOW.md)
 - **A28** live reservoir coupling rule A28-RES-STORAGE-v1 (ASSUMPTION; commit bf50c38): [pipelines/a25_hires/A28_RESERVOIR_COUPLING.md](../../pipelines/a25_hires/A28_RESERVOIR_COUPLING.md)
 - **A30** citywide 30 m and 60 m grids (commit f525c43): [pipelines/a25_hires/A30_CITYWIDE_30M.md](../../pipelines/a25_hires/A30_CITYWIDE_30M.md)
+- **A31** deepest 30 m cells check, GO with display mask (commit 0e2e241): [pipelines/a25_hires/A31_DEEP_CELLS.md](../../pipelines/a25_hires/A31_DEEP_CELLS.md)
 - **A26** optional CUDA flood-engine backend (2.25-3.67x on the RTX 3050; commit 887d089): [docs/FLOOD_ENGINE_GPU_BENCHMARK.md](../FLOOD_ENGINE_GPU_BENCHMARK.md)
 - **G5** scope revised to the product pipeline: [CR-020](CR-020_G5_PRODUCT_PIPELINE_REPLAY.md), [reassessment](G5_REASSESSMENT_2026-11-08.md)
 
@@ -217,7 +218,7 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | B59 | Large-grid /v3 delivery: binary/tiled depth and flow, C4 v3 draft, live-mode feasibility (OD-2026-11-14) | B | B47, B49, B51 | done_with_caveats |
 | I28 | Citywide Open Buildings height export, vector tiles and 3D water prototype (General session, OD-2026-11-14) | I | — | ready |
 | B60 | Integrate the Mapbox 3D twin (Open Buildings heights, 3D water) into the main app on all tabs - ui session | B | A30, B59, I28 | blocked_prerequisite |
-| A31 | Sanity check of the deepest 30 m cells (CR-022 gate) | A | A30 | running |
+| A31 | Sanity check of the deepest 30 m cells (CR-022 gate) | A | A30 | done |
 | B61 | Per-run cell size and 30 m live scheduler switch (CR-022) | B | B59, A30 | ready |
 
 <!-- TASK TABLE END -->

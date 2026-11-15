@@ -827,3 +827,7 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-15 11:55:46 Claimed A31 by A31 deep-cell sanity check (Lane A)
 
 - 2026-11-15 11:56:07 CR-022 decision record updated to the coordinator's confirmed four conditions (newest-4 retention; flip after a measured 72 h 30 m run, plus A31 unless waived); B61 acceptance updated.
+
+- 2026-11-15 12:02:52 Finished A31: done
+
+- 2026-11-15 12:04:09 A31 verified (0e2e241, GO with display mask and 3 m cap); B61 gate now needs mask/cap in the UI and a mask endpoint (contract draft first); B60 acceptance gains the A31 display items.

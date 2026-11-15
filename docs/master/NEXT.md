@@ -30,7 +30,7 @@
 
 ## Running tasks
 
-- **A31 — Sanity check of the deepest 30 m cells (CR-022 gate)** (running)
+- None.
 
 ## Next gate
 

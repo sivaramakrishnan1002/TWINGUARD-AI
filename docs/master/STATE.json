@@ -7242,7 +7242,7 @@
       "lane": "B",
       "title": "Per-run cell size and 30 m live scheduler switch (CR-022)",
       "phase": "B",
-      "status": "ready",
+      "status": "running",
       "depends_on": [
         "B59",
         "A30"
@@ -7268,8 +7268,8 @@
         "Serve the A31 display mask (cell_class per citywide_30m cell, from data/features/simulation/a31_deep_cells_v1/display_mask_citywide_30m.npz) to the UI, e.g. as a static binary or tile layer aligned to the 30 m grid. Send the additive C4 v3 draft to the Integrator BEFORE mounting."
       ],
       "evidence": [],
-      "session": null,
-      "claimed_at": null,
+      "session": "Lane B",
+      "claimed_at": "2026-11-15T16:33:08+0530",
       "finished_at": null,
       "commit": null,
       "heavy": false,
@@ -7278,7 +7278,8 @@
       "target_day": null,
       "notes": [
         "2026-11-15 Registered by Integrator under OD-2026-11-15 / CR-022 (live mode at citywide 30 m).",
-        "2026-11-15 Updated to the coordinator's directly confirmed CR-022 conditions (retention: newest 4 live runs keep large files; gate: one measured 72 h 30 m run, plus A31 unless waived)."
+        "2026-11-15 Updated to the coordinator's directly confirmed CR-022 conditions (retention: newest 4 live runs keep large files; gate: one measured 72 h 30 m run, plus A31 unless waived).",
+        "2026-11-15 Integrator: the display-mask contract draft is recorded under x-c4-v3-product-api.draft_paths (not read by tests). Mount it, then ask the Integrator to promote. Lane B reports cell_m and LiveStatus fields mounted (3037909) and the 30 m Dec 2015 48 h replay evt-20261115T062921Z-8b50c455 (cuda, 600.7 s, 97 frames)."
       ]
     }
   ],

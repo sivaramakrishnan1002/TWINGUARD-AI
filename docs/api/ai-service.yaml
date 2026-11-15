@@ -6355,7 +6355,9 @@
         "/v3/simulations/{run_id}/flow.bin",
         "/v3/simulations/{run_id}/depth-tiles/{level}/{ty}/{tx}",
         "/v3/simulations/{run_id}/flow-tiles/{level}/{ty}/{tx}",
-        "/v3/simulations/{run_id}/tiles"
+        "/v3/simulations/{run_id}/tiles",
+        "/v3/static/display-mask.bin",
+        "/v3/static/display-mask-tiles/{level}/{ty}/{tx}"
       ]
     },
     "paths": {
@@ -11813,11 +11815,311 @@
               }
             }
           }
+        },
+        "DisplayMaskHeader": {
+          "type": "object",
+          "description": "JSON header inside the TGV3 binary (kind 3 = mask) returned by the display-mask operations (A31, CR-022). Documentation schema: the body is binary.",
+          "required": [
+            "format",
+            "kind",
+            "grid",
+            "layer",
+            "source_mode",
+            "encoding",
+            "classes",
+            "display_rules"
+          ],
+          "properties": {
+            "format": {
+              "const": "TGV3"
+            },
+            "kind": {
+              "const": "mask"
+            },
+            "grid": {
+              "$ref": "#/x-c4-v3-product-api/components/schemas/GridSpec"
+            },
+            "window": {
+              "type": "object",
+              "description": "Returned window in source-grid cells (row0, col0, rows, cols, stride)."
+            },
+            "layer": {
+              "const": "a31_display_mask"
+            },
+            "source_mode": {
+              "const": "STATIC_REFERENCE"
+            },
+            "source": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string"
+                },
+                "task": {
+                  "const": "A31"
+                },
+                "commit": {
+                  "type": "string"
+                }
+              }
+            },
+            "encoding": {
+              "type": "object",
+              "properties": {
+                "dtype": {
+                  "const": "uint8"
+                },
+                "nodata": {
+                  "const": 255
+                }
+              }
+            },
+            "classes": {
+              "type": "object",
+              "description": "0 plausible_flood, 1 water_body, 2 channel, 3 quarry, 4 dem_artefact, 255 outside."
+            },
+            "display_rules": {
+              "type": "object",
+              "description": "Per-class display rules from A31: 0 draw depth; 1-2 drawn as river/tank water ('water level above normal'), with their own legend, not as flood depth; 3 hidden; 4 shown only where depth >= 1 m, hatched, 'DEM pit \u2014 uncertain'; plus depth_colour_cap_m = 3 (>= 3 m as one class, true value in the tooltip)."
+            }
+          },
+          "example": {
+            "format": "TGV3",
+            "kind": "mask",
+            "layer": "a31_display_mask",
+            "source_mode": "STATIC_REFERENCE",
+            "grid": {
+              "crs": "EPSG:32644",
+              "origin_x_m": 395000.0,
+              "origin_y_m": 1468000.0,
+              "cell_size_m": 30,
+              "rows": 1370,
+              "cols": 1760,
+              "bbox_wgs84": [
+                80.005,
+                12.852,
+                80.342,
+                13.292
+              ]
+            },
+            "source": {
+              "file": "data/features/simulation/a31_deep_cells_v1/display_mask_citywide_30m.npz",
+              "sha256": "<sha256>",
+              "task": "A31",
+              "commit": "0e2e241"
+            },
+            "encoding": {
+              "dtype": "uint8",
+              "nodata": 255
+            },
+            "classes": {
+              "0": "plausible_flood",
+              "1": "water_body",
+              "2": "channel",
+              "3": "quarry",
+              "4": "dem_artefact",
+              "255": "outside"
+            },
+            "display_rules": {
+              "0": "draw_depth",
+              "1": "water_feature",
+              "2": "water_feature",
+              "3": "hide",
+              "4": "show_if_depth_ge_1m_hatched",
+              "depth_colour_cap_m": 3
+            }
+          }
         }
       }
     },
     "proposed_paths": {},
-    "proposed_paths_rule": "Three stages. (1) `planned_paths`: approved contract-first operations not yet mounted; tests do not read them. (2) `proposed_paths`: mounted by the serving lane and tested (B47 tests read proposed + paths); the lane moves an operation here when it mounts it. (3) `paths` plus top-level `paths`: promoted by the Integrator after the parity tests pass.",
-    "planned_paths": {}
+    "proposed_paths_rule": "Stages. (0) `draft_paths`: approved, recorded contract that is not mounted yet; no test reads it. (1) `planned_paths` and (2) `proposed_paths`: B47's tests read both and require the operations to be mounted, so only mounted operations may sit there. (3) `paths` plus top-level `paths`: promoted by the Integrator after the parity tests pass. When a lane mounts a draft operation, it tells the Integrator, who moves it from `draft_paths` straight to `paths` after a runtime-parity check.",
+    "planned_paths": {},
+    "draft_paths": {
+      "/v3/static/display-mask.bin": {
+        "get": {
+          "operationId": "v3GetDisplayMaskBinary",
+          "summary": "A31 display mask (cell classes) for the citywide 30 m grid, optionally windowed or strided",
+          "tags": [
+            "c4-v3",
+            "binary"
+          ],
+          "x-current-runtime-status": "unimplemented",
+          "x-owner": "Lane B (B61)",
+          "parameters": [
+            {
+              "name": "cell_m",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "enum": [
+                  30
+                ],
+                "default": 30
+              },
+              "description": "Grid the mask belongs to. Only the citywide 30 m grid has a mask today; other values return 404 'no display mask for this grid'."
+            },
+            {
+              "name": "bbox",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "string",
+                "pattern": "^-?[0-9.]+,-?[0-9.]+,-?[0-9.]+,-?[0-9.]+$"
+              }
+            },
+            {
+              "name": "stride",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 16,
+                "default": 1
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "TGV3 binary (kind 3 = mask): header JSON per DisplayMaskHeader, then uint8 cell_class row-major, north row first. With stride > 1 each lattice cell takes the class of its sampled cell.",
+              "content": {
+                "application/octet-stream": {
+                  "schema": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "No display mask for this grid.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            },
+            "422": {
+              "description": "Bad bbox or stride, or over the 4.2 M-cell cap.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Mask file not installed; no partial body.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v3/static/display-mask-tiles/{level}/{ty}/{tx}": {
+        "get": {
+          "operationId": "v3GetDisplayMaskTile",
+          "summary": "A31 display-mask tile, cell-aligned 256x256 at stride 2^level (0-4), one-to-one with depth tiles",
+          "tags": [
+            "c4-v3",
+            "binary"
+          ],
+          "x-current-runtime-status": "unimplemented",
+          "x-owner": "Lane B (B61)",
+          "parameters": [
+            {
+              "name": "level",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+              }
+            },
+            {
+              "name": "ty",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            {
+              "name": "tx",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            {
+              "name": "cell_m",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "enum": [
+                  30
+                ],
+                "default": 30
+              },
+              "description": "Grid the mask belongs to. Only the citywide 30 m grid has a mask today; other values return 404 'no display mask for this grid'."
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "TGV3 binary (kind 3 = mask): header JSON per DisplayMaskHeader, then uint8 cell_class row-major, north row first. With stride > 1 each lattice cell takes the class of its sampled cell.",
+              "content": {
+                "application/octet-stream": {
+                  "schema": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            },
+            "204": {
+              "description": "The whole tile is outside the grid domain (all 255)."
+            },
+            "404": {
+              "description": "Tile outside the grid, or no mask for this grid.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            },
+            "422": {
+              "description": "Bad level.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
   }
 }

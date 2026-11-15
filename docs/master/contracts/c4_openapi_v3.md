@@ -109,3 +109,9 @@ B47 moves an operation from `x-c4-v3-product-api.paths` into the top-level `path
   - `LiveStatus.cell_size_m` and `LiveStatus.cpu_fallback_cell_size_m` are added.
   - `SimulationRun.grid.cell_size_m` remains the truth for each run.
   - The runtime accepts `cell_m` only after B61 mounts it.
+- **2026-11-15 A31 display mask (B61, CR-022), drafted before mounting:**
+  - **Operations:** `GET /v3/static/display-mask.bin` (cell_m = 30 only; bbox; stride 1-16; 404/422/503) and `GET /v3/static/display-mask-tiles/{level}/{ty}/{tx}` (cell-aligned 256x256 tiles at stride 2^level, one-to-one with the depth tiles; 204 when the whole tile is outside the grid).
+  - **Format:** TGV3 kind 3 (mask), with a uint8 `cell_class` payload: 0 plausible, 1 water body, 2 channel, 3 quarry, 4 DEM artefact, 255 outside.
+  - **Header:** `DisplayMaskHeader`, carrying the classes, the A31 `display_rules` and `depth_colour_cap_m` = 3.
+  - **Status:** recorded under the new `draft_paths` stage. B47's test helper reads `planned_paths`, so unmounted operations can no longer sit there.
+  - **Draft checks:** class counts 1,052,843 / 27,955 / 29,379 / 1,948 / 63,535 add up to A30's 1,175,660 active cells; with 1,235,540 outside they make the 1,760 x 1,370 grid.

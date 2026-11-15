@@ -16,7 +16,7 @@
 
 ## Ready tasks by lane B
 
-- **B61 — Per-run cell size and 30 m live scheduler switch (CR-022)** (ready)
+- None.
 
 ## Ready tasks by lane I
 
@@ -30,7 +30,7 @@
 
 ## Running tasks
 
-- None.
+- **B61 — Per-run cell size and 30 m live scheduler switch (CR-022)** (running)
 
 ## Next gate
 

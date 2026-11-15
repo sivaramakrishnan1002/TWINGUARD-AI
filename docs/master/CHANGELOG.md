@@ -831,3 +831,7 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-15 12:02:52 Finished A31: done
 
 - 2026-11-15 12:04:09 A31 verified (0e2e241, GO with display mask and 3 m cap); B61 gate now needs mask/cap in the UI and a mask endpoint (contract draft first); B60 acceptance gains the A31 display items.
+
+- 2026-11-15 16:33:08 Claimed B61 by Lane B
+
+- 2026-11-15 16:36:41 C4 v3 A31 display-mask operations recorded under the new draft_paths stage (B61); planned_paths is now read by B47 tests.

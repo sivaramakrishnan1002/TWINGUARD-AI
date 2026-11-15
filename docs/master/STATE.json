@@ -7056,7 +7056,8 @@
       "notes": [
         "2026-11-14 Registered by Integrator under OD-2026-11-14 (citywide realistic 3D twin; Mapbox + Open Buildings heights; 30 m CMA flood). Post-v1.0 work; v1.0 stays as tagged.",
         "Already briefed by the coordinator.",
-        "citywide_30m (1760x1370, 1,175,660 active) + citywide_60m bundles; shared/manifest unchanged. GPU Dec 2015 48 h 30 m evt-20261114T163242Z-9ddd951d: 57,893 steps (mean dt 2.99 s), solve 568.6 s, wall 599.5 s, peak VRAM 285 MB (fits 4 GB; no tiling/fp16 needed), mass balance 1.2e-4, flooded 447.8 km2 vs 406.7 (120 m); Velachery window IoU 0.89 vs focus run. 60 m: 97 s, 72 MB. Live: 30 m 72 h ~15 min GPU (well within 3 h); CPU fallback 60 m (~9 min). 38 engine tests; raw audit 157/157."
+        "citywide_30m (1760x1370, 1,175,660 active) + citywide_60m bundles; shared/manifest unchanged. GPU Dec 2015 48 h 30 m evt-20261114T163242Z-9ddd951d: 57,893 steps (mean dt 2.99 s), solve 568.6 s, wall 599.5 s, peak VRAM 285 MB (fits 4 GB; no tiling/fp16 needed), mass balance 1.2e-4, flooded 447.8 km2 vs 406.7 (120 m); Velachery window IoU 0.89 vs focus run. 60 m: 97 s, 72 MB. Live: 30 m 72 h ~15 min GPU (well within 3 h); CPU fallback 60 m (~9 min). 38 engine tests; raw audit 157/157.",
+        "2026-11-15 Integrator verification: commit f525c43 touches only Lane A paths (pipelines/a25_hires, services/flood_engine, tests/flood_engine); test_a30_citywide30.py passes 5. Key results: 30 m citywide 1760x1370 grid; Dec 2015 48 h GPU solve 568.6 s, peak VRAM 285 MB, mass balance 1.2e-4; a 72 h live run at 30 m takes about 15 min on GPU (fits a 3 h cycle), with a 60 m CPU fallback of about 9 min."
       ]
     },
     {

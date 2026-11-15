@@ -65,6 +65,7 @@ Some lane reports live with their owned code, because their lanes do not own `do
 - **A25** high-resolution flood engine (120/90 m citywide, 30 m focus; commit a4b2cbc): [pipelines/a25_hires/REPORT.md](../../pipelines/a25_hires/REPORT.md)
 - **A27** per-frame flow velocity and water-surface export (engine 2.1.0 `flow.npz`; commit b90c0c6): [pipelines/a25_hires/A27_FLOW.md](../../pipelines/a25_hires/A27_FLOW.md)
 - **A28** live reservoir coupling rule A28-RES-STORAGE-v1 (ASSUMPTION; commit bf50c38): [pipelines/a25_hires/A28_RESERVOIR_COUPLING.md](../../pipelines/a25_hires/A28_RESERVOIR_COUPLING.md)
+- **A30** citywide 30 m and 60 m grids (commit f525c43): [pipelines/a25_hires/A30_CITYWIDE_30M.md](../../pipelines/a25_hires/A30_CITYWIDE_30M.md)
 - **A26** optional CUDA flood-engine backend (2.25-3.67x on the RTX 3050; commit 887d089): [docs/FLOOD_ENGINE_GPU_BENCHMARK.md](../FLOOD_ENGINE_GPU_BENCHMARK.md)
 - **G5** scope revised to the product pipeline: [CR-020](CR-020_G5_PRODUCT_PIPELINE_REPLAY.md), [reassessment](G5_REASSESSMENT_2026-11-08.md)
 

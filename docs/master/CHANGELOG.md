@@ -807,3 +807,11 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-11 08:59:53 B57 verified (1391f33).
 
 - 2026-11-14 22:01:29 OD-2026-11-14 recorded (Mapbox GL 3D centre map, Open Buildings 2.5D heights via Earth Engine, 3D water layer, 30 m CMA target); registered A30, B59 and I28 (ready) and B60 (after A30/B59/I28); M7 table adds Open Buildings, Earth Engine and Mapbox; UI fix 973fba1 noted on B56.
+
+- 2026-11-15 11:36:46 Claimed B59 by Lane B
+
+- 2026-11-15 11:36:52 Claimed A30 by A30 citywide 30 m (Lane A)
+
+- 2026-11-15 11:41:41 Finished A30: done
+
+- 2026-11-15 11:43:23 C4 v3 large-grid binary/tile operations (B59) recorded and promoted; 39 paths / 41 operations.

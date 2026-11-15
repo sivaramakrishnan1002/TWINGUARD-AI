@@ -12,11 +12,11 @@
 
 ## Ready tasks by lane A
 
-- **A30 — Citywide 30 m static bundle and Dec 2015 GPU run at 30 m (OD-2026-11-14)** (ready)
+- None.
 
 ## Ready tasks by lane B
 
-- **B59 — Large-grid /v3 delivery: binary/tiled depth and flow, C4 v3 draft, live-mode feasibility (OD-2026-11-14)** (ready)
+- None.
 
 ## Ready tasks by lane I
 
@@ -30,7 +30,7 @@
 
 ## Running tasks
 
-- None.
+- **B59 — Large-grid /v3 delivery: binary/tiled depth and flow, C4 v3 draft, live-mode feasibility (OD-2026-11-14)** (running)
 
 ## Next gate
 

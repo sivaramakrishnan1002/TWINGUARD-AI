@@ -7018,7 +7018,7 @@
       "lane": "A",
       "title": "Citywide 30 m static bundle and Dec 2015 GPU run at 30 m (OD-2026-11-14)",
       "phase": "A",
-      "status": "ready",
+      "status": "done",
       "depends_on": [
         "A25",
         "A26",
@@ -7042,18 +7042,21 @@
         "Compare 30 m against 120 m on the same event (extent, max depth, wards affected). Report the cost of live mode at 30 m (72 h) so B59 and the coordinator can decide feasibility.",
         "Fixture tests on CPU; raw audit unchanged; report in Lane A paths. Do not edit services/ai-service/ or frontend/."
       ],
-      "evidence": [],
-      "session": null,
-      "claimed_at": null,
-      "finished_at": null,
-      "commit": null,
+      "evidence": [
+        "pipelines/a25_hires/A30_CITYWIDE_30M.md"
+      ],
+      "session": "A30 citywide 30 m (Lane A)",
+      "claimed_at": "2026-11-15T11:36:52+0530",
+      "finished_at": "2026-11-15T11:41:41+0530",
+      "commit": "f525c43",
       "heavy": true,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
         "2026-11-14 Registered by Integrator under OD-2026-11-14 (citywide realistic 3D twin; Mapbox + Open Buildings heights; 30 m CMA flood). Post-v1.0 work; v1.0 stays as tagged.",
-        "Already briefed by the coordinator."
+        "Already briefed by the coordinator.",
+        "citywide_30m (1760x1370, 1,175,660 active) + citywide_60m bundles; shared/manifest unchanged. GPU Dec 2015 48 h 30 m evt-20261114T163242Z-9ddd951d: 57,893 steps (mean dt 2.99 s), solve 568.6 s, wall 599.5 s, peak VRAM 285 MB (fits 4 GB; no tiling/fp16 needed), mass balance 1.2e-4, flooded 447.8 km2 vs 406.7 (120 m); Velachery window IoU 0.89 vs focus run. 60 m: 97 s, 72 MB. Live: 30 m 72 h ~15 min GPU (well within 3 h); CPU fallback 60 m (~9 min). 38 engine tests; raw audit 157/157."
       ]
     },
     {
@@ -7061,7 +7064,7 @@
       "lane": "B",
       "title": "Large-grid /v3 delivery: binary/tiled depth and flow, C4 v3 draft, live-mode feasibility (OD-2026-11-14)",
       "phase": "B",
-      "status": "ready",
+      "status": "running",
       "depends_on": [
         "B47",
         "B49",
@@ -7086,8 +7089,8 @@
         "Live-mode feasibility at 30 m: using A30's timings, report whether a 3 h live cycle can run at 30 m on the RTX 3050 (or propose 120 m live with 30 m on demand), and do not change live mode without an Integrator CR."
       ],
       "evidence": [],
-      "session": null,
-      "claimed_at": null,
+      "session": "Lane B",
+      "claimed_at": "2026-11-15T11:36:46+0530",
       "finished_at": null,
       "commit": null,
       "heavy": false,
@@ -7096,7 +7099,8 @@
       "target_day": null,
       "notes": [
         "2026-11-14 Registered by Integrator under OD-2026-11-14 (citywide realistic 3D twin; Mapbox + Open Buildings heights; 30 m CMA flood). Post-v1.0 work; v1.0 stays as tagged.",
-        "Already briefed by the coordinator."
+        "Already briefed by the coordinator.",
+        "2026-11-15 Integrator: the B59 contract draft (docs/trackb/B59_C4V3_BINARY_TILES_DRAFT.json) is reviewed and recorded; the 5 binary/tile operations and TileIndex are promoted to top-level paths after a runtime-parity check (209 tests pass). They were mounted before the draft (sequencing deviation; accepted because they are read-only and additive). B59 closeout still pending: live-mode feasibility at 30 m from A30 timings."
       ]
     },
     {

@@ -47,7 +47,7 @@ def grid_static_dir(resolution: str = "citywide", focus_area: str | None = None)
     """A25 grid when installed (citywide_120m / focus_30m_<AREA>), else the A06 600 m grid (citywide only)."""
     if a25_enabled():
         name = f"citywide_{a25_citywide_cell_m()}m" if resolution == "citywide" else f"focus_30m_{focus_area}"
-        return a25_root() / name
+        return engine_root_for(name) / name
     if resolution == "citywide":
         return env_path("TWINGUARD_LIVE_STATIC", "/app/data/features/live/a06_live_static_v1")
     return Path("/nonexistent/focus-resolution-not-installed")
@@ -55,6 +55,27 @@ def grid_static_dir(resolution: str = "citywide", focus_area: str | None = None)
 
 def a25_root() -> Path:
     return env_path("TWINGUARD_V3_A25_STATIC", "/app/data/features/live/a25_static_v1")
+
+
+def engine_roots() -> list[Path]:
+    """Engine bundle roots, searched in order: A25 first, then extra roots (B59: A30's 30 m citywide bundle may be a
+    separate versioned folder). TWINGUARD_V3_EXTRA_STATIC is an os.pathsep-separated list; the A30 default is used
+    when it exists next to the A25 bundle."""
+    roots = [a25_root()]
+    extra = os.environ.get("TWINGUARD_V3_EXTRA_STATIC")
+    if extra:
+        roots += [Path(x) for x in extra.split(os.pathsep) if x.strip()]
+    else:
+        roots.append(a25_root().parent / "a30_static_v1")
+    return roots
+
+
+def engine_root_for(grid_name: str) -> Path:
+    """The bundle root that holds ``grid_name`` (static.npz present); the A25 root when none does."""
+    for root in engine_roots():
+        if (root / grid_name / "static.npz").exists():
+            return root
+    return a25_root()
 
 
 def a25_enabled() -> bool:

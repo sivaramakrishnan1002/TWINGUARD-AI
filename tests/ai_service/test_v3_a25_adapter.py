@@ -336,3 +336,26 @@ def test_flow_binary_and_tiles_from_a27_sidecar(env):
     assert tile.status_code == 200 and binary.unpack(tile.content)[1]["tile"]["level"] == 0
     assert client.get(RUN.format(run_id=run_id) + "/flow-tiles/0/0/0?frame_index=0").status_code == 204
     assert (MANAGER.run_dir(run_id) / "flow_u.npy").exists()  # converted once into memory-mapped planes
+
+
+def test_citywide_30m_grid_found_in_separate_bundle_root(env, monkeypatch, tmp_path):
+    """B59: a 30 m citywide grid in its own versioned bundle (A30) is used for citywide runs at TWINGUARD_V3_A25_CITYWIDE_M=30."""
+    import shutil
+    from app.v3 import config as cfg
+
+    a30 = tmp_path / "a30_static_v1"
+    shutil.copytree(Path(cfg.a25_root()) / "citywide_120m", a30 / "citywide_30m")
+    shutil.copytree(Path(cfg.a25_root()) / "shared", a30 / "shared")
+    shutil.copytree(Path(cfg.a25_root()) / "citywide_120m", a30 / "citywide_120m")  # the fake engine reads its meta.json
+    monkeypatch.setenv("TWINGUARD_V3_EXTRA_STATIC", str(a30))
+    monkeypatch.setenv("TWINGUARD_V3_A25_CITYWIDE_M", "30")
+    static.clear_cache()
+    assert cfg.engine_root_for("citywide_30m") == a30 and cfg.engine_root_for("citywide_120m") == Path(cfg.a25_root())
+    assert cfg.grid_static_dir("citywide") == a30 / "citywide_30m"
+    roots = []
+    inner = fake_run_scenario(env["calls"])
+    monkeypatch.setattr(scenario, "run_scenario", lambda root, runs_root, **kw: (roots.append(Path(root)), inner(root, runs_root, **kw))[1])
+    run_id = run_and_wait_a25(env["client"], custom_request([1.5, 1.5]))
+    assert roots[-1] == a30 and env["calls"][-1]["citywide_cell_m"] == 30
+    assert env["client"].get(f"/v3/simulations/{run_id}/wards").status_code == 200
+    static.clear_cache()

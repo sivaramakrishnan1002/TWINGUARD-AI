@@ -143,6 +143,8 @@ def _execute_a25(run_dir: Path, job: dict, progress) -> dict:
             kwargs["reservoir_snapshot"] = job["live_reservoir"]
             if "run_time" in params and job.get("live_run_time"):
                 kwargs["run_time"] = datetime.fromisoformat(job["live_run_time"].replace("Z", "+00:00"))
+    grid_name = (f"citywide_{config.a25_citywide_cell_m()}m" if req["resolution"] == "citywide" else f"focus_30m_{req.get('focus_area')}")
+    engine_root = config.engine_root_for(grid_name)  # A25 root, or A30's own versioned bundle for 30 m citywide (B59)
     accepts = device_mod.engine_accepts_device(scenario.run_scenario)
     dev = device_mod.resolve(accepts)
     forced = os.environ.get("TWINGUARD_V3_FALLBACK_REASON")
@@ -151,13 +153,13 @@ def _execute_a25(run_dir: Path, job: dict, progress) -> dict:
     if accepts:
         kwargs["device"] = dev["used"]
     try:
-        doc = scenario.run_scenario(config.a25_root(), engine_runs, **kwargs)
+        doc = scenario.run_scenario(engine_root, engine_runs, **kwargs)
     except Exception as error:  # noqa: BLE001 - CUDA failures (OOM, driver) fall back to CPU once
         if dev["used"] != "cuda":
             raise
         dev = {**dev, "used": "cpu", "name": None, "reason": f"CUDA run failed ({type(error).__name__}); rerun on CPU"}
         kwargs["device"] = "cpu"
-        doc = scenario.run_scenario(config.a25_root(), engine_runs, **kwargs)
+        doc = scenario.run_scenario(engine_root, engine_runs, **kwargs)
     engine_dev = (doc.get("provenance") or {}).get("device") or {}
     if isinstance(engine_dev, dict) and str(engine_dev.get("used", "")).startswith(("cpu", "cuda")):
         # Trust the engine's own report (A26 records "cuda:N" and its internal NumPy fallback); C4 v3 enum is cuda|cpu.

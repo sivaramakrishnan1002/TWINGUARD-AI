@@ -29,6 +29,22 @@ WSE_VERTICAL_DATUM = "EGM2008 (Copernicus GLO-30 heights)"
 F32 = np.float32
 
 
+SPILL_BYTES = 256 * 2**20  # arrays above this go to a memory-mapped file when a spill_dir is given (A30, 30 m citywide)
+
+
+def alloc_frames(shape, dtype, fill, spill_dir=None, name="frames"):
+    """Frame-stack allocation: in RAM, or as a .npy memmap under ``spill_dir`` for large grids."""
+    nbytes = int(np.prod(shape)) * np.dtype(dtype).itemsize
+    if spill_dir is None or nbytes <= SPILL_BYTES:
+        return np.full(shape, fill, dtype=dtype)
+    import os
+    os.makedirs(spill_dir, exist_ok=True)
+    arr = np.lib.format.open_memmap(os.path.join(str(spill_dir), f"{name}.npy"), mode="w+", dtype=dtype, shape=tuple(shape))
+    for k in range(shape[0]):
+        arr[k] = fill
+    return arr
+
+
 @dataclass
 class HiresGrid:
     z: np.ndarray            # bed elevation (m, EGM2008 per GLO-30)
@@ -84,7 +100,8 @@ def _strips(n_rows: int, n_parts: int) -> list[tuple[int, int]]:
 
 def run(grid: HiresGrid, rain_mm, rain_interval_s: float, duration_s: float, frame_interval_s: float,
         stage_m: float = 0.0, inflows=None, max_dt: float = 60.0, cfl: float = 0.7,
-        boundary_stage_fn=None, progress=None, threads: int | None = None, record_flow: bool = True) -> HiresResult:
+        boundary_stage_fn=None, progress=None, threads: int | None = None, record_flow: bool = True,
+        spill_dir=None) -> HiresResult:
     """Simulate ``duration_s`` seconds.
 
     rain_mm: [intervals] (uniform) or [intervals, rows, cols], mm per interval; intervals beyond the array are dry.
@@ -138,14 +155,14 @@ def run(grid: HiresGrid, rain_mm, rain_interval_s: float, duration_s: float, fra
     bnd_rows[np.unique(bidx // nx)] = True
 
     nframes = int(round(duration_s / frame_interval_s)) + 1
-    frames = np.full((nframes, ny, nx), NODATA_CM, dtype=np.uint16)
+    frames = alloc_frames((nframes, ny, nx), np.uint16, NODATA_CM, spill_dir, "depth_cm")
     peak = np.zeros_like(z)
     peak_frame = np.full((ny, nx), -1, dtype=np.int16)
     peak_speed = np.zeros_like(z)
     if record_flow:
-        flow_u = np.full((nframes, ny, nx), FLOW_NODATA, dtype=np.int16)
-        flow_v = np.full((nframes, ny, nx), FLOW_NODATA, dtype=np.int16)
-        flow_wse = np.full((nframes, ny, nx), FLOW_NODATA, dtype=np.int16)
+        flow_u = alloc_frames((nframes, ny, nx), np.int16, FLOW_NODATA, spill_dir, "flow_u")
+        flow_v = alloc_frames((nframes, ny, nx), np.int16, FLOW_NODATA, spill_dir, "flow_v")
+        flow_wse = alloc_frames((nframes, ny, nx), np.int16, FLOW_NODATA, spill_dir, "flow_wse")
     else:
         flow_u = flow_v = flow_wse = None
     totals = {"rain_m3": 0.0, "inflow_m3": 0.0, "infiltration_m3": 0.0, "boundary_net_out_m3": 0.0}

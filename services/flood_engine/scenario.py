@@ -547,7 +547,8 @@ def run_scenario(static_root, runs_root, *, mode: str, event_key: str | None = N
     for i_member, (label, nm, fi) in enumerate(MEMBERS[members]):
         cb = (lambda f, i=i_member: progress(round(100.0 * (i + f) / n_members, 1))) if progress else None
         args = (bundle.hires_grid(nm, fi), rain, forcing["interval_s"], duration_s, frame_s)
-        kw = dict(stage_m=forcing["stage_m"], inflows=inflows, boundary_stage_fn=boundary_fn, progress=cb)
+        kw = dict(stage_m=forcing["stage_m"], inflows=inflows, boundary_stage_fn=boundary_fn, progress=cb,
+                  spill_dir=runs_root / f".spill-{run_id}" / label)
         r = None
         if used != "cpu":
             try:
@@ -585,8 +586,11 @@ def run_scenario(static_root, runs_root, *, mode: str, event_key: str | None = N
         # wse is stored relative to a per-cell bed offset (int16 cm, stored once) so it compresses like depth:
         # wse_m = (wse_offset_cm + wse) * scale where wse != nodata.
         offset = np.round(bundle.a["z"].astype(np.float64) / hires.FLOW_SCALE).astype(np.int32)
-        rel = central.flow_wse.astype(np.int32) - offset[None]
-        rel = np.where(central.flow_wse == hires.FLOW_NODATA, hires.FLOW_NODATA, np.clip(rel, -32767, 32767)).astype(np.int16)
+        rel = central.flow_wse  # converted in place, frame by frame (bounded memory on 30 m grids)
+        for k in range(rel.shape[0]):
+            fr = rel[k]
+            nod = fr == hires.FLOW_NODATA
+            rel[k] = np.where(nod, hires.FLOW_NODATA, np.clip(fr.astype(np.int32) - offset, -32767, 32767)).astype(np.int16)
         savez_fast(out / "flow.npz", u=central.flow_u, v=central.flow_v, wse=rel,
                             wse_offset_cm=np.clip(offset, -32767, 32767).astype(np.int16),
                             scale=np.float32(hires.FLOW_SCALE), nodata=np.int16(hires.FLOW_NODATA),
@@ -691,4 +695,17 @@ def run_scenario(static_root, runs_root, *, mode: str, event_key: str | None = N
     }
     (out / "run.json").write_text(json.dumps(doc, indent=1, allow_nan=False), encoding="utf-8")
     os.replace(out, runs_root / run_id)
+    spill = runs_root / f".spill-{run_id}"
+    if spill.exists():  # release memmaps before deleting (Windows keeps mapped files open)
+        import gc
+        maps = [getattr(arr, "_mmap", None) for _, res in results for arr in (res.frames_cm, res.flow_u, res.flow_v, res.flow_wse)]
+        results = central = r = rel = flat_frames = None  # noqa: F841 - drop array views first (they export the buffers)
+        gc.collect()
+        for mm in maps:  # all outputs are written: close the mappings so Windows can delete the files
+            if mm is not None:
+                try:
+                    mm.close()
+                except (BufferError, ValueError):
+                    pass
+        shutil.rmtree(spill, ignore_errors=True)
     return doc

@@ -445,11 +445,40 @@ def build(resolutions=(120,), focus=True) -> dict:
     return manifest
 
 
+def build_grids_only(resolutions) -> dict:
+    """A30: add citywide grids (e.g. 30 m, 60 m) to an existing a25_static_v1 bundle without touching shared/
+    or manifest.json (whose hashes are cited as G5 evidence). Each grid is described by its own meta.json."""
+    t0 = time.perf_counter()
+    if not (OUT / "shared/roads.npz").exists():
+        raise SystemExit("shared/ assets missing: run the full build first")
+    base = load_base()
+    buildings = load_buildings(base)
+    wards = load_wards()
+    w32 = wards.to_crs(CRS)
+    wards_raster = rasterize([(g, int(i)) for g, i in zip(w32.geometry, w32.ward_id)], out_shape=base["dem"].shape, transform=base["transform"], fill=0, dtype="int16")
+    with np.load(OUT / "shared/roads.npz", allow_pickle=False) as r, np.load(OUT / "shared/shelters.npz", allow_pickle=False) as sh:
+        shared = {"roads_mid": np.column_stack([r["mid_x"], r["mid_y"]]), "shelters_xy": np.column_stack([sh["x"], sh["y"]])}
+    rivers = river_lines()
+    out = {}
+    for res in resolutions:
+        if res % 30:
+            raise SystemExit(f"resolution {res} is not a multiple of the 30 m DEM")
+        arrays, grid = build_grid(base, buildings, wards_raster, res // 30)
+        out[f"citywide_{res}m"] = write_grid(f"citywide_{res}m", arrays, grid, {"kind": "citywide", "added_by": "A30 build_grids_only"}, shared, rivers)
+    return {"grids": out, "build_seconds": round(time.perf_counter() - t0, 1)}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--resolutions", type=int, nargs="+", default=[120])
     ap.add_argument("--no-focus", action="store_true")
+    ap.add_argument("--grids-only", action="store_true", help="add citywide grids to the existing bundle; shared/ and manifest.json untouched")
     a = ap.parse_args()
+    if a.grids_only:
+        m = build_grids_only(tuple(a.resolutions))
+        print(json.dumps({k: {"grid": v["grid"], "active": v["active_cells"], "boundary": v["boundary_cells"]} for k, v in m["grids"].items()}, indent=1))
+        print("seconds", m["build_seconds"])
+        return
     m = build(tuple(a.resolutions), not a.no_focus)
     print(json.dumps({k: {"grid": v["grid"], "active": v["active_cells"]} for k, v in m["grids"].items()}, indent=1))
     print("height sources", m["sources"]["buildings"]["height_source_counts"], "seconds", m["build_seconds"])

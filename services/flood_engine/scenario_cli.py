@@ -38,7 +38,7 @@ def main(argv=None) -> int:
     ap.add_argument("--focus-area", choices=["VELACHERY", "ADYAR", "T_NAGAR", "PORUR"])
     ap.add_argument("--frame-minutes", type=int, choices=[15, 30], default=30)
     ap.add_argument("--members", type=int, choices=[1, 3], default=1)
-    ap.add_argument("--cell-m", type=int, choices=[90, 120], default=120)
+    ap.add_argument("--cell-m", type=int, choices=[30, 60, 90, 120], default=120)
     ap.add_argument("--threads", type=int)
     ap.add_argument("--device", default="cpu", help="cpu (default) | cuda | cuda:N (A26; falls back to cpu)")
     a = ap.parse_args(argv)

@@ -12,7 +12,7 @@ import os
 
 import numpy as np
 
-from .hires import (FLOW_NODATA, FLOW_SCALE, G, NODATA_CM, WET_THRESHOLD_M, HiresGrid, HiresResult)
+from .hires import (FLOW_NODATA, FLOW_SCALE, G, NODATA_CM, WET_THRESHOLD_M, HiresGrid, HiresResult, alloc_frames)
 
 
 def available() -> tuple[bool, str | None]:
@@ -51,7 +51,7 @@ def warmup(device: str = "cuda") -> dict:
 def run(grid: HiresGrid, rain_mm, rain_interval_s: float, duration_s: float, frame_interval_s: float,
         stage_m: float = 0.0, inflows=None, max_dt: float = 60.0, cfl: float = 0.7,
         boundary_stage_fn=None, progress=None, threads: int | None = None, record_flow: bool = True,
-        device: str = "cuda") -> HiresResult:
+        device: str = "cuda", spill_dir=None) -> HiresResult:
     import torch
 
     dev = torch.device(device)
@@ -108,16 +108,16 @@ def run(grid: HiresGrid, rain_mm, rain_interval_s: float, duration_s: float, fra
     qx = torch.zeros((ny, nx - 1), dtype=f32, device=dev)
     qy = torch.zeros((ny - 1, nx), dtype=f32, device=dev)
     nframes = int(round(duration_s / frame_interval_s)) + 1
-    frames = np.full((nframes, ny, nx), NODATA_CM, dtype=np.uint16)
+    frames = alloc_frames((nframes, ny, nx), np.uint16, NODATA_CM, spill_dir, "depth_cm")
     peak = torch.zeros_like(h)
     peak_frame = torch.full((ny, nx), -1, dtype=torch.int16, device=dev)
     peak_speed = torch.zeros_like(h)
     tot = torch.zeros(3, dtype=torch.float64, device=dev)  # rain, infiltration, boundary_out (depth-equivalent sums)
     rain_m3 = 0.0
     if record_flow:
-        flow_u = np.full((nframes, ny, nx), FLOW_NODATA, dtype=np.int16)
-        flow_v = np.full((nframes, ny, nx), FLOW_NODATA, dtype=np.int16)
-        flow_wse = np.full((nframes, ny, nx), FLOW_NODATA, dtype=np.int16)
+        flow_u = alloc_frames((nframes, ny, nx), np.int16, FLOW_NODATA, spill_dir, "flow_u")
+        flow_v = alloc_frames((nframes, ny, nx), np.int16, FLOW_NODATA, spill_dir, "flow_v")
+        flow_wse = alloc_frames((nframes, ny, nx), np.int16, FLOW_NODATA, spill_dir, "flow_wse")
     else:
         flow_u = flow_v = flow_wse = None
     n_act = float(act_np.sum())

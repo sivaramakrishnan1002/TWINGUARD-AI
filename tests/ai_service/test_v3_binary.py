@@ -174,3 +174,21 @@ def test_tile_index_matches_contract_draft(env):
     runtime = {(p, op["operationId"]) for p, item in app_main.app.openapi()["paths"].items() for op in item.values()}
     for path, item in section["proposed_paths"].items():
         assert (path, item["get"]["operationId"]) in runtime
+
+
+def test_incident_units_aggregate_fine_grids_to_120m_blocks():
+    """B59: on grids finer than 120 m, incidents use fixed 120 m blocks (thresholds keep their ground meaning)."""
+    from types import SimpleNamespace
+    from app.v3 import analysis
+
+    flat = np.full(64, -1.0)
+    flat[[0, 1, 9]] = [0.2, 1.4, 0.6]  # three wet 30 m cells in the first 4x4 block (8x8 grid)
+    bcount = np.zeros(64); bcount[[0, 9]] = [3, 2]
+    blocked = np.zeros(64); blocked[[1, 2, 3]] = 0.2
+    pop = np.full(64, 100.0)
+    fine = analysis._incident_units(SimpleNamespace(cell_size_m=30.0, shape=(8, 8)), flat, bcount, blocked, pop)
+    assert fine["block"] == 4 and fine["depth"].size == 4
+    assert fine["depth"][0] == 1.4 and fine["cell"][0] == 1  # deepest cell represents the block
+    assert fine["buildings"][0] == 5 and abs(fine["blocked_km"][0] - 0.6) < 1e-9 and fine["pop_wet"][0] == 200.0  # cells 1, 9 >= 0.30 m
+    coarse = analysis._incident_units(SimpleNamespace(cell_size_m=120.0, shape=(8, 8)), flat, bcount, blocked, pop)
+    assert coarse["block"] == 1 and coarse["depth"] is flat  # 120 m and coarser: unchanged per-cell behaviour

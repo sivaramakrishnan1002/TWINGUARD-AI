@@ -381,6 +381,33 @@ def _metric(lon, lat):
 
 
 # --------------------------------------------------------------------------------------------------- incidents
+INCIDENT_BLOCK_M = 120.0  # incident unit on fine grids (the A25 citywide cell size the thresholds were used at)
+
+
+def _incident_units(grid: Grid, flat: np.ndarray, bcount: np.ndarray, blocked_km: np.ndarray, pop: np.ndarray) -> dict:
+    """Per-unit depth (max), buildings, blocked road km, population on wet (>= 0.30 m) cells and representative cell."""
+    wet_pop = np.where(flat >= config.DEFAULT_BLOCK_THRESHOLD_M, pop, 0.0)
+    b = max(1, int(round(INCIDENT_BLOCK_M / float(grid.cell_size_m))))
+    if b == 1:
+        return {"block": 1, "depth": flat, "buildings": bcount, "blocked_km": blocked_km, "pop_wet": wet_pop,
+                "cell": np.arange(flat.size)}
+    rows, cols = grid.shape
+    r, c = np.divmod(np.arange(flat.size), cols)
+    nbc = -(-cols // b)
+    block = (r // b) * nbc + (c // b)
+    n = int(block.max()) + 1
+    depth = np.full(n, -1.0)
+    np.maximum.at(depth, block, flat)
+    order = np.lexsort((-flat, block))  # deepest cell first within each block: incidents sit at the deepest point
+    first = np.ones(order.size, bool)
+    first[1:] = block[order][1:] != block[order][:-1]
+    rep = np.full(n, -1, np.int64)
+    rep[block[order][first]] = order[first]
+    return {"block": b, "depth": depth, "buildings": np.bincount(block, weights=bcount, minlength=n),
+            "blocked_km": np.bincount(block, weights=blocked_km, minlength=n),
+            "pop_wet": np.bincount(block, weights=wet_pop, minlength=n), "cell": rep}
+
+
 def incidents(grid: Grid, product: Product, frames: dict, frame_times: list[str], frame_index: int | None,
               whatif: dict | None, shelters: list[dict] | None) -> list[dict]:
     depth = frame_depth(frames, frame_index)
@@ -403,19 +430,23 @@ def incidents(grid: Grid, product: Product, frames: dict, frame_times: list[str]
                     "severity": severity, "ward_id": grid.ward_at([cell])[0], "location": loc, "valid_time_utc": when, "title": title,
                     "metrics": metrics})
 
-    for cell in np.flatnonzero((flat >= config.FLOOD_THRESHOLD_M) & (bcount > 0)):
-        d = flat[cell]
+    # Incident units: model cells on grids of 120 m or coarser; on finer grids (B59: 60/30 m) fixed 120 m blocks, so the
+    # same thresholds apply to the same ground area and the incident count does not explode with resolution.
+    unit = _incident_units(grid, flat, bcount, blocked_km, pop)
+    where = "a cell" if unit["block"] == 1 else f"a {int(unit['block'] * grid.cell_size_m)} m block"
+    for k in np.flatnonzero((unit["depth"] >= config.FLOOD_THRESHOLD_M) & (unit["buildings"] > 0)):
+        d, cell = unit["depth"][k], int(unit["cell"][k])
         severity = "critical" if d >= 1.0 else "warning" if d >= 0.5 else "watch"
-        add("building_flooding", severity, int(cell), f"{int(bcount[cell])} buildings in a cell at {d:.2f} m",
-            {"depth_m": r2(d), "buildings": float(bcount[cell])})
-    for cell in np.flatnonzero(blocked_km >= 0.5):
-        km = blocked_km[cell]
-        add("road_blocked", "critical" if km >= 3 else "warning" if km >= 1 else "watch", int(cell),
-            f"{km:.1f} km of road blocked", {"blocked_km": r2(km), "depth_m": r2(flat[cell])})
-    for cell in np.flatnonzero((flat >= config.DEFAULT_BLOCK_THRESHOLD_M) & (pop >= 500)):
-        p = pop[cell]
-        add("population_cut_off", "critical" if p >= 5000 else "warning" if p >= 2000 else "watch", int(cell),
-            f"~{int(p):,} people in a cell at {flat[cell]:.2f} m", {"population": float(round(p)), "depth_m": r2(flat[cell])})
+        add("building_flooding", severity, cell, f"{int(unit['buildings'][k])} buildings in {where} at {d:.2f} m",
+            {"depth_m": r2(d), "buildings": float(unit["buildings"][k])})
+    for k in np.flatnonzero(unit["blocked_km"] >= 0.5):
+        km, cell = unit["blocked_km"][k], int(unit["cell"][k])
+        add("road_blocked", "critical" if km >= 3 else "warning" if km >= 1 else "watch", cell,
+            f"{km:.1f} km of road blocked", {"blocked_km": r2(km), "depth_m": r2(unit["depth"][k])})
+    for k in np.flatnonzero((unit["depth"] >= config.DEFAULT_BLOCK_THRESHOLD_M) & (unit["pop_wet"] >= 500)):
+        pp, cell = unit["pop_wet"][k], int(unit["cell"][k])
+        add("population_cut_off", "critical" if pp >= 5000 else "warning" if pp >= 2000 else "watch", cell,
+            f"~{int(pp):,} people in {where} at {unit['depth'][k]:.2f} m", {"population": float(round(pp)), "depth_m": r2(unit["depth"][k])})
     for s in shelters or []:
         if not s["reachable"]:
             site = s.get("site_max_depth_m")

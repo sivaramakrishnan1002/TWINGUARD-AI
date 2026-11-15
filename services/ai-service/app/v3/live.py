@@ -290,6 +290,10 @@ class LiveScheduler:
 
         # 4 engine run
         engine = "a25" if config.a25_enabled() else "a06"
+        request = dict(LIVE_REQUEST)
+        cell = _cycle_cell_m(engine)
+        if cell:
+            request["cell_m"] = cell
         identity = {"label": f"Live forecast {iso(now)}", "engine": engine, "live_cycle_at": iso(now),
                     "forcing": meta.get("forcing_sha256"),
                     "device": device.resolve(device.engine_supports_gpu())["used"] if engine == "a25" else "cpu"}
@@ -306,7 +310,7 @@ class LiveScheduler:
         run_id = None
         for attempt in range(3):
             try:
-                doc, _state = MANAGER.submit(dict(LIVE_REQUEST), {**identity, "reservoir": (reservoir or {}).get("sha256")},
+                doc, _state = MANAGER.submit(request, {**identity, "reservoir": (reservoir or {}).get("sha256")},
                                              {"engine": engine, "live_snapshot": str(snap_path), "live": live_block,
                                               "live_reservoir": reservoir_body, "live_run_time": iso(now)})
                 run_id = doc["run_id"]
@@ -393,7 +397,9 @@ class LiveScheduler:
                              "last_attempt_at": src.get("last_attempt_at"), "data_time": src.get("data_time"),
                              "last_error": src.get("last_error"), "calls_today": self._calls(st, name, now)}
         latest = self.latest() if on else None
-        return {"enabled": on, "cycle_hours": CYCLE_HOURS,
+        cell_info = ({"cell_size_m": _cycle_cell_m("a25"), "cpu_fallback_cell_size_m": config.live_cpu_cell_m()}
+                     if config.a25_enabled() else {"cpu_fallback_cell_size_m": None})  # A06 pilot (600 m) has no choice
+        return {"enabled": on, "cycle_hours": CYCLE_HOURS, **cell_info,
                 "state": "disabled" if not on else ("running" if self.lock.locked() else "idle"),
                 "running_run_id": self.running_run_id, "latest": latest, "last_good_run_id": st.get("last_good_run_id"),
                 "next_scheduled_at": iso(self.next_scheduled_at(now)),
@@ -401,6 +407,16 @@ class LiveScheduler:
                                    "next_allowed_at": iso(manual_next) if manual_next and manual_next > now else None},
                 "sources": sources, "last_error": st.get("last_error"),
                 "retention": {"keep_last": KEEP_LAST, "stored": len(st.get("runs", []))}, "disclaimer": DISCLAIMER}
+
+
+def _cycle_cell_m(engine: str) -> int | None:
+    """Citywide cell size of the next live cycle: TWINGUARD_V3_LIVE_CELL_M on CUDA, the CPU fallback size otherwise
+    (CR-022 proposes 30 m on CUDA / 60 m on CPU; the default stays 120 m per CR-021 until it is approved)."""
+    if engine != "a25":
+        return None
+    from . import device
+    on_gpu = device.resolve(device.engine_supports_gpu())["used"] == "cuda"
+    return config.live_cell_m() if on_gpu else config.live_cpu_cell_m()
 
 
 def _engine_coupling(run_dir: Path) -> dict | None:

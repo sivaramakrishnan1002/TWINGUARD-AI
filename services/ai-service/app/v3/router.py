@@ -134,9 +134,12 @@ class SimulationRequest(BaseModel):
     resolution: Literal["citywide", "focus"] = "citywide"
     focus_area: Literal["VELACHERY", "ADYAR", "T_NAGAR", "PORUR"] | None = None
     frame_interval_minutes: Literal[15, 30] = 30
+    cell_m: Literal[30, 60, 90, 120] | None = None  # citywide grid of this run (B59); default: service setting
 
     @model_validator(mode="after")
     def check(self):
+        if self.cell_m is not None and self.resolution != "citywide":
+            raise ValueError("cell_m applies to resolution=citywide only (focus areas are 30 m)")
         if self.mode == "event" and not self.event_key:
             raise ValueError("event_key is required when mode=event")
         if self.mode == "custom" and self.custom_rainfall is None:
@@ -189,15 +192,28 @@ class ResourceSet(BaseModel):
 
 
 # ------------------------------------------------------------------------------------------------ helpers
-def _grid(request: dict | None = None) -> static.Grid:
+def _grid(request: dict | None = None, engine: str | None = None) -> static.Grid:
     request = request or {"resolution": "citywide"}
     resolution = request.get("resolution", "citywide")
     try:
-        return static.grid(resolution, request.get("focus_area"))
+        return static.grid(resolution, request.get("focus_area"), request.get("cell_m"), engine)
     except static.StaticUnavailable:
         if resolution == "focus":
             raise V3Error(503, "Focus-area 30 m grids are not installed yet (A25 pending).") from None
         raise V3Error(503, "Model grid is not installed.") from None
+
+
+def _grid_doc(doc: dict) -> static.Grid:
+    """The grid a stored run was computed on: its own cell size (older runs: the stored grid.cell_size_m), never the
+    current service setting, so a 120 m run stays 120 m when the service default is 30 m (B59)."""
+    request = dict(doc.get("request") or {"resolution": "citywide"})
+    request.setdefault("resolution", "citywide")
+    engine = doc.get("_engine", "a06")
+    if engine == "a25" and request["resolution"] == "citywide" and not request.get("cell_m"):
+        size = (doc.get("grid") or {}).get("cell_size_m")
+        if size:
+            request["cell_m"] = int(size)
+    return _grid(request, engine)
 
 
 def _product() -> static.Product:
@@ -280,20 +296,20 @@ def _depth(doc: dict, frame_index: int | None) -> np.ndarray:
 
 
 def _router(doc: dict, frame_index: int | None, profile: str, threshold: float = config.DEFAULT_BLOCK_THRESHOLD_M):
-    product, grid = _product(), _grid(doc["request"])
+    product, grid = _product(), _grid_doc(doc)
     return ROUTERS.get(("flood", doc["run_id"], frame_index, threshold, profile),
                        lambda: analysis.Router(product, _depth(doc, frame_index), threshold, profile, grid.seg_cell(product)))
 
 
 def _shelters(doc: dict, frame_index: int | None, capacity_factor: float = 1.0):
-    grid, product = _grid(doc["request"]), _product()
+    grid, product = _grid_doc(doc), _product()
     return DERIVED.get(("shelters", doc["run_id"], frame_index, capacity_factor),
                        lambda: analysis.shelter_report(grid, product, _depth(doc, frame_index), capacity_factor,
                                                        _router(doc, frame_index, "walk")))
 
 
 def _incidents(doc: dict, frame_index: int | None) -> list[dict]:
-    grid, product = _grid(doc["request"]), _product()
+    grid, product = _grid_doc(doc), _product()
 
     def build():
         shelters, _ = _shelters(doc, frame_index)
@@ -373,6 +389,10 @@ def create_simulation(body: SimulationRequest, response: Response) -> dict:
     _no_store(response)
     request = body.model_dump(mode="json", exclude_none=True)
     engine = "a25" if config.a25_enabled() else "a06"
+    if engine == "a06" and body.cell_m is not None:
+        raise V3Error(422, "cell_m needs the A25 engine; this service runs the 600 m A06 pilot.")
+    if engine == "a25" and request.get("resolution", "citywide") == "citywide":
+        request["cell_m"] = int(body.cell_m or config.a25_citywide_cell_m())
     identity: dict = {}
     job_extra: dict = {}
     if body.mode == "event":
@@ -392,7 +412,7 @@ def create_simulation(body: SimulationRequest, response: Response) -> dict:
             raise V3Error(409, "Base run is not completed yet.")
         if base.get("_engine", "a06") != engine:
             raise V3Error(409, "Base run was computed by a different engine version; run a new base first.")
-        for key in ("duration_hours", "resolution", "frame_interval_minutes", "focus_area"):
+        for key in ("duration_hours", "resolution", "frame_interval_minutes", "focus_area", "cell_m"):
             if key in base["request"]:
                 request[key] = base["request"][key]
             else:
@@ -688,7 +708,7 @@ def get_buildings(run_id: str, response: Response, frame_index: int | None = Que
     doc = _run(run_id)
     frame_index = _frame_index(doc, frame_index)
     box, start = _bbox(bbox), _cursor(cursor)
-    grid, product = _grid(doc["request"]), _product()
+    grid, product = _grid_doc(doc), _product()
     depth, when = DERIVED.get(("bdepth", run_id, frame_index), lambda: analysis.building_depths(grid, product, _frames(doc), frame_index))
     b = product.buildings
     mask = analysis.bbox_filter(b["lon"], b["lat"], box)
@@ -717,7 +737,7 @@ def get_buildings(run_id: str, response: Response, frame_index: int | None = Que
 
 def _ward_rows(doc: dict, frame_index: int | None) -> list[dict]:
     """Per-ward summary from an installed A25 ward_id grid (cells -> ward)."""
-    grid, product = _grid(doc["request"]), _product()
+    grid, product = _grid_doc(doc), _product()
     ward_grid = grid.arrays["ward_id"].astype(np.int64)
     names = static.ward_names(grid)
     peak, _ = analysis.peak_until(_frames(doc), frame_index)
@@ -784,7 +804,7 @@ def get_roads(run_id: str, response: Response, frame_index: int | None = Query(d
     doc = _run(run_id)
     frame_index = _frame_index(doc, frame_index)
     box = _bbox(bbox)
-    product, grid = _product(), _grid(doc["request"])
+    product, grid = _product(), _grid_doc(doc)
     roads = product.roads
     state, speed, depth, reason = analysis.segment_states(product, _depth(doc, frame_index), blocked_depth_threshold_m,
                                                           grid.seg_cell(product))

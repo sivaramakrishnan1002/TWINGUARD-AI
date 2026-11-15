@@ -200,7 +200,7 @@ class RunManager:
         if config.a25_enabled():  # measured by Lane A: ~105 s per 24 h citywide 120 m member incl. products
             citywide = request.get("resolution", "citywide") == "citywide"
             # Finer citywide grids (B59: 60/30 m) scale by cell count until A30 reports measured timings.
-            scale = (120.0 / config.a25_citywide_cell_m()) ** 2 if citywide else 1.0
+            scale = (120.0 / float(request.get("cell_m") or config.a25_citywide_cell_m())) ** 2 if citywide else 1.0
             from . import device
             if device.resolve(device.engine_supports_gpu())["used"] == "cuda":
                 # Measured via /v3 with A26 943ae77 (CUDA graphs), 48 h citywide 120 m: warm persistent worker 17 s end to end,

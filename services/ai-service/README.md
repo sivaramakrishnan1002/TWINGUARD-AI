@@ -77,3 +77,10 @@ A service started from a Claude session (the app's preview runner or a session's
    - It binds `127.0.0.1:8000`, so run either option 1 or option 2, not both.
 
 `GET /v3/live/status` shows whether the scheduler is enabled, its next cycle time and any `last_error`. `GET /v3/status` shows the device and worker.
+
+### Citywide cell size (B59, CR-022)
+
+- **User runs:** add `"cell_m": 30 | 60 | 90 | 120` to a citywide `POST /v3/simulations`. Without it, the run uses `TWINGUARD_V3_A25_CITYWIDE_M` (default 120). A stored run is always read on its own grid.
+- **Live cycles:** use `TWINGUARD_V3_LIVE_CELL_M` on CUDA (default 120, per CR-021) and `TWINGUARD_V3_LIVE_CPU_CELL_M` without CUDA (default 60, never finer than the CUDA size). `GET /v3/live/status` reports `cell_size_m` and `cpu_fallback_cell_size_m`.
+- **CR-022:** it approves 30 m on CUDA once A31 clears. Then start with `start_live.ps1 -Background -LiveCellM 30`.
+- **Large grids:** use the binary and tile operations (`depth.bin`, `flow.bin`, `depth-tiles`, `flow-tiles`, `tiles`) rather than JSON `/depth`.

@@ -359,3 +359,71 @@ def test_citywide_30m_grid_found_in_separate_bundle_root(env, monkeypatch, tmp_p
     assert roots[-1] == a30 and env["calls"][-1]["citywide_cell_m"] == 30
     assert env["client"].get(f"/v3/simulations/{run_id}/wards").status_code == 200
     static.clear_cache()
+
+
+# ------------------------------------------------------------------------------------------------- B59/CR-022 cell_m
+def _fine_grids():
+    import shutil
+    from app.v3 import config as cfg
+    root = Path(cfg.a25_root())
+    for size in (30, 60):
+        if not (root / f"citywide_{size}m").exists():
+            shutil.copytree(root / "citywide_120m", root / f"citywide_{size}m")
+
+
+def test_per_run_cell_m(env, monkeypatch):
+    _fine_grids()
+    client = env["client"]
+    bad = client.post("/v3/simulations", json={**custom_request([1.0]), "resolution": "focus", "focus_area": "ADYAR", "cell_m": 30})
+    assert bad.status_code == 422 and "citywide only" in bad.json()["detail"]
+    assert client.post("/v3/simulations", json={**custom_request([1.0]), "cell_m": 45}).status_code == 422
+    fine = run_and_wait_a25(client, {**custom_request([2.5, 2.5]), "cell_m": 30})
+    assert env["calls"][-1]["citywide_cell_m"] == 30
+    run = assert_contract(client.get(RUN.format(run_id=fine)), RUN)
+    assert run["request"]["cell_m"] == 30
+    default = run_and_wait_a25(client, custom_request([2.5, 2.5]))
+    assert env["calls"][-1]["citywide_cell_m"] == 120 and default != fine  # cell_m is part of the request identity
+    assert client.get(RUN.format(run_id=default)).json()["request"]["cell_m"] == 120
+
+
+def test_old_runs_keep_their_grid_when_the_default_changes(env, monkeypatch):
+    from app.v3 import router
+    run_id = run_and_wait_a25(env["client"], custom_request([3.5, 3.5]))
+    doc = MANAGER.get(run_id)
+    legacy = {**doc, "request": {k: v for k, v in doc["request"].items() if k != "cell_m"},  # stored before cell_m existed
+              "grid": {**doc["grid"], "cell_size_m": 120}}  # a real 120 m run (the fixture grids report 600 m)
+    monkeypatch.setenv("TWINGUARD_V3_A25_CITYWIDE_M", "30")
+    _fine_grids()
+    static.clear_cache()
+    grid = router._grid_doc(legacy)
+    assert grid.directory.name == "citywide_120m"  # its stored grid (cell_size_m in the run's grid spec), not the new default
+    est_old = MANAGER.estimate_s({"duration_hours": 24, "resolution": "citywide", "cell_m": 120})
+    est_new = MANAGER.estimate_s({"duration_hours": 24, "resolution": "citywide", "cell_m": 30})
+    assert est_new > est_old * 8
+    static.clear_cache()
+
+
+def test_live_cycle_cell_size_and_cpu_fallback(env, monkeypatch):
+    from datetime import datetime, timezone
+
+    from test_v3_live import Clock, FakeOpenMeteo, FakeReservoir
+    from app.v3 import device, live
+
+    _fine_grids()
+    clock = Clock(datetime(2026, 11, 15, 6, 0, tzinfo=timezone.utc))
+    sched = live.LiveScheduler(clock=clock, fetch_forecast=FakeOpenMeteo(clock), fetch_reservoir=FakeReservoir(clock),
+                               forecast_calls=lambda b: 240)
+    monkeypatch.setattr(live, "SCHEDULER", sched)
+    monkeypatch.setenv("TWINGUARD_V3_LIVE", "1")
+    status = assert_contract(env["client"].get("/v3/live/status"), "/v3/live/status")
+    assert status["cell_size_m"] == 120 and status["cpu_fallback_cell_size_m"] == 120  # CR-021 default until A31 clears CR-022
+    monkeypatch.setenv("TWINGUARD_V3_LIVE_CELL_M", "30")
+    monkeypatch.setattr(device, "probe", lambda refresh=False: {"cuda_available": True, "name": "Test GPU", "backend": "torch"})
+    gpu_engine = lambda root, runs_root, *, device="cpu", **kw: fake_run_scenario(env["calls"])(root, runs_root, **kw)  # noqa: E731
+    monkeypatch.setattr(scenario, "run_scenario", gpu_engine)
+    status = assert_contract(env["client"].get("/v3/live/status"), "/v3/live/status")
+    assert status["cell_size_m"] == 30 and status["cpu_fallback_cell_size_m"] == 60
+    run_id = sched.run_cycle("catch_up")
+    assert run_id and env["calls"][-1]["citywide_cell_m"] == 30
+    monkeypatch.setattr(device, "probe", lambda refresh=False: {"cuda_available": False, "name": None, "backend": None})
+    assert env["client"].get("/v3/live/status").json()["cell_size_m"] == 60  # CPU: CR-022 fallback size, never 30 m on CPU

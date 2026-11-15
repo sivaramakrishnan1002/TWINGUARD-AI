@@ -170,8 +170,9 @@ def _stamp(path: Path) -> float:
         return -1.0
 
 
-def grid(resolution: str = "citywide", focus_area: str | None = None) -> Grid:
-    directory = config.grid_static_dir(resolution, focus_area)
+def grid(resolution: str = "citywide", focus_area: str | None = None, cell_m: int | None = None,
+         engine: str | None = None) -> Grid:
+    directory = config.grid_static_dir(resolution, focus_area, cell_m, engine)
     return _cached(("grid", str(directory), _stamp(directory / "static.npz")), lambda: Grid(directory))
 
 
@@ -180,9 +181,9 @@ def product() -> Product:
     return _cached(("product", str(directory), _stamp(directory / "manifest.json")), lambda: Product(directory))
 
 
-def grid_available(resolution: str = "citywide", focus_area: str | None = None) -> bool:
+def grid_available(resolution: str = "citywide", focus_area: str | None = None, cell_m: int | None = None) -> bool:
     try:
-        grid(resolution, focus_area)
+        grid(resolution, focus_area, cell_m)
         return True
     except StaticUnavailable:
         return False

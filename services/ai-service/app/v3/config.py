@@ -43,10 +43,13 @@ def env_path(name: str, default: str) -> Path:
     return Path(os.environ.get(name, default))
 
 
-def grid_static_dir(resolution: str = "citywide", focus_area: str | None = None) -> Path:
-    """A25 grid when installed (citywide_120m / focus_30m_<AREA>), else the A06 600 m grid (citywide only)."""
-    if a25_enabled():
-        name = f"citywide_{a25_citywide_cell_m()}m" if resolution == "citywide" else f"focus_30m_{focus_area}"
+def grid_static_dir(resolution: str = "citywide", focus_area: str | None = None, cell_m: int | None = None,
+                    engine: str | None = None) -> Path:
+    """A25 grid when installed (citywide_<cell_m>m / focus_30m_<AREA>), else the A06 600 m grid (citywide only).
+    ``cell_m`` is the run's own citywide cell size (B59 part 3); None means the service default."""
+    if engine != "a06" and a25_enabled():
+        size = cell_m if cell_m in CITYWIDE_CELL_M else a25_citywide_cell_m()
+        name = f"citywide_{size}m" if resolution == "citywide" else f"focus_30m_{focus_area}"
         return engine_root_for(name) / name
     if resolution == "citywide":
         return env_path("TWINGUARD_LIVE_STATIC", "/app/data/features/live/a06_live_static_v1")
@@ -96,6 +99,26 @@ def a25_members() -> int:
 
 
 CITYWIDE_CELL_M = (30, 60, 90, 120)  # B59: 30 m citywide (A30) and a 60 m option alongside A25's 90/120 m
+
+
+def live_cell_m() -> int:
+    """Citywide cell size of live cycles on CUDA (TWINGUARD_V3_LIVE_CELL_M). Default 120 = CR-021; 30 needs CR-022."""
+    try:
+        value = int(os.environ.get("TWINGUARD_V3_LIVE_CELL_M", "120"))
+    except ValueError:
+        return 120
+    return value if value in CITYWIDE_CELL_M else 120
+
+
+def live_cpu_cell_m() -> int:
+    """Citywide cell size of live cycles when CUDA is unavailable (TWINGUARD_V3_LIVE_CPU_CELL_M, default 60); never
+    finer than the CUDA setting."""
+    try:
+        value = int(os.environ.get("TWINGUARD_V3_LIVE_CPU_CELL_M", "60"))
+    except ValueError:
+        value = 60
+    value = value if value in CITYWIDE_CELL_M else 60
+    return max(value, live_cell_m())
 
 
 def a25_citywide_cell_m() -> int:

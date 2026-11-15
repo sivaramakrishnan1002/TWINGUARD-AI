@@ -22,7 +22,9 @@ param(
     [switch]$Background,
     [switch]$Stop,
     [int]$Port = 8000,
-    [switch]$NoLive
+    [switch]$NoLive,
+    [ValidateSet(30, 60, 90, 120)][int]$CitywideM = 0,
+    [ValidateSet(30, 60, 90, 120)][int]$LiveCellM = 0
 )
 
 $ErrorActionPreference = "Stop"
@@ -62,6 +64,10 @@ $env:TWINGUARD_V3_DEVICE = "auto"
 $env:TWINGUARD_V3_WORKER = "auto"
 $env:TWINGUARD_LIVE_SCHEDULE_MIN = "0"
 $env:PYTHONUNBUFFERED = "1"
+# Citywide grid for user runs without cell_m (default 120) and for live cycles on CUDA (default 120 per CR-021;
+# CR-022 approves 30 once A31 clears). Live CPU fallback stays TWINGUARD_V3_LIVE_CPU_CELL_M (default 60).
+if ($CitywideM -gt 0) { $env:TWINGUARD_V3_A25_CITYWIDE_M = "$CitywideM" }
+if ($LiveCellM -gt 0) { $env:TWINGUARD_V3_LIVE_CELL_M = "$LiveCellM" }
 
 if ($Background) {
     $proc = Start-Process -FilePath $Python -ArgumentList $Launcher -WorkingDirectory $Root -WindowStyle Hidden `

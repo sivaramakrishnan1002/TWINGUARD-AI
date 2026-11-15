@@ -48,7 +48,7 @@ def execute(run_dir: Path) -> dict:
     progress(0.0)
     if job.get("engine") == "a25":
         return _execute_a25(run_dir, job, progress)
-    grid = static.grid(req["resolution"], req.get("focus_area"))
+    grid = static.grid(req["resolution"], req.get("focus_area"), req.get("cell_m"), "a06")
     mode = req["mode"]
     extra, tide, reservoir_detail = None, 0.0, {}
     if mode == "event":
@@ -135,7 +135,7 @@ def _execute_a25(run_dir: Path, job: dict, progress) -> dict:
     kwargs = dict(mode="forecast" if req["mode"] == "live" else req["mode"], event_key=req.get("event_key"), custom_rainfall=req.get("custom_rainfall"),
                   what_if=what_if, duration_hours=req["duration_hours"], resolution=req["resolution"], focus_area=req.get("focus_area"),
                   frame_interval_minutes=req["frame_interval_minutes"], members=config.a25_members(),
-                  citywide_cell_m=config.a25_citywide_cell_m(), fetch_forecast=fetch, progress=progress)
+                  citywide_cell_m=int(req.get("cell_m") or config.a25_citywide_cell_m()), fetch_forecast=fetch, progress=progress)
     if req["mode"] == "live" and job.get("live_reservoir") is not None:
         import inspect
         params = inspect.signature(scenario.run_scenario).parameters
@@ -143,7 +143,8 @@ def _execute_a25(run_dir: Path, job: dict, progress) -> dict:
             kwargs["reservoir_snapshot"] = job["live_reservoir"]
             if "run_time" in params and job.get("live_run_time"):
                 kwargs["run_time"] = datetime.fromisoformat(job["live_run_time"].replace("Z", "+00:00"))
-    grid_name = (f"citywide_{config.a25_citywide_cell_m()}m" if req["resolution"] == "citywide" else f"focus_30m_{req.get('focus_area')}")
+    grid_name = (f"citywide_{int(req.get('cell_m') or config.a25_citywide_cell_m())}m" if req["resolution"] == "citywide"
+                 else f"focus_30m_{req.get('focus_area')}")
     engine_root = config.engine_root_for(grid_name)  # A25 root, or A30's own versioned bundle for 30 m citywide (B59)
     accepts = device_mod.engine_accepts_device(scenario.run_scenario)
     dev = device_mod.resolve(accepts)
@@ -168,7 +169,7 @@ def _execute_a25(run_dir: Path, job: dict, progress) -> dict:
         dev = {**dev, "used": "cuda" if on_gpu else "cpu", "name": engine_dev.get("name") if on_gpu else None,
                "reason": reason, "engine_fallback": engine_dev.get("fallback_reason")}
     engine_dir = engine_runs / doc["run_id"]
-    grid = static.grid(req["resolution"], req.get("focus_area"))
+    grid = static.grid(req["resolution"], req.get("focus_area"), req.get("cell_m"))
     with np.load(engine_dir / "frames.npz", allow_pickle=False) as z:
         cm = np.asarray(z["depth_cm"], dtype=np.uint16)  # engine cm frames, 65535 = NoData
     cm[:, ~grid.active] = frames_mod.NODATA_CM

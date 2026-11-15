@@ -7117,7 +7117,7 @@
       "lane": "I",
       "title": "Citywide Open Buildings height export, vector tiles and 3D water prototype (General session, OD-2026-11-14)",
       "phase": "I",
-      "status": "ready",
+      "status": "done",
       "depends_on": [],
       "prerequisites": [],
       "inputs": [
@@ -7138,18 +7138,26 @@
         "Prototype the citywide 3D water surface (three.js custom layer in Mapbox) on the prototype pages, using the existing 120 m citywide run and the Velachery 30 m run. Keep the disclaimer, labels and attribution (Mapbox, OSM, Google Open Buildings).",
         "Ownership: these files belong to I28 until it closes. The UI session takes them over in B60 and does not edit them before then. No token committed (VITE_MAPBOX_TOKEN stays in .env.local)."
       ],
-      "evidence": [],
+      "evidence": [
+        "tools/ui/export_open_buildings_heights.py",
+        "tools/ui/build_building_tiles.py",
+        "tools/ui/export_flood30_static.py",
+        "frontend/city-3d.html",
+        "frontend/city-proto.html",
+        "docs/figures/city_proto_mapbox_20261114"
+      ],
       "session": null,
       "claimed_at": null,
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-15T16:37:39+0530",
+      "commit": "40c601c",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
         "2026-11-14 Registered by Integrator under OD-2026-11-14 (citywide realistic 3D twin; Mapbox + Open Buildings heights; 30 m CMA flood). Post-v1.0 work; v1.0 stays as tagged.",
-        "2026-11-14 Ownership note: tools/ui/ and frontend/ were UI-session paths; the prototype and export files listed in outputs are assigned to I28 until it closes, then handed to B60."
+        "2026-11-14 Ownership note: tools/ui/ and frontend/ were UI-session paths; the prototype and export files listed in outputs are assigned to I28 until it closes, then handed to B60.",
+        "2026-11-15 Finished by the Integrator for the General session (no General lane in finish.py). 832 EE tiles; 1,902,869 buildings (1,685,600 in the CMA); 1,237 vector tiles z12-15; Mapbox token from .env.local only (Integrator scan: none embedded). Generated data git-ignored. Screenshots are 21 PNGs (37 MB); use WebP for future captures."
       ]
     },
     {
@@ -7157,7 +7165,7 @@
       "lane": "B",
       "title": "Integrate the Mapbox 3D twin (Open Buildings heights, 3D water) into the main app on all tabs - ui session",
       "phase": "B",
-      "status": "blocked_prerequisite",
+      "status": "ready",
       "depends_on": [
         "A30",
         "B59",
@@ -7194,7 +7202,8 @@
       "notes": [
         "2026-11-14 Registered by Integrator under OD-2026-11-14 (citywide realistic 3D twin; Mapbox + Open Buildings heights; 30 m CMA flood). Post-v1.0 work; v1.0 stays as tagged.",
         "Starts after A30, B59 and I28. Supersedes the unregistered night-control-room Cesium restyle brief.",
-        "2026-11-15 Integrator: the A31 display mask and 3 m colour cap were added to acceptance; the 30 m live default flips only once these are in the UI (CR-022 gate)."
+        "2026-11-15 Integrator: the A31 display mask and 3 m colour cap were added to acceptance; the 30 m live default flips only once these are in the UI (CR-022 gate).",
+        "2026-11-15 Integrator: A30 (f525c43), B59 (ba09bc8) and I28 (40c601c) are done; B60 is ready for the ui session. The I28 prototype files (frontend/city-3d.html, city-proto.html, src/proto/*, tools/ui exporters) now pass to B60. The A31 display-mask endpoints are recorded as a C4 v3 draft (B61 to mount)."
       ]
     },
     {

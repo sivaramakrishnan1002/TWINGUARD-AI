@@ -835,3 +835,7 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-15 16:33:08 Claimed B61 by Lane B
 
 - 2026-11-15 16:36:41 C4 v3 A31 display-mask operations recorded under the new draft_paths stage (B61); planned_paths is now read by B47 tests.
+
+- 2026-11-15 16:37:39 Finished I28: done
+
+- 2026-11-15 16:37:39 I28 finished (40c601c); B60 set ready.

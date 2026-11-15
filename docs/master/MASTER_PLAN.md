@@ -11,7 +11,7 @@ Build an auditable flood digital twin for the Chennai Metropolitan Area. Current
 - G0: `ready`; C1-C8: frozen at v0.
 - Gate status: G0 `ready` ([report](GATE_G0_REPORT.md)); G1 `ready` ([report](GATE_G1_REPORT.md)); G2 `ready` ([report](GATE_G2_REPORT.md)); G3 `ready` ([report](GATE_G3_REPORT.md)); G4 `ready` ([report](GATE_G4_REPORT.md)); G5 `ready` ([report](GATE_G5_REPORT.md)); G6 `ready` ([report](GATE_G6_REPORT.md)).
 - Running tasks: B61.
-- Selector-ready tasks: A: none; B: none; I: I28.
+- Selector-ready tasks: A: none; B: B60; I: none.
 
 <!-- CURRENT STATE END -->
 
@@ -216,8 +216,8 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | B57 | Fix 'Shelter unreachable: nan' incident titles for unnamed shelters | B | B47 | done |
 | A30 | Citywide 30 m static bundle and Dec 2015 GPU run at 30 m (OD-2026-11-14) | A | A25, A26, A27, A28 | done |
 | B59 | Large-grid /v3 delivery: binary/tiled depth and flow, C4 v3 draft, live-mode feasibility (OD-2026-11-14) | B | B47, B49, B51 | done_with_caveats |
-| I28 | Citywide Open Buildings height export, vector tiles and 3D water prototype (General session, OD-2026-11-14) | I | — | ready |
-| B60 | Integrate the Mapbox 3D twin (Open Buildings heights, 3D water) into the main app on all tabs - ui session | B | A30, B59, I28 | blocked_prerequisite |
+| I28 | Citywide Open Buildings height export, vector tiles and 3D water prototype (General session, OD-2026-11-14) | I | — | done |
+| B60 | Integrate the Mapbox 3D twin (Open Buildings heights, 3D water) into the main app on all tabs - ui session | B | A30, B59, I28 | ready |
 | A31 | Sanity check of the deepest 30 m cells (CR-022 gate) | A | A30 | done |
 | B61 | Per-run cell size and 30 m live scheduler switch (CR-022) | B | B59, A30 | running |
 

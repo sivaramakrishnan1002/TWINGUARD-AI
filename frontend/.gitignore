@@ -1,1 +1,4 @@
 /dist/
+
+# prototype data (Google Open Buildings extract)
+src/proto/generated/

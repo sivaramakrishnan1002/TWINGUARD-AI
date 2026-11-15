@@ -817,3 +817,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-15 11:43:23 C4 v3 large-grid binary/tile operations (B59) recorded and promoted; 39 paths / 41 operations.
 
 - 2026-11-15 11:44:05 A30 verified (f525c43).
+
+- 2026-11-15 11:44:53 CR-022 proposal (live mode at citywide 30 m on GPU, 60 m CPU fallback) drafted; awaiting the owner or coordinator decision.

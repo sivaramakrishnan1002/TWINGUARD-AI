@@ -6,17 +6,140 @@ on read, plus a precomputed peak (``peak_cm.npy``) and the frame of the peak (``
 (depth_p05, depth_p95, velocity_mps) are small and stay in ``frames.npz``. Runs written before B59 (a float32
 ``frames.npz``) keep loading through FloatStack.
 
+B63: depth frames are stored as per-frame zlib blocks in one file (``depth_cm.tgzs``; the flow planes likewise as
+``flow_<u|v|wse>.tgzs``), read one frame at a time with a small LRU. A 30 m 72 h live run drops from about 2.9 GB to
+about 60 MB losslessly, so every response stays byte-identical. Runs written with ``depth_cm.npy`` still load
+(memory-mapped); ``compact(run_dir)`` converts them.
+
 Both stack types answer the same calls: ``len()``, ``shape``, ``stack[i]`` (float32 m, NaN outside the domain),
 ``peak(k)`` (running max over frames 0..k) and ``cm(i)`` (raw uint16 cm for binary encoders).
 """
 from __future__ import annotations
 
+import json
+import struct
+import threading
+import zlib
+from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 
 NODATA_CM = 65535
 MAX_CM = 65534
+ZMAGIC = b"TGZS"
+DEPTH_NPY, DEPTH_Z = "depth_cm.npy", "depth_cm.tgzs"
+ZLEVEL = 3  # measured on a 30 m v2 run: ~8x smaller than raw at ~11 ms decode per depth frame
+
+
+class ZStack:
+    """[F, R, C] stack stored as one zlib block per frame in a single file (B63, "TGZS" v1).
+
+    Layout: b"TGZS", uint32 LE header length H, H bytes of UTF-8 JSON {dtype, shape, offsets, lengths, level}, then
+    the blocks (offsets relative to the end of the header). ``stack[i]`` returns frame i as a read-only array; the
+    last few decoded frames are cached, so the tiles of one frame decode it once.
+    """
+
+    def __init__(self, path: Path, cache_frames: int = 4):
+        self.path = Path(path)
+        with open(self.path, "rb") as f:
+            head = f.read(8)
+            if len(head) < 8 or head[:4] != ZMAGIC:
+                raise ValueError(f"{self.path.name} is not a TGZS stack")
+            (size,) = struct.unpack("<I", head[4:])
+            self.meta = json.loads(f.read(size).decode("utf-8"))
+        self.base = 8 + size
+        self.dtype = np.dtype(self.meta["dtype"])
+        self.shape = tuple(int(v) for v in self.meta["shape"])
+        self._cache: OrderedDict[int, np.ndarray] = OrderedDict()
+        self._max = cache_frames
+        self._lock = threading.Lock()
+
+    def __len__(self) -> int:
+        return self.shape[0]
+
+    def __getitem__(self, index) -> np.ndarray:
+        if not isinstance(index, (int, np.integer)):
+            raise TypeError("ZStack supports integer frame indices only")
+        i = int(index) + (self.shape[0] if int(index) < 0 else 0)
+        if not 0 <= i < self.shape[0]:
+            raise IndexError(index)
+        with self._lock:
+            if i in self._cache:
+                self._cache.move_to_end(i)
+                return self._cache[i]
+        with open(self.path, "rb") as f:
+            f.seek(self.base + int(self.meta["offsets"][i]))
+            block = f.read(int(self.meta["lengths"][i]))
+        frame = np.frombuffer(zlib.decompress(block), self.dtype).reshape(self.shape[1:])
+        with self._lock:
+            self._cache[i] = frame
+            while len(self._cache) > self._max:
+                self._cache.popitem(last=False)
+        return frame
+
+
+def write_zstack(path: Path, frames, dtype, level: int = ZLEVEL, workers: int = 4) -> int:
+    """Write ``frames`` (len() plus integer indexing giving [R, C] arrays) as a TGZS file, atomically. Frames are
+    compressed in a thread pool (zlib releases the GIL). Returns the file size in bytes."""
+    path = Path(path)
+    dtype = np.dtype(dtype).newbyteorder("<")
+    n = len(frames)
+    shape = (n, *np.shape(frames[0]))
+
+    def pack(i: int) -> bytes:
+        return zlib.compress(np.ascontiguousarray(frames[i]).astype(dtype, copy=False).tobytes(), level)
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        blocks = list(pool.map(pack, range(n)))
+    offsets, pos = [], 0
+    for block in blocks:
+        offsets.append(pos)
+        pos += len(block)
+    header = json.dumps({"format": "TGZS", "version": 1, "dtype": dtype.str, "shape": list(shape), "level": level,
+                         "offsets": offsets, "lengths": [len(b) for b in blocks]}).encode("utf-8")
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "wb") as f:
+        f.write(ZMAGIC + struct.pack("<I", len(header)) + header)
+        for block in blocks:
+            f.write(block)
+    tmp.replace(path)
+    return path.stat().st_size
+
+
+def open_stack(run_dir: Path, z_name: str, npy_name: str):
+    """The compressed stack when present, else the legacy memory-mapped .npy (runs written before B63)."""
+    run_dir = Path(run_dir)
+    if (run_dir / z_name).exists():
+        return ZStack(run_dir / z_name)
+    return np.load(run_dir / npy_name, mmap_mode="r")
+
+
+def compact(run_dir: Path, verify: bool = True) -> dict:
+    """Convert a run's legacy uncompressed caches (depth_cm.npy, flow_*.npy) to TGZS, check that every frame decodes
+    to the same values, then delete the .npy. Returns {file: [bytes_before, bytes_after]}."""
+    run_dir = Path(run_dir)
+    done = {}
+    for npy, z in [(DEPTH_NPY, DEPTH_Z)] + [(f"flow_{k}.npy", f"flow_{k}.tgzs") for k in ("u", "v", "wse")]:
+        src = run_dir / npy
+        if not src.exists():
+            continue
+        data = np.load(src, mmap_mode="r")
+        after = write_zstack(run_dir / z, data, data.dtype)
+        if verify:
+            stack = ZStack(run_dir / z, cache_frames=1)
+            if stack.shape != tuple(data.shape) or any(not np.array_equal(stack[i], data[i]) for i in range(len(stack))):
+                (run_dir / z).unlink()
+                raise ValueError(f"{npy}: compressed copy does not match; kept the original")
+        before = src.stat().st_size
+        del data
+        try:
+            src.unlink()
+        except OSError:  # memory-mapped by a running service (Windows): the .tgzs is preferred; remove it later
+            pass
+        done[npy] = [before, after]
+    return done
 
 
 def to_cm(depth_m: np.ndarray) -> np.ndarray:
@@ -37,7 +160,7 @@ class DepthStack:
 
     def __init__(self, run_dir: Path):
         run_dir = Path(run_dir)
-        self.data = np.load(run_dir / "depth_cm.npy", mmap_mode="r")
+        self.data = open_stack(run_dir, DEPTH_Z, DEPTH_NPY)  # TGZS (B63) or legacy memory-mapped .npy
         self._peak_cm = np.load(run_dir / "peak_cm.npy", mmap_mode="r")
         self._peak_frame = np.load(run_dir / "peak_frame.npy", mmap_mode="r")
         self._partial: dict[int, tuple[np.ndarray, np.ndarray]] = {}
@@ -114,7 +237,7 @@ def write(run_dir: Path, depth_mean, peak_only: dict[str, np.ndarray] | None = N
         cm = np.empty(np.shape(depth_mean), np.uint16)
         for i in range(cm.shape[0]):  # frame by frame: never a second full float copy
             cm[i] = to_cm(np.asarray(depth_mean[i], dtype=np.float32))
-    np.save(run_dir / "depth_cm.npy", cm)
+    write_zstack(run_dir / DEPTH_Z, cm, np.uint16)  # B63: per-frame zlib, lossless
     peak = np.zeros(cm.shape[1:], np.uint16)
     peak_frame = np.zeros(cm.shape[1:], np.uint16)
     for i in range(cm.shape[0]):  # running max frame by frame (no full-size temporary)
@@ -132,7 +255,7 @@ def load(run_dir: Path) -> dict:
     """Layer name -> stack. New runs: DepthStack for depth_mean; older runs: FloatStack for everything."""
     run_dir = Path(run_dir)
     layers: dict = {}
-    if (run_dir / "depth_cm.npy").exists():
+    if (run_dir / DEPTH_Z).exists() or (run_dir / DEPTH_NPY).exists():
         layers["depth_mean"] = DepthStack(run_dir)
     if (run_dir / "frames.npz").exists():
         with np.load(run_dir / "frames.npz", allow_pickle=False) as z:

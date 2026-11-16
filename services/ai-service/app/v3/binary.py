@@ -141,7 +141,8 @@ def maybe_gzip(accept_encoding: str, raw: bytes) -> tuple[bytes, dict]:
 
 # ---------------------------------------------------------------------------------------------- flow planes
 class FlowPlanes:
-    """A27 flow sidecar converted once into memory-mapped int16 planes in the v3 run directory.
+    """A27 flow sidecar converted once into int16 planes in the v3 run directory (B63: per-frame zlib TGZS files
+    ``flow_<k>.tgzs``; runs converted before B63 keep their memory-mapped ``flow_<k>.npy``).
 
     Source format (Lane A, A27): flow.npz with int16 u, v, wse [F,R,C] at ``scale`` (0.01), ``nodata`` (-32768),
     wse relative to a per-cell ``wse_offset_cm``. The planes written here hold absolute wse (cm), clipped to int16.
@@ -149,14 +150,18 @@ class FlowPlanes:
 
     def __init__(self, run_dir: Path, engine_flow: Path):
         run_dir = Path(run_dir)
-        names = {k: run_dir / f"flow_{k}.npy" for k in ("u", "v", "wse")}
-        if not all(p.exists() for p in names.values()):
+        from . import frames as frames_mod
+        legacy = {k: run_dir / f"flow_{k}.npy" for k in ("u", "v", "wse")}
+        names = {k: run_dir / f"flow_{k}.tgzs" for k in ("u", "v", "wse")}
+        if all(p.exists() for p in legacy.values()) and not all(p.exists() for p in names.values()):
+            names = legacy  # converted before B63; frames.compact() turns these into TGZS
+        elif not all(p.exists() for p in names.values()):
             with np.load(engine_flow, allow_pickle=False) as z:
                 nodata = int(z["nodata"])
                 for key in ("u", "v"):  # one plane at a time keeps peak memory to one array
                     arr = z[key].astype(np.int16)
                     arr[arr == nodata] = FLOW_NODATA
-                    np.save(names[key], arr)
+                    frames_mod.write_zstack(names[key], arr, np.int16)
                     del arr
                 wse = z["wse"].astype(np.int32)
                 if "wse_offset_cm" in z.files:
@@ -166,16 +171,16 @@ class FlowPlanes:
                     wse[missing] = FLOW_NODATA
                 else:
                     wse[wse == nodata] = FLOW_NODATA
-                np.save(names["wse"], wse.astype(np.int16))
+                frames_mod.write_zstack(names["wse"], wse.astype(np.int16), np.int16)
                 del wse
                 meta = {"scale": round(float(z["scale"]), 6), "wet_threshold_m": round(float(z["wet_threshold_m"]), 6)}  # float32 noise
             (run_dir / "flow_meta.json").write_text(json.dumps(meta), encoding="utf-8")
         self.meta = json.loads((run_dir / "flow_meta.json").read_text(encoding="utf-8"))
-        self.planes = {k: np.load(p, mmap_mode="r") for k, p in names.items()}
+        self.planes = {k: (frames_mod.ZStack(p) if p.suffix == ".tgzs" else np.load(p, mmap_mode="r")) for k, p in names.items()}
 
     def __len__(self) -> int:
         return int(self.planes["u"].shape[0])
 
     def window(self, frame: int, row0: int, row1: int, col0: int, col1: int, stride: int) -> np.ndarray:
         """[3, rows, cols] int16 (u, v, wse)."""
-        return np.stack([np.asarray(self.planes[k][frame, row0:row1:stride, col0:col1:stride]) for k in ("u", "v", "wse")])
+        return np.stack([np.asarray(self.planes[k][int(frame)][row0:row1:stride, col0:col1:stride]) for k in ("u", "v", "wse")])

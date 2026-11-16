@@ -267,13 +267,13 @@ def test_retention_slims_older_live_runs_keeps_summary(env, monkeypatch):
     for old in ids[:2]:
         run = assert_contract(client.get(f"/v3/simulations/{old}"), "/v3/simulations/{run_id}")
         assert run["state"] == "completed" and run["summary"]
-        assert not (MANAGER.run_dir(old) / "depth_cm.npy").exists() and (MANAGER.run_dir(old) / "run.json").exists()
+        assert not (MANAGER.run_dir(old) / "depth_cm.tgzs").exists() and (MANAGER.run_dir(old) / "run.json").exists()
         gone = client.get(f"/v3/simulations/{old}/depth.bin", params={"frame_index": 0})
         assert gone.status_code == 503 and "retention" in gone.json()["detail"]
     for kept in ids[2:]:
-        assert (MANAGER.run_dir(kept) / "depth_cm.npy").exists()
+        assert (MANAGER.run_dir(kept) / "depth_cm.tgzs").exists()
         assert client.get(f"/v3/simulations/{kept}/depth.bin", params={"frame_index": 0}).status_code == 200
-    assert (MANAGER.run_dir(custom) / "depth_cm.npy").exists()  # user runs are never slimmed
+    assert (MANAGER.run_dir(custom) / "depth_cm.tgzs").exists()  # user runs are never slimmed
 
 
 _IDS: list = []

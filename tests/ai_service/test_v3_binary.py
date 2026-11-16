@@ -59,12 +59,55 @@ def _json_values(client, run_id, frame=None):
     return np.array([[np.nan if v is None else v for v in row] for row in d["values"]]), d
 
 
-def test_new_runs_store_memory_mapped_uint16_stack(env):
+def test_new_runs_store_compressed_uint16_stack(env):
     run_dir = MANAGER.run_dir(env["wet"])
-    assert (run_dir / "depth_cm.npy").exists() and (run_dir / "peak_cm.npy").exists()
+    assert (run_dir / "depth_cm.tgzs").exists() and (run_dir / "peak_cm.npy").exists()  # B63: per-frame zlib
+    assert not (run_dir / "depth_cm.npy").exists()
     layers = frames.load(run_dir)
-    assert isinstance(layers["depth_mean"], frames.DepthStack) and isinstance(layers["depth_mean"].data, np.memmap)
+    assert isinstance(layers["depth_mean"], frames.DepthStack) and isinstance(layers["depth_mean"].data, frames.ZStack)
     assert layers["depth_mean"].shape == (12, ROWS, COLS)
+
+
+def test_zstack_roundtrip_and_cache(tmp_path):
+    rng = np.random.default_rng(1)
+    data = rng.integers(0, 65535, size=(7, 33, 21)).astype(np.uint16)
+    data[:, :5] = 0
+    frames.write_zstack(tmp_path / "s.tgzs", data, np.uint16)
+    stack = frames.ZStack(tmp_path / "s.tgzs", cache_frames=2)
+    assert stack.shape == data.shape and len(stack) == 7 and stack[0].dtype == np.uint16
+    for i in (0, 6, -1, 3, 3):
+        assert np.array_equal(stack[i], data[i])
+    assert len(stack._cache) == 2
+    assert not stack[3].flags.writeable  # cached frames cannot be modified by a caller
+    with pytest.raises(IndexError):
+        stack[7]
+    flow = rng.integers(-32768, 32767, size=(3, 8, 9)).astype(np.int16)
+    frames.write_zstack(tmp_path / "f.tgzs", flow, np.int16)
+    assert all(np.array_equal(frames.ZStack(tmp_path / "f.tgzs")[i], flow[i]) for i in range(3))
+
+
+def test_legacy_npy_run_is_byte_identical_after_compact(env, tmp_path):
+    """Runs stored before B63 (depth_cm.npy, flow_*.npy) keep serving; compact() converts them and the bodies match."""
+    import shutil
+    client, run_id = env["client"], env["wet"]
+    run_dir = MANAGER.run_dir(run_id)
+    paths = [RUN.format(run_id=run_id) + p for p in ("/depth.bin", "/depth.bin?frame_index=5", "/tiles?frame_index=5",
+                                                       "/depth?frame_index=5", "/wards?frame_index=5", "/depth-tiles/0/0/0?frame_index=5")]
+    new = [client.get(p).content for p in paths]
+    stack = frames.ZStack(run_dir / "depth_cm.tgzs")
+    legacy = np.stack([stack[i] for i in range(len(stack))])
+    backup = tmp_path / "depth_cm.tgzs"
+    shutil.move(run_dir / "depth_cm.tgzs", backup)
+    np.save(run_dir / "depth_cm.npy", legacy)  # the pre-B63 layout
+    MANAGER.frames_cache.pop(run_id, None)
+    assert isinstance(frames.load(run_dir)["depth_mean"].data, np.memmap)
+    assert [client.get(p).content for p in paths] == new
+    MANAGER.frames_cache.pop(run_id, None)
+    done = frames.compact(run_dir)
+    assert set(done) == {"depth_cm.npy"} and done["depth_cm.npy"][1] < done["depth_cm.npy"][0]
+    assert not (run_dir / "depth_cm.npy").exists() and (run_dir / "depth_cm.tgzs").exists()
+    assert [client.get(p).content for p in paths] == new
+    MANAGER.frames_cache.pop(run_id, None)
 
 
 def test_depth_bin_full_frame_matches_json(env):

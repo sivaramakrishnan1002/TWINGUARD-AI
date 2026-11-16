@@ -335,7 +335,7 @@ def test_flow_binary_and_tiles_from_a27_sidecar(env):
     tile = client.get(RUN.format(run_id=run_id) + "/flow-tiles/0/0/0?frame_index=3")
     assert tile.status_code == 200 and binary.unpack(tile.content)[1]["tile"]["level"] == 0
     assert client.get(RUN.format(run_id=run_id) + "/flow-tiles/0/0/0?frame_index=0").status_code == 204
-    assert (MANAGER.run_dir(run_id) / "flow_u.npy").exists()  # converted once into memory-mapped planes
+    assert (MANAGER.run_dir(run_id) / "flow_u.tgzs").exists()  # converted once into compressed planes (B63)
 
 
 def test_citywide_30m_grid_found_in_separate_bundle_root(env, monkeypatch, tmp_path):

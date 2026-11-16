@@ -21,7 +21,8 @@ from . import config
 log = logging.getLogger("twinguard.v3")
 SERVICE_ROOT = Path(__file__).resolve().parents[2]  # services/ai-service
 # B61 size-based retention: derived per-frame files dropped from older live runs (run.json/result.json stay).
-HEAVY_RUN_FILES = ("depth_cm.npy", "peak_cm.npy", "peak_frame.npy", "frames.npz", "flow_u.npy", "flow_v.npy", "flow_wse.npy")
+HEAVY_RUN_FILES = ("depth_cm.npy", "depth_cm.tgzs", "peak_cm.npy", "peak_frame.npy", "frames.npz", "flow_u.npy", "flow_v.npy",
+                   "flow_wse.npy", "flow_u.tgzs", "flow_v.tgzs", "flow_wse.tgzs", "flow_meta.json")
 HEAVY_ENGINE_FILES = ("frames.npz", "flow.npz", "peak.npz")  # engine run.json etc. stay (what-if bases need them)
 PREFIX = {"event": "evt", "custom": "sim", "forecast": "sim", "what_if": "whatif", "live": "sim"}
 RUN_KIND = {"event": "REPLAY", "custom": "CUSTOM", "forecast": "FORECAST", "what_if": "WHAT_IF", "live": "LIVE_FORECAST"}

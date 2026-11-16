@@ -7292,7 +7292,8 @@
         "2026-11-15 Registered by Integrator under OD-2026-11-15 / CR-022 (live mode at citywide 30 m).",
         "2026-11-15 Updated to the coordinator's directly confirmed CR-022 conditions (retention: newest 4 live runs keep large files; gate: one measured 72 h 30 m run, plus A31 unless waived).",
         "2026-11-15 Integrator: the display-mask contract draft is recorded under x-c4-v3-product-api.draft_paths (not read by tests). Mount it, then ask the Integrator to promote. Lane B reports cell_m and LiveStatus fields mounted (3037909) and the 30 m Dec 2015 48 h replay evt-20261115T062921Z-8b50c455 (cuda, 600.7 s, 97 frames).",
-        "2026-11-16 Integrator: citywide_30m_v2 adopted for live and the default 30 m replay (coordinator decision; the Integrator concurs). Flip to 30 m v2 under the existing CR-022 conditions once A32 provides the v2 mask."
+        "2026-11-16 Integrator: citywide_30m_v2 adopted for live and the default 30 m replay (coordinator decision; the Integrator concurs). Flip to 30 m v2 under the existing CR-022 conditions once A32 provides the v2 mask.",
+        "2026-11-16 Integrator: display-mask operations promoted (eb58e97; parity checked; mask SHA-256 907ecb01...). Lane B reports live retention (newest 4 keep frames and flow) and user-runs-first in 3005ffe. The 72 h, 30 m live measurement is in progress. Still open in B61: the grid-choice contract draft (v1/v2) and the live flip once all CR-022 conditions and A32 are met."
       ]
     },
     {
@@ -7300,7 +7301,7 @@
       "lane": "A",
       "title": "Display mask for citywide_30m_v2 (A31 follow-up)",
       "phase": "A",
-      "status": "ready",
+      "status": "running",
       "depends_on": [
         "A31"
       ],
@@ -7319,8 +7320,8 @@
         "Record class counts, the SHA-256 and the differences from v1 (expected: far fewer class-4 cells). Keep the v1 mask unchanged. Tests and a short addendum in A31_DEEP_CELLS.md."
       ],
       "evidence": [],
-      "session": null,
-      "claimed_at": null,
+      "session": "A32 v2 display mask (Lane A)",
+      "claimed_at": "2026-11-16T11:09:40+0530",
       "finished_at": null,
       "commit": null,
       "heavy": false,

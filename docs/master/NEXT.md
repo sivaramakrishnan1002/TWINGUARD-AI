@@ -12,7 +12,7 @@
 
 ## Ready tasks by lane A
 
-- **A32 — Display mask for citywide_30m_v2 (A31 follow-up)** (ready)
+- None.
 
 ## Ready tasks by lane B
 
@@ -31,6 +31,7 @@
 
 - **B60 — Integrate the Mapbox 3D twin (Open Buildings heights, 3D water) into the main app on all tabs - ui session** (running)
 - **B61 — Per-run cell size and 30 m live scheduler switch (CR-022)** (running)
+- **A32 — Display mask for citywide_30m_v2 (A31 follow-up)** (running)
 
 ## Next gate
 

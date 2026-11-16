@@ -843,3 +843,7 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-16 11:03:55 Claimed B60 by ui
 
 - 2026-11-16 11:09:04 A31 follow-up dc15f1b verified (citywide_30m_v2; artefacts 119 -> 11); v2 adopted for live and the default 30 m replay; A32 (v2 display mask) registered; B61 and B60 updated; Pallavaram label corrected.
+
+- 2026-11-16 11:09:40 Claimed A32 by A32 v2 display mask (Lane A)
+
+- 2026-11-16 11:12:52 C4 v3 display-mask operations promoted (B61 eb58e97); cell_m and header example corrected.

@@ -10,8 +10,8 @@ Build an auditable flood digital twin for the Chennai Metropolitan Area. Current
 
 - G0: `ready`; C1-C8: frozen at v0.
 - Gate status: G0 `ready` ([report](GATE_G0_REPORT.md)); G1 `ready` ([report](GATE_G1_REPORT.md)); G2 `ready` ([report](GATE_G2_REPORT.md)); G3 `ready` ([report](GATE_G3_REPORT.md)); G4 `ready` ([report](GATE_G4_REPORT.md)); G5 `ready` ([report](GATE_G5_REPORT.md)); G6 `ready` ([report](GATE_G6_REPORT.md)).
-- Running tasks: B60, B61.
-- Selector-ready tasks: A: A32; B: none; I: none.
+- Running tasks: B60, B61, A32.
+- Selector-ready tasks: A: none; B: none; I: none.
 
 <!-- CURRENT STATE END -->
 
@@ -220,6 +220,6 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | B60 | Integrate the Mapbox 3D twin (Open Buildings heights, 3D water) into the main app on all tabs - ui session | B | A30, B59, I28 | running |
 | A31 | Sanity check of the deepest 30 m cells (CR-022 gate) | A | A30 | done |
 | B61 | Per-run cell size and 30 m live scheduler switch (CR-022) | B | B59, A30 | running |
-| A32 | Display mask for citywide_30m_v2 (A31 follow-up) | A | A31 | ready |
+| A32 | Display mask for citywide_30m_v2 (A31 follow-up) | A | A31 | running |
 
 <!-- TASK TABLE END -->

@@ -115,3 +115,8 @@ B47 moves an operation from `x-c4-v3-product-api.paths` into the top-level `path
   - **Header:** `DisplayMaskHeader`, carrying the classes, the A31 `display_rules` and `depth_colour_cap_m` = 3.
   - **Status:** recorded under the new `draft_paths` stage. B47's test helper reads `planned_paths`, so unmounted operations can no longer sit there.
   - **Draft checks:** class counts 1,052,843 / 27,955 / 29,379 / 1,948 / 63,535 add up to A30's 1,175,660 active cells; with 1,235,540 outside they make the 1,760 x 1,370 grid.
+- **2026-11-16 display mask promoted:** `display-mask.bin` and `display-mask-tiles` are mounted by B61 (eb58e97) and promoted from `draft_paths` to `paths` (status 200) after a runtime-parity check. The contract now has 41 paths and 43 operations; 236 tests pass.
+  - **Corrections from Lane B's review:**
+    - `cell_m` is a plain integer, default 30; values other than 30 return 404, not 422, as the runtime does.
+    - The `DisplayMaskHeader` example grid is corrected to the real `citywide_30m` lattice: rows 1760, cols 1370, origin (390000, 1471620).
+    - The header gains a `tile` object on tile responses.

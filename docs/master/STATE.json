@@ -7374,9 +7374,10 @@
         "docs/trackb/B61_LIVE_30M_EVIDENCE_v2.json"
       ],
       "outputs": [
-        "services/ai-service/app/v3/",
+        "services/ai-service/app/v3/config.py",
         "docker-compose.b11.yml",
-        "tests/ai_service/"
+        "tests/ai_service/test_v3_live.py",
+        "tests/packaging/test_b11_packaging.py"
       ],
       "acceptance": [
         "One separate commit setting the TWINGUARD_V3_LIVE_CELL_M default to 30 (grid v2 is already the live 30 m default; the 60 m CPU fallback is unchanged). The commit message names the CR-022 evidence: (a) docs/trackb/B61_LIVE_30M_EVIDENCE_v2.json (9eac18c), (b) A31 GO (0e2e241) and the A32 v2 mask (57e6151), (c) B60's commit with the A31 display mask and 3 m cap in the UI that shows live runs.",
@@ -7394,7 +7395,8 @@
       "target_day": null,
       "notes": [
         "2026-11-16 Registered by Integrator at Lane B's request. The coordinator agrees: live stays at 120 m until B60 lands with the mask and 3 m cap, with no early -LiveCellM 30. B61 commits: 3037909, 3005ffe, eb58e97, 01439a5, 9eac18c.",
-        "2026-11-16 Integrator: CR-022 condition (c) met by B60 (cee0441): per-grid display mask and 3 m colour cap in the UI that shows live runs. B62 is ready. :8000 also needs the restart for B61 4f5d533 (v2 mask endpoint)."
+        "2026-11-16 Integrator: CR-022 condition (c) met by B60 (cee0441): per-grid display mask and 3 m colour cap in the UI that shows live runs. B62 is ready. :8000 also needs the restart for B61 4f5d533 (v2 mask endpoint).",
+        "2026-11-16 Integrator: outputs narrowed to the exact files the flip touches (config.py default, compose, live and packaging tests) to clear the selector output conflict with the running B63 (folder-level outputs). Both are Lane B tasks; coordinate edits to config.py."
       ]
     },
     {
@@ -7438,7 +7440,7 @@
       "lane": "B",
       "title": "Mapbox twin follow-ups: flow particles, depth-coloured buildings, attribution, mask/cap tests - ui session",
       "phase": "B",
-      "status": "ready",
+      "status": "running",
       "depends_on": [
         "B60"
       ],
@@ -7461,8 +7463,8 @@
         "No key committed or sent to /api/ai; production build, unit tests and e2e pass."
       ],
       "evidence": [],
-      "session": null,
-      "claimed_at": null,
+      "session": "ui",
+      "claimed_at": "2026-11-16T23:03:51+0530",
       "finished_at": null,
       "commit": null,
       "heavy": false,

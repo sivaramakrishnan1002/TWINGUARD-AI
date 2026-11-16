@@ -17,7 +17,6 @@
 ## Ready tasks by lane B
 
 - **B62 — CR-022 flip: live default to 30 m (grid v2)** (ready)
-- **B64 — Mapbox twin follow-ups: flow particles, depth-coloured buildings, attribution, mask/cap tests - ui session** (ready)
 
 ## Ready tasks by lane I
 
@@ -31,6 +30,7 @@
 ## Running tasks
 
 - **B63 — Shrink 30 m live serving caches (storage, CR-022 follow-up)** (running)
+- **B64 — Mapbox twin follow-ups: flow particles, depth-coloured buildings, attribution, mask/cap tests - ui session** (running)
 
 ## Next gate
 

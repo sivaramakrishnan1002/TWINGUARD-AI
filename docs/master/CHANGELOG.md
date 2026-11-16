@@ -867,3 +867,7 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-16 23:01:41 Finished B60: done_with_caveats
 
 - 2026-11-16 23:03:41 B60 verified (cee0441, e2e 72/72 on both GPUs); CR-022 (c) met; B62 set ready; B64 (UI follow-ups: attribution, mask/cap e2e, flow particles, depth-coloured buildings) registered.
+
+- 2026-11-16 23:03:51 Claimed B64 by ui
+
+- 2026-11-16 23:04:03 B62 outputs narrowed to exact files (selector conflict with B63).

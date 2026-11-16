@@ -1,0 +1,388 @@
+{
+  "task": "B61",
+  "condition": "CR-022 (a): measured 72 h 30 m live run",
+  "measured_at": "2026-11-16T05:34:24Z",
+  "run_store": "data/features/v3/runs_b61",
+  "run_id": "sim-20261116T053424Z-6a57c295",
+  "engine_run_id": "sim-20261116T053434Z-0e1daf27",
+  "forecast_snapshot": {
+    "file": "forecast_20261115T091401Z.npz",
+    "sha256": "74eaad6fc8380cc3076fd18081465a0aa9886eeef409f92e858ac8f8f358cff7",
+    "fetched_at": "2026-11-15T09:14:01Z",
+    "upstream_calls_made": 0
+  },
+  "request": {
+    "mode": "live",
+    "duration_hours": 72,
+    "resolution": "citywide",
+    "frame_interval_minutes": 30,
+    "cell_m": 30
+  },
+  "grid": {
+    "cell_size_m": 30,
+    "rows": 1760,
+    "cols": 1370
+  },
+  "frames": 145,
+  "device": {
+    "requested": "cuda",
+    "used": "cuda",
+    "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "reason": null,
+    "engine_fallback": null
+  },
+  "kernel_mode": "cuda_graph",
+  "timing": {
+    "cycle_wall_s": 739.1,
+    "engine": {
+      "forcing_and_setup_s": 9.25,
+      "device_init_s": 5.03,
+      "torch_import_s": 0.0,
+      "cuda_context_s": 0.14,
+      "solve_s": 673.84,
+      "post_processing_s": 22.82
+    },
+    "engine_runtime_s": 710.9
+  },
+  "mass_balance_relative_error": 3e-06,
+  "steps": 56475,
+  "vram": {
+    "engine_peak_mb": 294.3,
+    "nvidia_smi_baseline_mib": 0,
+    "nvidia_smi_peak_mib": 1647,
+    "note": "nvidia-smi is whole-GPU (includes the idle :8000 worker); engine_peak_mb is the run's own allocator peak"
+  },
+  "summary": {
+    "max_depth_m": 2.98,
+    "flooded_area_km2": 0.08,
+    "buildings_affected": 67,
+    "population_exposed": 430,
+    "roads_blocked_km": 0.53,
+    "wards_affected": 28,
+    "peak_time_utc": "2026-11-18T08:00:00Z"
+  },
+  "live": {
+    "cycle": "manual",
+    "issued_at": "2026-11-15T09:14:01Z",
+    "forecast_valid_from": "2026-11-15T08:00:00Z",
+    "forecast_valid_to": "2026-11-18T08:00:00Z",
+    "reservoir_snapshot_received_at": "2026-11-14T15:42:19.487202Z",
+    "reservoir_source_date": "2026-11-14",
+    "reservoir_coupling_rule": "A28-RES-STORAGE-v1 (applied)",
+    "disclaimer": "Model forecast — not an official warning"
+  },
+  "sizes": {
+    "v3_run_dir": {
+      "total_bytes": 2807088395,
+      "files": {
+        "depth_cm.npy": 699248128,
+        "flow_meta.json": 40,
+        "flow_u.npy": 699248128,
+        "flow_v.npy": 699248128,
+        "flow_wse.npy": 699248128,
+        "frames.npz": 367771,
+        "job.json": 51039,
+        "peak_cm.npy": 4822528,
+        "peak_frame.npy": 4822528,
+        "progress.json": 23,
+        "result.json": 16615,
+        "run.json": 15339
+      }
+    },
+    "engine_run_dir": {
+      "total_bytes": 63314985,
+      "files": {
+        "buildings.npz": 1798385,
+        "flow.npz": 37832252,
+        "frames.npz": 17531847,
+        "peak.npz": 5013341,
+        "road_states.npz": 1025056,
+        "run.json": 22637,
+        "shelters.npz": 10281,
+        "wards.json": 81186
+      }
+    },
+    "total_bytes": 2870403380
+  },
+  "outputs": {
+    "checked": 27,
+    "tiles_checked": 10,
+    "schema_failures": [],
+    "status_failures": [],
+    "rows": [
+      {
+        "path": "/live/status",
+        "params": null,
+        "status": 200,
+        "bytes": 1771,
+        "seconds": 0.116,
+        "content_type": "application/json; charset=utf-8",
+        "schema_errors": []
+      },
+      {
+        "path": "/live/latest",
+        "params": null,
+        "status": 200,
+        "bytes": 971,
+        "seconds": 0.008,
+        "content_type": "application/json; charset=utf-8",
+        "schema_errors": []
+      },
+      {
+        "path": "/overview",
+        "params": null,
+        "status": 200,
+        "bytes": 17739,
+        "seconds": 1.148,
+        "content_type": "application/json; charset=utf-8",
+        "schema_errors": []
+      },
+      {
+        "path": "/status",
+        "params": null,
+        "status": 200,
+        "bytes": 534,
+        "seconds": 0.008,
+        "content_type": "application/json; charset=utf-8",
+        "schema_errors": []
+      },
+      {
+        "path": "/simulations/sim-20261116T053424Z-6a57c295",
+        "params": null,
+        "status": 200,
+        "bytes": 13827,
+        "seconds": 0.006,
+        "content_type": "application/json; charset=utf-8",
+        "schema_errors": []
+      },
+      {
+        "path": "/simulations/sim-20261116T053424Z-6a57c295/tiles",
+        "params": null,
+        "status": 200,
+        "bytes": 1234,
+        "seconds": 0.017,
+        "content_type": "application/json; charset=utf-8",
+        "schema_errors": []
+      },
+      {
+        "path": "/simulations/sim-20261116T053424Z-6a57c295/wards",
+        "params": null,
+        "status": 200,
+        "bytes": 53753,
+        "seconds": 0.145,
+        "content_type": "application/json; charset=utf-8",
+        "schema_errors": []
+      },
+      {
+        "path": "/simulations/sim-20261116T053424Z-6a57c295/buildings",
+        "params": null,
+        "status": 200,
+        "bytes": 190005,
+        "seconds": 0.254,
+        "content_type": "application/json; charset=utf-8",
+        "schema_errors": []
+      },
+      {
+        "path": "/simulations/sim-20261116T053424Z-6a57c295/roads",
+        "params": null,
+        "status": 200,
+        "bytes": 5190188,
+        "seconds": 0.299,
+        "content_type": "application/json; charset=utf-8",
+        "schema_errors": []
+      },
+      {
+        "path": "/simulations/sim-20261116T053424Z-6a57c295/shelters",
+        "params": null,
+        "status": 200,
+        "bytes": 229086,
+        "seconds": 0.009,
+        "content_type": "application/json; charset=utf-8",
+        "schema_errors": []
+      },
+      {
+        "path": "/simulations/sim-20261116T053424Z-6a57c295/incidents",
+        "params": null,
+        "status": 200,
+        "bytes": 14896,
+        "seconds": 0.008,
+        "content_type": "application/json; charset=utf-8",
+        "schema_errors": []
+      },
+      {
+        "path": "/simulations/sim-20261116T053424Z-6a57c295/emergency-plan",
+        "params": null,
+        "status": 200,
+        "bytes": 276,
+        "seconds": 0.369,
+        "content_type": "application/json; charset=utf-8",
+        "schema_errors": []
+      },
+      {
+        "path": "/simulations/sim-20261116T053424Z-6a57c295/depth",
+        "params": {
+          "frame_index": 144
+        },
+        "status": 200,
+        "bytes": 10970019,
+        "seconds": 0.769,
+        "content_type": "application/json; charset=utf-8",
+        "schema_errors": []
+      },
+      {
+        "path": "/simulations/sim-20261116T053424Z-6a57c295/flow",
+        "params": {
+          "frame_index": 144
+        },
+        "status": 200,
+        "bytes": 33851865,
+        "seconds": 4.476,
+        "content_type": "application/json; charset=utf-8",
+        "schema_errors": []
+      },
+      {
+        "path": "/simulations/sim-20261116T053424Z-6a57c295/depth.bin",
+        "params": {
+          "frame_index": 144,
+          "stride": 2
+        },
+        "status": 200,
+        "bytes": 1206104,
+        "seconds": 0.042,
+        "content_type": "application/octet-stream",
+        "magic_ok": true
+      },
+      {
+        "path": "/simulations/sim-20261116T053424Z-6a57c295/depth.bin",
+        "params": {
+          "stride": 1
+        },
+        "status": 200,
+        "bytes": 4822896,
+        "seconds": 0.084,
+        "content_type": "application/octet-stream",
+        "magic_ok": true
+      },
+      {
+        "path": "/simulations/sim-20261116T053424Z-6a57c295/flow.bin",
+        "params": {
+          "frame_index": 144,
+          "stride": 2
+        },
+        "status": 200,
+        "bytes": 3617384,
+        "seconds": 16.676,
+        "content_type": "application/octet-stream",
+        "magic_ok": true
+      },
+      {
+        "path": "/simulations/sim-20261116T053424Z-6a57c295/depth-tiles/0/0/1",
+        "params": null,
+        "status": 200,
+        "bytes": 131608,
+        "seconds": 0.038,
+        "content_type": "application/octet-stream",
+        "magic_ok": true
+      },
+      {
+        "path": "/simulations/sim-20261116T053424Z-6a57c295/flow-tiles/0/0/1",
+        "params": {
+          "frame_index": 144
+        },
+        "status": 200,
+        "bytes": 393848,
+        "seconds": 0.018,
+        "content_type": "application/octet-stream",
+        "magic_ok": true
+      },
+      {
+        "path": "/simulations/sim-20261116T053424Z-6a57c295/depth-tiles/0/0/2",
+        "params": null,
+        "status": 200,
+        "bytes": 131608,
+        "seconds": 0.015,
+        "content_type": "application/octet-stream",
+        "magic_ok": true
+      },
+      {
+        "path": "/simulations/sim-20261116T053424Z-6a57c295/flow-tiles/0/0/2",
+        "params": {
+          "frame_index": 144
+        },
+        "status": 200,
+        "bytes": 393848,
+        "seconds": 0.016,
+        "content_type": "application/octet-stream",
+        "magic_ok": true
+      },
+      {
+        "path": "/simulations/sim-20261116T053424Z-6a57c295/depth-tiles/0/0/3",
+        "params": null,
+        "status": 200,
+        "bytes": 131608,
+        "seconds": 0.011,
+        "content_type": "application/octet-stream",
+        "magic_ok": true
+      },
+      {
+        "path": "/simulations/sim-20261116T053424Z-6a57c295/flow-tiles/0/0/3",
+        "params": {
+          "frame_index": 144
+        },
+        "status": 200,
+        "bytes": 393848,
+        "seconds": 0.014,
+        "content_type": "application/octet-stream",
+        "magic_ok": true
+      },
+      {
+        "path": "/simulations/sim-20261116T053424Z-6a57c295/depth-tiles/0/0/4",
+        "params": null,
+        "status": 200,
+        "bytes": 131608,
+        "seconds": 0.014,
+        "content_type": "application/octet-stream",
+        "magic_ok": true
+      },
+      {
+        "path": "/simulations/sim-20261116T053424Z-6a57c295/flow-tiles/0/0/4",
+        "params": {
+          "frame_index": 144
+        },
+        "status": 200,
+        "bytes": 393848,
+        "seconds": 0.016,
+        "content_type": "application/octet-stream",
+        "magic_ok": true
+      },
+      {
+        "path": "/simulations/sim-20261116T053424Z-6a57c295/depth-tiles/4/0/0",
+        "params": null,
+        "status": 200,
+        "bytes": 19456,
+        "seconds": 0.019,
+        "content_type": "application/octet-stream",
+        "magic_ok": true
+      },
+      {
+        "path": "/simulations/sim-20261116T053424Z-6a57c295/flow-tiles/4/0/0",
+        "params": {
+          "frame_index": 144
+        },
+        "status": 200,
+        "bytes": 57392,
+        "seconds": 0.008,
+        "content_type": "application/octet-stream",
+        "magic_ok": true
+      }
+    ]
+  },
+  "gates": {
+    "within_3h_cycle": true,
+    "mass_balance_le_1pct": true,
+    "vram_within_4gb": true,
+    "all_v3_outputs_schema_valid": true,
+    "no_google_key": true
+  },
+  "result": "PASS"
+}

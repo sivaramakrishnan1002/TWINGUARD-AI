@@ -112,3 +112,12 @@ def test_mask_per_grid_version(client, monkeypatch, tmp_path):
     assert c.get("/v3/static/display-mask.bin", params={"grid_version": "v3"}).status_code == 422
     monkeypatch.setenv("TWINGUARD_V3_DISPLAY_MASK_V2", str(tmp_path / "missing.npz"))
     assert c.get("/v3/static/display-mask.bin", params={"grid_version": "v2"}).status_code == 503
+
+
+def test_v2_mask_defaults_next_to_v1(client, monkeypatch, tmp_path):
+    """The local launcher sets only TWINGUARD_V3_DISPLAY_MASK; the A32 file next to it serves grid_version=v2."""
+    c, cls = client
+    monkeypatch.delenv("TWINGUARD_V3_DISPLAY_MASK_V2", raising=False)
+    np.savez_compressed(tmp_path / "display_mask_citywide_30m_v2.npz", cell_class=cls)
+    header, data = _unpack(c.get("/v3/static/display-mask.bin", params={"grid_version": "v2"}))
+    assert header["grid_version"] == "v2" and np.array_equal(data, cls)

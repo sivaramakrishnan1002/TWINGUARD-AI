@@ -71,9 +71,10 @@ def citywide_grid_name(cell_m: int, grid_version: str | None = None) -> str:
 
 def display_mask_path(grid_version: str = "v1") -> Path:
     """A31 (v1) / A32 (v2) display mask: uint8 cell_class on that 30 m grid (B61 / CR-022)."""
-    if grid_version == "v2":
-        return env_path("TWINGUARD_V3_DISPLAY_MASK_V2", MASK_DIR + "/display_mask_citywide_30m_v2.npz")
-    return env_path("TWINGUARD_V3_DISPLAY_MASK", MASK_DIR + "/display_mask_citywide_30m.npz")
+    v1 = env_path("TWINGUARD_V3_DISPLAY_MASK", MASK_DIR + "/display_mask_citywide_30m.npz")
+    if grid_version == "v2":  # A32 sits next to the v1 mask unless set explicitly
+        return env_path("TWINGUARD_V3_DISPLAY_MASK_V2", str(v1.with_name("display_mask_citywide_30m_v2.npz")))
+    return v1
 
 
 def grid_static_dir(resolution: str = "citywide", focus_area: str | None = None, cell_m: int | None = None,

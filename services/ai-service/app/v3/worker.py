@@ -111,6 +111,17 @@ def execute(run_dir: Path) -> dict:
     return result
 
 
+
+def _grid_source(grid) -> str:
+    """Provenance text of the static grid, with its derivation (e.g. A31-PITFILL-v1 from citywide_30m) when recorded."""
+    meta = getattr(grid, "meta", None) or {}
+    text = f"A25 static bundle {getattr(grid, 'version', None) or 'a25_static_v1'}/{grid.directory.name}"
+    rule = (meta.get("pit_fill") or {}).get("rule_id") if isinstance(meta.get("pit_fill"), dict) else None
+    if rule:
+        parent = str(meta.get("derived_from_sha256") or "")[:12]
+        text += f" ({rule}, from {meta.get('derived_from', '?')}" + (f" {parent}" if parent else "") + ")"
+    return text
+
 def _execute_a25(run_dir: Path, job: dict, progress) -> dict:
     """Lane A's A25 engine (services.flood_engine.scenario, read-only): run it, then keep frames in the v3 layout."""
     from services.flood_engine import scenario
@@ -136,6 +147,8 @@ def _execute_a25(run_dir: Path, job: dict, progress) -> dict:
                   what_if=what_if, duration_hours=req["duration_hours"], resolution=req["resolution"], focus_area=req.get("focus_area"),
                   frame_interval_minutes=req["frame_interval_minutes"], members=config.a25_members(),
                   citywide_cell_m=int(req.get("cell_m") or config.a25_citywide_cell_m()), fetch_forecast=fetch, progress=progress)
+    if req["resolution"] == "citywide" and req.get("grid_version") == "v2":
+        kwargs["citywide_grid"] = config.GRID_30M["v2"]  # part of the engine request key; v1 stays the engine default
     if req["mode"] == "live" and job.get("live_reservoir") is not None:
         import inspect
         params = inspect.signature(scenario.run_scenario).parameters
@@ -143,8 +156,8 @@ def _execute_a25(run_dir: Path, job: dict, progress) -> dict:
             kwargs["reservoir_snapshot"] = job["live_reservoir"]
             if "run_time" in params and job.get("live_run_time"):
                 kwargs["run_time"] = datetime.fromisoformat(job["live_run_time"].replace("Z", "+00:00"))
-    grid_name = (f"citywide_{int(req.get('cell_m') or config.a25_citywide_cell_m())}m" if req["resolution"] == "citywide"
-                 else f"focus_30m_{req.get('focus_area')}")
+    grid_name = (config.citywide_grid_name(int(req.get("cell_m") or config.a25_citywide_cell_m()), req.get("grid_version"))
+                 if req["resolution"] == "citywide" else f"focus_30m_{req.get('focus_area')}")
     engine_root = config.engine_root_for(grid_name)  # A25 root, or A30's own versioned bundle for 30 m citywide (B59)
     accepts = device_mod.engine_accepts_device(scenario.run_scenario)
     dev = device_mod.resolve(accepts)
@@ -169,7 +182,7 @@ def _execute_a25(run_dir: Path, job: dict, progress) -> dict:
         dev = {**dev, "used": "cuda" if on_gpu else "cpu", "name": engine_dev.get("name") if on_gpu else None,
                "reason": reason, "engine_fallback": engine_dev.get("fallback_reason")}
     engine_dir = engine_runs / doc["run_id"]
-    grid = static.grid(req["resolution"], req.get("focus_area"), req.get("cell_m"))
+    grid = static.grid(req["resolution"], req.get("focus_area"), req.get("cell_m"), None, req.get("grid_version"))
     with np.load(engine_dir / "frames.npz", allow_pickle=False) as z:
         cm = np.asarray(z["depth_cm"], dtype=np.uint16)  # engine cm frames, 65535 = NoData
     cm[:, ~grid.active] = frames_mod.NODATA_CM
@@ -191,10 +204,12 @@ def _execute_a25(run_dir: Path, job: dict, progress) -> dict:
     del frames, depth, cm  # release the memory-mapped stack before writing results (Windows file locks)
     provenance = doc.get("provenance") or {}
     inputs = list(provenance.get("inputs") or []) + [
-        {"name": "model grid", "source": f"A25 static bundle {grid.directory.name}", "source_mode": "STATIC_REFERENCE",
-         "fetched_at": None, "sha256": None}]
+        {"name": "model grid", "source": _grid_source(grid), "source_mode": "STATIC_REFERENCE", "fetched_at": None, "sha256": None}]
+    run_grid = {**dict(doc["grid"]), "grid_name": grid.directory.name}
+    if req["resolution"] == "citywide" and int(req.get("cell_m") or config.a25_citywide_cell_m()) == 30:
+        run_grid["grid_version"] = req.get("grid_version") or "v1"
     result = {
-        "grid": dict(doc["grid"]),
+        "grid": run_grid,
         "frames": doc["frames"],
         "summary": summary,
         "provenance": {"engine_version": f"{config.ENGINE_VERSION_A25} ({provenance.get('engine_version', 'A25')})",

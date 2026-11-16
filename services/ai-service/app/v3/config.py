@@ -43,19 +43,46 @@ def env_path(name: str, default: str) -> Path:
     return Path(os.environ.get(name, default))
 
 
-def display_mask_path() -> Path:
-    """A31 display mask (uint8 cell_class on citywide_30m; B61 / CR-022)."""
-    return env_path("TWINGUARD_V3_DISPLAY_MASK",
-                    "/app/data/features/simulation/a31_deep_cells_v1/display_mask_citywide_30m.npz")
+GRID_30M = {"v1": "citywide_30m", "v2": "citywide_30m_v2"}  # B61: v2 = A31-PITFILL-v1 (Lane A dc15f1b)
+MASK_DIR = "/app/data/features/simulation/a31_deep_cells_v1"
+
+
+def _grid_version(name: str) -> str:
+    value = os.environ.get(name, "v2")
+    return value if value in GRID_30M else "v2"
+
+
+def grid_30m_version() -> str:
+    """Default 30 m citywide grid version of user runs (TWINGUARD_V3_GRID_30M, default v2 per the 2026-11-16 adoption)."""
+    return _grid_version("TWINGUARD_V3_GRID_30M")
+
+
+def live_grid_30m_version() -> str:
+    """30 m grid version of live cycles (TWINGUARD_V3_LIVE_GRID_30M, default v2); used only when the live cell is 30."""
+    return _grid_version("TWINGUARD_V3_LIVE_GRID_30M")
+
+
+def citywide_grid_name(cell_m: int, grid_version: str | None = None) -> str:
+    """Static grid folder of a citywide run: citywide_<m>m, or the versioned 30 m grid (v1 when unspecified)."""
+    if int(cell_m) == 30:
+        return GRID_30M.get(grid_version or "v1", "citywide_30m")
+    return f"citywide_{int(cell_m)}m"
+
+
+def display_mask_path(grid_version: str = "v1") -> Path:
+    """A31 (v1) / A32 (v2) display mask: uint8 cell_class on that 30 m grid (B61 / CR-022)."""
+    if grid_version == "v2":
+        return env_path("TWINGUARD_V3_DISPLAY_MASK_V2", MASK_DIR + "/display_mask_citywide_30m_v2.npz")
+    return env_path("TWINGUARD_V3_DISPLAY_MASK", MASK_DIR + "/display_mask_citywide_30m.npz")
 
 
 def grid_static_dir(resolution: str = "citywide", focus_area: str | None = None, cell_m: int | None = None,
-                    engine: str | None = None) -> Path:
+                    engine: str | None = None, grid_version: str | None = None) -> Path:
     """A25 grid when installed (citywide_<cell_m>m / focus_30m_<AREA>), else the A06 600 m grid (citywide only).
     ``cell_m`` is the run's own citywide cell size (B59 part 3); None means the service default."""
     if engine != "a06" and a25_enabled():
         size = cell_m if cell_m in CITYWIDE_CELL_M else a25_citywide_cell_m()
-        name = f"citywide_{size}m" if resolution == "citywide" else f"focus_30m_{focus_area}"
+        name = citywide_grid_name(size, grid_version) if resolution == "citywide" else f"focus_30m_{focus_area}"
         return engine_root_for(name) / name
     if resolution == "citywide":
         return env_path("TWINGUARD_LIVE_STATIC", "/app/data/features/live/a06_live_static_v1")

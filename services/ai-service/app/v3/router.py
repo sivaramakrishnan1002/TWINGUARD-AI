@@ -135,6 +135,7 @@ class SimulationRequest(BaseModel):
     focus_area: Literal["VELACHERY", "ADYAR", "T_NAGAR", "PORUR"] | None = None
     frame_interval_minutes: Literal[15, 30] = 30
     cell_m: Literal[30, 60, 90, 120] | None = None  # citywide grid of this run (B59); default: service setting
+    grid_version: Literal["v1", "v2"] | None = None  # 30 m citywide grid version (B61); default TWINGUARD_V3_GRID_30M
 
     @model_validator(mode="after")
     def check(self):
@@ -196,7 +197,7 @@ def _grid(request: dict | None = None, engine: str | None = None) -> static.Grid
     request = request or {"resolution": "citywide"}
     resolution = request.get("resolution", "citywide")
     try:
-        return static.grid(resolution, request.get("focus_area"), request.get("cell_m"), engine)
+        return static.grid(resolution, request.get("focus_area"), request.get("cell_m"), engine, request.get("grid_version"))
     except static.StaticUnavailable:
         if resolution == "focus":
             raise V3Error(503, "Focus-area 30 m grids are not installed yet (A25 pending).") from None
@@ -213,6 +214,8 @@ def _grid_doc(doc: dict) -> static.Grid:
         size = (doc.get("grid") or {}).get("cell_size_m")
         if size:
             request["cell_m"] = int(size)
+    if engine == "a25" and request["resolution"] == "citywide" and int(request.get("cell_m") or 0) == 30:
+        request.setdefault("grid_version", (doc.get("grid") or {}).get("grid_version") or "v1")  # older 30 m runs: v1
     return _grid(request, engine)
 
 
@@ -396,6 +399,10 @@ def create_simulation(body: SimulationRequest, response: Response) -> dict:
         raise V3Error(422, "cell_m needs the A25 engine; this service runs the 600 m A06 pilot.")
     if engine == "a25" and request.get("resolution", "citywide") == "citywide":
         request["cell_m"] = int(body.cell_m or config.a25_citywide_cell_m())
+    if request.get("cell_m") == 30 and request.get("resolution", "citywide") == "citywide":
+        request["grid_version"] = body.grid_version or config.grid_30m_version()
+    elif body.grid_version is not None:
+        raise V3Error(422, "grid_version applies to the citywide 30 m grid only.")
     identity: dict = {}
     job_extra: dict = {}
     if body.mode == "event":
@@ -415,7 +422,7 @@ def create_simulation(body: SimulationRequest, response: Response) -> dict:
             raise V3Error(409, "Base run is not completed yet.")
         if base.get("_engine", "a06") != engine:
             raise V3Error(409, "Base run was computed by a different engine version; run a new base first.")
-        for key in ("duration_hours", "resolution", "frame_interval_minutes", "focus_area", "cell_m"):
+        for key in ("duration_hours", "resolution", "frame_interval_minutes", "focus_area", "cell_m", "grid_version"):
             if key in base["request"]:
                 request[key] = base["request"][key]
             else:
@@ -983,20 +990,20 @@ def post_live_refresh(response: Response) -> dict:
 MASK_CLASSES = {"0": "plausible_flood", "1": "water_body", "2": "channel", "3": "quarry", "4": "dem_artefact", "255": "outside"}
 MASK_RULES = {"0": "draw_depth", "1": "water_feature", "2": "water_feature", "3": "hide", "4": "show_if_depth_ge_1m_hatched",
               "depth_colour_cap_m": 3}
-MASK_COMMIT = "0e2e241"
+MASK_SOURCE = {"v1": {"task": "A31", "commit": "0e2e241"}, "v2": {"task": "A32", "commit": "57e6151"}}
 
 
-def _display_mask(cell_m: int) -> tuple[np.ndarray, dict, dict]:
+def _display_mask(cell_m: int, grid_version: str = "v1") -> tuple[np.ndarray, dict, dict]:
     """(cell_class [rows, cols] uint8, grid spec, source) of the A31 mask; declared before /static/{layer} so it wins."""
     if cell_m != 30:
         raise V3Error(404, "No display mask for this grid (only the citywide 30 m grid has one).")
-    path = config.display_mask_path()
+    path = config.display_mask_path(grid_version)
     try:
-        grid = _grid({"resolution": "citywide", "cell_m": 30}, "a25")
+        grid = _grid({"resolution": "citywide", "cell_m": 30, "grid_version": grid_version}, "a25")
     except V3Error:
         raise V3Error(503, "The citywide 30 m grid is not installed, so the display mask cannot be placed.") from None
     if not path.exists():
-        raise V3Error(503, "A31 display mask is not installed.")
+        raise V3Error(503, f"Display mask for grid {grid_version} is not installed.")
 
     def load():
         import hashlib
@@ -1014,7 +1021,8 @@ def _display_mask(cell_m: int) -> tuple[np.ndarray, dict, dict]:
         raise V3Error(503, f"A31 display mask shape {cls.shape} does not match the 30 m grid.")
     posix = path.as_posix()
     file = posix[posix.find("data/features/"):] if "data/features/" in posix else path.name  # same local and in Docker
-    return cls, spec, {"file": file, "sha256": sha, "task": "A31", "commit": MASK_COMMIT}
+    spec = {**spec, "grid_name": config.GRID_30M[grid_version], "grid_version": grid_version}
+    return cls, spec, {"file": file, "sha256": sha, **MASK_SOURCE[grid_version]}
 
 
 def _mask_header(spec: dict, source: dict, win, stride: int, out_shape) -> dict:
@@ -1023,14 +1031,16 @@ def _mask_header(spec: dict, source: dict, win, stride: int, out_shape) -> dict:
             "grid": binfmt.lattice(spec, row0, col0, stride, *out_shape),
             "window": {"row0": row0, "col0": col0, "stride": stride, "rows": out_shape[0], "cols": out_shape[1]},
             "source": source, "encoding": {"dtype": "uint8", "nodata": binfmt.MASK_NODATA, "order": "row-major, north row first"},
+            "grid_version": spec["grid_version"], "grid_name": spec["grid_name"],
             "classes": MASK_CLASSES, "display_rules": MASK_RULES}
 
 
 @router.get("/static/display-mask.bin", operation_id="v3GetDisplayMaskBinary", responses=errors(404, 422, 503))
 def get_display_mask_binary(request: Request, cell_m: int = Query(default=30),
+                            grid_version: Literal["v1", "v2"] = Query(default="v1"),
                             bbox: str | None = Query(default=None, pattern=BBOX), stride: int = Query(default=1, ge=1, le=16)):
     """A31 display mask (uint8 cell_class) on the citywide 30 m grid, optionally windowed or strided."""
-    cls, spec, source = _display_mask(cell_m)
+    cls, spec, source = _display_mask(cell_m, grid_version)
     win = binfmt.window_from_bbox(spec, _bbox(bbox))
     row0, row1, col0, col1 = win
     out = cls[row0:row1:stride, col0:col1:stride]
@@ -1041,11 +1051,12 @@ def get_display_mask_binary(request: Request, cell_m: int = Query(default=30),
 
 @router.get("/static/display-mask-tiles/{level}/{ty}/{tx}", operation_id="v3GetDisplayMaskTile",
             responses={204: {"description": "The whole tile is outside the grid domain (all 255)."}, **errors(404, 422, 503)})
-def get_display_mask_tile(level: int, ty: int, tx: int, request: Request, cell_m: int = Query(default=30)):
+def get_display_mask_tile(level: int, ty: int, tx: int, request: Request, cell_m: int = Query(default=30),
+                          grid_version: Literal["v1", "v2"] = Query(default="v1")):
     """A31 display-mask tile, cell-aligned 256x256 at stride 2**level, one-to-one with depth tiles."""
     if not 0 <= level <= binfmt.MAX_LEVEL:
         raise V3Error(422, f"level must be 0..{binfmt.MAX_LEVEL}")
-    cls, spec, source = _display_mask(cell_m)
+    cls, spec, source = _display_mask(cell_m, grid_version)
     win = binfmt.tile_window(spec, level, ty, tx)
     if win is None:
         raise V3Error(404, "Tile is outside the grid.")

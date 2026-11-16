@@ -91,3 +91,24 @@ def test_errors(client, monkeypatch, tmp_path):
     assert c.get("/v3/static/wards").status_code in (200, 503)  # /static/{layer} still routes
     monkeypatch.setenv("TWINGUARD_V3_DISPLAY_MASK", str(tmp_path / "missing.npz"))
     assert c.get("/v3/static/display-mask.bin").status_code == 503
+
+
+def test_mask_per_grid_version(client, monkeypatch, tmp_path):
+    """B61: v1 (A31) and v2 (A32) masks are served for their own grids; the default stays v1."""
+    c, cls = client
+    v2 = cls.copy()
+    v2[60:70, 300:305] = 0  # A32 differs only in class 4
+    path = tmp_path / "display_mask_citywide_30m_v2.npz"
+    np.savez_compressed(path, cell_class=v2)
+    monkeypatch.setenv("TWINGUARD_V3_DISPLAY_MASK_V2", str(path))
+    header, data = _unpack(c.get("/v3/static/display-mask.bin"))
+    assert np.array_equal(data, cls) and header["grid_version"] == "v1" and header["grid_name"] == "citywide_30m"
+    assert header["source"]["task"] == "A31"
+    header, data = _unpack(c.get("/v3/static/display-mask.bin", params={"grid_version": "v2"}))
+    assert np.array_equal(data, v2) and header["grid_version"] == "v2" and header["grid_name"] == "citywide_30m_v2"
+    assert header["source"] == {**header["source"], "task": "A32", "commit": "57e6151"}
+    header, data = _unpack(c.get("/v3/static/display-mask-tiles/0/0/1", params={"grid_version": "v2"}))
+    assert np.array_equal(data, v2[0:256, 256:512]) and header["grid_version"] == "v2"
+    assert c.get("/v3/static/display-mask.bin", params={"grid_version": "v3"}).status_code == 422
+    monkeypatch.setenv("TWINGUARD_V3_DISPLAY_MASK_V2", str(tmp_path / "missing.npz"))
+    assert c.get("/v3/static/display-mask.bin", params={"grid_version": "v2"}).status_code == 503

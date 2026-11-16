@@ -315,6 +315,8 @@ class LiveScheduler:
         cell = _cycle_cell_m(engine)
         if cell:
             request["cell_m"] = cell
+            if cell == 30:
+                request["grid_version"] = config.live_grid_30m_version()  # B61: v2 adopted 2026-11-16
         identity = {"label": f"Live forecast {iso(now)}", "engine": engine, "live_cycle_at": iso(now),
                     "forcing": meta.get("forcing_sha256"),
                     "device": device.resolve(device.engine_supports_gpu())["used"] if engine == "a25" else "cpu"}
@@ -420,7 +422,9 @@ class LiveScheduler:
                              "last_attempt_at": src.get("last_attempt_at"), "data_time": src.get("data_time"),
                              "last_error": src.get("last_error"), "calls_today": self._calls(st, name, now)}
         latest = self.latest() if on else None
-        cell_info = ({"cell_size_m": _cycle_cell_m("a25"), "cpu_fallback_cell_size_m": config.live_cpu_cell_m()}
+        next_cell = _cycle_cell_m("a25") if config.a25_enabled() else None
+        cell_info = ({"cell_size_m": next_cell, "cpu_fallback_cell_size_m": config.live_cpu_cell_m(),
+                      "grid_version": config.live_grid_30m_version() if next_cell == 30 else None}
                      if config.a25_enabled() else {"cpu_fallback_cell_size_m": None})  # A06 pilot (600 m) has no choice
         return {"enabled": on, "cycle_hours": CYCLE_HOURS, **cell_info,
                 "state": "disabled" if not on else ("running" if self.lock.locked() else "idle"),

@@ -22,11 +22,13 @@ The interactive API description is at `http://127.0.0.1:8000/docs`; the generate
 Serve locally with the project data from `D:\TIWNGUARD`. This is the same app the packaged `/api/ai/` proxy targets, on `http://127.0.0.1:8000`:
 
 ```powershell
-.\.venv\Scripts\python.exe servicesi-serviceun_local.py
+.\.venv\Scripts\python.exe servicesi-service
+un_local.py
 ```
 
 `run_local.py` sets the local defaults, and any of them can be overridden by an environment variable of the same name:
-- `TWINGUARD_V3_RUNS` = `dataeatures3uns`
+- `TWINGUARD_V3_RUNS` = `dataeatures3
+uns`
 - `TWINGUARD_V3_PRODUCT_STATIC` = `dataeatures3\product_static_v1`
 - `TWINGUARD_LIVE_STATIC` = `dataeatures\live06_live_static_v1`
 - `TWINGUARD_V3_A25_STATIC` = `dataeatures\live25_static_v1`
@@ -90,3 +92,4 @@ A service started from a Claude session (the app's preview runner or a session's
 - **Retention:** the service keeps the last 16 live runs. Only the newest 4 keep their frame and flow files (`depth_cm.npy`, `flow_*.npy`, `frames.npz`, and the engine's `frames.npz`, `flow.npz` and `peak.npz`). Older live runs keep `run.json` and their summary; their frame, depth and flow endpoints answer 503. User runs (event, custom, forecast, what-if) are never pruned or trimmed.
 - **User runs first:** a user-submitted run is queued ahead of a queued live run. A due scheduled or catch-up cycle waits while user runs are queued or running, for up to 30 min. A manual `POST /v3/live/refresh` does not wait.
 - **A31 display mask:** `GET /v3/static/display-mask.bin` (bbox, stride) and `/v3/static/display-mask-tiles/{level}/{ty}/{tx}` serve the uint8 `cell_class` of the citywide 30 m grid as TGV3 kind 3. The tiles match the depth tiles one-to-one, and the header carries the classes, display rules and `depth_colour_cap_m` 3. The file comes from `TWINGUARD_V3_DISPLAY_MASK` (local default `data/features/simulation/a31_deep_cells_v1/display_mask_citywide_30m.npz`, mounted read-only in Docker). `cell_m` other than 30 → 404; file missing → 503.
+- **30 m grid version:** citywide 30 m runs take `grid_version` `v1` (`citywide_30m`, A30) or `v2` (`citywide_30m_v2`, pit-filled per A31-PITFILL-v1). Without it they use `TWINGUARD_V3_GRID_30M` (default `v2`), and 30 m live cycles use `TWINGUARD_V3_LIVE_GRID_30M` (default `v2`); `start_live.ps1 -Grid30M v1|v2` sets both. The run's `grid` reports `grid_name` and `grid_version`; stored 30 m runs without it read as v1. Fetch the mask of the run's own grid with `display-mask.bin?grid_version=…` (default v1; v2 = A32 `display_mask_citywide_30m_v2.npz`, env `TWINGUARD_V3_DISPLAY_MASK_V2`).

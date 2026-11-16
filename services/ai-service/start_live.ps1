@@ -24,7 +24,8 @@ param(
     [int]$Port = 8000,
     [switch]$NoLive,
     [ValidateSet(30, 60, 90, 120)][int]$CitywideM = 0,
-    [ValidateSet(30, 60, 90, 120)][int]$LiveCellM = 0
+    [ValidateSet(30, 60, 90, 120)][int]$LiveCellM = 0,
+    [ValidateSet("", "v1", "v2")][string]$Grid30M = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -68,6 +69,8 @@ $env:PYTHONUNBUFFERED = "1"
 # CR-022 approves 30 once A31 clears). Live CPU fallback stays TWINGUARD_V3_LIVE_CPU_CELL_M (default 60).
 if ($CitywideM -gt 0) { $env:TWINGUARD_V3_A25_CITYWIDE_M = "$CitywideM" }
 if ($LiveCellM -gt 0) { $env:TWINGUARD_V3_LIVE_CELL_M = "$LiveCellM" }
+# 30 m grid version for user runs and 30 m live cycles (default v2 = citywide_30m_v2, A31-PITFILL-v1; B61).
+if ($Grid30M) { $env:TWINGUARD_V3_GRID_30M = $Grid30M; $env:TWINGUARD_V3_LIVE_GRID_30M = $Grid30M }
 
 if ($Background) {
     $proc = Start-Process -FilePath $Python -ArgumentList $Launcher -WorkingDirectory $Root -WindowStyle Hidden `

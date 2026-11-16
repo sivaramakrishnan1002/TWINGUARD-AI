@@ -349,6 +349,7 @@ def test_citywide_30m_grid_found_in_separate_bundle_root(env, monkeypatch, tmp_p
     shutil.copytree(Path(cfg.a25_root()) / "citywide_120m", a30 / "citywide_120m")  # the fake engine reads its meta.json
     monkeypatch.setenv("TWINGUARD_V3_EXTRA_STATIC", str(a30))
     monkeypatch.setenv("TWINGUARD_V3_A25_CITYWIDE_M", "30")
+    monkeypatch.setenv("TWINGUARD_V3_GRID_30M", "v1")  # this test is about the v1 (A30) bundle location
     static.clear_cache()
     assert cfg.engine_root_for("citywide_30m") == a30 and cfg.engine_root_for("citywide_120m") == Path(cfg.a25_root())
     assert cfg.grid_static_dir("citywide") == a30 / "citywide_30m"
@@ -366,9 +367,9 @@ def _fine_grids():
     import shutil
     from app.v3 import config as cfg
     root = Path(cfg.a25_root())
-    for size in (30, 60):
-        if not (root / f"citywide_{size}m").exists():
-            shutil.copytree(root / "citywide_120m", root / f"citywide_{size}m")
+    for name in ("citywide_30m", "citywide_30m_v2", "citywide_60m"):
+        if not (root / name).exists():
+            shutil.copytree(root / "citywide_120m", root / name)
 
 
 def test_per_run_cell_m(env, monkeypatch):
@@ -417,13 +418,48 @@ def test_live_cycle_cell_size_and_cpu_fallback(env, monkeypatch):
     monkeypatch.setenv("TWINGUARD_V3_LIVE", "1")
     status = assert_contract(env["client"].get("/v3/live/status"), "/v3/live/status")
     assert status["cell_size_m"] == 120 and status["cpu_fallback_cell_size_m"] == 120  # CR-021 default until A31 clears CR-022
+    assert status["grid_version"] is None  # only 30 m live cycles have a grid version
     monkeypatch.setenv("TWINGUARD_V3_LIVE_CELL_M", "30")
     monkeypatch.setattr(device, "probe", lambda refresh=False: {"cuda_available": True, "name": "Test GPU", "backend": "torch"})
     gpu_engine = lambda root, runs_root, *, device="cpu", **kw: fake_run_scenario(env["calls"])(root, runs_root, **kw)  # noqa: E731
     monkeypatch.setattr(scenario, "run_scenario", gpu_engine)
     status = assert_contract(env["client"].get("/v3/live/status"), "/v3/live/status")
-    assert status["cell_size_m"] == 30 and status["cpu_fallback_cell_size_m"] == 60
+    assert status["cell_size_m"] == 30 and status["cpu_fallback_cell_size_m"] == 60 and status["grid_version"] == "v2"
     run_id = sched.run_cycle("catch_up")
-    assert run_id and env["calls"][-1]["citywide_cell_m"] == 30
+    assert run_id and env["calls"][-1]["citywide_cell_m"] == 30 and env["calls"][-1]["citywide_grid"] == "citywide_30m_v2"
+    assert MANAGER.get(run_id)["request"]["grid_version"] == "v2"
     monkeypatch.setattr(device, "probe", lambda refresh=False: {"cuda_available": False, "name": None, "backend": None})
     assert env["client"].get("/v3/live/status").json()["cell_size_m"] == 60  # CPU: CR-022 fallback size, never 30 m on CPU
+
+
+# ------------------------------------------------------------------------------------------------- B61 grid_version
+def test_grid_version_per_run(env, monkeypatch):
+    """B61: 30 m citywide runs pick v1 (citywide_30m) or v2 (citywide_30m_v2, A31-PITFILL-v1); default v2."""
+    from app.v3 import router
+    _fine_grids()
+    static.clear_cache()
+    client = env["client"]
+    bad = client.post("/v3/simulations", json={**custom_request([1.0]), "cell_m": 60, "grid_version": "v2"})
+    assert bad.status_code == 422 and "30 m" in bad.json()["detail"]
+    assert client.post("/v3/simulations", json={**custom_request([1.0]), "cell_m": 30, "grid_version": "v3"}).status_code == 422
+    v2 = run_and_wait_a25(client, {**custom_request([4.5, 4.5]), "cell_m": 30})  # default
+    assert env["calls"][-1]["citywide_grid"] == "citywide_30m_v2" and env["calls"][-1]["citywide_cell_m"] == 30
+    run = assert_contract(client.get(RUN.format(run_id=v2)), RUN)
+    assert run["request"]["grid_version"] == "v2"
+    assert run["grid"]["grid_version"] == "v2" and run["grid"]["grid_name"] == "citywide_30m_v2"
+    assert any("citywide_30m_v2" in i["source"] for i in run["provenance"]["inputs"] if i["name"] == "model grid")
+    v1 = run_and_wait_a25(client, {**custom_request([4.5, 4.5]), "cell_m": 30, "grid_version": "v1"})
+    assert v1 != v2 and "citywide_grid" not in env["calls"][-1]  # part of the identity; v1 = engine default grid
+    assert client.get(RUN.format(run_id=v1)).json()["grid"]["grid_name"] == "citywide_30m"
+    # what-if inherits the base run's grid version
+    wi = client.post("/v3/simulations", json={"mode": "what_if", "what_if": {"base_run_id": v2, "rainfall_scale_pct": 150}})
+    assert wi.status_code == 202, wi.text
+    assert MANAGER.wait_idle(120)
+    assert client.get(RUN.format(run_id=wi.json()["run_id"])).json()["request"]["grid_version"] == "v2"
+    # a stored 30 m run without grid_version reads as v1
+    doc = MANAGER.get(v2)
+    legacy = {**doc, "request": {k: v for k, v in doc["request"].items() if k != "grid_version"},
+              "grid": {k: v for k, v in doc["grid"].items() if k not in ("grid_version", "grid_name")}}
+    assert router._grid_doc(legacy).directory.name == "citywide_30m"
+    assert router._grid_doc(doc).directory.name == "citywide_30m_v2"
+    static.clear_cache()

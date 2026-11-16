@@ -171,8 +171,8 @@ def _stamp(path: Path) -> float:
 
 
 def grid(resolution: str = "citywide", focus_area: str | None = None, cell_m: int | None = None,
-         engine: str | None = None) -> Grid:
-    directory = config.grid_static_dir(resolution, focus_area, cell_m, engine)
+         engine: str | None = None, grid_version: str | None = None) -> Grid:
+    directory = config.grid_static_dir(resolution, focus_area, cell_m, engine, grid_version)
     return _cached(("grid", str(directory), _stamp(directory / "static.npz")), lambda: Grid(directory))
 
 

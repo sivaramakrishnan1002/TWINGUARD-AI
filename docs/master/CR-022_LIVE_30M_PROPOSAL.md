@@ -82,3 +82,5 @@ Lane A's stats-exclusion rule and the pit-filled `citywide_30m_v2` bundle are pr
 - **(c) Mask and 3 m cap in the UI that shows live runs:** **not met.** B60 is running and its mask work is uncommitted.
 - **Flip:** Lane B makes it as one separate commit naming the evidence once (c) lands. The live default then becomes 30 m on grid v2.
 - **Storage note:** each 30 m live run is about 2.88 GB. Almost all of that is uncompressed serving caches (depth_cm 0.70 GB plus flow_u/v/wse 2.1 GB); the engine's own outputs are 63 MB. Newest-4 retention therefore holds about 11.5 GB. The D: drive has 96 GB free, so this fits. Compressing or trimming the caches is a recommended but non-blocking improvement.
+
+**(c) met 2026-11-16:** B60 (cee0441) applies the per-grid A31/A32 display mask and the 3 m colour cap in the UI that shows live runs. All three conditions are now met, and B62 (the flip) is ready for Lane B.

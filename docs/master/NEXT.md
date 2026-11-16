@@ -16,7 +16,8 @@
 
 ## Ready tasks by lane B
 
-- **B63 — Shrink 30 m live serving caches (storage, CR-022 follow-up)** (ready)
+- **B62 — CR-022 flip: live default to 30 m (grid v2)** (ready)
+- **B64 — Mapbox twin follow-ups: flow particles, depth-coloured buildings, attribution, mask/cap tests - ui session** (ready)
 
 ## Ready tasks by lane I
 
@@ -26,11 +27,10 @@
 
 - **M4 — Create GitHub repo/push** (blocked_manual)
 - **M8 — Mentor review dates** (blocked_manual)
-- **B62 — CR-022 flip: live default to 30 m (grid v2)** (blocked_prerequisite)
 
 ## Running tasks
 
-- **B60 — Integrate the Mapbox 3D twin (Open Buildings heights, 3D water) into the main app on all tabs - ui session** (running)
+- **B63 — Shrink 30 m live serving caches (storage, CR-022 follow-up)** (running)
 
 ## Next gate
 

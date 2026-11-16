@@ -861,3 +861,9 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-16 18:15:12 Finished B61: done_with_caveats
 
 - 2026-11-16 18:16:59 B61 closeout verified (4f5d533); B63 (shrink 30 m serving caches) registered, non-blocking.
+
+- 2026-11-16 18:17:26 Claimed B63 by Lane B
+
+- 2026-11-16 23:01:41 Finished B60: done_with_caveats
+
+- 2026-11-16 23:03:41 B60 verified (cee0441, e2e 72/72 on both GPUs); CR-022 (c) met; B62 set ready; B64 (UI follow-ups: attribution, mask/cap e2e, flow particles, depth-coloured buildings) registered.

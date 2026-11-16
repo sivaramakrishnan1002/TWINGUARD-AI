@@ -7165,7 +7165,7 @@
       "lane": "B",
       "title": "Integrate the Mapbox 3D twin (Open Buildings heights, 3D water) into the main app on all tabs - ui session",
       "phase": "B",
-      "status": "running",
+      "status": "done_with_caveats",
       "depends_on": [
         "A30",
         "B59",
@@ -7191,11 +7191,16 @@
         "A31 display (CR-022 condition): apply the A31 display mask on 30 m runs. Water bodies, channels and quarries are drawn as water features, not flood depth. DEM-artefact cells are shown only when depth is >= 1 m, hatched or labelled 'DEM pit \u2014 uncertain'. Cap the depth colour scale at 3 m (>= 3 m in one class) with the true value in the tooltip. Use the B61 mask endpoint once recorded. See pipelines/a25_hires/A31_DEEP_CELLS.md.",
         "Grid versions (2026-11-16): show the grid version of the run (30 m v1 or v2) and apply the matching display mask from the B61 endpoint; the 3 m colour cap applies to both."
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/ui/B60_MAPBOX_TWIN.md",
+        "docs/ui/screenshots/b60_mapbox_twin/",
+        "tests/e2e/ui_7tabs_e2e.mjs",
+        "tests/ui/product/mapbox.test.mjs"
+      ],
       "session": "ui",
       "claimed_at": "2026-11-16T11:03:55+0530",
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-16T23:01:41+0530",
+      "commit": "cee0441",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
@@ -7204,7 +7209,9 @@
         "2026-11-14 Registered by Integrator under OD-2026-11-14 (citywide realistic 3D twin; Mapbox + Open Buildings heights; 30 m CMA flood). Post-v1.0 work; v1.0 stays as tagged.",
         "Starts after A30, B59 and I28. Supersedes the unregistered night-control-room Cesium restyle brief.",
         "2026-11-15 Integrator: the A31 display mask and 3 m colour cap were added to acceptance; the 30 m live default flips only once these are in the UI (CR-022 gate).",
-        "2026-11-15 Integrator: A30 (f525c43), B59 (ba09bc8) and I28 (40c601c) are done; B60 is ready for the ui session. The I28 prototype files (frontend/city-3d.html, city-proto.html, src/proto/*, tools/ui exporters) now pass to B60. The A31 display-mask endpoints are recorded as a C4 v3 draft (B61 to mount)."
+        "2026-11-15 Integrator: A30 (f525c43), B59 (ba09bc8) and I28 (40c601c) are done; B60 is ready for the ui session. The I28 prototype files (frontend/city-3d.html, city-proto.html, src/proto/*, tools/ui exporters) now pass to B60. The A31 display-mask endpoints are recorded as a C4 v3 draft (B61 to mount).",
+        "Mapbox 3D city on all 7 tabs; B59 depth tiles 30 m water; A31/A32 mask per grid_version; 3 m cap; grid version shown. e2e 72/72 RTX 3050 and 72/72 Intel Iris Xe. Caveats: flow particles and flooded-building colouring (optional) not done; Twin tab '3D Rendering' panel still lists Cesium settings.",
+        "2026-11-16 Integrator verification: commit cee0441 touches UI-owned paths only; no Mapbox, Google or Cesium token tracked. e2e 72/72 on the RTX 3050 and 72/72 on Iris Xe (0 console errors per tab, no key in /api/ai, no black map, >= 30 fps checks). Screenshot 08 shows REPLAY badge, disclaimer, run \"citywide 30 m v2\", 3 m capped legend and Mapbox logo. The A31/A32 display mask is implemented in waterLayer.ts (per-grid, v2 never borrows v1). Caveats: no e2e check asserts the mask or cap; attribution (OSM, Google Open Buildings) sits behind the collapsed Mapbox (i) control; flow particles and depth-coloured buildings not done; the Twin 3D Rendering panel still lists Cesium settings; the I28 prototype has one TypeScript error (not in the app build). Follow-up: B64."
       ]
     },
     {
@@ -7356,7 +7363,7 @@
       "lane": "B",
       "title": "CR-022 flip: live default to 30 m (grid v2)",
       "phase": "B",
-      "status": "blocked_prerequisite",
+      "status": "ready",
       "depends_on": [
         "B61",
         "B60"
@@ -7386,7 +7393,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-16 Registered by Integrator at Lane B's request. The coordinator agrees: live stays at 120 m until B60 lands with the mask and 3 m cap, with no early -LiveCellM 30. B61 commits: 3037909, 3005ffe, eb58e97, 01439a5, 9eac18c."
+        "2026-11-16 Registered by Integrator at Lane B's request. The coordinator agrees: live stays at 120 m until B60 lands with the mask and 3 m cap, with no early -LiveCellM 30. B61 commits: 3037909, 3005ffe, eb58e97, 01439a5, 9eac18c.",
+        "2026-11-16 Integrator: CR-022 condition (c) met by B60 (cee0441): per-grid display mask and 3 m colour cap in the UI that shows live runs. B62 is ready. :8000 also needs the restart for B61 4f5d533 (v2 mask endpoint)."
       ]
     },
     {
@@ -7394,7 +7402,7 @@
       "lane": "B",
       "title": "Shrink 30 m live serving caches (storage, CR-022 follow-up)",
       "phase": "B",
-      "status": "ready",
+      "status": "running",
       "depends_on": [
         "B61"
       ],
@@ -7413,6 +7421,46 @@
         "Tests; non-blocking for B62."
       ],
       "evidence": [],
+      "session": "Lane B",
+      "claimed_at": "2026-11-16T18:17:26+0530",
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-16 Registered by Integrator at Lane B's offer (from the CR-022 storage note: about 11.5 GB for newest-4 retention at 30 m; 96 GB free on D:)."
+      ]
+    },
+    {
+      "id": "B64",
+      "lane": "B",
+      "title": "Mapbox twin follow-ups: flow particles, depth-coloured buildings, attribution, mask/cap tests - ui session",
+      "phase": "B",
+      "status": "ready",
+      "depends_on": [
+        "B60"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "docs/ui/B60_MAPBOX_TWIN.md"
+      ],
+      "outputs": [
+        "frontend/",
+        "tests/ui/",
+        "tools/ui/",
+        "docs/ui/",
+        "tests/e2e/ui_7tabs_e2e.mjs"
+      ],
+      "acceptance": [
+        "Attribution: OSM, Google Open Buildings (CC BY 4.0) and Mapbox credits visible by default on the map (not only behind the collapsed (i) control), per OD-2026-11-14 and the M7 table.",
+        "e2e: add checks that the A31/A32 display mask is applied (a known water-body or channel cell is drawn as water, not depth; a v2 run requests grid_version=v2) and that the depth legend and colours cap at 3 m.",
+        "Flow particles from the B49 flow or flow tiles, and flooded buildings coloured by depth class at the building, keeping >= 30 fps on the RTX 3050 (record it).",
+        "The Digital Twin '3D Rendering' panel describes the active renderer (Mapbox) and shows Cesium settings only for Satellite 3D. Fix or retire the I28 prototype TypeScript error.",
+        "No key committed or sent to /api/ai; production build, unit tests and e2e pass."
+      ],
+      "evidence": [],
       "session": null,
       "claimed_at": null,
       "finished_at": null,
@@ -7422,7 +7470,7 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-16 Registered by Integrator at Lane B's offer (from the CR-022 storage note: about 11.5 GB for newest-4 retention at 30 m; 96 GB free on D:)."
+        "2026-11-16 Registered by Integrator from the B60 caveats and the Integrator review (attribution, mask/cap test coverage)."
       ]
     }
   ],

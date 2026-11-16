@@ -119,3 +119,43 @@ Deep-cell classification of the v2 run: `data/features/simulation/a31_deep_cells
 - **What still applies:** the UI display mask (water bodies and channels drawn as water, quarries hidden) and the 3 m colour cap remain recommended for v2. The deep tail is now real water features.
 - **If the UI keeps v1:** the original condition (display mask, plus the hatched artefact class) still applies.
 - **Choosing v2** as the live grid is the Integrator's and Lane B's call: set `citywide_grid="citywide_30m_v2"` on live runs.
+
+## A32 addendum (2026-11-16): display mask for `citywide_30m_v2`
+
+**File:** `data/features/simulation/a31_deep_cells_v1/display_mask_citywide_30m_v2.npz`. It holds `cell_class` (uint8) on the `citywide_30m_v2` lattice: 1,760 × 1,370, with the same origin and row-major order as that bundle's `static.npz`.
+- **SHA-256:** `145ad2ee6a68d88b7a63995a9999666a486ac3824eb75274b35128054e8dc1be`.
+- **Metadata:** recorded in the matching `.json`.
+- **Build:** `python -m pipelines.a25_hires.deep_cell_check --v2-mask` (`build_v2_mask`).
+- **v1 mask:** `display_mask_citywide_30m.npz` is unchanged, SHA-256 `907ecb012006d245…`.
+
+**Rule:**
+- **Copied unchanged:** classes 1–3 (water body, channel, quarry) and 255 (outside) are copied from the v1 mask. Identity is asserted in code.
+- **Class 4, recomputed on the v2 DEM:**
+  - the local-pit rule (≥ 2 m below the 7 × 7 median) and the building-canyon rule (≥ 50% cover and pit ≥ 1 m), on v2 z;
+  - the sink rule, using the original sink depth reduced by the A31 raise (`max(0, fill − (z_v2 − z_v1))`);
+  - bridges, unchanged.
+
+| Class | v1 cells | v2 cells |
+|---|---:|---:|
+| 0 plausible flood | 1,052,843 | 1,063,296 |
+| 1 water body | 27,955 | 27,955 |
+| 2 channel | 29,379 | 29,379 |
+| 3 quarry | 1,948 | 1,948 |
+| 4 DEM artefact | 63,535 | **53,082** |
+| 255 outside | 1,235,540 | 1,235,540 |
+
+**Differences:** 17,763 cells changed, all between classes 0 and 4.
+- **Artefact → plausible:** 14,108 cells (pits removed by the fill).
+- **Plausible → artefact:** 3,655 cells. Of these, 3,498 are secondary pits next to raised cells: raising a deep pit lifts the neighbourhood median, which exposes adjacent low cells. Another 167 are building canyons.
+
+**Why the class-4 count falls only 16%.** 41,341 of the v2 class-4 cells qualify only through the sink rule. They are raw-DEM sinks that the A06 terrain conditioning had already filled flat, and they are mostly dry. What matters for display falls much further:
+
+| Display impact | v1 mask, v1 run | v2 mask, v2 run |
+|---|---:|---:|
+| Class-4 cells ≥ 1 m deep | 8,902 | 6,352 |
+| Class-4 cells ≥ 3 m deep | 931 | **215** (−77%) |
+| Class-4 maximum depth | 9.49 m | 5.39 m |
+
+**UI rule (unchanged):** draw classes 1 and 2 as water, hide class 3, show class 4 only where depth is ≥ 1 m, labelled "DEM pit — uncertain", and cap the colour scale at 3 m.
+
+**Note:** the intermediate file `a31_deep_cells_v2/display_mask_citywide_30m_v2.npz`, from the A31 re-classification run with the unadjusted v1 sink depth, was removed to avoid confusion. Use only the A32 file above.

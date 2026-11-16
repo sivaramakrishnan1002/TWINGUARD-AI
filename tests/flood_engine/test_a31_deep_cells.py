@@ -79,3 +79,23 @@ def test_pitfilled_grid_raises_only_unprotected_pits_and_is_selectable(static_ro
         raise AssertionError("mismatched grid must be refused")
     except scenario.ScenarioError:
         pass
+
+
+def test_v2_mask_keeps_classes_1_3_and_recomputes_class_4(tmp_path):
+    import hashlib
+    from pipelines.a25_hires.deep_cell_check import _write_v2_mask, artefact_rule
+    c1 = np.array([[0, 1, 2], [3, 4, 4], [0, 255, 0]], np.uint8)
+    act = c1 != 255
+    cand = np.array([[True, True, True], [True, False, True], [False, False, True]])  # artefact candidates on v2
+    v1 = tmp_path / "v1.npz"
+    np.savez_compressed(v1, cell_class=c1)
+    before = hashlib.sha256(v1.read_bytes()).hexdigest()
+    info = _write_v2_mask(c1, cand, act, v1, tmp_path / "v2.npz", "citywide_30m_v2", hashlib)
+    with np.load(tmp_path / "v2.npz") as m:
+        c2 = m["cell_class"]
+    assert c2.tolist() == [[4, 1, 2], [3, 0, 4], [0, 255, 4]]  # 1-3 and 255 kept; 0/4 follow the v2 candidates
+    assert info["transitions"] == {"dem_artefact->plausible_flood": 1, "plausible_flood->dem_artefact": 2}
+    assert info["changed_cells"] == 3 and info["v1_mask_sha256"] == before == hashlib.sha256(v1.read_bytes()).hexdigest()
+    assert info["counts"]["water_body"] == info["v1_counts"]["water_body"] == 1
+    assert artefact_rule(np.array([1.0, 0.0, 0.0, 0.0]), np.array([0.0, 2.0, 1.2, 1.2]), np.array([False] * 4),
+                         np.array([0.0, 0.0, 0.6, 0.4])).tolist() == [True, True, True, False]

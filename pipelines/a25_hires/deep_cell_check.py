@@ -80,10 +80,83 @@ def classify_cells(landcover, lake, river, burned, waterway, quarry, fill, pit, 
     """Per-cell class code (CLASS_CODE), first match wins: water_body > channel > quarry > dem_artefact > plausible."""
     code = np.zeros(np.shape(landcover), np.uint8)
     rules = [((landcover == 80) | lake, 1), (burned | waterway | river, 2), (quarry, 3),
-             ((fill >= 1.0) | (pit >= 2.0) | bridge | ((building_cover >= 0.5) & (pit >= 1.0)), 4)]
+             (artefact_rule(fill, pit, bridge, building_cover), 4)]
     for mask, c in rules:
         code[(code == 0) & mask] = c
     return code
+
+
+def artefact_rule(fill, pit, bridge, building_cover) -> np.ndarray:
+    """Class-4 (DEM artefact) criterion, shared by the v1 classification and the A32 v2 mask."""
+    return (fill >= 1.0) | (pit >= 2.0) | bridge | ((building_cover >= 0.5) & (pit >= 1.0))
+
+
+def local_pit(z: np.ndarray, act: np.ndarray, window: int = 7) -> np.ndarray:
+    """Depth below the ``window`` x ``window`` neighbourhood median (> 0 = below)."""
+    med = ndimage.median_filter(np.where(act, z, np.nan_to_num(np.nanmedian(z[act]))), size=window)
+    return med - z
+
+
+def bridge_mask(shape, transform) -> np.ndarray:
+    """Cells touched by bridge/tunnel/structure road segments (shared/roads.npz ``structure`` flag)."""
+    from rasterio.warp import transform as warp
+    with np.load(STATIC / "shared/roads.npz") as r:
+        structure, off, ll = r["structure"], r["line_offsets"], r["line_lonlat"]
+    lines = []
+    for i in np.flatnonzero(structure):
+        c = ll[off[i]:off[i + 1]]
+        if len(c) >= 2:
+            x, y = warp("EPSG:4326", "EPSG:32644", c[:, 0].tolist(), c[:, 1].tolist())
+            lines.append(shapely.LineString(np.column_stack([x, y])))
+    return _raster(lines, shape, transform)
+
+
+def build_v2_mask(v1_mask: Path | None = None, v1_grid: str = "citywide_30m", v2_grid: str = "citywide_30m_v2",
+                  out: Path | None = None) -> dict:
+    """A32: v2 display mask. Classes 1-3 (water body, channel, quarry) and 255 are copied from the v1 mask unchanged.
+    Class 4 is recomputed on the pit-filled v2 DEM: the local-pit and building-canyon rules on v2 z, the sink rule with
+    the original sink depth reduced by the A31 raise (max(0, fill - (z_v2 - z_v1))), and bridges unchanged.
+    The v1 mask file is only read."""
+    import hashlib
+    v1_mask = Path(v1_mask) if v1_mask else OUT / "display_mask_citywide_30m.npz"
+    out = Path(out) if out else OUT / "display_mask_citywide_30m_v2.npz"
+    with np.load(v1_mask, allow_pickle=False) as m:
+        c1 = m["cell_class"].copy()
+    b1, b2 = StaticBundle(STATIC, v1_grid), StaticBundle(STATIC, v2_grid)
+    if c1.shape != b2.shape or b1.shape != b2.shape:
+        raise SystemExit("v1 mask, v1 grid and v2 grid must share a lattice")
+    g = b2.grid
+    transform = Affine(g["cell_size_m"], 0, g["origin_x_m"], 0, -g["cell_size_m"], g["origin_y_m"])
+    act = b2.a["active"].astype(bool)
+    z1, z2 = b1.a["z"].astype(np.float64), b2.a["z"].astype(np.float64)
+    with rasterio.open(FILL) as ds:
+        fill = ds.read(1).astype(np.float64)
+        fill = np.where((fill == ds.nodata) | ~np.isfinite(fill), 0.0, fill)
+    fill2 = np.maximum(0.0, fill - np.maximum(0.0, z2 - z1))
+    cand = artefact_rule(fill2, local_pit(z2, act), bridge_mask(b2.shape, transform), 1.0 - b2.a["porosity"].astype(np.float64))
+    return _write_v2_mask(c1, cand, act, v1_mask, out, v2_grid, hashlib)
+
+
+def _write_v2_mask(c1, cand, act, v1_mask, out, v2_grid, hashlib) -> dict:
+    c2 = c1.copy()
+    free = np.isin(c1, (0, 4))  # only plausible/artefact cells can change
+    c2[free] = np.where(cand[free] & act[free], 4, 0).astype(np.uint8)
+    if not np.array_equal(c2[~free], c1[~free]):
+        raise AssertionError("classes 1-3 and outside cells must be identical to v1")
+    names = {0: "plausible_flood", 1: "water_body", 2: "channel", 3: "quarry", 4: "dem_artefact", 255: "outside"}
+    out.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(out, cell_class=c2, classes=np.array(list(CLASS_CODE)),
+                        note=np.array(f"A32 v2 display mask ({v2_grid}): 0 plausible flood, 1 water body, 2 channel, 3 quarry, "
+                                      "4 DEM artefact recomputed after the A31 pit fill, 255 outside; classes 1-3 identical to v1"))
+    info = {"mask": out.as_posix() if not out.is_relative_to(ROOT) else out.relative_to(ROOT).as_posix(), "grid": v2_grid,
+            "sha256": hashlib.sha256(out.read_bytes()).hexdigest(), "v1_mask_sha256": hashlib.sha256(Path(v1_mask).read_bytes()).hexdigest(),
+            "counts": {names[k]: int((c2 == k).sum()) for k in names}, "v1_counts": {names[k]: int((c1 == k).sum()) for k in names},
+            "changed_cells": int((c1 != c2).sum()),
+            "transitions": {"dem_artefact->plausible_flood": int(((c1 == 4) & (c2 == 0)).sum()),
+                            "plausible_flood->dem_artefact": int(((c1 == 0) & (c2 == 4)).sum())},
+            "classes_1_3_identical": True}
+    out.with_suffix(".json").write_text(json.dumps(info, indent=1), encoding="utf-8")
+    return info
 
 
 def run(run_id: str, water_polygons: Path, top_fraction: float = 0.001, grid: str = "citywide_30m", out: Path | None = None) -> dict:
@@ -114,17 +187,7 @@ def run(run_id: str, water_polygons: Path, top_fraction: float = 0.001, grid: st
     wp = gpd.read_file(water_polygons)
     poly = {c: _raster(wp[wp.water_class.isin(cs)].geometry, shape, transform, all_touched=False)
             for c, cs in {"lake": ["lake_or_tank", "reservoir_or_basin", "wetland"], "river": ["river_or_canal"], "quarry": ["quarry"]}.items()}
-    with np.load(STATIC / "shared/roads.npz") as r:
-        structure, off, ll = r["structure"], r["line_offsets"], r["line_lonlat"]
-    from rasterio.warp import transform as warp
-    sidx = np.flatnonzero(structure)
-    lines = []
-    for i in sidx:
-        c = ll[off[i]:off[i + 1]]
-        if len(c) >= 2:
-            x, y = warp("EPSG:4326", "EPSG:32644", c[:, 0].tolist(), c[:, 1].tolist())
-            lines.append(shapely.LineString(np.column_stack([x, y])))
-    bridge = _raster(lines, shape, transform)
+    bridge = bridge_mask(shape, transform)
 
     vals = peak[act & np.isfinite(peak)]
     thr = float(np.quantile(vals, 1 - top_fraction))
@@ -190,7 +253,11 @@ def main() -> None:
     ap.add_argument("--grid", default="citywide_30m")
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--water-polygons", type=Path, default=OUT / "osm_water_polygons.gpkg")
+    ap.add_argument("--v2-mask", action="store_true", help="A32: build display_mask_citywide_30m_v2.npz from the v1 mask")
     a = ap.parse_args()
+    if a.v2_mask:
+        print(json.dumps(build_v2_mask(), indent=1))
+        return
     if not a.water_polygons.exists():
         print(json.dumps({"extracted": extract_water_polygons(a.water_polygons)}))
     print(json.dumps(run(a.run_id, a.water_polygons, grid=a.grid, out=a.out), indent=1))

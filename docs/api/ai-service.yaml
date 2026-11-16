@@ -9353,7 +9353,7 @@
                 "v1",
                 "v2"
               ],
-              "description": "Optional 30 m citywide grid version (2026-11-16): v1 = citywide_30m (A30), v2 = citywide_30m_v2 (A31-PITFILL-v1, Lane A dc15f1b). Only with resolution=citywide and effective cell_m 30, otherwise 422. When omitted for a 30 m run, the service default applies (TWINGUARD_V3_GRID_30M, 'v2') and is echoed in SimulationRun.request.grid_version. Part of the request identity; what-if runs inherit the base run's value. Accepted by the runtime once B61 mounts it."
+              "description": "Optional 30 m citywide grid version (2026-11-16): v1 = citywide_30m (A30), v2 = citywide_30m_v2 (A31-PITFILL-v1, Lane A dc15f1b). Only with resolution=citywide and effective cell_m 30, otherwise 422. When omitted for a 30 m run, the service default applies (TWINGUARD_V3_GRID_30M, 'v2') and is echoed in SimulationRun.request.grid_version. Part of the request identity; what-if runs inherit the base run's value. Mounted by B61 (01439a5)."
             }
           },
           "example": {

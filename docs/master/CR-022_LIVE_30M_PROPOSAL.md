@@ -70,3 +70,15 @@ Lane A's stats-exclusion rule and the pit-filled `citywide_30m_v2` bundle are pr
 - **Follow-ups:**
   - **A32 (Lane A):** the v2 display mask.
   - **B61 (Lane B):** a per-run grid choice in the contract (draft first), serving the mask for the grid actually used, and flipping the live default to 30 m v2 under the existing conditions.
+
+## Gate status (2026-11-16)
+
+- **(a) Measured 72 h, 30 m run: PASS, on v2.**
+  - Run `sim-20261116T055317Z-56b6bc85` (`citywide_30m_v2`), in an isolated store with zero upstream calls and no overlapping simulation.
+  - Cycle wall 707.5 s against the 10,800 s budget; mass balance 2e-6; engine VRAM peak 294 MB (whole GPU 1,604 MiB).
+  - 27/27 /v3 outputs are schema-valid; no Google key.
+  - Evidence: `docs/trackb/B61_LIVE_30M_EVIDENCE_v2.json`. The v1 run also passed (`_v1.json`).
+- **(b) A31 GO:** met (0e2e241). The v2 mask (A32, 57e6151) is served per grid (B61, 01439a5).
+- **(c) Mask and 3 m cap in the UI that shows live runs:** **not met.** B60 is running and its mask work is uncommitted.
+- **Flip:** Lane B makes it as one separate commit naming the evidence once (c) lands. The live default then becomes 30 m on grid v2.
+- **Storage note:** each 30 m live run is about 2.88 GB. Almost all of that is uncompressed serving caches (depth_cm 0.70 GB plus flow_u/v/wse 2.1 GB); the engine's own outputs are 63 MB. Newest-4 retention therefore holds about 11.5 GB. The D: drive has 96 GB free, so this fits. Compressing or trimming the caches is a recommended but non-blocking improvement.

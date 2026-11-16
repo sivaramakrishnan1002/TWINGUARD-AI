@@ -853,3 +853,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-16 11:15:24 C4 v3 per-run 30 m grid version recorded (B61 draft); A32 verified (v2 mask 145ad2ee..., 57e6151).
 
 - 2026-11-16 11:16:02 B61: v2 Dec 2015 replay in the v3 store added (UI needs a /v3-served v2 run).
+
+- 2026-11-16 18:00:00 CR-022 gate status: (a) PASS on v2, (b) met, (c) pending B60; grid_version mounted (01439a5).

@@ -468,12 +468,57 @@ def build_grids_only(resolutions) -> dict:
     return {"grids": out, "build_seconds": round(time.perf_counter() - t0, 1)}
 
 
+PIT_RULE_ID = "A31-PITFILL-v1"
+
+
+def build_pitfilled_grid(source: str = "citywide_30m", target: str = "citywide_30m_v2",
+                         mask_path: Path = ROOT / "data/features/simulation/a31_deep_cells_v1/display_mask_citywide_30m.npz",
+                         pit_m: float = 2.0, keep_m: float = 0.5, window: int = 7) -> dict:
+    """A31 fix as a NEW versioned grid (source grid untouched): raise DEM pits that are >= ``pit_m`` below the
+    ``window`` x ``window`` median and not mapped water/channel/quarry (A31 mask classes 1-3) to median - ``keep_m``.
+    Mapped water bodies, channels (with their burn) and quarries are left unchanged."""
+    from scipy import ndimage
+    src = OUT / source
+    with np.load(src / "static.npz", allow_pickle=False) as b:
+        arrays = {k: b[k] for k in b.files}
+    meta = json.loads((src / "meta.json").read_text(encoding="utf-8"))
+    with np.load(mask_path, allow_pickle=False) as m:
+        cls = m["cell_class"]
+    if cls.shape != arrays["z"].shape:
+        raise SystemExit("A31 mask is not on the source grid")
+    act = arrays["active"].astype(bool)
+    z = arrays["z"].astype(np.float64)
+    med = ndimage.median_filter(np.where(act, z, float(np.median(z[act]))), size=window)
+    protected = np.isin(cls, (1, 2, 3))
+    fix = act & ~protected & ((med - z) >= pit_m)
+    z_new = np.where(fix, med - keep_m, z)
+    arrays["z"] = z_new.astype(arrays["z"].dtype)
+    d = OUT / target
+    d.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(d / "static.npz", **arrays)
+    raised = (z_new - z)[fix]
+    meta.update({"name": target, "kind": "citywide", "added_by": "A31 build_pitfilled_grid", "derived_from": source,
+                 "derived_from_sha256": meta.get("bundle_sha256"),
+                 "pit_fill": {"rule_id": PIT_RULE_ID, "pit_threshold_m": pit_m, "keep_below_median_m": keep_m, "window_cells": window,
+                              "protected_classes": "A31 mask 1 water body, 2 channel, 3 quarry", "mask": mask_path.relative_to(ROOT).as_posix() if mask_path.is_relative_to(ROOT) else mask_path.as_posix(),
+                              "cells_raised": int(fix.sum()), "raise_m": {"median": round(float(np.median(raised)), 2) if fix.any() else 0.0,
+                                                                          "max": round(float(raised.max()), 2) if fix.any() else 0.0}}})
+    meta["bundle_sha256"] = sha(d / "static.npz")
+    (d / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    return meta
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--resolutions", type=int, nargs="+", default=[120])
     ap.add_argument("--no-focus", action="store_true")
     ap.add_argument("--grids-only", action="store_true", help="add citywide grids to the existing bundle; shared/ and manifest.json untouched")
+    ap.add_argument("--pitfill-v2", action="store_true", help="A31: derive citywide_30m_v2 (pit-filled) from citywide_30m")
     a = ap.parse_args()
+    if a.pitfill_v2:
+        m = build_pitfilled_grid()
+        print(json.dumps({"grid": m["name"], "pit_fill": m["pit_fill"], "bundle_sha256": m["bundle_sha256"]}, indent=1))
+        return
     if a.grids_only:
         m = build_grids_only(tuple(a.resolutions))
         print(json.dumps({k: {"grid": v["grid"], "active": v["active_cells"], "boundary": v["boundary_cells"]} for k, v in m["grids"].items()}, indent=1))

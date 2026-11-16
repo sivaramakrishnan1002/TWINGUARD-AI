@@ -75,8 +75,12 @@ class StaticBundle:
                                a["infiltration_mm_h"] * infil_mult, float(self.grid["cell_size_m"]))
 
 
-def grid_name(resolution: str, focus_area: str | None, cell_m: int = 120) -> str:
+def grid_name(resolution: str, focus_area: str | None, cell_m: int = 120, citywide_grid: str | None = None) -> str:
     if resolution == "citywide":
+        if citywide_grid:  # explicit versioned grid, e.g. "citywide_30m_v2" (A31 pit-filled)
+            if not citywide_grid.startswith(f"citywide_{cell_m}m") or "/" in citywide_grid or "\\" in citywide_grid or ".." in citywide_grid:
+                raise ScenarioError(f"citywide_grid {citywide_grid!r} does not match citywide_cell_m={cell_m}")
+            return citywide_grid
         return f"citywide_{cell_m}m"
     if resolution == "focus":
         if focus_area not in {"VELACHERY", "ADYAR", "T_NAGAR", "PORUR"}:
@@ -459,13 +463,15 @@ def run_scenario(static_root, runs_root, *, mode: str, event_key: str | None = N
                  what_if: dict | None = None, duration_hours: int = 24, resolution: str = "citywide", focus_area: str | None = None,
                  frame_interval_minutes: int = 30, members: int = 1, citywide_cell_m: int = 120, threads: int | None = None,
                  fetch_forecast=None, progress=None, use_cache: bool = True, device: str = "cpu",
-                 reservoir_snapshot=None, run_time: datetime | None = None, forecast_model: str | None = None) -> dict:
+                 reservoir_snapshot=None, run_time: datetime | None = None, forecast_model: str | None = None,
+                 citywide_grid: str | None = None) -> dict:
     """Run one simulation and write it under ``runs_root/<run_id>/``. Returns the SimulationRun document.
 
     ``reservoir_snapshot``: optional CFM-DSS snapshot (the B44 /reservoirs/history body or a list of records). It is
     mapped to reservoir outlet inflows by the A28 ASSUMPTION rule (``reservoir_coupling.couple``); missing or stale
     (> 48 h) snapshots give zero inflow. ``run_time`` (UTC) is the reference for staleness (default: now).
     ``forecast_model``: mode=forecast only; a usable model id (default: the first usable, ECMWF IFS) or "ensemble_mean".
+    ``citywide_grid``: optional versioned citywide grid, e.g. "citywide_30m_v2" (A31 pit-filled); default "citywide_<cell>m".
     ``device``: "cpu" (NumPy, default) or "cuda" / "cuda:N" (A26 torch float32). CUDA falls back to NumPy when torch
     or CUDA is unavailable or a CUDA error occurs; ``provenance.device`` records requested/used/fallback_reason.
     The request cache is device-independent (CPU and CUDA agree within the documented tolerance).
@@ -484,7 +490,8 @@ def run_scenario(static_root, runs_root, *, mode: str, event_key: str | None = N
         raise ScenarioError("members must be 1 or 3")
     request = {"mode": mode, "event_key": event_key, "custom_rainfall": custom_rainfall, "what_if": what_if,
                "duration_hours": int(duration_hours), "resolution": resolution, "focus_area": focus_area,
-               "frame_interval_minutes": int(frame_interval_minutes), "forecast_model": forecast_model}
+               "frame_interval_minutes": int(frame_interval_minutes), "forecast_model": forecast_model,
+               "citywide_grid": citywide_grid if resolution == "citywide" else None}
     request = {k: v for k, v in request.items() if v is not None}
     coupling = None
     if reservoir_snapshot is not None or mode == "forecast":  # forecast (live) runs always record the coupling choice
@@ -497,7 +504,7 @@ def run_scenario(static_root, runs_root, *, mode: str, event_key: str | None = N
         cached = find_cached(runs_root, key)
         if cached:
             return {**cached, "cached": True}
-    bundle = StaticBundle(static_root, grid_name(resolution, focus_area, citywide_cell_m))
+    bundle = StaticBundle(static_root, grid_name(resolution, focus_area, citywide_cell_m, citywide_grid if resolution == "citywide" else None))
     t0 = time.perf_counter()
     created = _now()
     forcing = build_forcing(request, static_root, bundle, runs_root, fetch_forecast)

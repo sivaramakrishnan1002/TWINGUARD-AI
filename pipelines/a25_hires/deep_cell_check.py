@@ -86,8 +86,9 @@ def classify_cells(landcover, lake, river, burned, waterway, quarry, fill, pit, 
     return code
 
 
-def run(run_id: str, water_polygons: Path, top_fraction: float = 0.001) -> dict:
-    b = StaticBundle(STATIC, "citywide_30m")
+def run(run_id: str, water_polygons: Path, top_fraction: float = 0.001, grid: str = "citywide_30m", out: Path | None = None) -> dict:
+    out = Path(out) if out else OUT
+    b = StaticBundle(STATIC, grid)
     g = b.grid
     transform = Affine(g["cell_size_m"], 0, g["origin_x_m"], 0, -g["cell_size_m"], g["origin_y_m"])
     shape = (g["rows"], g["cols"])
@@ -150,8 +151,8 @@ def run(run_id: str, water_polygons: Path, top_fraction: float = 0.001) -> dict:
                        "bed_m": z[rows, cols].round(2), "fill_depth_m": fill[rows, cols].round(2), "pit_below_median_m": pit[rows, cols].round(2),
                        "landcover": lc[rows, cols], "building_cover": building_cover[rows, cols].round(2), "ward_id": a["ward_id"][rows, cols],
                        "class": cls, "reason": reason}).sort_values("peak_depth_m", ascending=False)
-    OUT.mkdir(parents=True, exist_ok=True)
-    df.to_csv(OUT / "deep_cells.csv", index=False)
+    out.mkdir(parents=True, exist_ok=True)
+    df.to_csv(out / "deep_cells.csv", index=False)
     by = {c: {"cells": int((df["class"] == c).sum()), "share": round(float((df["class"] == c).mean()), 4),
               "max_depth_m": round(float(df.loc[df["class"] == c, "peak_depth_m"].max()), 2) if (df["class"] == c).any() else None,
               "median_depth_m": round(float(df.loc[df["class"] == c, "peak_depth_m"].median()), 2) if (df["class"] == c).any() else None}
@@ -162,7 +163,7 @@ def run(run_id: str, water_polygons: Path, top_fraction: float = 0.001) -> dict:
     artefact_cells[df.loc[df["class"].isin(["dem_artefact", "quarry"]), "row"], df.loc[df["class"].isin(["dem_artefact", "quarry"]), "col"]] = True
     masked = np.where(artefact_cells | (lc == 80) | poly["lake"], np.nan, peak)
     plaus_max = float(np.nanmax(np.where(land_ok, masked, np.nan)))
-    summary = {"run_id": run_id, "grid": "citywide_30m", "active_cells": int(act.sum()), "top_fraction": top_fraction,
+    summary = {"run_id": run_id, "grid": grid, "active_cells": int(act.sum()), "top_fraction": top_fraction,
                "threshold_m": round(thr, 3), "deep_cells": int(len(df)), "max_depth_m": round(float(df.peak_depth_m.max()), 2),
                "by_class": by, "top_100_by_class": top100,
                "max_depth_after_masking_water_quarry_artefacts_m": round(plaus_max, 2),
@@ -171,7 +172,7 @@ def run(run_id: str, water_polygons: Path, top_fraction: float = 0.001) -> dict:
                           "waterways": "OSM waterways (gpkg)", "bridges": "shared/roads.npz structure flag"}}
     code = classify_cells(lc, poly["lake"], poly["river"], burned, waterway, poly["quarry"], fill, pit, bridge, building_cover)
     code = np.where(act, code, 255).astype(np.uint8)  # 255 = outside domain
-    np.savez_compressed(OUT / "display_mask_citywide_30m.npz", cell_class=code, classes=np.array(list(CLASS_CODE)),
+    np.savez_compressed(out / f"display_mask_{grid}.npz", cell_class=code, classes=np.array(list(CLASS_CODE)),
                         note=np.array("A31 display mask: 0 plausible flood, 1 permanent water body, 2 river/canal channel, 3 quarry, 4 DEM artefact (pit/sink/bridge/canyon), 255 outside"))
     land = act & np.isfinite(peak) & (code == 0)
     q = np.quantile(peak[land], [0.5, 0.9, 0.99, 0.999]) if land.any() else [np.nan] * 4
@@ -179,18 +180,20 @@ def run(run_id: str, water_polygons: Path, top_fraction: float = 0.001) -> dict:
     summary["plausible_land_depth_quantiles_m"] = {"p50": round(float(q[0]), 3), "p90": round(float(q[1]), 3), "p99": round(float(q[2]), 3), "p999": round(float(q[3]), 3),
                                                    "max": round(float(np.nanmax(peak[land])), 2)}
     summary["plausible_land_cells_gt_3m"] = int((peak[land] > 3).sum())
-    (OUT / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     return summary
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run-id", default="evt-20261114T163242Z-9ddd951d")
+    ap.add_argument("--grid", default="citywide_30m")
+    ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--water-polygons", type=Path, default=OUT / "osm_water_polygons.gpkg")
     a = ap.parse_args()
     if not a.water_polygons.exists():
         print(json.dumps({"extracted": extract_water_polygons(a.water_polygons)}))
-    print(json.dumps(run(a.run_id, a.water_polygons), indent=1))
+    print(json.dumps(run(a.run_id, a.water_polygons, grid=a.grid, out=a.out), indent=1))
 
 
 if __name__ == "__main__":

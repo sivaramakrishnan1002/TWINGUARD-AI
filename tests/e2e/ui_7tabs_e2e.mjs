@@ -1,11 +1,13 @@
-// B56 end-to-end UI test against the running stack (start_twinguard.ps1: API :8000, Vite :5173), real GPU Chrome.
+// B56 / B58 / B60 end-to-end UI test against the running stack (start_twinguard.ps1: API :8000, Vite :5173), real GPU Chrome.
 // Usage: node tests/e2e/ui_7tabs_e2e.mjs [baseUrl] [outDir]
 //   default baseUrl http://localhost:5173/, outDir docs/ui/screenshots/e2e_b56
 // Opens on the live run, switches to the Dec 2015 replay and back, asserts on-screen values against /v3 (depth,
 // wards, run summary, live status), plays and scrubs the timeline, toggles 3D / 2D / Satellite, searches an area
 // (Royapuram), runs a what-if to completion, requests a route, fetches the reservoir snapshot, measures FPS (idle,
 // pan, playback, tab switching), visits all 7 tabs with 0 console errors, and saves screenshots at 1600x1000
-// plus layout passes at 1366x768 and 1920x1080. Exit code 1 when any check fails. Writes <outDir>/e2e_results.json.
+// plus layout passes at 1366x768 and 1920x1080. B60: with a Mapbox token the centre map is the Mapbox 3D city (3D City /
+// 2D Map; Cesium = Satellite 3D); the test checks the map is painted, buildings render, the 30 m run's water streams
+// (A30 / B59 tiles) and follows the timeline. Exit code 1 when any check fails. Writes <outDir>/e2e_results.json.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { launch, METER, sleep } from '../../tools/ui/cdp.mjs';
@@ -13,6 +15,10 @@ import { launch, METER, sleep } from '../../tools/ui/cdp.mjs';
 const BASE = process.argv[2] ?? 'http://localhost:5173/';
 const OUT = resolve(process.argv[3] ?? 'docs/ui/screenshots/e2e_b56');
 const REPLAY_LABEL = 'Chennai floods, Dec 2015';
+/** Any canvas of the centre map: Mapbox 3D city or Cesium (Satellite 3D / no token). */
+const CANVAS = `(document.querySelector('.tg-stage .mapboxgl-canvas') || document.querySelector('.cesium-widget canvas'))`;
+/** True while the Mapbox 3D city is the visible centre map. */
+const MAPBOX_ON = `(!!window.__tgMap && !!document.querySelector('.tg-stage .tg-mapbox'))`;
 const TABS = [
   ['overview', 'Situation Overview'], ['simulation', 'Flood Simulation'], ['emergency', 'Emergency Support'], ['routing', 'Road Routing'],
   ['what-if', 'What-if Simulation'], ['reservoirs', 'Reservoir Monitoring'], ['twin', 'Digital Twin (3D City)'],
@@ -33,24 +39,28 @@ const errorsSince = (n) => b.errors.slice(n);
 // pixels. The black-map failure shows overlays only (< ~15 % lit) with the globe never loaded. Painted = an imagery
 // layer and >= 15 % lit, and either the globe tiles loaded or the frame clearly painted (>= 30 %: a close-up keeps
 // streaming detail tiles, so tilesLoaded can stay false while the map is fully drawn).
-const MAP_PAINT = `new Promise((resolve) => { const v = window.__tgViewer; if (!v || v.isDestroyed()) { resolve(null); return; }
+const MAP_PAINT = `new Promise((resolve) => {
+  const count = (gl) => { const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight; const px = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px); let lit = 0, n = 0; for (let y = 0; y < H; y += 8) for (let x = 0; x < W; x += 8) { const i = (y * W + x) * 4; n += 1; if (px[i] + px[i + 1] + px[i + 2] > 60) lit += 1; } return +(lit / n).toFixed(3); };
+  if (${MAPBOX_ON}) { const m = window.__tgMap; m.once('render', () => resolve({ engine: 'mapbox', lit: count(m.getCanvas().getContext('webgl2')), tilesLoaded: m.areTilesLoaded(), imagery: m.isStyleLoaded() ? 1 : 0 })); m.triggerRepaint(); return; }
+  const v = window.__tgViewer; if (!v || v.isDestroyed()) { resolve(null); return; }
   const off = v.scene.postRender.addEventListener(() => { off(); const gl = v.scene.context._gl; const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight; const px = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px);
     let lit = 0, n = 0; for (let y = 0; y < H; y += 8) for (let x = 0; x < W; x += 8) { const i = (y * W + x) * 4; n += 1; if (px[i] + px[i + 1] + px[i + 2] > 60) lit += 1; }
-    resolve({ lit: +(lit / n).toFixed(3), tilesLoaded: v.scene.globe.tilesLoaded, imagery: v.imageryLayers.length }); });
+    resolve({ engine: 'cesium', lit: +(lit / n).toFixed(3), tilesLoaded: v.scene.globe.tilesLoaded, imagery: v.imageryLayers.length }); });
   v.scene.requestRender(); })`;
 const painted = (p) => p == null || (p.imagery >= 1 && p.lit >= 0.15 && (p.tilesLoaded || p.lit >= 0.3));
 const mapPainted = async (timeoutMs = 25000) => {
   const t0 = Date.now(); let p = null;
   while (Date.now() - t0 < timeoutMs) { p = await b.evaluate(MAP_PAINT); if (painted(p)) break; await sleep(1000); }
-  return { ok: painted(p), detail: p ? `lit ${Math.round(p.lit * 100)} %, globe tiles ${p.tilesLoaded ? 'loaded' : 'still loading'}, imagery layers ${p.imagery}` : 'viewer not exposed (production build): skipped', p };
+  return { ok: painted(p), detail: p ? `${p.engine}: lit ${Math.round(p.lit * 100)} %, tiles ${p.tilesLoaded ? 'loaded' : 'still loading'}, ${p.engine === 'mapbox' ? 'style loaded' : `imagery layers ${p.imagery}`}` : 'viewer not exposed (production build): skipped', p };
 };
-const sceneMode = () => b.evaluate('window.__tgViewer && !window.__tgViewer.isDestroyed() ? window.__tgViewer.scene.mode : null');
+const viewInfo = () => b.evaluate(`${MAPBOX_ON} ? { engine: 'mapbox', pitch: window.__tgMap.getPitch() } : window.__tgViewer && !window.__tgViewer.isDestroyed() ? { engine: 'cesium', mode: window.__tgViewer.scene.mode } : null`);
+const water = () => b.evaluate('window.__tgWater ?? null');
 const measure = async (fn) => { await b.evaluate('window.__tgMeter.start(); true'); await fn(); return b.evaluate('window.__tgMeter.stop()'); };
 const shot = async (name) => { await b.evaluate('window.scrollTo(0, 0); true'); await sleep(600); const p = join(OUT, `${name}.png`); writeFileSync(p, await b.screenshot()); results.screenshots.push(p); };
 const api = (path) => b.evaluate(`fetch(${JSON.stringify('/api/ai/v3' + path)}).then((r) => r.ok ? r.json() : null)`);
 const statValue = (label) => b.evaluate(`(() => { const s = [...document.querySelectorAll('.tg-stat')].find((x) => x.querySelector('.tg-stat__label')?.textContent.trim().startsWith(${JSON.stringify(label)})); return s ? s.querySelector('.tg-stat__value').textContent.replace(/[\\s,]/g, '') : null; })()`);
 const ist = (iso) => new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' });
-const mapReady = () => b.waitFor(`${q('.cesium-widget canvas')} && /Frame \\d+\\//.test(document.body.innerText)`, 90000);
+const mapReady = () => b.waitFor(`${CANVAS} && /Frame \\d+\\//.test(document.body.innerText)`, 90000);
 
 try {
   /* 1. live-first load */
@@ -70,11 +80,11 @@ try {
     check('live run: source health shown', /Open-Meteo/.test(await text()) && /CFM-DSS/.test(await text()));
   } else check('live run available', false, 'GET /v3/live/status has no latest run (live mode off?)');
   { const paint = await mapPainted(); check('first load: map not black (live run)', paint.ok, paint.detail); }
-  check('Google / Cesium attribution on the map', await b.evaluate(`/Google/.test(document.querySelector('.cesium-widget-credits')?.innerHTML ?? '') && !!document.querySelector('.cesium-credit-logoContainer')`));
+  check('map attribution (Mapbox + Open Buildings, or Google / Cesium)', await b.evaluate(`${MAPBOX_ON} ? !!document.querySelector('.tg-stage .mapboxgl-ctrl-logo') && /Open Buildings/.test(document.querySelector('.tg-stage .mapboxgl-ctrl-attrib')?.innerHTML ?? '') : /Google/.test(document.querySelector('.cesium-widget-credits')?.innerHTML ?? '') && !!document.querySelector('.cesium-credit-logoContainer')`));
   await shot('00_overview_live_run');
 
   /* 2. switch run: Dec 2015 replay (citywide), then back to the latest live run */
-  const replayId = await b.evaluate(`(() => { const s = ${q('select[aria-label="Run on map"]')}; const o = s && [...s.options].find((x) => x.textContent.startsWith(${JSON.stringify(REPLAY_LABEL)}) && /citywide/i.test(x.textContent) && /48 h/.test(x.textContent)) || s && [...s.options].find((x) => x.textContent.startsWith(${JSON.stringify(REPLAY_LABEL)})); return o ? o.value : null; })()`);
+  const replayId = await b.evaluate(`(() => { const s = ${q('select[aria-label="Run on map"]')}; const o = s && [...s.options].find((x) => x.textContent.startsWith(${JSON.stringify(REPLAY_LABEL)}) && /citywide 120 m/i.test(x.textContent) && /48 h/.test(x.textContent)) || s && [...s.options].find((x) => x.textContent.startsWith(${JSON.stringify(REPLAY_LABEL)})); return o ? o.value : null; })()`);
   check('Dec 2015 replay run listed', !!replayId, replayId ?? 'none');
   if (replayId) {
     await setValue('select[aria-label="Run on map"]', replayId);
@@ -115,17 +125,24 @@ try {
 
   /* 4. idle and pan FPS */
   results.fps.idle = await measure(() => sleep(4000));
-  const r = await b.evaluate(`(() => { const x = ${q('.cesium-widget canvas')}.getBoundingClientRect(); return { cx: x.x + x.width / 2, cy: x.y + x.height / 2 }; })()`);
+  const r = await b.evaluate(`(() => { const x = ${CANVAS}.getBoundingClientRect(); return { cx: x.x + x.width / 2, cy: x.y + x.height / 2 }; })()`);
   results.fps.pan = await measure(async () => { for (let i = 0; i < 3; i += 1) { await b.drag(r.cx - 160, r.cy, r.cx + 160, r.cy + 40, 45, 16); await b.drag(r.cx + 160, r.cy + 40, r.cx - 160, r.cy, 45, 16); } });
   check('pan ≥ 30 fps', results.fps.pan.fps >= 30, `${results.fps.pan.fps} fps, p95 ${results.fps.pan.p95ms} ms`);
 
   /* 5. 3D / 2D / Satellite */
-  for (const [label, mode] of [['2D Map', 2], ['Satellite', 3], ['3D Digital Twin', 3], ['2D Map', 2], ['3D Digital Twin', 3]]) {
+  for (const k of [1, 2, 0, 1, 0]) {
     const n = b.errors.length;
-    await clickText('.tg-seg button', label);
-    await sleep(3500);
-    const m = await sceneMode();
-    check(`view mode ${label}`, (m == null || m === mode) && !errorsSince(n).length, `scene.mode ${m}${errorsSince(n).length ? ` errors: ${errorsSince(n).join(' | ')}` : ''}`);
+    const label = await b.evaluate(`(() => { const el = document.querySelectorAll('.tg-stage .tg-seg button')[${k}]; el.click(); return el.textContent.trim(); })()`);
+    // the first switch to Satellite 3D creates the Cesium viewer (lazy chunk + globe): wait for the expected engine
+    const want = k === 2 ? `!${MAPBOX_ON} && !!window.__tgViewer && !window.__tgViewer.isDestroyed() && window.__tgViewer.scene.mode === 3 && window.__tgViewer.scene.globe.tilesLoaded`
+      : k === 1 ? `(${MAPBOX_ON} && window.__tgMap.getPitch() < 1 && !window.__tgMap.isMoving()) || (!window.__tgMap && window.__tgViewer?.scene.mode === 2)`
+        : `(${MAPBOX_ON} && window.__tgMap.getPitch() > 20 && !window.__tgMap.isMoving()) || (!window.__tgMap && window.__tgViewer?.scene.mode === 3)`;
+    await b.waitFor(want, 30000).catch(() => null);
+    await sleep(1500);
+    const v = await viewInfo();
+    // 2D: Mapbox top-down (pitch 0) or Cesium SCENE2D; 3D / satellite: Mapbox tilted or Cesium SCENE3D (Satellite 3D is always Cesium)
+    const ok = !v || (k === 1 ? (v.engine === 'mapbox' ? v.pitch < 1 : v.mode === 2) : k === 2 ? v.engine === 'cesium' && v.mode === 3 : (v.engine === 'mapbox' ? v.pitch > 20 : v.mode === 3));
+    check(`view mode ${label}`, ok && !errorsSince(n).length, `${JSON.stringify(v)}${errorsSince(n).length ? ` errors: ${errorsSince(n).join(' | ')}` : ''}`);
     const paint = await mapPainted();
     check(`view mode ${label}: map not black`, paint.ok, paint.detail);
   }
@@ -135,9 +152,38 @@ try {
   await b.waitFor(`document.querySelectorAll('#tg-search-list li[role="option"]').length > 0 && !${q('#tg-search-list .tg-search__none')}`, 10000).catch(() => null);
   const hit = await b.evaluate(`(() => { const li = ${q('#tg-search-list li[role="option"]')}; if (!li || li.classList.contains('tg-search__none')) return null; const t = li.textContent; li.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); return t; })()`);
   await sleep(4500);
-  const camPos = await b.evaluate('window.__tgViewer ? (() => { const c = window.__tgViewer.camera.positionCartographic; return [c.longitude * 180 / Math.PI, c.latitude * 180 / Math.PI, c.height]; })() : null');
+  const camPos = await b.evaluate(`${MAPBOX_ON} ? (() => { const c = window.__tgMap.getCenter(); return [c.lng, c.lat, window.__tgMap.getFreeCameraOptions().position.toAltitude()]; })() : window.__tgViewer ? (() => { const c = window.__tgViewer.camera.positionCartographic; return [c.longitude * 180 / Math.PI, c.latitude * 180 / Math.PI, c.height]; })() : null`);
   check('area search finds Royapuram', !!hit && /royapuram/i.test(hit), hit ?? 'no hit');
   check('camera flies to Royapuram', !camPos || (Math.abs(camPos[1] - 13.11) < 0.08 && Math.abs(camPos[0] - 80.29) < 0.08 && camPos[2] < 15000), camPos ? camPos.map((x) => x.toFixed(3)).join(', ') : 'viewer not exposed (production build)');
+
+  /* 6b. B60: the citywide 30 m run (A30) in the Mapbox 3D city: water streamed from B59 tiles, buildings, timeline */
+  const run30 = await b.evaluate(`(() => { const s = ${q('select[aria-label="Run on map"]')}; const o = s && [...s.options].find((x) => /citywide 30 m/i.test(x.textContent) && x.textContent.startsWith(${JSON.stringify(REPLAY_LABEL)})); return o ? o.value : null; })()`);
+  if (run30 && await b.evaluate(MAPBOX_ON)) {
+    await b.evaluate(`document.querySelectorAll('.tg-stage .tg-seg button')[0].click(), 1`);
+    await setValue('select[aria-label="Run on map"]', run30);
+    await b.waitFor(`/Frame \\d+\\/97/.test(document.body.innerText) && ${q('select[aria-label="Run on map"]')}?.value === ${JSON.stringify(run30)}`, 30000).catch(() => null);
+    await setValue('input.tg-timeline__range', 50, 'input');
+    const w50 = await b.waitFor(`window.__tgWater && window.__tgWater.frame === 50 && window.__tgWater.wetCells > 0 && window.__tgWater`, 30000).catch(() => null);
+    check('30 m run: 3D water drawn from depth tiles (citywide view)', !!w50, w50 ? `level ${w50.level}, ${w50.tiles} tiles, ${w50.wetCells} wet cells` : JSON.stringify(await water()));
+    await b.evaluate(`window.__tgMap.jumpTo({ center: [80.2196, 12.9786], zoom: 15.4, pitch: 65, bearing: 28 }), 1`);
+    const close = await b.waitFor(`window.__tgWater && window.__tgWater.level === 0 && window.__tgWater.at > Date.now() - 20000 && window.__tgMap.areTilesLoaded() && window.__tgWater`, 40000).catch(() => null);
+    const bld = await b.evaluate(`window.__tgMap.queryRenderedFeatures({ layers: ['tg-buildings'] }).length`);
+    check('30 m run: full-resolution water at street level (level 0)', !!close && close.wetCells > 0, close ? `${close.tiles} tiles, ${close.wetCells} wet cells` : JSON.stringify(await water()));
+    check('3D city: buildings rendered with heights', bld > 100, `${bld} building features in view`);
+    { const paint = await mapPainted(); check('3D city close-up: map not black', paint.ok, paint.detail); }
+    await shot('30m_velachery_street_level');
+    await setValue('input.tg-timeline__range', 60, 'input');
+    const w60 = await b.waitFor(`window.__tgWater && window.__tgWater.frame === 60 && window.__tgWater`, 30000).catch(() => null);
+    check('30 m run: water follows the timeline (frame 61)', !!w60, w60 ? `${w60.wetCells} wet cells at frame 61` : JSON.stringify(await water()));
+    results.fps.city30 = await measure(async () => { await b.click(`${q('button.tg-play')}`); await sleep(8000); await b.click(`${q('button.tg-play[aria-pressed="true"]')}`); });
+    check('30 m run playback ≥ 30 fps (street level)', results.fps.city30.fps >= 30, `${results.fps.city30.fps} fps, p95 ${results.fps.city30.p95ms} ms`);
+    await clickText('.tg-tools button', 'Whole city view');
+    await sleep(2500);
+    await setValue('select[aria-label="Run on map"]', replayId);
+    await sleep(6000);
+    await setValue('input.tg-timeline__range', 50, 'input');
+    await sleep(3000);
+  } else check('30 m run available in the Mapbox 3D city', false, run30 ? 'Mapbox map not active (no VITE_MAPBOX_TOKEN?)' : 'no citywide 30 m Dec 2015 run listed');
 
   /* 7. tab switching FPS: tour all 7 tabs, 3 s each */
   results.fps.tabSwitch = await measure(async () => {
@@ -191,7 +237,7 @@ try {
     const errs = errorsSince(n);
     check(`tab ${id}: 0 console errors`, errs.length === 0, errs.join(' | '));
     const paint = await mapPainted();
-    check(`tab ${id}: map rendered, not black`, paint.ok && await b.evaluate(`!!${q('.cesium-widget canvas')} && ${q('.cesium-widget canvas')}.width > 300`), paint.detail);
+    check(`tab ${id}: map rendered, not black`, paint.ok && await b.evaluate(`!!${CANVAS} && ${CANVAS}.width > 300`), paint.detail);
     await shot(`${String(TABS.findIndex((t) => t[0] === id) + 1).padStart(2, '0')}_${id.replace('-', '_')}`);
   }
   /* 9. layout passes: every tab at 1366x768 and 1920x1080 (map share of the window, no horizontal scroll) */
@@ -203,7 +249,7 @@ try {
       const n = b.errors.length;
       await b.click(`[...document.querySelectorAll('.tg-nav button')].find((x) => x.getAttribute('aria-label') === ${JSON.stringify(label)})`);
       await sleep(6000);
-      const m = await b.evaluate(`(() => { const c = document.querySelector('.cesium-widget canvas')?.getBoundingClientRect(); return { map: c ? [Math.round(c.width), Math.round(c.height)] : null, share: c ? +((c.width * c.height) / (innerWidth * innerHeight)).toFixed(2) : 0, overflowX: document.documentElement.scrollWidth > innerWidth }; })()`);
+      const m = await b.evaluate(`(() => { const c = ${CANVAS}?.getBoundingClientRect(); return { map: c ? [Math.round(c.width), Math.round(c.height)] : null, share: c ? +((c.width * c.height) / (innerWidth * innerHeight)).toFixed(2) : 0, overflowX: document.documentElement.scrollWidth > innerWidth }; })()`);
       (results.layout[`${w}x${h}`] ??= {})[id] = m;
       check(`layout ${w}x${h} ${id}: map ≥ 25% of window, no horizontal scroll, 0 errors`, m.share >= 0.25 && !m.overflowX && errorsSince(n).length === 0, `map ${m.map?.join('x')} (${Math.round(m.share * 100)}%)${errorsSince(n).length ? ` errors: ${errorsSince(n).join(' | ')}` : ''}`);
       await shot(`layout_${w}x${h}_${String(TABS.findIndex((t) => t[0] === id) + 1).padStart(2, '0')}_${id.replace('-', '_')}`);

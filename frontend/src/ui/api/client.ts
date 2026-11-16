@@ -1,5 +1,6 @@
 import { ApiRequestError, type ApiError, type DepthLayer, type RouteRequest, type ResourceSet, type Severity, type SimulationRequest, type StaticLayer, type TwinGuardApi } from './v3types';
 import type * as T from './v3types';
+import { parseTgv3 } from '../twin/mapbox/tgv3';
 
 /** Same-origin C4 v3 base (nginx and the Vite dev proxy forward /api/ai/v3/ to the AI service). */
 export const V3_BASE = '/api/ai/v3';
@@ -23,11 +24,40 @@ const q = (params: Record<string, string | number | boolean | null | undefined>)
 };
 const bboxParam = (b?: [number, number, number, number]) => (b ? b.map((v) => v.toFixed(5)).join(',') : undefined);
 
+/** Grids above this many cells are read as strided binary frames (citywide 30 m = 1760 x 1370). */
+export const BIG_GRID_CELLS = 1_000_000;
+export const BIG_GRID_STRIDE = 4;
+
+/** GET depth.bin (TGV3 uint16 mm) as a DepthFrame on the returned lattice (every `stride`-th cell). */
+async function depthBin(fetcher: Fetcher, id: string, frame: number | null, layer: DepthLayer, stride: number): Promise<T.DepthFrame> {
+  const res = await fetcher(`${V3_BASE}/simulations/${encodeURIComponent(id)}/depth.bin${q({ frame_index: frame, layer, stride })}`, { headers: { Accept: 'application/octet-stream' } });
+  if (!res.ok) {
+    let body: ApiError | null = null;
+    try { body = (await res.json()) as ApiError; } catch { body = null; }
+    throw new ApiRequestError(res.status, body);
+  }
+  const f = parseTgv3(await res.arrayBuffer());
+  const g = f.header.grid;
+  const u = new Uint16Array(f.payload, f.offset, g.rows * g.cols);
+  let max = 0;
+  const values: (number | null)[][] = new Array(g.rows);
+  for (let r = 0; r < g.rows; r += 1) {
+    const row: (number | null)[] = new Array(g.cols);
+    for (let c = 0; c < g.cols; c += 1) { const v = u[r * g.cols + c]; if (v === 65535) row[c] = null; else { const m = v / 1000; row[c] = m; if (m > max) max = m; } }
+    values[r] = row;
+  }
+  return { run_id: id, frame_index: frame, valid_time_utc: f.header.valid_time_utc ?? null, unit: 'm', layer, rows: g.rows, cols: g.cols, grid: { ...g, crs: 'EPSG:32644' } as T.DepthFrame['grid'], values, max_value: Math.round(max * 100) / 100, display_stride: stride };
+}
+
 export function createHttpApi(fetcher: Fetcher = fetch): TwinGuardApi {
   const get = <R>(path: string) => call<R>(fetcher, path);
   // Focus (30 m) runs must be read with resolution=focus&focus_area=…; remember each run's request from the listings.
   const requests = new Map<string, T.SimulationRequest | undefined>();
-  const remember = (r: T.SimulationRun) => { requests.set(r.run_id, r.request); return r; };
+  const grids = new Map<string, T.SimulationRun['grid']>();
+  const remember = (r: T.SimulationRun) => { requests.set(r.run_id, r.request); if (r.grid) grids.set(r.run_id, r.grid); return r; };
+  /** B60: citywide 30 m runs (A30, CR-022) hold ~2.4 M cells; a JSON depth frame is ~11 MB. */
+  const isBig = (id: string) => { const g = grids.get(id); return !!g && g.rows * g.cols > BIG_GRID_CELLS; };
+  const known = async (id: string) => { if (!requests.has(id) || !grids.has(id)) await get<T.SimulationRun>(`/simulations/${encodeURIComponent(id)}`).then(remember).catch(() => requests.set(id, requests.get(id))); };
   const gridParams = (id: string) => { const rq = requests.get(id); return rq?.resolution === 'focus' ? { resolution: 'focus', focus_area: rq.focus_area } : {}; };
   return {
     kind: 'api',
@@ -39,7 +69,10 @@ export function createHttpApi(fetcher: Fetcher = fetch): TwinGuardApi {
     listSimulations: () => get<T.SimulationList>('/simulations?limit=50').then((l) => { l.runs.forEach(remember); return l; }),
     getSimulation: (id) => get<T.SimulationRun>(`/simulations/${encodeURIComponent(id)}`).then(remember),
     depth: async (id, frame, layer: DepthLayer = 'depth_mean') => {
-      if (!requests.has(id)) await get<T.SimulationRun>(`/simulations/${encodeURIComponent(id)}`).then(remember).catch(() => requests.set(id, undefined));
+      await known(id);
+      // big grids: the panels and the Cesium fallback read every 4th cell from the binary frame (B59 depth.bin);
+      // the Mapbox 3D water streams full-resolution depth tiles itself
+      if (isBig(id)) return depthBin(fetcher, id, frame, layer, BIG_GRID_STRIDE);
       return get<T.DepthFrame>(`/simulations/${encodeURIComponent(id)}/depth${q({ frame_index: frame, layer, ...gridParams(id) })}`);
     },
     liveStatus: () => get<T.LiveStatus>('/live/status'),
@@ -50,7 +83,8 @@ export function createHttpApi(fetcher: Fetcher = fetch): TwinGuardApi {
     wards: (id, frame) => get<T.WardSummaryList>(`/simulations/${encodeURIComponent(id)}/wards${q({ frame_index: frame })}`),
     roads: (id, frame, bbox, threshold) => get<T.RoadFeatureCollection>(`/simulations/${encodeURIComponent(id)}/roads${q({ frame_index: frame, bbox: bboxParam(bbox), blocked_depth_threshold_m: threshold })}`),
     shelters: (id, frame, factor) => get<T.ShelterReport>(`/simulations/${encodeURIComponent(id)}/shelters${q({ frame_index: frame, capacity_factor: factor })}`),
-    incidents: (id, frame, min?: Severity) => get<T.IncidentList>(`/simulations/${encodeURIComponent(id)}/incidents${q({ frame_index: frame, min_severity: min })}`),
+    // big grids generate tens of thousands of watch-level incidents per frame: ask for warning and above
+    incidents: async (id, frame, min?: Severity) => { await known(id); const m = isBig(id) && (!min || min === 'watch' || min === 'info') ? 'warning' : min; return get<T.IncidentList>(`/simulations/${encodeURIComponent(id)}/incidents${q({ frame_index: frame, min_severity: m })}`); },
     emergencyPlan: (id, frame) => get<T.EmergencyPlan>(`/simulations/${encodeURIComponent(id)}/emergency-plan${q({ frame_index: frame })}`),
     comparison: (id, base) => get<T.Comparison>(`/simulations/${encodeURIComponent(id)}/comparison${q({ baseline_run_id: base })}`),
     route: (req: RouteRequest) => call<T.RouteResponse>(fetcher, '/routes', { method: 'POST', body: JSON.stringify(req) }),

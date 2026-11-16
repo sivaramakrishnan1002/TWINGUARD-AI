@@ -30,8 +30,31 @@ function cesiumStatic(): Plugin {
   };
 }
 
+// B60: generated map data under public/tiles (building vector tiles, A31 mask). A missing tile must be a 404, not the
+// SPA's index.html, or Mapbox fails to parse it; .pbf tiles are uncompressed protobuf.
+function staticTiles(): Plugin {
+  const root = resolve(__dirname, 'public/tiles');
+  return {
+    name: 'twinguard-static-tiles',
+    configureServer(server) {
+      server.middlewares.use('/tiles', (req, res, next) => {
+        const rel = normalize(decodeURIComponent((req.url ?? '/').split('?')[0])).replace(/^([/\\])+/, '');
+        const file = join(root, rel);
+        if (file.startsWith(root) && existsSync(file) && statSync(file).isFile()) {
+          res.setHeader('Content-Type', extname(file) === '.pbf' ? 'application/x-protobuf' : extname(file) === '.json' ? 'application/json' : 'application/octet-stream');
+          res.setHeader('Cache-Control', 'public, max-age=3600');
+          createReadStream(file).pipe(res);
+          return;
+        }
+        if (file.startsWith(root)) { res.statusCode = 404; res.end(); return; }
+        next();
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), cesiumStatic()],
+  plugins: [react(), cesiumStatic(), staticTiles()],
   define: { CESIUM_BASE_URL: JSON.stringify('/cesium/') },
   server: {
     proxy: {

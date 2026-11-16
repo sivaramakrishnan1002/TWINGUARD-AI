@@ -3,7 +3,8 @@
 Input:  data/features/buildings/ob_heights_cma/*.geojson (tools/ui/export_open_buildings_heights.py), clipped to the
         CMA boundary (data/raw/boundary/chennai_cma_boundary.geojson).
 Output: <out>/{z}/{x}/{y}.pbf for z = ZMIN..ZMAX (web mercator, extent 4096). Lower zooms drop small buildings.
-Usage:  python tools/ui/build_building_tiles.py --out frontend/src/proto/generated/btiles
+Usage:  python tools/ui/build_building_tiles.py --out frontend/public/tiles/buildings   (B60: served by Vite and nginx at /tiles/buildings; git-ignored)
+        The I28 prototype (frontend/city-3d.html) read the same tiles from frontend/src/proto/generated/btiles.
 """
 import argparse, json, math
 from collections import defaultdict

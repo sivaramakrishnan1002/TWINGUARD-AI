@@ -13,7 +13,9 @@ export interface ProvenanceInput { name: string; source: string; source_mode: So
 export interface Provenance { engine_version: string; run_id: string; forcing_sha256?: string | null; static_assets_version?: string | null; inputs: ProvenanceInput[]; device?: { used?: string; name?: string | null; fallback_reason?: string | null } | null }
 
 /** Contract enum is 30/90/100/120 m; saved A05/A06/A23 runs are 600 m (flagged to the Integrator). */
-export interface GridSpec { crs: 'EPSG:32644'; origin_x_m: number; origin_y_m: number; cell_size_m: number; rows: number; cols: number; bbox_wgs84: [number, number, number, number] }
+export interface GridSpec { crs: 'EPSG:32644'; origin_x_m: number; origin_y_m: number; cell_size_m: number; rows: number; cols: number; bbox_wgs84: [number, number, number, number];
+  /** B61 (contract 3c57c2f): citywide 30 m runs name their grid; stored 30 m runs without it are v1. */
+  grid_name?: string | null; grid_version?: 'v1' | 'v2' | null }
 export interface Frame { index: number; valid_time_utc: string; elapsed_minutes?: number }
 
 export type SimMode = 'event' | 'custom' | 'forecast' | 'what_if';
@@ -62,6 +64,8 @@ export interface LiveLatest {
 export interface LiveError { at: string; stage: 'fetch_forecast' | 'fetch_reservoir' | 'coupling' | 'engine' | 'publish'; message: string; run_id?: string | null }
 export interface LiveStatus {
   enabled: boolean;
+  /** B61: grid the live cycle runs on (30 m v1 / v2). */
+  grid_version?: 'v1' | 'v2' | null;
   cycle_hours: number;
   state: 'idle' | 'running' | 'disabled';
   running_run_id?: string | null;
@@ -110,6 +114,8 @@ export interface DepthFrame {
   /** Row-major, north row first, 0.01 m. null = outside model domain (not dry); 0 = dry. */
   values: (number | null)[][];
   max_value?: number | null;
+  /** B60: set when the frame is every n-th cell of a large grid (depth.bin stride); values and max are of that lattice. */
+  display_stride?: number;
 }
 
 /** C4 v3 FlowFrame (B49): depth-averaged velocity and water-surface elevation for one saved frame.

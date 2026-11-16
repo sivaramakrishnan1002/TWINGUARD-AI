@@ -5,11 +5,15 @@ import { buildIndex, type SearchHit } from './search';
 import type { FocusArea, LonLat, RouteOption } from '../api/v3types';
 import type { CameraInfo, PickInfo, TwinCommand, TwinLayers, ViewMode } from '../twin/Twin3D';
 import { frameArea, useTwinData, type TwinData } from './state';
-import { badgeFor, focusAreaLabel, isFocusRun, istTime, LIVE_DISCLAIMER, runKindOf, runTitle } from './runs';
+import { badgeFor, focusAreaLabel, gridVersion, isFocusRun, istTime, LIVE_DISCLAIMER, runKindOf, runTitle } from './runs';
 import { EmergencyTab, OverviewTab, ReservoirTab, RoutingTab, SimulationTab, TwinTab, WhatIfTab } from './tabs';
 import './product.css';
 
 const Twin3D = lazy(() => import('../twin/Twin3D').then((m) => ({ default: m.Twin3D })));
+const MapboxTwin = lazy(() => import('../twin/MapboxTwin').then((m) => ({ default: m.MapboxTwin })));
+/** B60: the Mapbox 3D city is the centre map when a token is configured; Cesium stays as "Satellite 3D". */
+export const MAPBOX_TWIN = ((import.meta.env.VITE_MAPBOX_TOKEN as string | undefined) ?? '').trim().length > 0;
+const MODE_LABEL: Record<ViewMode, string> = MAPBOX_TWIN ? { '3d': '3D City', '2d': '2D Map', satellite: 'Satellite 3D' } : { '3d': '3D Digital Twin', '2d': '2D Map', satellite: 'Satellite' };
 
 const sections = [
   { id: 'overview', label: 'Situation Overview', icon: 'home' },
@@ -245,7 +249,7 @@ export function MapStage({ data, title, layersInit, layers: controlled, onLayers
     <section className={`tg-stage tg-stage--${height}`} aria-label={title ?? '3D city map'}>
       <div className="tg-stage__toolbar">
         <div className="tg-seg" role="group" aria-label="Map view mode">
-          {(['3d', '2d', 'satellite'] as ViewMode[]).map((m) => <button type="button" key={m} aria-pressed={mode === m} onClick={() => setMode(m)}>{m === '3d' ? '3D Digital Twin' : m === '2d' ? '2D Map' : 'Satellite'}</button>)}
+          {(['3d', '2d', 'satellite'] as ViewMode[]).map((m) => <button type="button" key={m} aria-pressed={mode === m} onClick={() => setMode(m)}>{MODE_LABEL[m]}</button>)}
         </div>
         <div className="tg-menu">
           <button type="button" className="tg-btn tg-btn--ghost" aria-expanded={menu} onClick={() => setMenu(!menu)}><Icon name="layers" />Layers ▾</button>
@@ -260,8 +264,10 @@ export function MapStage({ data, title, layersInit, layers: controlled, onLayers
       </div>
       <div className="tg-stage__map">
         <Suspense fallback={<div className="tg-twin tg-twin--loading" role="status">Loading 3D city…</div>}>
+          {MAPBOX_TWIN && mode !== 'satellite' ? <MapboxTwin mode={mode} layers={layers} frame={layers.water ? data.depth : null} gridVersion={gridVersion(data.run)} focusBox={focusBox} roads={data.roads} wards={layers.wards ? data.wardShapes : null} wardShapes={data.wardShapes} highlightWard={highlight}
+            shelters={data.shelters?.shelters ?? null} incidents={mapIncidents} route={route} flyTo={fly} command={cmd} onCamera={onCam} onPick={onPick} onMapClick={onMapClick} /> :
           <Twin3D mode={mode} layers={layers} terrain={data.terrain} frame={layers.water || layers.buildings ? data.depth : null} flow={layers.water ? data.flow : null} contextFrame={layers.water ? data.contextDepth : null} focusBox={focusBox} focus={data.focus} roads={data.roads} wards={layers.wards ? data.wardShapes : null} wardShapes={data.wardShapes} highlightWard={highlight}
-            shelters={data.shelters?.shelters ?? null} incidents={mapIncidents} route={route} flyTo={fly} command={cmd} onCamera={onCam} onPick={onPick} onMapClick={onMapClick} />
+            shelters={data.shelters?.shelters ?? null} incidents={mapIncidents} route={route} flyTo={fly} command={cmd} onCamera={onCam} onPick={onPick} onMapClick={onMapClick} />}
         </Suspense>
         <span className="tg-stage__badge" data-run-kind={runKindOf(data.run) ?? 'none'}>{badgeFor(runKindOf(data.run))}</span>
         <div className="tg-tools" role="toolbar" aria-label="Map tools">
@@ -274,7 +280,7 @@ export function MapStage({ data, title, layersInit, layers: controlled, onLayers
         </div>
         <button type="button" className="tg-compass" aria-label="Reset to north" title="Reset to north" onClick={() => send('north')} style={{ transform: `rotate(${-(cam?.headingDeg ?? 0)}deg)` }}><span>N</span></button>
         {cam?.metersPer100px != null && <ScaleBar metersPer100px={cam.metersPer100px} />}
-        <MapLegend flow={data.flow && layers.water ? { speedMax: data.flow.speed_max_mps ?? null } : null} context={focusRun ? data.contextRun?.label ?? null : undefined} roadsOnly={!layers.water} />
+        <MapLegend flow={data.flow && layers.water ? { speedMax: data.flow.speed_max_mps ?? null } : null} context={focusRun ? data.contextRun?.label ?? null : undefined} roadsOnly={!layers.water} city={MAPBOX_TWIN && mode !== 'satellite'} />
         <NoFloodHint data={data} />
         {overlay}
       </div>
@@ -417,7 +423,7 @@ function ScaleBar({ metersPer100px }: { metersPer100px: number }) {
 }
 
 /** Compact legend card (bottom-left): the depth ramp always, the rest on demand so it never covers the map. */
-function MapLegend({ flow, context, roadsOnly = false }: { flow: { speedMax: number | null } | null; /** focus runs: label of the citywide context run (null = none found) */ context?: string | null; roadsOnly?: boolean }) {
+function MapLegend({ flow, context, roadsOnly = false, city = false }: { flow: { speedMax: number | null } | null; /** focus runs: label of the citywide context run (null = none found) */ context?: string | null; roadsOnly?: boolean; /** B60 Mapbox 3D city: 3 m colour cap and A31 classes */ city?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <div className={`tg-legend${open ? ' is-open' : ''}`} aria-label="Map legend">
@@ -425,8 +431,15 @@ function MapLegend({ flow, context, roadsOnly = false }: { flow: { speedMax: num
         <strong>{roadsOnly ? 'Map legend' : 'Flood Depth (m)'}</strong>
         <button type="button" className="tg-legend__toggle" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Less ▾' : 'More ▸'}</button>
       </div>
-      {!roadsOnly && <><div className="tg-legend__ramp" aria-hidden="true" />
+      {!roadsOnly && !city && <><div className="tg-legend__ramp" aria-hidden="true" />
         <div className="tg-legend__ticks"><span>0.05</span><span>0.3</span><span>0.8</span><span>1.5+</span></div></>}
+      {!roadsOnly && city && <><div className="tg-legend__ramp tg-legend__ramp--city" aria-hidden="true" />
+        <div className="tg-legend__ticks"><span>0.05</span><span>1</span><span>2</span><span>3 m+</span></div></>}
+      {open && city && !roadsOnly && <ul>
+        <li><i style={{ background: '#2f6b75' }} />River / tank water: level above normal</li>
+        <li><i className="is-hatch" />DEM pit, uncertain (shown from 1 m)</li>
+        <li className="tg-legend__small">Colour capped at 3 m; click for the simulated value. Quarries are not shown (A31).</li>
+      </ul>}
       {open && <>
       <ul><li><i className="is-dry" />No flood (transparent)</li></ul>
       <p className="tg-legend__note" data-flow-source={flow ? 'modelled' : 'estimated'}>

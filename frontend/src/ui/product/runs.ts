@@ -17,13 +17,24 @@ export function focusAreaLabel(r: T.SimulationRun | null | undefined): string | 
 }
 
 /** e.g. "Chennai floods, Dec 2015 · citywide 120 m · 48 h" or "Velachery focus 30 m · Chennai floods, Dec 2015 · 24 h". */
+/** 30 m citywide grid version (contract 3c57c2f): grid.grid_version, stored 30 m runs without it are v1; null otherwise. */
+export function gridVersion(r: T.SimulationRun | null | undefined): 'v1' | 'v2' | null {
+  if (!r || isFocusRun(r)) return null;
+  const cell = runCellSize(r);
+  if (cell !== 30) return null;
+  return r.grid?.grid_version ?? (r.grid?.grid_name?.endsWith('_v2') ? 'v2' : 'v1');
+}
+/** "30 m v2 (pit-filled)" / "30 m v1" for citywide 30 m runs. */
+export const gridVersionLabel = (v: 'v1' | 'v2' | null) => (v === 'v2' ? 'v2 (pit-filled)' : v === 'v1' ? 'v1' : '');
+
 export function runTitle(r: T.SimulationRun): string {
   const base = r.label ?? r.run_id;
   const cell = runCellSize(r);
   const hours = r.request?.duration_hours ?? (r.frames.length > 1 && r.frame_interval_minutes ? Math.round(((r.frames.length - 1) * r.frame_interval_minutes) / 60) : null);
   const h = hours ? ` · ${hours} h` : '';
   if (isFocusRun(r)) return `${focusAreaLabel(r) ?? 'Focus'} focus${cell ? ` ${cell} m` : ''} · ${base}${h}`;
-  return `${base}${r.request ? ` · citywide${cell ? ` ${cell} m` : ''}` : ''}${h}`;
+  const gv = gridVersion(r);
+  return `${base}${r.request ? ` · citywide${cell ? ` ${cell} m` : ''}${gv ? ` ${gv}` : ''}` : ''}${h}`;
 }
 
 /** Completed citywide runs first, then completed focus runs, then running/queued/failed; newest first within each. */

@@ -8,9 +8,9 @@ import { TRACKB_BACKTEST, TRACKB_REPLAY } from '../evidence/reports';
 import { DEPTH_CLASS_STYLE, EDGE_STYLE, WATER_EXAGGERATION, googleTilesConfigured, imagerySourceLabel, ionConfigured } from '../twin/constants';
 import type { GpuInfo, PickInfo, TwinLayers } from '../twin/Twin3D';
 import { BarList, Columns, Donut, LineChart } from './Charts';
-import { DEFAULT_LAYERS, Icon, LAYER_LABELS, MapStage, Timeline, sampleFrames, useGazetteer, type ProductSection } from './ProductExperience';
+import { DEFAULT_LAYERS, Icon, LAYER_LABELS, MAPBOX_TWIN, MapStage, Timeline, sampleFrames, useGazetteer, type ProductSection } from './ProductExperience';
 import { depthHistogram, frameArea, type TwinData } from './state';
-import { isAssumptionInput, isFocusRun, runTitle } from './runs';
+import { gridVersion, gridVersionLabel, isAssumptionInput, isFocusRun, runTitle } from './runs';
 
 interface TabProps { data: TwinData; go: (s: ProductSection) => void }
 
@@ -373,7 +373,7 @@ export function SimulationTab({ data }: TabProps) {
             <li><span>Engine</span><b>SIMULATED</b><small>{data.run?.provenance.engine_version}</small></li>
             {data.run?.provenance.device?.used && <li><span>Compute</span><b>{data.run.provenance.device.used.toUpperCase()}</b><small>{data.run.provenance.device.name ?? ''}{data.run.provenance.device.fallback_reason ? ` · fallback: ${data.run.provenance.device.fallback_reason}` : ''}</small></li>}
             <li><span>Water motion</span><b>{data.flow ? 'MODELLED /flow' : 'ESTIMATED'}</b><small>{data.flow ? `u/v velocity, frame ${data.flow.frame_index}, stride ${data.flow.stride}` : 'no flow output for this run; surface-slope estimate'}</small></li>
-            <li><span>Grid</span><b>{data.run?.grid ? `${data.run.grid.cell_size_m} m` : '—'}</b><small>{data.run?.grid ? `${data.run.grid.cols} × ${data.run.grid.rows} · ${data.run.grid.crs}` : ''}</small></li>
+            <li><span>Grid</span><b>{data.run?.grid ? `${data.run.grid.cell_size_m} m${gridVersion(data.run) ? ` ${gridVersionLabel(gridVersion(data.run))}` : ''}` : '—'}</b><small>{data.run?.grid ? `${data.run.grid.cols} × ${data.run.grid.rows} · ${data.run.grid.crs}${data.run.grid.grid_name ? ` · ${data.run.grid.grid_name}` : gridVersion(data.run) ? ' · citywide_30m' : ''}${gridVersion(data.run) ? ` · display mask ${gridVersion(data.run) === 'v2' ? 'A32' : 'A31'}, colour capped at 3 m` : ''}` : ''}</small></li>
             {(data.run?.limitations ?? []).slice(0, 3).map((l) => <li key={l}><span>Note</span><small>{l}</small></li>)}
           </ul>
         </Panel>
@@ -745,8 +745,10 @@ export function TwinTab({ data }: TabProps) {
         <Panel title="City Twin Health" icon="shield">
           <ul className="tg-fresh">
             <li><span>Buildings ({area.label})</span><b>{stats.total.toLocaleString('en-IN')}</b><small>OSM footprints · {stats.osmLevels} with levels, rest estimated</small></li>
-                        <li><span>3D buildings</span><b>{ionConfigured() ? 'OSM Buildings' : 'OSM extrusion'}</b><small>{ionConfigured() ? `Cesium OSM Buildings coloured by depth${layers.google && googleTilesConfigured() ? '; Google Photorealistic 3D Tiles on up close' : '; Google 3D Tiles off'}` : 'no Cesium ion token configured'}</small></li>
-            <li><span>Terrain</span><b>{ionConfigured() ? 'Cesium World' : data.terrain ? 'GLO-30' : 'flat'}</b><small>{ionConfigured() ? 'ion asset 1 (GLO-30 DEM as fallback)' : 'project cleaned DEM'}</small></li>
+            {MAPBOX_TWIN ? <li><span>3D buildings</span><b>Open Buildings 2.5D</b><small>Google Open Buildings heights (CC BY 4.0), ~1.69 M buildings in the CMA, Mapbox 3D City; Cesium OSM Buildings in Satellite 3D</small></li>
+              : <li><span>3D buildings</span><b>{ionConfigured() ? 'OSM Buildings' : 'OSM extrusion'}</b><small>{ionConfigured() ? `Cesium OSM Buildings coloured by depth${layers.google && googleTilesConfigured() ? '; Google Photorealistic 3D Tiles on up close' : '; Google 3D Tiles off'}` : 'no Cesium ion token configured'}</small></li>}
+            {MAPBOX_TWIN ? <li><span>Basemap</span><b>Mapbox Standard</b><small>dusk light, flat ground; water drawn at depth + 0.3 m. Cesium World terrain in Satellite 3D</small></li>
+              : <li><span>Terrain</span><b>{ionConfigured() ? 'Cesium World' : data.terrain ? 'GLO-30' : 'flat'}</b><small>{ionConfigured() ? 'ion asset 1 (GLO-30 DEM as fallback)' : 'project cleaned DEM'}</small></li>}
             <li><span>Flood run</span><b>SIMULATED</b><small>{data.run ? `${runTitle(data.run)} · ${data.run.run_id}` : ''}</small></li>
             <li><span>Rainfall input</span><b>{data.run?.provenance.inputs[0]?.source_mode ?? '—'}</b><small>{data.run?.provenance.inputs[0]?.source ?? ''}</small></li>
             {(data.run?.provenance.inputs ?? []).filter((i) => /inflow|release/i.test(i.name)).map((i, k) => <li key={`${i.name}-${k}`}><span>Reservoir inflow</span><b className="tg-assume">ASSUMPTION</b><small>{i.source ?? i.name} · modelled from storage, not an observed release</small></li>)}

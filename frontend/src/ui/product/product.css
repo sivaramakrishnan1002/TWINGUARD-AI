@@ -599,3 +599,10 @@
   .tg-stage__toolbar .tg-search { min-width: 120px; }
   .tg-stage__toolbar .tg-btn { padding: 5px 8px; }
 }
+
+/* B60 Mapbox 3D city */
+.tg-legend__ramp--city { background: linear-gradient(90deg, #52ccf5, #2d8fd6 40%, #0e4fa0 75%, #08337f); }
+.tg-legend i.is-hatch { background: repeating-linear-gradient(45deg, #2a6fb0 0 3px, #f2c04d 3px 6px); }
+.tg-legend__small { font-size: 10.5px; color: var(--tg-soft); }
+.tg-twin__canvas .mapboxgl-ctrl-bottom-right { right: 6px; bottom: 2px; }
+.tg-twin__canvas .mapboxgl-ctrl-attrib { font-size: 10.5px; }

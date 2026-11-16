@@ -2855,6 +2855,20 @@
               "maximum": 16,
               "default": 1
             }
+          },
+          {
+            "name": "grid_version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v1",
+                "v2"
+              ],
+              "default": "v1"
+            },
+            "description": "Which 30 m grid's mask: v1 (A31) or v2 (A32). Defaults to v1 so the promoted operation's meaning is unchanged; the UI passes the displayed run's grid.grid_version (v1 when absent). A version whose mask file is not installed returns 503."
           }
         ],
         "responses": {
@@ -2950,6 +2964,20 @@
               "default": 30
             },
             "description": "Grid the mask belongs to. Only the citywide 30 m grid has a mask today; any other value returns 404 'no display mask for this grid' (not 422)."
+          },
+          {
+            "name": "grid_version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v1",
+                "v2"
+              ],
+              "default": "v1"
+            },
+            "description": "Which 30 m grid's mask: v1 (A31) or v2 (A32). Defaults to v1 so the promoted operation's meaning is unchanged; the UI passes the displayed run's grid.grid_version (v1 when absent). A version whose mask file is not installed returns 503."
           }
         ],
         "responses": {
@@ -2979,6 +3007,16 @@
           },
           "422": {
             "description": "Bad level.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Mask file for the requested grid version is not installed; no partial body.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8694,6 +8732,20 @@
                 "maximum": 16,
                 "default": 1
               }
+            },
+            {
+              "name": "grid_version",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "v1",
+                  "v2"
+                ],
+                "default": "v1"
+              },
+              "description": "Which 30 m grid's mask: v1 (A31) or v2 (A32). Defaults to v1 so the promoted operation's meaning is unchanged; the UI passes the displayed run's grid.grid_version (v1 when absent). A version whose mask file is not installed returns 503."
             }
           ],
           "responses": {
@@ -8789,6 +8841,20 @@
                 "default": 30
               },
               "description": "Grid the mask belongs to. Only the citywide 30 m grid has a mask today; any other value returns 404 'no display mask for this grid' (not 422)."
+            },
+            {
+              "name": "grid_version",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "v1",
+                  "v2"
+                ],
+                "default": "v1"
+              },
+              "description": "Which 30 m grid's mask: v1 (A31) or v2 (A32). Defaults to v1 so the promoted operation's meaning is unchanged; the UI passes the displayed run's grid.grid_version (v1 when absent). A version whose mask file is not installed returns 503."
             }
           ],
           "responses": {
@@ -8818,6 +8884,16 @@
             },
             "422": {
               "description": "Bad level.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Mask file for the requested grid version is not installed; no partial body.",
               "content": {
                 "application/json": {
                   "schema": {
@@ -9055,6 +9131,18 @@
               },
               "minItems": 4,
               "maxItems": 4
+            },
+            "grid_name": {
+              "type": "string",
+              "description": "Static grid name, e.g. citywide_120m or citywide_30m_v2 (optional, 2026-11-16)."
+            },
+            "grid_version": {
+              "type": "string",
+              "enum": [
+                "v1",
+                "v2"
+              ],
+              "description": "For 30 m citywide runs only; absent otherwise. Stored 30 m runs without it read as v1."
             }
           },
           "example": {
@@ -9258,6 +9346,14 @@
                 120
               ],
               "description": "Optional citywide cell size in metres (CR-022). Only with resolution=citywide; 422 with resolution=focus. Default: the service setting TWINGUARD_V3_A25_CITYWIDE_M (120). Part of the request identity (cache key) and echoed in SimulationRun.request. SimulationRun.grid.cell_size_m always reports the grid actually used; runs without cell_m are read by their stored grid. Accepted by the runtime only once mounted (B61)."
+            },
+            "grid_version": {
+              "type": "string",
+              "enum": [
+                "v1",
+                "v2"
+              ],
+              "description": "Optional 30 m citywide grid version (2026-11-16): v1 = citywide_30m (A30), v2 = citywide_30m_v2 (A31-PITFILL-v1, Lane A dc15f1b). Only with resolution=citywide and effective cell_m 30, otherwise 422. When omitted for a 30 m run, the service default applies (TWINGUARD_V3_GRID_30M, 'v2') and is echoed in SimulationRun.request.grid_version. Part of the request identity; what-if runs inherit the base run's value. Accepted by the runtime once B61 mounts it."
             }
           },
           "example": {
@@ -11984,6 +12080,18 @@
                 null
               ],
               "description": "Cell size used if CUDA is unavailable or fails (60 under CR-022); null when no fallback is configured."
+            },
+            "grid_version": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "v1",
+                "v2",
+                null
+              ],
+              "description": "30 m grid version the next live cycle uses (TWINGUARD_V3_LIVE_GRID_30M, default v2); null when cell_size_m is not 30."
             }
           },
           "example": {
@@ -12209,10 +12317,19 @@
                   "type": "string"
                 },
                 "task": {
-                  "const": "A31"
+                  "type": "string",
+                  "enum": [
+                    "A31",
+                    "A32"
+                  ],
+                  "description": "A31 for the v1 mask, A32 for the v2 mask."
                 },
                 "commit": {
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Producing commit; null until the producing task is committed."
                 }
               }
             },
@@ -12253,6 +12370,16 @@
                   "const": 256
                 }
               }
+            },
+            "grid_version": {
+              "type": "string",
+              "enum": [
+                "v1",
+                "v2"
+              ]
+            },
+            "grid_name": {
+              "type": "string"
             }
           },
           "example": {

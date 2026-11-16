@@ -120,3 +120,9 @@ B47 moves an operation from `x-c4-v3-product-api.paths` into the top-level `path
     - `cell_m` is a plain integer, default 30; values other than 30 return 404, not 422, as the runtime does.
     - The `DisplayMaskHeader` example grid is corrected to the real `citywide_30m` lattice: rows 1760, cols 1370, origin (390000, 1471620).
     - The header gains a `tile` object on tile responses.
+- **2026-11-16 per-run 30 m grid version (B61), drafted before mounting:**
+  - **Request:** `SimulationRequest.grid_version` (v1 | v2; 30 m citywide only, otherwise 422). The service default is v2 (`TWINGUARD_V3_GRID_30M`). It is part of the cache key; what-if runs inherit it.
+  - **Run and live status:** `GridSpec.grid_name` and `grid_version` (stored 30 m runs without them read as v1). `LiveStatus.grid_version`. Provenance names the static grid.
+  - **Display mask:** both operations gain the `grid_version` query (default v1, so their meaning is unchanged; 503 when that version's file is not installed). `DisplayMaskHeader` gains `grid_version` and `grid_name`; `source.task` is A31 or A32.
+  - **Mask files:** v1 is `data/features/simulation/a31_deep_cells_v1/display_mask_citywide_30m.npz` (SHA-256 907ecb01…). v2 is **`data/features/simulation/a31_deep_cells_v1/display_mask_citywide_30m_v2.npz`** (A32, 57e6151, SHA-256 145ad2ee…). The `a31_deep_cells_v2/` intermediate was superseded and removed by Lane A.
+  - **Status:** recorded; runtime acceptance once B61 mounts it. Tests: 219 passed.

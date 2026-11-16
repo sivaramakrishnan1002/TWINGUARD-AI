@@ -847,3 +847,7 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-16 11:09:40 Claimed A32 by A32 v2 display mask (Lane A)
 
 - 2026-11-16 11:12:52 C4 v3 display-mask operations promoted (B61 eb58e97); cell_m and header example corrected.
+
+- 2026-11-16 11:14:20 Finished A32: done
+
+- 2026-11-16 11:15:24 C4 v3 per-run 30 m grid version recorded (B61 draft); A32 verified (v2 mask 145ad2ee..., 57e6151).

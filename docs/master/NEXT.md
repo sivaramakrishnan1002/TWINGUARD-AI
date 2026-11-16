@@ -26,6 +26,7 @@
 
 - **M4 — Create GitHub repo/push** (blocked_manual)
 - **M8 — Mentor review dates** (blocked_manual)
+- **B62 — CR-022 flip: live default to 30 m (grid v2)** (blocked_prerequisite)
 
 ## Running tasks
 

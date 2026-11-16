@@ -221,5 +221,6 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | A31 | Sanity check of the deepest 30 m cells (CR-022 gate) | A | A30 | done |
 | B61 | Per-run cell size and 30 m live scheduler switch (CR-022) | B | B59, A30 | running |
 | A32 | Display mask for citywide_30m_v2 (A31 follow-up) | A | A31 | done |
+| B62 | CR-022 flip: live default to 30 m (grid v2) | B | B61, B60 | blocked_prerequisite |
 
 <!-- TASK TABLE END -->

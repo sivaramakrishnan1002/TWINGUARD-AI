@@ -7338,6 +7338,44 @@
         "data/features/simulation/a31_deep_cells_v1/display_mask_citywide_30m_v2.npz (sha256 145ad2ee6a68d88b7a63995a9999666a486ac3824eb75274b35128054e8dc1be; uint8 cell_class on the citywide_30m_v2 lattice; metadata .json). Classes 1-3/255 identical to v1 (asserted); class 4 recomputed after the A31 pit fill: 63,535 -> 53,082 (14,108 -> 0, 3,655 0 -> 4 secondary pits/canyons); 41,341 v2 class-4 cells are sink-only flats already filled by A06 conditioning. Display impact: class-4 cells >= 1 m 8,902 -> 6,352, >= 3 m 931 -> 215, max 9.49 -> 5.39 m. v1 mask unchanged (907ecb01...). Superseded intermediate a31_deep_cells_v2/display_mask_citywide_30m_v2.npz removed. 44 engine tests; raw audit 157/157.",
         "2026-11-16 Integrator verification: commit 57e6151 touches Lane A paths only. The v2 mask SHA-256 145ad2ee... matches; the v1 mask is unchanged (907ecb01...). Classes 1-3 and 255 are identical cell for cell (27,955 / 29,379 / 1,948 / 1,235,540); class 4 goes 63,535 -> 53,082. Display-relevant artefacts >= 3 m go 931 -> 215. File path: data/features/simulation/a31_deep_cells_v1/display_mask_citywide_30m_v2.npz."
       ]
+    },
+    {
+      "id": "B62",
+      "lane": "B",
+      "title": "CR-022 flip: live default to 30 m (grid v2)",
+      "phase": "B",
+      "status": "blocked_prerequisite",
+      "depends_on": [
+        "B61",
+        "B60"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "docs/master/CR-022_LIVE_30M_PROPOSAL.md",
+        "docs/trackb/B61_LIVE_30M_EVIDENCE_v2.json"
+      ],
+      "outputs": [
+        "services/ai-service/app/v3/",
+        "docker-compose.b11.yml",
+        "tests/ai_service/"
+      ],
+      "acceptance": [
+        "One separate commit setting the TWINGUARD_V3_LIVE_CELL_M default to 30 (grid v2 is already the live 30 m default; the 60 m CPU fallback is unchanged). The commit message names the CR-022 evidence: (a) docs/trackb/B61_LIVE_30M_EVIDENCE_v2.json (9eac18c), (b) A31 GO (0e2e241) and the A32 v2 mask (57e6151), (c) B60's commit with the A31 display mask and 3 m cap in the UI that shows live runs.",
+        "Update tests and the packaging check for the new default; LiveStatus reports cell_size_m 30, grid_version v2 and cpu_fallback_cell_size_m 60.",
+        "Then the coordinator (General) restarts :8000 with start_live.ps1 and confirms the next live cycle publishes a 30 m v2 run."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-16 Registered by Integrator at Lane B's request. The coordinator agrees: live stays at 120 m until B60 lands with the mask and 3 m cap, with no early -LiveCellM 30. B61 commits: 3037909, 3005ffe, eb58e97, 01439a5, 9eac18c."
+      ]
     }
   ],
   "gates": [

@@ -857,3 +857,7 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-16 18:00:00 CR-022 gate status: (a) PASS on v2, (b) met, (c) pending B60; grid_version mounted (01439a5).
 
 - 2026-11-16 18:00:33 Registered B62 (CR-022 flip to 30 m live, after B60 and B61).
+
+- 2026-11-16 18:15:12 Finished B61: done_with_caveats
+
+- 2026-11-16 18:16:59 B61 closeout verified (4f5d533); B63 (shrink 30 m serving caches) registered, non-blocking.

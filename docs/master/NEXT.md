@@ -16,7 +16,7 @@
 
 ## Ready tasks by lane B
 
-- None.
+- **B63 — Shrink 30 m live serving caches (storage, CR-022 follow-up)** (ready)
 
 ## Ready tasks by lane I
 
@@ -31,7 +31,6 @@
 ## Running tasks
 
 - **B60 — Integrate the Mapbox 3D twin (Open Buildings heights, 3D water) into the main app on all tabs - ui session** (running)
-- **B61 — Per-run cell size and 30 m live scheduler switch (CR-022)** (running)
 
 ## Next gate
 

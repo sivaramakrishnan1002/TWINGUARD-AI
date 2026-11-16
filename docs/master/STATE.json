@@ -7253,7 +7253,7 @@
       "lane": "B",
       "title": "Per-run cell size and 30 m live scheduler switch (CR-022)",
       "phase": "B",
-      "status": "running",
+      "status": "done_with_caveats",
       "depends_on": [
         "B59",
         "A30"
@@ -7280,11 +7280,19 @@
         "Grid choice (2026-11-16): runs can select citywide_30m_v2 per run (Lane A: citywide_grid='citywide_30m_v2', part of the request key). Send the Integrator an additive C4 v3 draft first (e.g. SimulationRequest.grid_version 'v1'|'v2' for cell_m=30, echoed, and reflected in SimulationRun.grid and provenance). The live default and the default 30 m replay use v2; v1 stays selectable. The display-mask endpoints serve the mask of the grid a run used (v1 mask for v1, A32's v2 mask for v2), via a grid/version parameter in the same draft.",
         "v2 replay for the UI (2026-11-16): after grid_version is mounted, produce a Dec 2015 48 h 30 m v2 replay in the v3 run store (POST /v3/simulations with event_key 2015-12-01, cell_m 30, grid_version v2), so the UI can open it on :8000. Lane A's evt-20261115T110348Z-6e1c8924 lives in the engine store data/features/simulation/a25_runs_v1/, not the v3 store, and is not served by /v3."
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/trackb/B61_LIVE_30M_REPORT.md",
+        "docs/trackb/B61_LIVE_30M_EVIDENCE_v2.json",
+        "docs/trackb/B61_LIVE_30M_EVIDENCE_v1.json",
+        "tests/e2e/b61_live_30m_cycle.py",
+        "tests/ai_service/test_v3_display_mask.py",
+        "tests/ai_service/test_v3_live.py",
+        "tests/ai_service/test_v3_a25_adapter.py"
+      ],
       "session": "Lane B",
       "claimed_at": "2026-11-15T16:33:08+0530",
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-16T18:15:12+0530",
+      "commit": "4f5d533",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
@@ -7296,7 +7304,11 @@
         "2026-11-16 Integrator: citywide_30m_v2 adopted for live and the default 30 m replay (coordinator decision; the Integrator concurs). Flip to 30 m v2 under the existing CR-022 conditions once A32 provides the v2 mask.",
         "2026-11-16 Integrator: display-mask operations promoted (eb58e97; parity checked; mask SHA-256 907ecb01...). Lane B reports live retention (newest 4 keep frames and flow) and user-runs-first in 3005ffe. The 72 h, 30 m live measurement is in progress. Still open in B61: the grid-choice contract draft (v1/v2) and the live flip once all CR-022 conditions and A32 are met.",
         "2026-11-16 Integrator: grid-version contract draft recorded (SimulationRequest.grid_version, GridSpec.grid_name/grid_version, LiveStatus.grid_version, a grid_version query on the display-mask operations). Use the A32 v2 mask path data/features/simulation/a31_deep_cells_v1/display_mask_citywide_30m_v2.npz, NOT a31_deep_cells_v2/ (that intermediate was removed).",
-        "2026-11-16 Integrator: grid_version mounted (01439a5) and runtime checked. CR-022 (a) PASS on v2 (sim-20261116T055317Z-56b6bc85: 707.5 s, mass balance 2e-6, 294 MB VRAM, 27/27 outputs valid); (b) met; (c) waits on B60. Flip in a separate commit once (c) lands. Dec 2015 30 m v2 replay for the UI: evt-20261116T122337Z-8844d4fa (running). Recommended, not blocking: compress or trim the 2.8 GB per-run serving caches."
+        "2026-11-16 Integrator: grid_version mounted (01439a5) and runtime checked. CR-022 (a) PASS on v2 (sim-20261116T055317Z-56b6bc85: 707.5 s, mass balance 2e-6, 294 MB VRAM, 27/27 outputs valid); (b) met; (c) waits on B60. Flip in a separate commit once (c) lands. Dec 2015 30 m v2 replay for the UI: evt-20261116T122337Z-8844d4fa (running). Recommended, not blocking: compress or trim the 2.8 GB per-run serving caches.",
+        "B61 (Lane B) commits: 3037909 cell_m + live switch; 3005ffe newest-4 retention + user runs first; eb58e97 A31 display mask (promoted 46c4f93); 01439a5 grid_version v1/v2 + per-grid mask (recorded 3c57c2f); 9eac18c 72 h 30 m measurement; 4f5d533 v2 mask path default. Tests: 196 ai_service + 17 packaging pass.",
+        "CR-022 (a) PASS on citywide_30m_v2: sim-20261116T055317Z-56b6bc85, cycle 707.5 s, mass balance 2e-6, engine VRAM 294 MB (whole GPU 1,604 MiB), 27/27 /v3 outputs schema-valid, 2.88 GB/run (~11.5 GB for newest-4). (b) met. (c) pending B60 - the live default stays 120 m; flip is B62.",
+        "Caveats: (1) the flip is not made (B62, waits for B60). (2) :8000 needs a restart (General, owner OK) for 4f5d533; until then display-mask.bin?grid_version=v2 answers 503 locally. (3) v2 Dec 2015 48 h replay for UI: evt-20261116T122337Z-8844d4fa (sent to UI). (4) Integrator's non-blocking storage note (float16/zipped caches or fewer full live runs) is not done.",
+        "2026-11-16 Integrator verification: done_with_caveats (last commit 4f5d533, Lane B paths only). tests/ai_service + packaging + master: 239 passed. The v2 Dec 2015 48 h replay for the UI is evt-20261116T122337Z-8844d4fa (v3 store, CUDA, 97 frames). :8000 needs a restart for the 4f5d533 v2-mask path fix. The CR-022 flip is B62."
       ]
     },
     {
@@ -7375,6 +7387,42 @@
       "target_day": null,
       "notes": [
         "2026-11-16 Registered by Integrator at Lane B's request. The coordinator agrees: live stays at 120 m until B60 lands with the mask and 3 m cap, with no early -LiveCellM 30. B61 commits: 3037909, 3005ffe, eb58e97, 01439a5, 9eac18c."
+      ]
+    },
+    {
+      "id": "B63",
+      "lane": "B",
+      "title": "Shrink 30 m live serving caches (storage, CR-022 follow-up)",
+      "phase": "B",
+      "status": "ready",
+      "depends_on": [
+        "B61"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "docs/master/CR-022_LIVE_30M_PROPOSAL.md",
+        "docs/trackb/B61_LIVE_30M_EVIDENCE_v2.json"
+      ],
+      "outputs": [
+        "services/ai-service/app/v3/",
+        "tests/ai_service/"
+      ],
+      "acceptance": [
+        "Reduce the about 2.8 GB per 30 m run of uncompressed serving caches (depth_cm.npy 0.70 GB plus flow_u/v/wse.npy 2.1 GB): for example int16/float16 or compressed caches built lazily, or full caches kept only for the newest 1-2 live runs with on-demand rebuild for older ones. Record before/after size per run and first-request latency for depth.bin, flow.bin and tiles.",
+        "No contract change: every /v3 response, including binary and tile payloads, stays byte-identical. Prove it with hash comparisons on one v2 run. Retention rules from CR-022 still hold (newest 4 live runs keep their outputs).",
+        "Tests; non-blocking for B62."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-16 Registered by Integrator at Lane B's offer (from the CR-022 storage note: about 11.5 GB for newest-4 retention at 30 m; 96 GB free on D:)."
       ]
     }
   ],

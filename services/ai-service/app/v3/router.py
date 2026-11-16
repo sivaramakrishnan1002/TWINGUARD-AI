@@ -979,6 +979,85 @@ def post_live_refresh(response: Response) -> dict:
         raise _live_error(503, str(error)) from None
 
 
+# ------------------------------------------------------------------------------------------------ A31 display mask (B61)
+MASK_CLASSES = {"0": "plausible_flood", "1": "water_body", "2": "channel", "3": "quarry", "4": "dem_artefact", "255": "outside"}
+MASK_RULES = {"0": "draw_depth", "1": "water_feature", "2": "water_feature", "3": "hide", "4": "show_if_depth_ge_1m_hatched",
+              "depth_colour_cap_m": 3}
+MASK_COMMIT = "0e2e241"
+
+
+def _display_mask(cell_m: int) -> tuple[np.ndarray, dict, dict]:
+    """(cell_class [rows, cols] uint8, grid spec, source) of the A31 mask; declared before /static/{layer} so it wins."""
+    if cell_m != 30:
+        raise V3Error(404, "No display mask for this grid (only the citywide 30 m grid has one).")
+    path = config.display_mask_path()
+    try:
+        grid = _grid({"resolution": "citywide", "cell_m": 30}, "a25")
+    except V3Error:
+        raise V3Error(503, "The citywide 30 m grid is not installed, so the display mask cannot be placed.") from None
+    if not path.exists():
+        raise V3Error(503, "A31 display mask is not installed.")
+
+    def load():
+        import hashlib
+        raw = path.read_bytes()
+        with np.load(path, allow_pickle=False) as z:
+            cls = np.ascontiguousarray(z["cell_class"], dtype=np.uint8)
+        return cls, hashlib.sha256(raw).hexdigest()
+
+    try:
+        cls, sha = static._cached(("display_mask", str(path), static._stamp(path)), load)
+    except (OSError, KeyError, ValueError):
+        raise V3Error(503, "A31 display mask is unreadable.") from None
+    spec = grid.grid_spec()
+    if cls.shape != (int(spec["rows"]), int(spec["cols"])):
+        raise V3Error(503, f"A31 display mask shape {cls.shape} does not match the 30 m grid.")
+    posix = path.as_posix()
+    file = posix[posix.find("data/features/"):] if "data/features/" in posix else path.name  # same local and in Docker
+    return cls, spec, {"file": file, "sha256": sha, "task": "A31", "commit": MASK_COMMIT}
+
+
+def _mask_header(spec: dict, source: dict, win, stride: int, out_shape) -> dict:
+    row0, _row1, col0, _col1 = win
+    return {"format": "TGV3", "kind": "mask", "layer": "a31_display_mask", "source_mode": "STATIC_REFERENCE",
+            "grid": binfmt.lattice(spec, row0, col0, stride, *out_shape),
+            "window": {"row0": row0, "col0": col0, "stride": stride, "rows": out_shape[0], "cols": out_shape[1]},
+            "source": source, "encoding": {"dtype": "uint8", "nodata": binfmt.MASK_NODATA, "order": "row-major, north row first"},
+            "classes": MASK_CLASSES, "display_rules": MASK_RULES}
+
+
+@router.get("/static/display-mask.bin", operation_id="v3GetDisplayMaskBinary", responses=errors(404, 422, 503))
+def get_display_mask_binary(request: Request, cell_m: int = Query(default=30),
+                            bbox: str | None = Query(default=None, pattern=BBOX), stride: int = Query(default=1, ge=1, le=16)):
+    """A31 display mask (uint8 cell_class) on the citywide 30 m grid, optionally windowed or strided."""
+    cls, spec, source = _display_mask(cell_m)
+    win = binfmt.window_from_bbox(spec, _bbox(bbox))
+    row0, row1, col0, col1 = win
+    out = cls[row0:row1:stride, col0:col1:stride]
+    if out.size > binfmt.MAX_CELLS:
+        raise V3Error(422, f"{out.size} cells exceed {binfmt.MAX_CELLS}; use bbox, stride or tiles.")
+    return _bin_response(request, binfmt.KIND_MASK, _mask_header(spec, source, win, stride, out.shape), out.tobytes())
+
+
+@router.get("/static/display-mask-tiles/{level}/{ty}/{tx}", operation_id="v3GetDisplayMaskTile",
+            responses={204: {"description": "The whole tile is outside the grid domain (all 255)."}, **errors(404, 422, 503)})
+def get_display_mask_tile(level: int, ty: int, tx: int, request: Request, cell_m: int = Query(default=30)):
+    """A31 display-mask tile, cell-aligned 256x256 at stride 2**level, one-to-one with depth tiles."""
+    if not 0 <= level <= binfmt.MAX_LEVEL:
+        raise V3Error(422, f"level must be 0..{binfmt.MAX_LEVEL}")
+    cls, spec, source = _display_mask(cell_m)
+    win = binfmt.tile_window(spec, level, ty, tx)
+    if win is None:
+        raise V3Error(404, "Tile is outside the grid.")
+    row0, row1, col0, col1, stride = win
+    out = cls[row0:row1:stride, col0:col1:stride]
+    if not np.any(out != binfmt.MASK_NODATA):
+        return Response(status_code=204, headers={"Cache-Control": "no-store"})
+    header = _mask_header(spec, source, (row0, row1, col0, col1), stride, out.shape)
+    header["tile"] = {"level": level, "ty": ty, "tx": tx, "size": binfmt.TILE}
+    return _bin_response(request, binfmt.KIND_MASK, header, out.tobytes())
+
+
 @router.get("/static/{layer}", operation_id="v3GetStaticLayer", responses=errors(400, 404, 422, 503))
 def get_static_layer(layer: Literal["wards", "buildings", "shelters", "focus_areas"], response: Response,
                      bbox: str | None = Query(default=None, pattern=BBOX), cursor: str | None = Query(default=None),

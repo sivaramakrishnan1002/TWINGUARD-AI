@@ -65,6 +65,8 @@ def test_ai_mounts_only_registered_artifacts_read_only() -> None:
         # B47 / C4 v3: model grids and the product static bundle.
         ("./data/features/live", "/app/data/features/live"),
         ("./data/features/v3/product_static_v1", "/app/data/features/v3/product_static_v1"),
+        # B61: A31 display mask (citywide 30 m).
+        ("./data/features/simulation/a31_deep_cells_v1", "/app/data/features/simulation/a31_deep_cells_v1"),
     ) + [
         # The only writable mount: the git-ignored C4 v3 run store.
         {"type": "bind", "source": "./data/features/v3/runs", "target": "/app/data/v3/runs", "read_only": False,

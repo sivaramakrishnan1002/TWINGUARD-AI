@@ -33,7 +33,8 @@ from .frames import NODATA_CM
 
 MAGIC = b"TGV3"
 VERSION = 1
-KIND_DEPTH, KIND_FLOW = 1, 2
+KIND_DEPTH, KIND_FLOW, KIND_MASK = 1, 2, 3
+MASK_NODATA = 255
 TILE = 256
 MAX_LEVEL = 4
 MAX_CELLS = 4_200_000  # a full 30 m citywide frame (about 2.4 M cells) fits; anything larger needs stride or bbox

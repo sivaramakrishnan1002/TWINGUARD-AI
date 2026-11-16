@@ -21,6 +21,7 @@ DEFAULTS = {
     "TWINGUARD_V3_PRODUCT_STATIC": ROOT / "data/features/v3/product_static_v1",
     "TWINGUARD_LIVE_STATIC": ROOT / "data/features/live/a06_live_static_v1",
     "TWINGUARD_V3_A25_STATIC": ROOT / "data/features/live/a25_static_v1",
+    "TWINGUARD_V3_DISPLAY_MASK": ROOT / "data/features/simulation/a31_deep_cells_v1/display_mask_citywide_30m.npz",
     "TWINGUARD_V3_DEVICE": "auto",
     "TWINGUARD_LIVE_SCHEDULE_MIN": "0",
     "TWINGUARD_V3_LIVE": "1",  # CR-021 live forecast mode (3 h cycle); set 0 to disable

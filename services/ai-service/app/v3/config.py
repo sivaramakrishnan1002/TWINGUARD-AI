@@ -43,6 +43,12 @@ def env_path(name: str, default: str) -> Path:
     return Path(os.environ.get(name, default))
 
 
+def display_mask_path() -> Path:
+    """A31 display mask (uint8 cell_class on citywide_30m; B61 / CR-022)."""
+    return env_path("TWINGUARD_V3_DISPLAY_MASK",
+                    "/app/data/features/simulation/a31_deep_cells_v1/display_mask_citywide_30m.npz")
+
+
 def grid_static_dir(resolution: str = "citywide", focus_area: str | None = None, cell_m: int | None = None,
                     engine: str | None = None) -> Path:
     """A25 grid when installed (citywide_<cell_m>m / focus_30m_<AREA>), else the A06 600 m grid (citywide only).

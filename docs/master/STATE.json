@@ -7165,7 +7165,7 @@
       "lane": "B",
       "title": "Integrate the Mapbox 3D twin (Open Buildings heights, 3D water) into the main app on all tabs - ui session",
       "phase": "B",
-      "status": "ready",
+      "status": "running",
       "depends_on": [
         "A30",
         "B59",
@@ -7188,11 +7188,12 @@
         "Render buildings with Open Buildings 2.5D heights (I28 tiles), coloured by simulated depth class, and the flood as a 3D water surface at simulated depth (three.js layer) with time playback and flow animation, citywide at 30 m via the B59 large-grid endpoints, falling back to 120 m.",
         "Keep every B52/B56 behaviour: live/replay/what-if badges, the disclaimer, source health, Refresh, run pinning, all panels bound to /v3, >= 30 FPS on the RTX 3050 (record it), attribution for Mapbox, OSM and Google Open Buildings, and building heights labelled as modelled estimates.",
         "Extend tests/e2e/ui_7tabs_e2e.mjs to the Mapbox map (no black or blank map, 3D buildings present, water layer visible at a flooded frame) and record a run with screenshots under docs/ui/.",
-        "A31 display (CR-022 condition): apply the A31 display mask on 30 m runs. Water bodies, channels and quarries are drawn as water features, not flood depth. DEM-artefact cells are shown only when depth is >= 1 m, hatched or labelled 'DEM pit \u2014 uncertain'. Cap the depth colour scale at 3 m (>= 3 m in one class) with the true value in the tooltip. Use the B61 mask endpoint once recorded. See pipelines/a25_hires/A31_DEEP_CELLS.md."
+        "A31 display (CR-022 condition): apply the A31 display mask on 30 m runs. Water bodies, channels and quarries are drawn as water features, not flood depth. DEM-artefact cells are shown only when depth is >= 1 m, hatched or labelled 'DEM pit \u2014 uncertain'. Cap the depth colour scale at 3 m (>= 3 m in one class) with the true value in the tooltip. Use the B61 mask endpoint once recorded. See pipelines/a25_hires/A31_DEEP_CELLS.md.",
+        "Grid versions (2026-11-16): show the grid version of the run (30 m v1 or v2) and apply the matching display mask from the B61 endpoint; the 3 m colour cap applies to both."
       ],
       "evidence": [],
-      "session": null,
-      "claimed_at": null,
+      "session": "ui",
+      "claimed_at": "2026-11-16T11:03:55+0530",
       "finished_at": null,
       "commit": null,
       "heavy": false,
@@ -7243,7 +7244,8 @@
       "notes": [
         "2026-11-15 Registered by Integrator under OD-2026-11-15 / CR-022 (live mode at citywide 30 m).",
         "GO for 30 m live default, conditional on the UI display mask (data/features/simulation/a31_deep_cells_v1/display_mask_citywide_30m.npz: 1 water body / 2 channel drawn as water, 3 quarry hidden, 4 DEM artefact shown only >=1 m and hatched) and a 3 m colour cap. Deep 0.1% (1,176 cells >=4.68 m): channel 50.2%, water body 28.3%, quarry 1.5% (max 12.41 m, Pallavaram quarry), DEM artefact 10.1%, plausible 9.9% (mostly tank margins). Real-land p99 2.11 m, p99.9 3.37 m. Proposed (not applied): versioned stats rule excluding classes 1-3 and a pit-fill citywide_30m_v2 bundle. No run output changed; 42 engine tests pass; raw audit 157/157.",
-        "2026-11-15 Integrator verification: commit 0e2e241 touches only Lane A paths; test_a31_deep_cells.py passes (2). GO for the 30 m live default, conditional on the display mask (data/features/simulation/a31_deep_cells_v1/display_mask_citywide_30m.npz: 0 plausible, 1 water body, 2 channel, 3 quarry, 4 DEM artefact, 255 outside) and a 3 m colour cap with the true value in the tooltip. The deep tail is mostly real water (channels 50 %, water bodies 28 %, quarries 1.5 %); DEM artefacts are about 10 %; real-land p99 is 2.11 m. The stats-exclusion rule and pit-filled citywide_30m_v2 bundle are proposed only (not blockers, not built)."
+        "2026-11-15 Integrator verification: commit 0e2e241 touches only Lane A paths; test_a31_deep_cells.py passes (2). GO for the 30 m live default, conditional on the display mask (data/features/simulation/a31_deep_cells_v1/display_mask_citywide_30m.npz: 0 plausible, 1 water body, 2 channel, 3 quarry, 4 DEM artefact, 255 outside) and a 3 m colour cap with the true value in the tooltip. The deep tail is mostly real water (channels 50 %, water bodies 28 %, quarries 1.5 %); DEM artefacts are about 10 %; real-land p99 is 2.11 m. The stats-exclusion rule and pit-filled citywide_30m_v2 bundle are proposed only (not blockers, not built).",
+        "2026-11-16 Integrator verification of follow-up dc15f1b (within A31): Lane A paths only; 36 engine tests pass. The top-20 deepest locations are named (the 12.41 m maximum is an unnamed OSM quarry, not Pallavaram). citywide_30m_v2 (A31-PITFILL-v1, 15,088 cells raised; v1 untouched); Dec 2015 v2 run evt-20261115T110348Z-6e1c8924 (mass balance 1.3e-4); deep-tail artefacts fall from 119 to 11."
       ]
     },
     {
@@ -7274,7 +7276,8 @@
         "Live: TWINGUARD_V3_LIVE_CELL_M (default 120) and TWINGUARD_V3_LIVE_CPU_CELL_M=60; the GPU 30 m path with CPU 60 m fallback (120 m last resort) recorded in Provenance.device and grid; user-submitted runs take priority over a scheduled live cycle; size-based retention keeping large derived files (frames, flow, binary/tile caches) only for the newest 4 live runs, with older live runs keeping summary and run document. start_live.ps1 -LiveCellM.",
         "Flip the live default to 30 only after all of: (a) one measured 72 h, 30 m live run passes (within the 3 h cycle, mass balance <= 1%, VRAM within 4 GB, all /v3 outputs schema-valid; record timing and sizes); (b) A31 GO (received 2026-11-15, commit 0e2e241); (c) the A31 display mask and 3 m colour cap are in the UI that displays live runs (B60, or the current UI if B60 is not yet live). Do it in a separate commit naming the evidence.",
         "Produce a 30 m Dec 2015 48 h replay in the v3 store (cell_m=30) for the UI (B60). Packaged or local check of one 30 m live cycle with timing, VRAM and size.",
-        "Serve the A31 display mask (cell_class per citywide_30m cell, from data/features/simulation/a31_deep_cells_v1/display_mask_citywide_30m.npz) to the UI, e.g. as a static binary or tile layer aligned to the 30 m grid. Send the additive C4 v3 draft to the Integrator BEFORE mounting."
+        "Serve the A31 display mask (cell_class per citywide_30m cell, from data/features/simulation/a31_deep_cells_v1/display_mask_citywide_30m.npz) to the UI, e.g. as a static binary or tile layer aligned to the 30 m grid. Send the additive C4 v3 draft to the Integrator BEFORE mounting.",
+        "Grid choice (2026-11-16): runs can select citywide_30m_v2 per run (Lane A: citywide_grid='citywide_30m_v2', part of the request key). Send the Integrator an additive C4 v3 draft first (e.g. SimulationRequest.grid_version 'v1'|'v2' for cell_m=30, echoed, and reflected in SimulationRun.grid and provenance). The live default and the default 30 m replay use v2; v1 stays selectable. The display-mask endpoints serve the mask of the grid a run used (v1 mask for v1, A32's v2 mask for v2), via a grid/version parameter in the same draft."
       ],
       "evidence": [],
       "session": "Lane B",
@@ -7288,7 +7291,44 @@
       "notes": [
         "2026-11-15 Registered by Integrator under OD-2026-11-15 / CR-022 (live mode at citywide 30 m).",
         "2026-11-15 Updated to the coordinator's directly confirmed CR-022 conditions (retention: newest 4 live runs keep large files; gate: one measured 72 h 30 m run, plus A31 unless waived).",
-        "2026-11-15 Integrator: the display-mask contract draft is recorded under x-c4-v3-product-api.draft_paths (not read by tests). Mount it, then ask the Integrator to promote. Lane B reports cell_m and LiveStatus fields mounted (3037909) and the 30 m Dec 2015 48 h replay evt-20261115T062921Z-8b50c455 (cuda, 600.7 s, 97 frames)."
+        "2026-11-15 Integrator: the display-mask contract draft is recorded under x-c4-v3-product-api.draft_paths (not read by tests). Mount it, then ask the Integrator to promote. Lane B reports cell_m and LiveStatus fields mounted (3037909) and the 30 m Dec 2015 48 h replay evt-20261115T062921Z-8b50c455 (cuda, 600.7 s, 97 frames).",
+        "2026-11-16 Integrator: citywide_30m_v2 adopted for live and the default 30 m replay (coordinator decision; the Integrator concurs). Flip to 30 m v2 under the existing CR-022 conditions once A32 provides the v2 mask."
+      ]
+    },
+    {
+      "id": "A32",
+      "lane": "A",
+      "title": "Display mask for citywide_30m_v2 (A31 follow-up)",
+      "phase": "A",
+      "status": "ready",
+      "depends_on": [
+        "A31"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "pipelines/a25_hires/A31_DEEP_CELLS.md",
+        "docs/master/CR-022_LIVE_30M_PROPOSAL.md"
+      ],
+      "outputs": [
+        "pipelines/a25_hires/",
+        "data/features/",
+        "tests/flood_engine/"
+      ],
+      "acceptance": [
+        "Produce display_mask_citywide_30m_v2.npz (uint8 cell_class on the citywide_30m_v2 lattice; same classes 0-4 and 255; same origin and order as that bundle's static.npz) by re-running the A31 classification on v2, keeping classes 1-3 identical to v1 and recomputing class 4 (DEM artefact) after pit filling.",
+        "Record class counts, the SHA-256 and the differences from v1 (expected: far fewer class-4 cells). Keep the v1 mask unchanged. Tests and a short addendum in A31_DEEP_CELLS.md."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-16 Registered by Integrator: v2 is adopted for live and the default 30 m replay, and v2 runs need their own display mask (class 4 changes)."
       ]
     }
   ],

@@ -47,7 +47,7 @@ The Open-Meteo budget is unchanged. Live mode stays at 120 m until condition 4 (
 
 ## A31 result (2026-11-15)
 
-**GO** (commit 0e2e241; `pipelines/a25_hires/A31_DEEP_CELLS.md`), on condition that the UI applies the A31 display mask and a 3 m colour cap. The deep tail is mostly real water: channels 50 %, water bodies 28 %, quarries 1.5 %. DEM artefacts are about 10 %. The 12.41 m maximum is a quarry near Pallavaram, and real-land depth p99 is 2.11 m.
+**GO** (commit 0e2e241; `pipelines/a25_hires/A31_DEEP_CELLS.md`), on condition that the UI applies the A31 display mask and a 3 m colour cap. The deep tail is mostly real water: channels 50 %, water bodies 28 %, quarries 1.5 %. DEM artefacts are about 10 %. The 12.41 m maximum is an unnamed OSM quarry polygon (the earlier "Pallavaram" label was a guess; corrected by A31 follow-up dc15f1b), and real-land depth p99 is 2.11 m.
 
 The default flip now needs all three of:
 1. the measured 72 h, 30 m run (condition 4);
@@ -55,3 +55,18 @@ The default flip now needs all three of:
 3. the mask and cap present in the UI that shows live runs (B60). B61 serves the mask through an additive contract operation, drafted first.
 
 Lane A's stats-exclusion rule and the pit-filled `citywide_30m_v2` bundle are proposals only and are not blockers.
+
+## A31 follow-up and grid choice (2026-11-16)
+
+**A31 follow-up (dc15f1b, within A31):**
+- The top-20 deepest locations are now named. The 12.41 m maximum is an unnamed OSM quarry polygon.
+- New grid **`citywide_30m_v2`** (rule `A31-PITFILL-v1`): non-water cells at least 2 m below their 7 × 7 median are raised to median − 0.5 m (15,088 cells). Water bodies, channels and quarries are protected. v1, its runs, `shared/` and the manifest are unchanged.
+- **Dec 2015 48 h on v2** (`evt-20261115T110348Z-6e1c8924`): 593 s on GPU, 285 MB VRAM, mass balance 1.3e-4. DEM artefacts in the deepest 0.1 % fall from 119 to 11 (maximum 9.49 → 5.39 m); former artefact cells ≥ 3 m fall from 931 to 132; flooded area 447.8 → 449.5 km².
+
+**Decision (the coordinator, under the owner's delegation; the Integrator concurs):**
+- **Grid:** `citywide_30m_v2` is the 30 m grid for **live mode** and the **default 30 m replay**. v1 stays available and selectable, with all its runs preserved.
+- **GO:** A31's GO stands.
+- **Display:** the display mask and the 3 m colour cap still apply. For v2 runs the UI must use a **v2 display mask**, because the DEM-artefact class changes after pit filling; classes 1–3 are the same.
+- **Follow-ups:**
+  - **A32 (Lane A):** the v2 display mask.
+  - **B61 (Lane B):** a per-run grid choice in the contract (draft first), serving the mask for the grid actually used, and flipping the live default to 30 m v2 under the existing conditions.

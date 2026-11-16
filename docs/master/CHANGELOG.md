@@ -839,3 +839,7 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-15 16:37:39 Finished I28: done
 
 - 2026-11-15 16:37:39 I28 finished (40c601c); B60 set ready.
+
+- 2026-11-16 11:03:55 Claimed B60 by ui
+
+- 2026-11-16 11:09:04 A31 follow-up dc15f1b verified (citywide_30m_v2; artefacts 119 -> 11); v2 adopted for live and the default 30 m replay; A32 (v2 display mask) registered; B61 and B60 updated; Pallavaram label corrected.

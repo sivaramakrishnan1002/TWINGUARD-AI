@@ -12,11 +12,11 @@
 
 ## Ready tasks by lane A
 
-- **A33 — v1.1: final report and paper update since v1.0** (ready)
+- None.
 
 ## Ready tasks by lane B
 
-- **B69 — v1.1: handbook and sources update since v1.0** (ready)
+- None.
 
 ## Ready tasks by lane I
 
@@ -30,7 +30,7 @@
 
 ## Running tasks
 
-- None.
+- **A33 — v1.1: final report and paper update since v1.0** (running)
 
 ## Next gate
 

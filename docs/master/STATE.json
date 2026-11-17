@@ -7682,7 +7682,7 @@
       "lane": "A",
       "title": "v1.1: final report and paper update since v1.0",
       "phase": "A",
-      "status": "ready",
+      "status": "running",
       "depends_on": [
         "A32",
         "B68",
@@ -7706,8 +7706,8 @@
         "Keep the novelty wording verbatim (OD-2026-11-07). No new science runs; Lane A tests and raw audit pass. Do not edit docs/master/, docs/api/, docs/handbook/ or frontend/."
       ],
       "evidence": [],
-      "session": null,
-      "claimed_at": null,
+      "session": "A33 v1.1 report + paper (Lane A)",
+      "claimed_at": "2026-11-17T20:37:12+0530",
       "finished_at": null,
       "commit": null,
       "heavy": false,
@@ -7723,7 +7723,7 @@
       "lane": "B",
       "title": "v1.1: handbook and sources update since v1.0",
       "phase": "B",
-      "status": "ready",
+      "status": "done",
       "depends_on": [
         "B68",
         "B67"
@@ -7742,17 +7742,24 @@
         "16_References_and_Attribution.md: add Google Open Buildings v3 and 2.5D Temporal (CC BY 4.0 / ODbL), Google Earth Engine (non-commercial Community tier) and Mapbox GL JS / Standard style terms, per the G6 checklist \u00a73 rows. Rebuild TwinGuard_Project_Handbook.docx with the existing tool.",
         "No keys or tokens. Links resolve. Do not edit docs/master/, docs/api/, frontend/ or Lane A reports."
       ],
-      "evidence": [],
-      "session": null,
-      "claimed_at": null,
-      "finished_at": null,
-      "commit": null,
+      "evidence": [
+        "docs/handbook/TwinGuard_Project_Handbook.md",
+        "docs/handbook/TwinGuard_Project_Handbook.docx",
+        "docs/handbook/17_Document_Control.md"
+      ],
+      "session": "Lane B",
+      "claimed_at": "2026-11-17T16:16:26+0530",
+      "finished_at": "2026-11-17T20:42:35+0530",
+      "commit": "8a72482",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-17 Registered by Integrator under OD-2026-11-17b (Round 5 close-out, v1.1)."
+        "2026-11-17 Registered by Integrator under OD-2026-11-17b (Round 5 close-out, v1.1).",
+        "B69 (8a72482): handbook v1.1. Rewritten 00, 03, 18 User Guide, 19 Runbook; new top sections in 04 (OD-2026-11-10b/14/15/17/17b, CR-022/023), 13 (Round 5 limitations), 16 (Google Open Buildings CC BY 4.0 / ODbL, Earth Engine non-commercial, Mapbox terms, pit-filled DEM; M7 accepted per OD-2026-11-10b); 17 and coverage matrix updated.",
+        "Master markdown rebuilt (rebuild verified byte-identical against v1.0 from its chapters); DOCX regenerated with tools/build_handbook_docx.py (stdlib OOXML fallback, as before). 118 relative links resolve; no token patterns in the markdown or DOCX. Only docs/handbook changed.",
+        "2026-11-17 Integrator verification: 8a72482 touches docs/handbook only; novelty wording verbatim in 00; 0 broken relative links across docs/handbook/*.md; no Mapbox, Google or Cesium tokens. \"28 /v3 paths, 30 operations\" matches the contract exactly. Sources table has the Open Buildings, Earth Engine and Mapbox rows."
       ]
     },
     {

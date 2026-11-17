@@ -97,6 +97,38 @@ def forecast_spread(snapshot, valid_from: datetime, horizon_hours: int = HORIZON
             "fetched_at": snapshot.fetched_at, "disclaimer": DISCLAIMER}
 
 
+MEMBER_CELL_M = 60          # CR-023 (B68): extra forecast-model members run at 60 m citywide
+CYCLE_BUDGET_S = 30 * 60    # a cycle (headline + members) stays within 30 min; members are skipped, never the headline
+MEMBER_SAFETY = 1.5         # member time estimate = headline wall time x cell-count ratio x this margin
+
+
+def members_enabled() -> bool:
+    """TWINGUARD_V3_LIVE_MEMBERS=0 turns the CR-023 members off (headline only)."""
+    return os.environ.get("TWINGUARD_V3_LIVE_MEMBERS", "1") != "0"
+
+
+def member_plan(spread: dict | None) -> list[dict]:
+    """CR-023 roles from the B66 spread: driest = lowest 72 h total, median = middle of three usable models. A role that
+    falls on the headline's own model is skipped (the headline already covers it)."""
+    if not spread:
+        return []
+    usable = sorted((m for m in spread["models"] if m["status"] == "ok" and m["domain_mean_total_mm"] is not None),
+                    key=lambda m: (m["domain_mean_total_mm"], m["model"]))
+    roles = []
+    if usable:
+        roles.append(("driest", usable[0]))
+    if len(usable) >= 3:
+        roles.append(("median", usable[len(usable) // 2]))
+    plan = []
+    for role, m in roles:
+        same = m["model"] == spread.get("driving_model")
+        plan.append({"role": role, "model": m["model"], "label": m.get("label"), "cell_size_m": MEMBER_CELL_M,
+                     "grid_name": f"citywide_{MEMBER_CELL_M}m", "state": "skipped" if same else "queued", "run_id": None,
+                     "skipped_reason": "same model as headline" if same else None,
+                     "domain_mean_total_mm": m["domain_mean_total_mm"], "summary": None, "device": None})
+    return plan
+
+
 class LiveBusy(Exception):
     pass
 
@@ -302,6 +334,7 @@ class LiveScheduler:
         from . import device, static, weather
         from .runs import MANAGER, QueueFull, TooSoon
 
+        cycle_t0 = time.time()
         now = self.clock()
         with self.state_lock:
             st = self.load()
@@ -426,7 +459,103 @@ class LiveScheduler:
             st["last_good_run_id"] = run_id
             st["last_error"] = None
             self.save(st)
+        # 6 CR-023 members (after the headline is published, so they never delay or endanger it)
+        if engine == "a25" and members_enabled():
+            try:
+                self._members(run_id, snapshot, spread, stamp, now, live_block, reservoir_body, extra_inputs, engine,
+                              identity, cycle_t0)
+            except Exception:  # noqa: BLE001 - members are context; the headline stays published
+                log.exception("live members failed")
         return run_id
+
+    def _members(self, headline_id: str, snapshot, spread: dict | None, stamp: str, now: datetime, live_block: dict,
+                 reservoir_body, extra_inputs: list, engine: str, identity: dict, cycle_t0: float) -> None:
+        """CR-023 (B68): run the driest and median forecast models as 60 m members, one after another, within the cycle
+        budget. Each member is its own live run driven by that model alone (saved from the snapshot already fetched)."""
+        from services.flood_engine import forcing as fm
+
+        from . import weather
+        from .runs import MANAGER, QueueFull, TooSoon
+
+        plan = member_plan(spread)
+        if not plan:
+            return
+        headline = MANAGER.get(headline_id) or {}
+        head_cell = int((headline.get("request") or {}).get("cell_m") or MEMBER_CELL_M)
+        head_s = _wall_s(headline)
+        self._update_members(headline_id, plan)
+        for member in plan:
+            if member["state"] != "queued":
+                continue
+            request = {**LIVE_REQUEST, "cell_m": MEMBER_CELL_M}
+            estimate = MANAGER.estimate_s(request)
+            if head_s:
+                estimate = max(estimate, int(head_s * (head_cell / MEMBER_CELL_M) ** 2 * MEMBER_SAFETY))
+            left = CYCLE_BUDGET_S - (time.time() - cycle_t0)
+            if estimate > left:
+                member.update(state="skipped", skipped_reason=f"cycle budget (needs ~{estimate} s, {max(int(left), 0)} s left)")
+                self._update_members(headline_id, plan)
+                continue
+            model = next((m for m in snapshot.usable if m.model == member["model"]), None)
+            if model is None:
+                member.update(state="skipped", skipped_reason="model not in the fetched snapshot")
+                self._update_members(headline_id, plan)
+                continue
+            path = self._dir() / f"member_{stamp}_{model.model}.npz"
+            weather.save_snapshot(fm.ForcingSnapshot(fetched_at=snapshot.fetched_at, lattice_deg=snapshot.lattice_deg,
+                                                     models=[model]), path)
+            member_live = {**live_block, "member_of": {"headline_run_id": headline_id, "role": member["role"],
+                                                       "model": model.model}}
+            ident = {**identity, "label": f"Live member {member['role']} ({model.label}) {iso(now)}",
+                     "forcing": model.response_sha256, "member_role": member["role"], "member_model": model.model}
+            run_id = None
+            for _attempt in range(3):
+                try:
+                    doc, _state = MANAGER.submit(request, ident, {"engine": engine, "live_snapshot": str(path), "live": member_live,
+                                                                  "live_reservoir": reservoir_body, "live_run_time": iso(now)})
+                    run_id = doc["run_id"]
+                    break
+                except TooSoon as error:
+                    time.sleep(min(error.retry_after_s, 5))
+                except QueueFull:
+                    break
+            if run_id is None:
+                member.update(state="skipped", skipped_reason="engine queue full")
+                self._update_members(headline_id, plan)
+                continue
+            self.running_run_id = run_id
+            MANAGER.annotate(run_id, live=member_live, _live_inputs=extra_inputs)
+            member.update(state="running", run_id=run_id)
+            self._update_members(headline_id, plan)
+            deadline = time.time() + config.run_timeout_s() + 120
+            doc = MANAGER.get(run_id)
+            while doc and doc["state"] in ("queued", "running") and time.time() < deadline:
+                time.sleep(1.0)
+                doc = MANAGER.get(run_id)
+            if doc and doc["state"] == "completed":
+                member.update(state="completed", summary=doc.get("summary"),
+                              device=((doc.get("provenance") or {}).get("device") or {}).get("used"))
+            else:
+                member.update(state="failed", skipped_reason=f"{(doc or {}).get('state', 'missing')}: {(doc or {}).get('error') or ''}"[:200])
+            self._update_members(headline_id, plan)
+            with self.state_lock:  # CR-022 retention for members: pruned with their cycle, frames only for the newest cycles
+                st = self.load()
+                members = [r for r in st.get("member_runs", []) if r != run_id] + [run_id]
+                for old in members[:-2 * KEEP_LAST]:
+                    MANAGER.delete_run(old)
+                st["member_runs"] = members[-2 * KEEP_LAST:]
+                for older in st["member_runs"][:-2 * KEEP_HEAVY]:
+                    MANAGER.slim_run(older)
+                for stale in sorted(self._dir().glob("member_*.npz"))[:-2 * KEEP_LAST]:
+                    stale.unlink(missing_ok=True)
+                self.save(st)
+        self.running_run_id = None
+
+    def _update_members(self, headline_id: str, plan: list[dict]) -> None:
+        from .runs import MANAGER
+        doc = MANAGER.get(headline_id)
+        if doc is not None:
+            MANAGER.annotate(headline_id, live={**(doc.get("live") or {}), "members": [dict(m) for m in plan]})
 
     # ------------------------------------------------------------------------------------------ views
     def latest(self) -> dict | None:
@@ -449,6 +578,7 @@ class LiveScheduler:
                 "forecast_valid_from": live.get("forecast_valid_from"), "forecast_valid_to": live.get("forecast_valid_to"),
                 "horizon_hours": HORIZON_HOURS, "summary": doc.get("summary"), "inputs": inputs,
                 "device": (prov.get("device") or {}).get("used"), "forecast_spread": live.get("forecast_spread"),
+                "members": live.get("members"),
                 "disclaimer": DISCLAIMER}
 
     def status(self) -> dict:
@@ -485,6 +615,12 @@ class LiveScheduler:
                                    "next_allowed_at": iso(manual_next) if manual_next and manual_next > now else None},
                 "sources": sources, "last_error": st.get("last_error"),
                 "retention": {"keep_last": KEEP_LAST, "stored": len(st.get("runs", []))}, "disclaimer": DISCLAIMER}
+
+
+def _wall_s(doc: dict) -> float | None:
+    """Wall time of a completed run (created_at -> completed_at), for the member time estimate."""
+    start, end = parse((doc or {}).get("created_at")), parse((doc or {}).get("completed_at"))
+    return (end - start).total_seconds() if start and end else None
 
 
 def _cycle_cell_m(engine: str) -> int | None:

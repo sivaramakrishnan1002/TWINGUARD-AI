@@ -423,6 +423,7 @@ def test_live_cycle_cell_size_and_cpu_fallback(env, monkeypatch):
     assert status["cell_size_m"] == 120 and status["cpu_fallback_cell_size_m"] == 120  # explicit CR-021 setting
     assert status["grid_version"] is None  # only 30 m live cycles have a grid version
     monkeypatch.delenv("TWINGUARD_V3_LIVE_CELL_M")  # B62: the default is now 30 m (grid v2), 60 m on CPU
+    monkeypatch.setenv("TWINGUARD_V3_LIVE_MEMBERS", "0")  # B68 members are tested in test_v3_live_members
     monkeypatch.setattr(device, "probe", lambda refresh=False: {"cuda_available": True, "name": "Test GPU", "backend": "torch"})
     gpu_engine = lambda root, runs_root, *, device="cpu", **kw: fake_run_scenario(env["calls"])(root, runs_root, **kw)  # noqa: E731
     monkeypatch.setattr(scenario, "run_scenario", gpu_engine)

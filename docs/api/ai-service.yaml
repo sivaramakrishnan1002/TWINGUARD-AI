@@ -9621,6 +9621,38 @@
                     }
                   ],
                   "description": "Stored with each live run; null for runs before B66."
+                },
+                "members": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/LiveMember"
+                  },
+                  "description": "CR-023 members of this live cycle (optional; null or absent before B68). The headline lists them and fills them in as they progress."
+                },
+                "member_of": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "description": "Set on a member run only: its headline and role.",
+                  "properties": {
+                    "headline_run_id": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "driest",
+                        "median"
+                      ]
+                    },
+                    "model": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -11926,6 +11958,16 @@
                 }
               ],
               "description": "Model spread for this live run (optional; null for runs before B66). LiveStatus.latest uses this schema too."
+            },
+            "members": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "$ref": "#/x-c4-v3-product-api/components/schemas/LiveMember"
+              },
+              "description": "Copied from the headline run (so LiveStatus.latest has it too). /v3/live/latest still returns the headline."
             }
           },
           "example": {
@@ -12628,6 +12670,112 @@
             "source_mode": "MODEL_FORECAST",
             "fetched_at": "2026-11-17T04:01:12Z",
             "disclaimer": "Model forecast \u2014 not an official warning"
+          }
+        },
+        "LiveMember": {
+          "type": "object",
+          "required": [
+            "role",
+            "model",
+            "cell_size_m",
+            "state"
+          ],
+          "description": "A CR-023 forecast-model member of a live cycle (B68). Each member is its own v3 run (mode live, run_kind LIVE_FORECAST, 60 m citywide), driven by one model's forcing from the snapshot already fetched. The ECMWF 30 m headline stays /v3/live/latest; members are context only.",
+          "properties": {
+            "role": {
+              "type": "string",
+              "enum": [
+                "driest",
+                "median"
+              ]
+            },
+            "model": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "cell_size_m": {
+              "type": "integer",
+              "const": 60
+            },
+            "grid_name": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "queued",
+                "running",
+                "completed",
+                "failed",
+                "skipped"
+              ]
+            },
+            "run_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "null when skipped."
+            },
+            "skipped_reason": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "e.g. 'same model as headline', 'cycle budget', 'fewer than 3 usable models'."
+            },
+            "domain_mean_total_mm": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "From the B66 spread."
+            },
+            "summary": {
+              "oneOf": [
+                {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/SimulationSummary"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "device": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "cuda",
+                "cpu",
+                null
+              ]
+            }
+          },
+          "example": {
+            "role": "driest",
+            "model": "icon_global",
+            "label": "DWD ICON Global",
+            "cell_size_m": 60,
+            "grid_name": "citywide_60m",
+            "state": "completed",
+            "run_id": "sim-20261117T042930Z-1c2d3e4f",
+            "skipped_reason": null,
+            "domain_mean_total_mm": 0.4,
+            "summary": {
+              "max_depth_m": 0.21,
+              "flooded_area_km2": 0.3,
+              "buildings_affected": 12,
+              "population_exposed": 210,
+              "roads_blocked_km": 0.0,
+              "wards_affected": 1,
+              "peak_time_utc": null
+            },
+            "device": "cuda"
           }
         }
       }

@@ -7495,7 +7495,7 @@
       "lane": "B",
       "title": "Harden flaky live/cache tests ('live run missing' race)",
       "phase": "B",
-      "status": "ready",
+      "status": "done",
       "depends_on": [
         "B62",
         "B63"
@@ -7513,18 +7513,26 @@
         "Make the tests deterministic (fake clock, explicit waits on run completion, isolated stores per test) without weakening assertions. If the race is in live.py, fix it there and add a regression test.",
         "Proof: 10 consecutive full runs of tests/ai_service + packaging + master with 0 failures, recorded with timings, including at least 3 while :8000 runs a live cycle."
       ],
-      "evidence": [],
-      "session": null,
-      "claimed_at": null,
-      "finished_at": null,
-      "commit": null,
+      "evidence": [
+        "tests/ai_service/conftest.py",
+        "tests/e2e/b65_suite_soak.py",
+        "docs/trackb/B65_SUITE_SOAK.json"
+      ],
+      "session": "Lane B",
+      "claimed_at": "2026-11-17T14:51:39+0530",
+      "finished_at": "2026-11-17T15:43:04+0530",
+      "commit": "965448f",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
         "2026-11-17 Registered by Integrator at Lane B's offer, after the Integrator reproduced the flake. Priority: the suite is the gate evidence for every later change.",
-        "2026-11-17 Integrator: third occurrence in a full run of tests/master + ai_service: test_v3_live.py::test_schedule_and_catch_up failed. It passes alone (2/2), and test_v3_live.py alone passes 13/13. So the flake appears only in full-suite runs (cross-test interference or load), on 3 of 3 full runs today, each time in a different live test."
+        "2026-11-17 Integrator: third occurrence in a full run of tests/master + ai_service: test_v3_live.py::test_schedule_and_catch_up failed. It passes alone (2/2), and test_v3_live.py alone passes 13/13. So the flake appears only in full-suite runs (cross-test interference or load), on 3 of 3 full runs today, each time in a different live test.",
+        "Root cause: (1) 'with TestClient(app)' in the scenario-visualization tests ran the lifespan and started the REAL live scheduler; its catch-up cycle ran on in the background (real Open-Meteo/CFM-DSS calls) and re-pointed the shared RunManager at the next test's store, wiping its runs ('live run missing', cache-key misses). (2) An accepted POST /v3/live/refresh left a manual cycle thread running into the restored env (stray runs in D:/app/data/v3/runs).",
+        "Fix (965448f): tests/ai_service/conftest.py sets TWINGUARD_V3_LIVE_SCHEDULER=0 for the session, defaults the run store to a session temp dir, and drains live cycle threads + the run queue before each test's env is restored (fails loudly otherwise). No assertion weakened; lifespan regression test. Proof: 10/10 consecutive full runs of master+ai_service+packaging (242 passed each), 3 during a :8000 live cycle (docs/trackb/B65_SUITE_SOAK.json).",
+        "Leftover test artefacts in D:/app/data/v3/runs (outside the repo) were not deleted.",
+        "2026-11-17 Integrator verification: 965448f and soak 10dad58 (10/10 consecutive gate-suite runs, 242 each, 3 during a :8000 live cycle). The Integrator's own full run of tests/master + ai_service + packaging passes 247 with no flake."
       ]
     },
     {
@@ -7532,7 +7540,7 @@
       "lane": "B",
       "title": "Show forecast-model spread on live runs (LiveForecastSpread)",
       "phase": "B",
-      "status": "ready",
+      "status": "running",
       "depends_on": [
         "B62"
       ],
@@ -7553,8 +7561,8 @@
         "Extra model members (driest and median at 60 m) are out of scope; they need a separate CR covering the GPU budget and member/p05/p95 fields."
       ],
       "evidence": [],
-      "session": null,
-      "claimed_at": null,
+      "session": "Lane B",
+      "claimed_at": "2026-11-17T15:43:10+0530",
       "finished_at": null,
       "commit": null,
       "heavy": false,
@@ -7563,7 +7571,8 @@
       "target_day": null,
       "notes": [
         "2026-11-17 Registered by Integrator at the coordinator's request (owner delegation), from Lane B's finding that live runs are driven by ECMWF alone (UKMO and ICON discarded) while the models disagreed strongly. Lane B asked for this as 'B65', but B65 was already registered (flaky live tests), so it is B66. Recommended order: B65 first, since the suite is the gate evidence; B66 is independent.",
-        "2026-11-17 The coordinator refers to this task as \"B65\" (Lane B's original name); it is B66 in STATE because B65 is the flaky-test fix. The contract was already recorded in b201559."
+        "2026-11-17 The coordinator refers to this task as \"B65\" (Lane B's original name); it is B66 in STATE because B65 is the flaky-test fix. The contract was already recorded in b201559.",
+        "2026-11-17 Code committed (7de9f4f). Finish after the first real live cycle carrying forecast_spread (needs the coordinator's :8000 restart)."
       ]
     },
     {
@@ -7610,7 +7619,7 @@
       "lane": "B",
       "title": "CR-023 extra 60 m forecast-model members on live runs",
       "phase": "B",
-      "status": "blocked_prerequisite",
+      "status": "ready",
       "depends_on": [
         "B65",
         "B66"
@@ -7639,7 +7648,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-17 Registered by Integrator under CR-023 / OD-2026-11-17 (lower priority, after B65, B64 and B66)."
+        "2026-11-17 Registered by Integrator under CR-023 / OD-2026-11-17 (lower priority, after B65, B64 and B66).",
+        "2026-11-17 Integrator: LiveMember contract draft recorded (Lane B design: headline published first, members sequential under the live lock, skipped by deadline or same-model, CR-022 retention). Set ready although B66 is not finished: B66 code is committed (7de9f4f) and only its live-cycle observation is pending."
       ]
     }
   ],

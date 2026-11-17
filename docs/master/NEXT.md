@@ -16,8 +16,7 @@
 
 ## Ready tasks by lane B
 
-- **B65 — Harden flaky live/cache tests ('live run missing' race)** (ready)
-- **B66 — Show forecast-model spread on live runs (LiveForecastSpread)** (ready)
+- None.
 
 ## Ready tasks by lane I
 
@@ -28,11 +27,11 @@
 - **M4 — Create GitHub repo/push** (blocked_manual)
 - **M8 — Mentor review dates** (blocked_manual)
 - **B67 — Live forecast-model disagreement banner (and later member display) - ui session** (blocked_prerequisite)
-- **B68 — CR-023 extra 60 m forecast-model members on live runs** (blocked_prerequisite)
 
 ## Running tasks
 
 - **B64 — Mapbox twin follow-ups: flow particles, depth-coloured buildings, attribution, mask/cap tests - ui session** (running)
+- **B66 — Show forecast-model spread on live runs (LiveForecastSpread)** (running)
 
 ## Next gate
 

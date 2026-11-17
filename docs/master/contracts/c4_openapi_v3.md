@@ -135,3 +135,7 @@ B47 moves an operation from `x-c4-v3-product-api.paths` into the top-level `path
     - `agreement` (disagree when ratio > 3 or range > 50 mm), `source_mode` MODEL_FORECAST and the disclaimer.
   - **Where it appears:** `LiveLatest.forecast_spread` (so `LiveStatus.latest` too) and `SimulationRun.live.forecast_spread`. All are nullable; runs before B66 have null.
   - **Background:** Lane B found that every live run so far is driven by **ECMWF alone**. UKMO and ICON are fetched and then discarded, and on 2026-11-17 the models disagreed strongly (about 150 mm, 17 mm and 0 mm over 17–20 Nov in the coordinator's spot check). This field makes the single-model basis and the disagreement visible. Running extra model members would be a separate CR.
+- **2026-11-17 live members (B68, CR-023), additive and optional; drafted before mounting:**
+  - **New schema** `LiveMember`: role (driest or median), model and label, 60 m grid, state, `run_id` (null when skipped), `skipped_reason`, the B66 total, summary and device.
+  - **Where it appears:** `SimulationRun.live.members[]` on the headline, `LiveLatest.members[]` (copied from the headline), and `SimulationRun.live.member_of` on each member run.
+  - **Unchanged:** `/v3/live/latest` and `last_good_run_id` still point to the ECMWF 30 m headline. Members are reachable through the existing `/v3/simulations/{run_id}` operations.

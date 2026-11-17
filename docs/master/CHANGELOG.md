@@ -885,3 +885,11 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-17 10:12:27 B65 evidence: third flaky live-test failure (test_schedule_and_catch_up) in a full-suite run.
 
 - 2026-11-17 10:14:03 OD-2026-11-17 recorded; CR-023 (extra 60 m live members) approved, lower priority; B67 (UI disagreement banner) and B68 (members) registered.
+
+- 2026-11-17 14:51:40 Claimed B65 by Lane B
+
+- 2026-11-17 15:43:04 Finished B65: done
+
+- 2026-11-17 15:43:10 Claimed B66 by Lane B
+
+- 2026-11-17 15:47:56 B65 verified (965448f, soak 10dad58; Integrator full run 247 passed); LiveMember contract recorded (B68 draft); B68 set ready.

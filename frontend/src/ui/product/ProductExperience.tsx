@@ -7,6 +7,7 @@ import type { CameraInfo, PickInfo, TwinCommand, TwinLayers, ViewMode } from '..
 import { frameArea, useTwinData, type TwinData } from './state';
 import { badgeFor, focusAreaLabel, gridVersion, isFocusRun, istTime, LIVE_DISCLAIMER, runKindOf, runTitle } from './runs';
 import { EmergencyTab, OverviewTab, ReservoirTab, RoutingTab, SimulationTab, TwinTab, WhatIfTab } from './tabs';
+import { ForecastSpreadBanner, ForecastSpreadChip } from './ForecastSpread';
 import './product.css';
 
 const Twin3D = lazy(() => import('../twin/Twin3D').then((m) => ({ default: m.Twin3D })));
@@ -79,6 +80,7 @@ export function ProductExperience({ initialSection = 'overview' }: { initialSect
             {data.live.last_good_run_id ? ` Showing the last good live run ${data.live.last_good_run_id}.` : ' No earlier live run is available.'}
           </p>}
           {data.error && data.apiKind !== 'connecting' && <p className="tg-toast" role="status">{data.error}</p>}
+          {section === 'overview' && <ForecastSpreadBanner data={data} />}
         </div>
         <div className="tg-tabhost" ref={hostRef}>
           {section === 'overview' && <OverviewTab {...tabProps} />}
@@ -137,6 +139,7 @@ function LiveStrip({ data }: { data: TwinData }) {
       </span>
       <SourceDot name="Open-Meteo" h={live.sources.open_meteo} />
       <SourceDot name="CFM-DSS" h={live.sources.cfm_dss} />
+      <ForecastSpreadChip data={data} />
       {live.enabled && <button type="button" className="tg-btn tg-btn--small" onClick={refresh} disabled={busy || live.state === 'running'}>{busy ? 'Requesting…' : 'Refresh'}</button>}
       {data.pinned && data.liveRunId && !onLive && <button type="button" className="tg-link" onClick={data.followLive}>Back to live forecast</button>}
       {msg && <span className="tg-live__msg" role="status">{msg}</span>}

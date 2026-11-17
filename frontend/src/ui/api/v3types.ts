@@ -60,6 +60,23 @@ export interface LiveLatest {
   inputs?: { name: string; source?: string; source_mode: SourceMode; fetched_at?: string | null }[];
   device?: 'cuda' | 'cpu' | null;
   disclaimer: string;
+  /** B66: spread of the forecast models fetched for this cycle; null for runs before B66. */
+  forecast_spread?: LiveForecastSpread | null;
+  /** B68 (CR-023): extra 60 m live members driven by other models; null when none. */
+  members?: LiveMember[] | null;
+}
+/** B66 (C4 v3 LiveForecastSpread): Open-Meteo models fetched for a live cycle; the run is driven by one of them. */
+export interface LiveForecastModel { model: string; label?: string; status: 'ok' | 'excluded'; reason?: string | null; domain_mean_total_mm?: number | null; domain_max_hourly_mm?: number | null; used_by_run: boolean }
+export interface LiveForecastSpread {
+  window_utc: [string, string]; horizon_hours: number; driving_model: string; driving_label?: string; models: LiveForecastModel[];
+  min_total_mm?: number | null; max_total_mm?: number | null; range_mm?: number | null; ratio_max_over_min?: number | null;
+  agreement: 'agree' | 'disagree'; source_mode: 'MODEL_FORECAST'; fetched_at?: string | null; disclaimer: string;
+}
+/** B68 (C4 v3 LiveMember): a 60 m live run driven by another model's forcing (driest / median); context only. */
+export interface LiveMember {
+  role: 'driest' | 'median'; model: string; label?: string; cell_size_m: number; grid_name?: string;
+  state: 'queued' | 'running' | 'completed' | 'failed' | 'skipped'; run_id?: string | null; skipped_reason?: string | null;
+  domain_mean_total_mm?: number | null; summary?: SimulationSummary | null; device?: 'cuda' | 'cpu' | null;
 }
 export interface LiveError { at: string; stage: 'fetch_forecast' | 'fetch_reservoir' | 'coupling' | 'engine' | 'publish'; message: string; run_id?: string | null }
 export interface LiveStatus {
@@ -98,6 +115,8 @@ export interface SimulationRun {
   summary?: SimulationSummary;
   provenance: Provenance;
   limitations?: string[];
+  /** Live runs only (run_kind LIVE_FORECAST). */
+  live?: { cycle?: 'scheduled' | 'manual' | 'catch_up'; issued_at?: string; forecast_valid_from?: string; forecast_valid_to?: string; forecast_spread?: LiveForecastSpread | null; members?: LiveMember[] | null } | null;
 }
 export interface SimulationList { runs: SimulationRun[]; next_cursor?: string | null }
 

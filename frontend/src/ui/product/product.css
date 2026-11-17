@@ -606,3 +606,26 @@
 .tg-legend__small { font-size: 10.5px; color: var(--tg-soft); }
 .tg-twin__canvas .mapboxgl-ctrl-bottom-right { right: 6px; bottom: 2px; }
 .tg-twin__canvas .mapboxgl-ctrl-attrib { font-size: 10.5px; }
+
+/* B67 forecast-model spread (live runs) */
+.tg-spread { display: grid; gap: 6px; margin: 0 0 8px; padding: 8px 12px; border: 1px solid #1f6a94; border-radius: 10px; background: linear-gradient(90deg, #072235, #061827); font-size: 12.5px; }
+.tg-spread.is-disagree { border-color: #ff9f43; background: linear-gradient(90deg, #3a1d07, #24110a 60%, #1c0d10); box-shadow: 0 0 18px #ff9f4333; }
+.tg-spread__main { display: flex; gap: 10px; align-items: flex-start; }
+.tg-spread__main .tg-icon { color: #7fe8ff; margin-top: 1px; }
+.tg-spread.is-disagree .tg-spread__main .tg-icon { color: #ffb020; }
+.tg-spread__main strong { color: #f4fbff; font-size: 13.5px; }
+.tg-spread.is-disagree .tg-spread__main strong { color: #ffd9a6; }
+.tg-spread__main span { color: var(--tg-muted); }
+.tg-spread__models, .tg-spread__members { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0; padding: 0; list-style: none; }
+.tg-spread__models li { display: grid; grid-template-columns: auto auto; gap: 0 8px; align-items: baseline; padding: 4px 10px; border: 1px solid var(--tg-line); border-radius: 8px; background: #06182a; }
+.tg-spread__models li b { color: #e9f6ff; }
+.tg-spread__models li span { font: 700 13px ui-monospace, Consolas, monospace; color: #9fe6ff; }
+.tg-spread__models li small { grid-column: 1 / -1; color: var(--tg-soft); font-size: 11px; }
+.tg-spread__models li.is-driving { border-color: #22d3ff; box-shadow: 0 0 10px #22d3ff44; }
+.tg-spread__models li.is-off { opacity: .6; }
+.tg-spread__members li { display: flex; gap: 8px; align-items: baseline; color: var(--tg-muted); }
+.tg-spread__members li b { color: #d9e9f5; }
+.tg-spread-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border: 1px solid #1f6a94; border-radius: 999px; font-size: 11.5px; color: #bfe9ff; }
+.tg-spread-chip i { width: 8px; height: 8px; border-radius: 50%; background: #3ddc84; }
+.tg-spread-chip.is-disagree { border-color: #ff9f43; color: #ffd9a6; background: #2a1606; font-weight: 700; }
+.tg-spread-chip.is-disagree i { background: #ff9f43; box-shadow: 0 0 6px #ff9f43; }

@@ -7455,7 +7455,7 @@
       "lane": "B",
       "title": "Mapbox twin follow-ups: flow particles, depth-coloured buildings, attribution, mask/cap tests - ui session",
       "phase": "B",
-      "status": "running",
+      "status": "done",
       "depends_on": [
         "B60"
       ],
@@ -7477,17 +7477,23 @@
         "The Digital Twin '3D Rendering' panel describes the active renderer (Mapbox) and shows Cesium settings only for Satellite 3D. Fix or retire the I28 prototype TypeScript error.",
         "No key committed or sent to /api/ai; production build, unit tests and e2e pass."
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/ui/B64_MAPBOX_FOLLOWUPS.md",
+        "docs/ui/screenshots/b64_mapbox_followups/",
+        "tests/e2e/ui_7tabs_e2e.mjs"
+      ],
       "session": "ui",
       "claimed_at": "2026-11-16T23:03:51+0530",
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-17T15:52:26+0530",
+      "commit": "9ce1447",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-16 Registered by Integrator from the B60 caveats and the Integrator review (attribution, mask/cap test coverage)."
+        "2026-11-16 Registered by Integrator from the B60 caveats and the Integrator review (attribution, mask/cap test coverage).",
+        "Boundary-only map (mask, cyan edge, own labels, maxBounds/minZoom); flooded buildings by depth; flow particles; brighter dusk; attribution visible; Mapbox rendering panel; prototype TS fixed; static mask retired. e2e 79/79 on RTX 3050 and Intel Iris Xe.",
+        "2026-11-17 Integrator verification: 9ce1447 touches UI paths only; no token tracked. e2e 79/79 on the RTX and the iGPU, including: attribution visible (non-compact control with a Google Open Buildings credit), display mask applied (water/channel as river water, never as flood), v2 runs request their own mask, depth colours capped at 3 m (shader and legend), flow particles, depth-coloured flooded buildings, a CMA-only boundary mask and no key in /api/ai."
       ]
     },
     {
@@ -7580,7 +7586,7 @@
       "lane": "B",
       "title": "Live forecast-model disagreement banner (and later member display) - ui session",
       "phase": "B",
-      "status": "blocked_prerequisite",
+      "status": "ready",
       "depends_on": [
         "B64",
         "B66"
@@ -7611,7 +7617,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-17 Registered by Integrator under OD-2026-11-17 (coordinator: 'the UI must show that disagreement on live runs ... after B64')."
+        "2026-11-17 Registered by Integrator under OD-2026-11-17 (coordinator: 'the UI must show that disagreement on live runs ... after B64').",
+        "2026-11-17 Integrator: B64 done; B66 is mounted (7de9f4f) and the UI has the field names, so B67 is set ready. B66's formal finish awaits the first live cycle carrying forecast_spread after the coordinator restarts :8000 (planned together with B68)."
       ]
     },
     {

@@ -26,11 +26,9 @@
 
 - **M4 — Create GitHub repo/push** (blocked_manual)
 - **M8 — Mentor review dates** (blocked_manual)
-- **B67 — Live forecast-model disagreement banner (and later member display) - ui session** (blocked_prerequisite)
 
 ## Running tasks
 
-- **B64 — Mapbox twin follow-ups: flow particles, depth-coloured buildings, attribution, mask/cap tests - ui session** (running)
 - **B66 — Show forecast-model spread on live runs (LiveForecastSpread)** (running)
 
 ## Next gate

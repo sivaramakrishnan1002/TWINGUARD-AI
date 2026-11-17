@@ -12,12 +12,19 @@ These are the binding owner decisions for the final product. They are recorded b
 | **OD-2026-11-08b** | Revised G5: the product-pipeline end-to-end check (archived input → engine → `/v3` → packaged UI). The CR-012 POONDI replay is kept as an optional secondary check. | CR-020; B13, B50 |
 | **OD-2026-11-08c** | Keep a persistent engine worker warm (`TWINGUARD_V3_WORKER`), with CPU fallback. Measured 17 s warm against 31 s cold for a 48 h citywide run. | B47 (dec0abe, df96bf2) |
 | **OD-2026-11-10** | Live forecast mode: a 3 h cycle with start-up catch-up, manual refresh at most once per 600 s, the last 16 live runs kept, a 5,000 calls/day Open-Meteo budget, the CFM-DSS snapshot at most daily, and reservoir coupling only through A28's labelled assumption rule. A run-dependent badge, and the permanent note "Model forecast — not an official warning". It amends the earlier no-polling rules **for live mode only**. | CR-021; A28, B51, B52, B53 |
+| **OD-2026-11-10b** | G6 checklist defaults accepted ("choose best"): local tag `v1.0`, no database dump, M7 licence table accepted as recorded (CFM-DSS "cited as source, no published terms"), B40/B42 parked. | I04; G6 |
+| **OD-2026-11-14** | A citywide realistic 3D twin: the centre map moves to **Mapbox GL JS** (Cesium stays as a satellite option); building heights from **Google Open Buildings 2.5D** exported through a non-commercial Earth Engine project; a 3D water surface at the simulated depth; a 30 m flood-detail target for the whole CMA. The Mapbox token stays in git-ignored `.env.local`. | I28, A30, B59, B60, B64 |
+| **OD-2026-11-15** | Live mode at citywide 30 m (CR-022), with a 60 m CPU fallback, frames kept only for the newest 4 live runs, user runs ahead of live cycles, and one measured 72 h 30 m run before the default flips. The Integrator's A31 deep-cell check was an added gate. | A31, A32, B61, B62 |
+| **OD-2026-11-17** | Show the forecast-model spread on live runs, with a banner when models disagree (B66, B67); CR-023 extra 60 m members (driest and median model) at lower priority, cycle ≤ 30 min, ECMWF 30 m run stays the headline. | B66, B67, B68 |
+| **OD-2026-11-17b** | Round 5 close-out and **v1.1**: A33 (final report and paper), B69 (handbook and sources), I29 (release review, local tag `v1.1`). Only the coordinator pushes, to the public remote (owner's choice), after a full-history secret scan. | A33, B69, I29 |
 
 | Change request | Subject |
 |---|---|
 | **CR-019** | Product rebaseline of the UI and API: C4 v3 `/v3` contract, ownership and task split (A25, B47, B48) |
 | **CR-020** | G5 as the product-pipeline replay (B13 acceptance, packaged UI evidence) |
 | **CR-021** | Live forecast mode (`/v3/live/*`, `run_kind`, `live` block, Overview badge, CR-016/017/018 amendments) |
+| **CR-022** | Live at citywide 30 m on CUDA (grid `citywide_30m_v2`), 60 m CPU fallback. Flipped in B62 after (a) a measured 72 h 30 m run passed (B61: 707.5 s, mass balance 2 × 10⁻⁶, 294 MB), (b) A31 GO with the display mask, and (c) the mask and 3 m colour cap in the UI (B60). |
+| **CR-023** | Extra forecast-model members on live runs: driest and median model at 60 m after the headline, labelled per model, skipped with a reason when over the 30 min budget or on the headline's model (B68, B67). |
 
 ---
 

@@ -2,7 +2,7 @@
 
 **TwinGuard AI: An Intelligent Digital Twin for Urban Flood Management and Emergency Decision Support**
 
-Originally prepared 16 October 2026; Track B chapter refreshed 27 October 2026; refreshed for the final-year product on 10 November 2026 (B55: architecture, user guide, runbook, decision log, risks, references). Important statements identify their source. Unknown details remain visible placeholders. No keys or tokens appear in this handbook.
+Originally prepared 16 October 2026; Track B chapter refreshed 27 October 2026; refreshed for the final-year product on 10 November 2026 (B55) and for v1.1 on 17 November 2026 (B69: Mapbox 3D twin with Google Open Buildings heights, citywide 30 m and live at 30 m, forecast-model spread and members, runbook, decision log, risks, sources). Important statements identify their source. Unknown details remain visible placeholders. No keys or tokens appear in this handbook.
 
 \pagebreak
 
@@ -33,15 +33,15 @@ Originally prepared 16 October 2026; Track B chapter refreshed 27 October 2026; 
 
 # TwinGuard AI — project on a page
 
-*Refreshed 10 Nov 2026 (B55). TwinGuard is a bachelor's final-year project (OD-2026-11-07), not an operational or research-grade service.* [repo: `docs/master/FINAL_YEAR_OWNER_DECISIONS.md`]
+*Refreshed 17 Nov 2026 for v1.1 (B69; previous refresh 10 Nov 2026, B55). TwinGuard is a bachelor's final-year project (OD-2026-11-07), not an operational or research-grade service.* [repo: `docs/master/FINAL_YEAR_OWNER_DECISIONS.md`]
 
 ## What it is
 
 A flood digital twin for Chennai:
-- **Simulation:** it simulates flooding from rainfall and reservoirs.
-- **3D city:** it shows the water on a 3D city (CesiumJS with Google Photorealistic 3D Tiles).
+- **Simulation:** it simulates flooding from rainfall and reservoirs, citywide at 30 m.
+- **3D city:** it shows the water as a 3D surface on a 3D city — Mapbox GL JS with building heights from Google Open Buildings 2.5D (OD-2026-11-14). CesiumJS with Google Photorealistic 3D Tiles remains as the optional *Satellite 3D* view.
 - **Decision support:** it turns depth into decision support: affected buildings and wards, three-state road access, routes, shelter reachability, generated incidents and a resource plan.
-- **Live mode:** a 72 h forecast is refreshed automatically every 3 h. Archived events can be replayed, and what-if scenarios compared.
+- **Live mode:** a 72 h forecast is refreshed automatically every 3 h, at 30 m on the GPU. Each live run shows how far the weather models agree, and two extra 60 m runs show the driest and median models. Archived events can be replayed, and what-if scenarios compared.
 
 ## Contribution (owner's wording, OD-2026-11-07 §6)
 
@@ -49,22 +49,24 @@ A flood digital twin for Chennai:
 
 The individual methods (local-inertial flood modelling, graph routing, shelter allocation) are established. The contribution is their integration into one labelled, end-to-end pipeline for Chennai.
 
-## Status (10 Nov 2026)
+## Status (17 Nov 2026, v1.1)
 
 | Area | State |
 |---|---|
-| Engine | A25 high-resolution engine: 120/90 m citywide, 30 m focus areas. It has a CUDA backend (A26), flow export (A27) and the A28 reservoir coupling. |
-| API | C4 v3 `/v3`: 31 paths / 33 operations, including live endpoints (B47, B49, B51) |
-| UI | 7-tab live-first UI with badges and the live bar (B48, B52) |
-| Gates | G1–G5 passed with caveats. The Round 2 live stage passed with caveats (I27). G6 (final) is pending owner checklist items. |
+| Engine | A25 local-inertial engine with the A26 CUDA backend, A27 flow export and A28 reservoir coupling. Citywide grids at 120, 90, 60 and **30 m** (A30); the default 30 m grid is `citywide_30m_v2`, pit-filled by rule A31-PITFILL-v1 (A31). 30 m nested focus areas remain. |
+| API | C4 v3 `/v3`: 28 paths / 30 operations, including binary depth/flow frames and tiles (B59), the A31/A32 display mask (B61), per-run grid choice, and live endpoints with the forecast-model spread (B66) and members (B68) |
+| Live mode | Since CR-022 (B62): the headline run is ECMWF at 30 m on `citywide_30m_v2` (CUDA; 60 m on CPU). Measured: 72 h cycle in about 11–15 min on an RTX 3050 (B61, B68). Members at 60 m follow within a 30 min cycle budget (CR-023). |
+| UI | 7 tabs; Mapbox 3D twin on every tab, limited to the study boundary (B60, B64); spread banner and members (B67) |
+| Gates | G1–G5 passed with caveats; Round 2 live stage passed with caveats (I27). v1.0 tagged; v1.1 follows the Round 5 review (I29). |
 | Packaging | B11 Docker stack verified for the replay (B13) and live cycle (B53) |
 
 ## Labels you will see
 
 - **Results:** every result is `SIMULATED`.
-- **Inputs:** these keep their own class — `REPLAY` (archived event), `MODEL_FORECAST` (Open-Meteo), `PUBLISHED_SNAPSHOT` (CFM-DSS) or `SCENARIO_INPUT` (owner-set resources, what-if values, A28 assumed inflow).
+- **Inputs:** these keep their own class — `REPLAY` (archived event), `MODEL_FORECAST` (Open-Meteo), `PUBLISHED_SNAPSHOT` (CFM-DSS) or `SCENARIO_INPUT` (owner-set resources, what-if values, A28 assumed inflow). Static layers such as the display mask are `STATIC_REFERENCE`.
 - **Incidents:** generated from the results and labelled as such.
 - **Live runs:** every live run carries "Model forecast — not an official warning".
+- **Building heights:** modelled 2.5D estimates (Google Open Buildings), labelled as such.
 
 ## Where to start
 
@@ -183,7 +185,7 @@ The reservoir-release element may be a useful local research angle, but the user
 
 # Architecture and technology stack
 
-*Refreshed 10 Nov 2026 (B55) for the final-year product (OD-2026-11-07). The October design notes are kept in the [Decision Log](04_Decision_Log.md) and [Progress and Chronicle](09_Progress_and_Chronicle.md). This chapter describes what runs now.* [repo]
+*Refreshed 17 Nov 2026 for v1.1 (B69; previous refresh 10 Nov 2026, B55) for the final-year product (OD-2026-11-07). The October design notes are kept in the [Decision Log](04_Decision_Log.md) and [Progress and Chronicle](09_Progress_and_Chronicle.md). This chapter describes what runs now.* [repo]
 
 ## The pipeline in one line
 
@@ -191,38 +193,45 @@ The reservoir-release element may be a useful local research angle, but the user
 
 ```
  Open-Meteo forecast grid ─┐        CFM-DSS reservoir snapshot ─┐ (A28 storage rule, ASSUMPTION)
- IMERG/ERA5 event replay ──┼──► A25 flood engine (120/90 m citywide, 30 m focus; CUDA or NumPy)
+ (ECMWF, UKMO, ICON)       │                                     │
+ IMERG/ERA5 event replay ──┼──► A25 flood engine (citywide 30/60/90/120 m, 30 m focus; CUDA or NumPy)
  user rainfall / what-if ──┘          │ depth frames, flow (u, v, wse), peak, ward/building/road products
                                       ▼
-                AI service  /v3  (FastAPI; run queue, persistent GPU worker, live scheduler)
+        AI service /v3 (FastAPI; run queue, persistent GPU worker, live scheduler with spread and members,
+                        binary frames and tiles, compressed caches, A31/A32 display mask)
                                       │  same-origin /api/ai/  (nginx in the package, Vite proxy in development)
                                       ▼
-            React UI: 7 tabs, CesiumJS + Google Photorealistic 3D Tiles, badges and live bar
+   React UI: 7 tabs; Mapbox GL JS 3D twin (Open Buildings heights, three.js water) · Cesium Satellite 3D option
 ```
 
 ## Components
 
 | Component | What it does | Where |
 |---|---|---|
-| **Flood engine (A25/A26/A27/A28)** | A local-inertial shallow-water solver on the Copernicus GLO-30 surface DEM. Grids: 120 m (or 90 m) citywide, and 30 m nested focus areas (Velachery, Adyar, T. Nagar, Porur). Event, custom, forecast and what-if forcing. 1 or 3 parameter members. | `services/flood_engine/` (Lane A) |
+| **Flood engine (A25/A26/A27/A28)** | A local-inertial shallow-water solver on the Copernicus GLO-30 surface DEM. Event, custom, forecast and what-if forcing; 1 or 3 parameter members. | `services/flood_engine/` (Lane A) |
+| **Citywide grids (A30, A31)** | Citywide grids at 120, 90, 60 and 30 m (A30: 1,760 × 1,370 cells, 1.18 M active at 30 m), plus 30 m nested focus areas (Velachery, Adyar, T. Nagar, Porur). `citywide_30m_v2` is the 30 m grid with spurious DEM pits filled (rule A31-PITFILL-v1, 15,088 cells raised); it is the default 30 m grid. v1 stays selectable per run (`grid_version`). | `data/features/live/a25_static_v1/` (bundle, git-ignored) |
 | **CUDA backend (A26)** | Optional PyTorch float32 solver with CUDA-graph time steps. It matches NumPy within tolerance (peak depth < 1 mm, flooded IoU ≥ 0.9995). NumPy stays the default and the fallback. | `services/flood_engine/hires_torch.py` |
 | **Flow export (A27)** | Per-frame depth-averaged velocity `u`, `v` and water-surface elevation (EGM2008), cell-centred, int16 × 0.01. | `flow.npz` per run |
 | **Reservoir coupling (A28)** | Rule `A28-RES-STORAGE-v1` turns the CFM-DSS storage percentage into an **assumed** outlet inflow: none below 90 % full, a linear ramp to 100 %, then 2 × Q_ctrl. It is never shown as an observed release. | `services/flood_engine/reservoir_coupling.py` |
-| **AI service, C4 v3 (B47/B49/B51)** | 31 paths / 33 operations, including status, overview, weather, events, simulations, depth, flow, buildings, wards, roads, routes, shelters, incidents, emergency plan, scenario resources, comparison, static layers and live endpoints. | `services/ai-service/app/v3/`, contract `docs/api/ai-service.yaml` |
-| **Run manager** | Runs one simulation at a time with up to 4 queued. Identical requests return `cached`, and results are stored in a run store. | `app/v3/runs.py` |
+| **AI service, C4 v3** | 28 paths / 30 operations: status, overview, weather, events, simulations (JSON depth and flow, **binary `depth.bin`/`flow.bin` and 256 × 256 cell-aligned tiles**, buildings, wards, roads, shelters, incidents, emergency plan, comparison), routes, scenario resources, static layers, the **display mask**, and live status/latest/refresh. Binary frames use the TGV3 format (uint16 mm depth; int16 u, v, wse). | `services/ai-service/app/v3/`, contract `docs/api/ai-service.yaml` |
+| **Display mask (A31/A32, B61)** | One class per 30 m cell: plausible flood, water body, channel, quarry, DEM artefact, outside. The UI uses it to draw rivers and tanks as water features, hide quarries and hatch uncertain DEM pits. v1 (A31) belongs to `citywide_30m`, v2 (A32) to `citywide_30m_v2`; each run gets the mask of its own grid. | `GET /v3/static/display-mask.bin`, `/display-mask-tiles/…` |
+| **Run manager** | One simulation at a time with up to 4 queued; **user-submitted runs go ahead of queued live runs** (B61). Identical requests return `cached`. Runs store depth and flow as **per-frame zlib (TGZS) caches**, read one frame at a time (B63): a 72 h 30 m live run takes about 64 MB instead of 2.8 GB, with byte-identical responses. | `app/v3/runs.py`, `app/v3/frames.py` |
 | **Persistent GPU worker (OD-2026-11-08c)** | One long-lived child process warms CUDA once and frees cached GPU memory between jobs (one GPU job at a time on the 4 GB card). A crash or CUDA error triggers one CPU rerun with `fallback_reason` recorded. | `app/v3/gpu_worker.py` |
-| **Live scheduler (CR-021)** | Runs a 72 h citywide forecast every 3 h, plus a start-up catch-up and manual refresh (at most once per 600 s). Keeps the last 16 live runs and the last-good run, records `last_error`, and counts Open-Meteo calls against a 5,000/day budget. | `app/v3/live.py` |
-| **Decision products** | Three-state roads (passable / blocked / unknown; A21/A08 rule), scipy Dijkstra routes with a dry baseline, shelter reachability and allocation (assumed capacities), incidents generated from results (`generated: true`), and a greedy plan for owner-set resources (`SCENARIO_INPUT`). | `app/v3/analysis.py` |
-| **UI (B48/B52)** | React, Vite and Tailwind. A dark control-room layout with 7 tabs, CesiumJS with Google Photorealistic 3D Tiles (attribution and logo visible), flow-animated water, and a live bar and run badge. | `frontend/` (UI session) |
-| **Package (B11)** | Docker Compose: nginx frontend (`:8081`), AI service (`:8000`), backend (`:8080`). Bind-mounted read-only data and one writable run store. Optional GPU and always-on overlays. | `docker-compose.b11.yml`, `docker-compose.gpu.yml`, `docker-compose.always-on.yml` |
+| **Live scheduler (CR-021, CR-022, CR-023)** | A 72 h citywide forecast every 3 h, plus start-up catch-up and manual refresh (at most once per 600 s). The **headline** run is ECMWF at 30 m on `citywide_30m_v2` on CUDA (60 m on CPU). Each run records the **forecast-model spread** (B66): every fetched model's 72 h rainfall over the city and whether the models agree. After the headline is published, **members** (B68) run the driest and median models at 60 m within a 30 min cycle budget. Keeps the last 16 live runs (frames and flow only for the newest 4), the last-good run and `last_error`, and counts Open-Meteo calls against a 5,000/day budget. | `app/v3/live.py` |
+| **Decision products** | Three-state roads (passable / blocked / unknown; A21/A08 rule), scipy Dijkstra routes with a dry baseline, shelter reachability and allocation (assumed capacities), incidents generated from results (`generated: true`; aggregated to 120 m blocks on finer grids), and a greedy plan for owner-set resources (`SCENARIO_INPUT`). | `app/v3/analysis.py` |
+| **UI (B48–B67)** | React, Vite and Tailwind; a dark control-room layout with 7 tabs. The centre map is a **Mapbox GL JS** 3D twin on every tab (B60): Open Buildings heights as extrusions, a three.js water layer streamed from the depth tiles, the display mask, flooded buildings coloured by depth and flow particles (B64), limited to the study boundary. Cesium with Google Photorealistic 3D Tiles stays as *Satellite 3D*. A spread banner and member row show model disagreement (B67). | `frontend/` (UI session) |
+| **Building tiles (I28, B60)** | About 1.69 M CMA building footprints with heights, exported from Google Earth Engine (Open Buildings v3 footprints, 2.5D Temporal heights for 2023) and cut into vector tiles served by the UI. | `tools/ui/export_open_buildings_heights.py`, `tools/ui/build_building_tiles.py` |
+| **Package (B11)** | Docker Compose: nginx frontend (`:8081`), AI service (`:8000`), backend (`:8080`). Bind-mounted read-only data (including the display masks) and one writable run store. Optional GPU and always-on overlays. | `docker-compose.b11.yml`, `docker-compose.gpu.yml`, `docker-compose.always-on.yml` |
 
 ## Data flow of a live cycle
 
-1. The scheduler fetches the Open-Meteo multi-model lattice (about 297 counted calls) and saves the snapshot with the run.
-2. It reuses the CFM-DSS reservoir snapshot if it is under 24 h old; otherwise it reads it once (2 requests).
-3. The engine runs a 72 h forecast at 120 m with the A28 coupling, on the persistent GPU worker (about 31 s engine time on an RTX 3050) or on CPU (about 4.6 min).
-4. The result is published as `run_kind: LIVE_FORECAST` (`mode: live`) with a `live` block: issue time, valid window, reservoir `source_date`, coupling rule and the disclaimer "Model forecast — not an official warning".
-5. The UI polls `GET /v3/live/status` every 60 s and switches to the new live run unless the user pinned another run.
+1. The scheduler fetches the Open-Meteo multi-model lattice (ECMWF IFS, UK Met Office 10 km, DWD ICON; about 297 counted calls).
+2. It records the **forecast spread** from that one fetch: each model's 72 h total over the city and an agree/disagree flag. It then saves the ECMWF snapshot with the run.
+3. It reuses the CFM-DSS reservoir snapshot if it is under 24 h old; otherwise it reads it once (2 requests).
+4. The engine runs the 72 h headline at 30 m (`citywide_30m_v2`) with the A28 coupling on the persistent GPU worker. Measured on an RTX 3050 Laptop: about 11–15 min, 294 MB of GPU memory (B61, B68). Without CUDA it runs at 60 m on CPU.
+5. The result is published as `run_kind: LIVE_FORECAST` (`mode: live`) with a `live` block: issue time, valid window, reservoir `source_date`, coupling rule, forecast spread and the disclaimer "Model forecast — not an official warning".
+6. **Members:** the driest and median models run as 60 m members, each driven by that model alone (about 100 s each on the GPU). A member that would push the cycle past 30 min, or whose model is the headline's, is skipped with the reason recorded. The measured cycle of 17 Nov took 744 s in total.
+7. The UI polls `GET /v3/live/status` every 60 s and switches to the new live run unless the user pinned another run.
 
 ## Technology
 
@@ -230,14 +239,15 @@ The reservoir-release element may be a useful local research angle, but the user
 |---|---|
 | Engine | Python 3.12, NumPy, SciPy (road connectivity), optional PyTorch 2.14.1 + CUDA 12.6 (`requirements-gpu.txt`) |
 | API | FastAPI 0.162, Uvicorn, Pydantic 2 |
-| UI | React, Vite, Tailwind, CesiumJS with Google Photorealistic 3D Tiles |
+| UI | React, Vite, Tailwind; Mapbox GL JS (Standard style) with three.js custom layers; CesiumJS with Google Photorealistic 3D Tiles for *Satellite 3D* |
+| Building data | Google Earth Engine (Open Buildings v3 polygons, Open Buildings 2.5D Temporal), exported once to git-ignored files; vector tiles built locally |
 | Packaging | Docker Desktop 29.x, Compose, nginx 1.27 |
 | Data | EPSG:32644 grids, WGS84 GeoJSON, run stores in `data/features/v3/` (git-ignored) |
 | Earlier work | The PostgreSQL/PostGIS database, Kafka/Redis replay (Track B) and Spring backend remain from earlier phases. The product UI uses only the AI service. |
 
 ## What it is not
 
-It is not an operational warning service. Model skill is not validated against observed depths, there is no storm-drain network, and building heights are mostly estimated. See [Risks and Limitations](13_Risks_and_Limitations.md).
+It is not an operational warning service. Model skill is not validated against observed depths, there is no storm-drain network, the live forecast is driven by one weather model, and building heights are modelled estimates. See [Risks and Limitations](13_Risks_and_Limitations.md).
 
 \pagebreak
 
@@ -255,12 +265,19 @@ These are the binding owner decisions for the final product. They are recorded b
 | **OD-2026-11-08b** | Revised G5: the product-pipeline end-to-end check (archived input → engine → `/v3` → packaged UI). The CR-012 POONDI replay is kept as an optional secondary check. | CR-020; B13, B50 |
 | **OD-2026-11-08c** | Keep a persistent engine worker warm (`TWINGUARD_V3_WORKER`), with CPU fallback. Measured 17 s warm against 31 s cold for a 48 h citywide run. | B47 (dec0abe, df96bf2) |
 | **OD-2026-11-10** | Live forecast mode: a 3 h cycle with start-up catch-up, manual refresh at most once per 600 s, the last 16 live runs kept, a 5,000 calls/day Open-Meteo budget, the CFM-DSS snapshot at most daily, and reservoir coupling only through A28's labelled assumption rule. A run-dependent badge, and the permanent note "Model forecast — not an official warning". It amends the earlier no-polling rules **for live mode only**. | CR-021; A28, B51, B52, B53 |
+| **OD-2026-11-10b** | G6 checklist defaults accepted ("choose best"): local tag `v1.0`, no database dump, M7 licence table accepted as recorded (CFM-DSS "cited as source, no published terms"), B40/B42 parked. | I04; G6 |
+| **OD-2026-11-14** | A citywide realistic 3D twin: the centre map moves to **Mapbox GL JS** (Cesium stays as a satellite option); building heights from **Google Open Buildings 2.5D** exported through a non-commercial Earth Engine project; a 3D water surface at the simulated depth; a 30 m flood-detail target for the whole CMA. The Mapbox token stays in git-ignored `.env.local`. | I28, A30, B59, B60, B64 |
+| **OD-2026-11-15** | Live mode at citywide 30 m (CR-022), with a 60 m CPU fallback, frames kept only for the newest 4 live runs, user runs ahead of live cycles, and one measured 72 h 30 m run before the default flips. The Integrator's A31 deep-cell check was an added gate. | A31, A32, B61, B62 |
+| **OD-2026-11-17** | Show the forecast-model spread on live runs, with a banner when models disagree (B66, B67); CR-023 extra 60 m members (driest and median model) at lower priority, cycle ≤ 30 min, ECMWF 30 m run stays the headline. | B66, B67, B68 |
+| **OD-2026-11-17b** | Round 5 close-out and **v1.1**: A33 (final report and paper), B69 (handbook and sources), I29 (release review, local tag `v1.1`). Only the coordinator pushes, to the public remote (owner's choice), after a full-history secret scan. | A33, B69, I29 |
 
 | Change request | Subject |
 |---|---|
 | **CR-019** | Product rebaseline of the UI and API: C4 v3 `/v3` contract, ownership and task split (A25, B47, B48) |
 | **CR-020** | G5 as the product-pipeline replay (B13 acceptance, packaged UI evidence) |
 | **CR-021** | Live forecast mode (`/v3/live/*`, `run_kind`, `live` block, Overview badge, CR-016/017/018 amendments) |
+| **CR-022** | Live at citywide 30 m on CUDA (grid `citywide_30m_v2`), 60 m CPU fallback. Flipped in B62 after (a) a measured 72 h 30 m run passed (B61: 707.5 s, mass balance 2 × 10⁻⁶, 294 MB), (b) A31 GO with the display mask, and (c) the mask and 3 m colour cap in the UI (B60). |
+| **CR-023** | Extra forecast-model members on live runs: driest and median model at 60 m after the headline, labelled per model, skipped with a reason when over the 30 min budget or on the headline's model (B68, B67). |
 
 ---
 
@@ -912,6 +929,23 @@ Share the exact file path, command and error text, but remove credentials, perso
 
 # Risks and limitations
 
+<!-- B69 refresh -->
+## Round 5 additions (v1.1, 17 Nov 2026)
+
+These add to the G1–G5 and Round 2 limitations below; nothing below is withdrawn. [repo: `docs/master/CR-022_LIVE_30M_PROPOSAL.md`, `CR-023_LIVE_MODEL_MEMBERS.md`, `pipelines/a25_hires/A31_DEEP_CELLS.md`, `docs/trackb/B61_LIVE_30M_REPORT.md`, `docs/trackb/B68_LIVE_MEMBERS_EVIDENCE.json`]
+
+| Area | Limitation |
+|---|---|
+| **30 m citywide (A30, CR-022)** | A finer grid shows more detail, not more accuracy: the same unvalidated model on the same GLO-30 *surface* DEM, with no storm drains. The measured 72 h live run passed its engineering gates (mass balance 2 × 10⁻⁶, 294 MB GPU memory, about 12 min), which says nothing about skill. |
+| **Pit-filled grid (A31, `citywide_30m_v2`)** | 15,088 cells (1.3 % of active cells) were raised by a rule, not by survey. This removed about 90 % of the deep DEM-artefact tail; remaining deep cells are still hatched as "DEM pit — uncertain". v1 runs remain available and differ from v2 at those cells. |
+| **Display mask (A31/A32)** | The mask changes what is **drawn**, not what is simulated. Rivers and tanks are shown as water features, quarries are hidden and DEM pits are hatched. The colour scale is capped at 3 m, though deeper simulated values still exist and are shown on click. |
+| **One driving forecast model** | Live runs are driven by ECMWF alone. The other two fetched models (UK Met Office, ICON) appear only as the rainfall spread and as 60 m members. Example: the 04:11Z forecast of 17 Nov gave ECMWF 122 mm over 72 h (a 260 km² flood), while the coordinator's check at Open-Meteo gave ICON 0 mm for the same days; by 09:16Z ECMWF itself had turned dry. A single live run can change sharply from one cycle to the next. |
+| **Members (CR-023)** | Two extra deterministic runs at 60 m, one per model, are not an ensemble or a probability. Members may be skipped by the 30 min budget or when the role falls on ECMWF. |
+| **Building heights** | Open Buildings 2.5D heights are modelled estimates from satellite imagery (2023 mosaic, footprints at confidence ≥ 0.7), not surveyed heights. Missing or merged footprints occur. |
+| **Mapbox and Earth Engine terms** | The Mapbox public token is visible client-side, so a shared build needs a URL-restricted token. Earth Engine was used under a non-commercial Community-tier project; the exported heights follow the Open Buildings licence (CC BY 4.0 / ODbL). See [References and Attribution](16_References_and_Attribution.md). |
+| **Operations** | The local service stops when the laptop sleeps; it is restarted by hand ([Runbook](19_Runbook.md)). The newest-4 retention keeps frames and flow for 4 live runs only. |
+| **Public remote** | The GitHub remote is public by the owner's choice (OD-2026-11-17b), so every push is preceded by a full-history secret scan. `data/`, `.env*`, images and run stores are never pushed. |
+
 <!-- B55 refresh -->
 ## Current limitations (G1–G5 and Round 2) — for the thesis
 
@@ -927,7 +961,7 @@ These come from the Integrator's gate reviews (`docs/master/GATE_G1_REPORT.md` �
 | **Engine** | Simplified local-inertial model on the GLO-30 *surface* DEM (buildings and vegetation included). No storm-drain network. Not validated against observed depths. Building heights are mostly estimated. Event rainfall is spatially uniform. |
 | **Live mode (Round 2)** | A numerical weather-model forecast pushed through the 120 m model. **Not an official warning, and its skill is not validated.** Packaged verification ran on CPU (about 4.6 min per cycle); pruning past 16 runs is shown by a test, not 17 real cycles. Run only one live scheduler at a time, because the local launcher and the package each count Open-Meteo calls separately. |
 | **Reservoirs** | CFM-DSS publishes level and storage, never releases. A28 outlet inflows are **assumptions** from a storage threshold rule, never observed releases. The source has no published terms; CR-016/CR-021 bounds apply. |
-| **Security and licensing** | The Cesium ion token is compiled into the frontend bundle from git-ignored `.env.local`: do not publish images or bundles as built (I04). Data licences are pending owner confirmation (G6 M7; see [References and Attribution](16_References_and_Attribution.md)). |
+| **Security and licensing** | The Cesium ion token is compiled into the frontend bundle from git-ignored `.env.local`: do not publish images or bundles as built (I04). Data licences were accepted as recorded in G6 M7 (OD-2026-11-10b); see [References and Attribution](16_References_and_Attribution.md). |
 | **Operations** | A service started from a Claude session stops when that session ends. Use `start_live.ps1 -Background` or the always-on compose overlay ([Runbook](19_Runbook.md)). |
 
 ---
@@ -1057,7 +1091,7 @@ Terms are defined here in plain language. A term’s mention does not mean its f
 <!-- B55 refresh -->
 ## Data sources and services (G6 checklist §3)
 
-**Status: pending owner confirmation (G6 item M7).** Each row is confirmed by the owner, or marked "use removed", before the final report. The licence and terms column is what must be confirmed, not a legal opinion. [repo: `docs/master/G6_OWNER_DECISION_CHECKLIST.md` §3]
+**Status: accepted as recorded (G6 item M7, OD-2026-11-10b).** The CFM-DSS dashboard is "cited as source, no published terms". The Round 5 rows below — Google Open Buildings, Google Earth Engine and Mapbox — were added for v1.1 under OD-2026-11-14 §2 (B69, 17 Nov 2026). The licence and terms column records the terms followed, not a legal opinion. [repo: `docs/master/G6_OWNER_DECISION_CHECKLIST.md` §3, `docs/master/FINAL_YEAR_OWNER_DECISIONS.md`]
 
 | Source | Use in the project | Licence or terms to confirm | Attribution |
 |---|---|---|---|
@@ -1073,7 +1107,11 @@ Terms are defined here in plain language. A term’s mention does not mean its f
 | NRSC/NDEM flood maps (2021, 2023) | Diagnostic out-of-event check | Government publication; confirm reuse terms | NRSC citation |
 | Kaggle Chennai reservoir levels | Track B replay | Dataset licence on Kaggle (confirm) | Dataset citation |
 | Google Map Tiles / Photorealistic 3D Tiles | 3D city in the UI | Google Maps Platform terms (attribution and logo visible; no caching beyond the terms) | On-map Google attribution and logo (kept visible) |
-| CesiumJS / Cesium ion | 3D engine and terrain | CesiumJS Apache-2.0; Cesium ion terms (free tier, non-commercial) | Cesium credit (on map) |
+| CesiumJS / Cesium ion | 3D engine and terrain (*Satellite 3D* view) | CesiumJS Apache-2.0; Cesium ion terms (free tier, non-commercial) | Cesium credit (on map) |
+| **Google Open Buildings v3 (polygons)** and **Open Buildings 2.5D Temporal (2023)** | Building footprints (confidence ≥ 0.7) and modelled heights for the 3D twin (about 1.69 M buildings in the CMA) | CC BY 4.0 / ODbL v1.0, as published by Google Research | "Buildings: Google Open Buildings 2.5D (CC BY 4.0)", visible on the map |
+| **Google Earth Engine** | One-time export of the Open Buildings footprints and heights (project `twinguard-ee`) | Earth Engine terms of service; registered for non-commercial (Community tier) use, no billing. Only the exported building attributes are kept, git-ignored. | Dataset attribution as above |
+| **Mapbox GL JS and Mapbox Standard style** | Centre map of the 3D twin (basemap, camera, rendering) | Mapbox Terms of Service (Mapbox GL JS v2+ is not open source); free-tier public token kept in git-ignored `.env.local`, URL-restricted for any shared build | Mapbox logo and "© Mapbox © OpenStreetMap", visible on the map |
+| Copernicus GLO-30 DEM, pit-filled (`citywide_30m_v2`) | 30 m engine grid with 15,088 DEM pits raised by rule A31-PITFILL-v1 | Copernicus DEM licence (derived product) | Copernicus DEM notice as above |
 | Census data (if used) | — | Confirm whether any census table is used; WorldPop is the population source | — |
 
 ### Software (open source)
@@ -1084,10 +1122,13 @@ Terms are defined here in plain language. A term’s mention does not mean its f
 | PyTorch (optional GPU backend) | BSD-3-Clause; NVIDIA CUDA runtime under NVIDIA's EULA |
 | React, Vite, Tailwind CSS | MIT |
 | CesiumJS | Apache-2.0 |
+| three.js (water and particle layers) | MIT |
+| Mapbox GL JS | Mapbox Terms of Service (proprietary since v2) |
+| Earth Engine Python API (`earthengine-api`, export tool only) | Apache-2.0; service under the Earth Engine terms |
 | nginx | BSD-2-Clause |
 | Docker Desktop | Docker subscription terms (personal/educational use) |
 
-The UI keeps the Open-Meteo, OpenStreetMap, Google and Cesium credits visible. The handbook contains no keys or tokens.
+The UI keeps the Open-Meteo, OpenStreetMap, Mapbox, Google Open Buildings, Google and Cesium credits visible. The handbook contains no keys or tokens.
 
 ---
 
@@ -1129,6 +1170,21 @@ Attribution reminders recorded by the project: OSM data require ODbL attribution
 \pagebreak
 
 # Document control
+
+<!-- B69 refresh -->
+## Refresh record — 17 Nov 2026 (B69, v1.1, Round 5)
+
+| Item | Detail |
+|---|---|
+| Scope | Round 5 product state: Mapbox 3D twin with Open Buildings heights (OD-2026-11-14), citywide 30 m and live at 30 m v2 (OD-2026-11-15, CR-022), forecast-model spread and members (OD-2026-11-17, CR-023), v1.1 close-out (OD-2026-11-17b) |
+| Rewritten | 00 Project on a Page; 03 Architecture and Tech Stack; 18 User Guide (map modes, study boundary, mask legend, grid label, spread banner, members); 19 Runbook (one-click launcher, `start_live.ps1` options, live settings, safe restart, laptop sleep, members and retention, Earth Engine export, display-mask files, tests) |
+| Updated (new section on top, older content kept) | 04 Decision Log (OD-2026-11-10b/14/15/17/17b, CR-022/023); 13 Risks and Limitations (Round 5 additions); 16 References and Attribution (Google Open Buildings, Google Earth Engine, Mapbox, pit-filled DEM; M7 status) |
+| Unchanged history | 01, 02, 05–12, 14, 15 |
+| Sources | `docs/master/FINAL_YEAR_OWNER_DECISIONS.md`, `CHANGE_REQUESTS.md`, `CR-022_LIVE_30M_PROPOSAL.md`, `CR-023_LIVE_MODEL_MEMBERS.md`; `pipelines/a25_hires/A31_DEEP_CELLS.md`; `docs/ui/B60_MAPBOX_TWIN.md`, `B64_MAPBOX_FOLLOWUPS.md`, `B67_FORECAST_SPREAD.md`; `docs/trackb/B61_LIVE_30M_REPORT.md`, `B63_CACHE_EVIDENCE.json`, `B65_SUITE_SOAK.json`, `B68_LIVE_MEMBERS_EVIDENCE.json`; `services/ai-service/README.md`; the running service's OpenAPI (28 `/v3` paths, 30 operations); `start_twinguard.ps1`, `tools/ui/export_open_buildings_heights.py` |
+| Secrets | No keys, tokens or credentials; token names (`VITE_MAPBOX_TOKEN`) only. Pattern scan of the handbook found none (see B69 notes). |
+| Not edited | `docs/master/`, `docs/api/`, `frontend/`, Lane A reports |
+
+---
 
 <!-- B55 refresh -->
 ## Refresh record — 10 Nov 2026 (B55, Round 4)
@@ -1229,7 +1285,7 @@ Important project claims in this handbook end with `[repo: <path>]`, `[user]`, o
 
 # User guide — the 7 tabs
 
-*Added 10 Nov 2026 (B55). The UI opens on the latest **live forecast**. Screenshots are linked, not copied: [`docs/ui/screenshots/`](../ui/screenshots/README.md).* [repo: B48/B52 commits]
+*Added 10 Nov 2026 (B55); refreshed 17 Nov 2026 for v1.1 (B69). The UI opens on the latest **live forecast**. Screenshots are linked, not copied: [`docs/ui/screenshots/`](../ui/screenshots/README.md), [Mapbox twin (B60)](../ui/screenshots/b60_mapbox_twin/README.md), [boundary view and follow-ups (B64)](../ui/screenshots/b64_mapbox_followups/README.md), [forecast spread (B67)](../ui/screenshots/b67_forecast_spread/README.md).* [repo: B48/B52/B60/B64/B67 commits; `docs/ui/B60_MAPBOX_TWIN.md`, `docs/ui/B64_MAPBOX_FOLLOWUPS.md`, `docs/ui/B67_FORECAST_SPREAD.md`]
 
 ## Before you start
 
@@ -1246,129 +1302,251 @@ Important project claims in this handbook end with `[repo: <path>]`, `[user]`, o
 - **The permanent note** "Model forecast — not an official warning" appears on every tab.
 - **The live bar** shows "Updated HH:MM IST · next HH:MM", health dots for Open-Meteo and CFM-DSS, and a **Refresh** button (at most once per 10 min). If a cycle fails, a `last_error` banner appears and the last good run stays on screen.
 - **Following live:** picking a replay or what-if run *pins* it. "Back to live forecast" follows live again.
+- **Grid label:** citywide 30 m runs show **"30 m v2 (pit-filled)"** or **"30 m v1"** in the run picker and Run Details, with the mask source (A32 or A31). Stored 30 m runs without a version are v1. The default 30 m replay is Dec 2015 on v2.
 
 Screenshots: [20_live_overview](../ui/screenshots/20_live_overview.webp), [21_live_badge_status](../ui/screenshots/21_live_badge_status.webp), [21_switch_to_replay](../ui/screenshots/21_switch_to_replay.webp), [21_back_to_live](../ui/screenshots/21_back_to_live.webp).
 
+## The map (all tabs)
+
+The centre map is one Mapbox 3D twin shared by all 7 tabs (B60).
+
+- **Modes:** *3D City* (tilted, buildings with heights), *2D Map* (top-down) and *Satellite 3D* (Cesium with Google imagery and terrain). Without a Mapbox token the map falls back to Cesium for every mode.
+- **Study boundary only (B64):** everything outside the CMA study boundary is covered, the boundary has a glowing cyan outline, and place names come from the project gazetteer. You cannot pan or zoom out past the boundary. Home fits the whole boundary.
+- **Buildings:** Google Open Buildings 2.5D heights (modelled estimates). At street zoom, flooded buildings are coloured by the simulated depth at the building: blue 0.15–0.5 m, orange 0.5–1 m, red above 1 m.
+- **Water:** a 3D surface at the simulated depth, shallow cyan to deep blue. **The colour scale is capped at 3 m**; click the ground to see the true simulated value. The water follows the timeline. Short streaks (flow particles) show the modelled flow direction from zoom 12.5 (switched by the "High-quality animated water" toggle).
+- **Mask legend (30 m runs):**
+
+  | Legend entry | Meaning |
+  |---|---|
+  | Flood depth | Plausible flooded land, drawn as water at its depth |
+  | River / tank water — level above normal | Permanent water bodies and channels (muted teal). Shown as water features, not as flood depth. |
+  | (not drawn) | Quarries are hidden |
+  | DEM pit — uncertain (hatched) | Cells that are probably elevation-model artefacts; shown only where the depth is at least 1 m |
+
+  Each run uses the mask of its own grid: A31 for v1, A32 for v2.
+- **Overlays:** three-state roads, ward outlines, shelters, generated incidents (the 60 most severe), routes and the focus-run box. Click any of them for details.
+- **Attribution** stays visible: Mapbox and OpenStreetMap, "Buildings: Google Open Buildings 2.5D (CC BY 4.0)" and "Flood: TwinGuard simulation (SIMULATED)".
+
+Screenshots: [09_overview_30m_v2_default](../ui/screenshots/b60_mapbox_twin/09_overview_30m_v2_default.webp), [01_overview_widest_boundary_only](../ui/screenshots/b64_mapbox_followups/01_overview_widest_boundary_only.webp), [03_velachery_street_dusk_flooded_buildings](../ui/screenshots/b64_mapbox_followups/03_velachery_street_dusk_flooded_buildings.webp), [05_adyar_mask_river_water](../ui/screenshots/b64_mapbox_followups/05_adyar_mask_river_water.webp).
+
+## Live forecast: model spread and members
+
+Each live cycle fetches three weather models (ECMWF IFS, UK Met Office Global 10 km, DWD ICON Global), but **the live run is driven by ECMWF only**.
+
+- **Spread banner (Overview, live runs):** when the models disagree — one model's 72 h total is more than 3 times another's, or they differ by more than 50 mm — an amber banner says so. For example: "Forecast models disagree: ECMWF 148 mm, UK Met Office 38 mm, ICON 0.4 mm. This run uses the wettest model (ECMWF)." When they agree, a quiet info line is shown instead. Per-model chips show each 72 h total and the maximum hourly rate.
+- **Header chip (every tab):** "Models agree" or "Models disagree", with the full sentence as a tooltip.
+- **Members:** below the banner, the driest and median models appear as extra 60 m runs, with flooded area, maximum depth and an "Open run" link. A member can be skipped, with the reason shown: "same model as headline" or "cycle budget".
+- Replays and runs from before 17 Nov show no banner.
+
+Screenshots: [01_overview_live_spread_banner](../ui/screenshots/b67_forecast_spread/01_overview_live_spread_banner.webp), [02_emergency_live_header_chip](../ui/screenshots/b67_forecast_spread/02_emergency_live_header_chip.webp).
+
 ## 1 Situation Overview
 
-The latest run's headline numbers: maximum depth, flooded area, buildings affected, population exposed, roads blocked and wards affected. It also shows Chennai weather (Open-Meteo, cached at most every 10 min), reservoir context, incident counts by severity, and the most affected wards.
-Screenshot: [01_situation_overview](../ui/screenshots/01_situation_overview.webp), [20_live_overview](../ui/screenshots/20_live_overview.webp).
+The latest run's headline numbers: maximum depth, flooded area, buildings affected, population exposed, roads blocked and wards affected. It also shows Chennai weather (Open-Meteo, cached at most every 10 min), reservoir context, incident counts by severity, the most affected wards and, on live runs, the forecast spread and members.
+Screenshots: [01_situation_overview](../ui/screenshots/01_situation_overview.webp), [10_tab_overview](../ui/screenshots/b64_mapbox_followups/10_tab_overview.webp).
 
 ## 2 Flood Simulation
 
-Run a simulation and play it back. Choose an archived event, enter custom rainfall (15/30/60 min intervals), or start a forecast run; then use the timeline to play the depth frames. Per-ward summaries are shown. Runs are queued, and an identical request returns the cached run.
-Screenshots: [02_flood_simulation](../ui/screenshots/02_flood_simulation.webp), [17_g5_packaged_flood_simulation](../ui/screenshots/17_g5_packaged_flood_simulation.webp), [20_live_flood_simulation](../ui/screenshots/20_live_flood_simulation.webp).
+Run a simulation and play it back. Choose an archived event, enter custom rainfall (15/30/60 min intervals), or start a forecast run; then use the timeline to play the depth frames. Per-ward summaries are shown. Runs are queued, and an identical request returns the cached run. A run you submit goes ahead of a queued live cycle.
+Screenshots: [02_flood_simulation](../ui/screenshots/02_flood_simulation.webp), [11_tab_simulation](../ui/screenshots/b64_mapbox_followups/11_tab_simulation.webp), [08_30m_velachery_street_level](../ui/screenshots/b60_mapbox_twin/08_30m_velachery_street_level.webp).
 
 ## 3 Emergency Support
 
 - **Shelters:** reachability and allocation. Capacities are *assumed*; the capacity factor can be 0.5, 1 or 2.
-- **Incidents:** generated from the run's results and labelled as generated.
+- **Incidents:** generated from the run's results and labelled as generated. On 30 m runs they are grouped into 120 m blocks.
 - **Resources:** boats, teams and vehicles are owner-set scenario inputs (`SCENARIO_INPUT`), and a greedy assignment plan pairs them with incidents. This is decision support, not dispatch.
 
-Screenshot: [03_emergency_support](../ui/screenshots/03_emergency_support.webp).
+Screenshots: [03_emergency_support](../ui/screenshots/03_emergency_support.webp), [12_tab_emergency](../ui/screenshots/b64_mapbox_followups/12_tab_emergency.webp).
 
 ## 4 Road Routing
 
 Roads are shown in three states: passable, blocked (at 0.30 m or more; tunnels at half that) and unknown (for example bridges). Route search compares three policies — *avoid blocked*, *avoid blocked and unknown* and *shortest dry* — against a dry baseline. A route through unknown roads is **CONDITIONAL**.
-Screenshots: [04_road_routing](../ui/screenshots/04_road_routing.webp), [13_e2e_road_routing](../ui/screenshots/13_e2e_road_routing.webp).
+Screenshots: [04_road_routing](../ui/screenshots/04_road_routing.webp), [13_tab_routing](../ui/screenshots/b64_mapbox_followups/13_tab_routing.webp).
 
 ## 5 What-if Simulation
 
-Modify a base run: rainfall from 0–300 %, reservoir releases of 0–3,000 m³/s per reservoir (assumed scenario inputs), and a tide offset from −1 to 2 m. The comparison shows the changes against the base, overall and by ward.
-Screenshots: [05_what_if_simulation](../ui/screenshots/05_what_if_simulation.webp), [12_e2e_what_if](../ui/screenshots/12_e2e_what_if.webp).
+Modify a base run: rainfall from 0–300 %, reservoir releases of 0–3,000 m³/s per reservoir (assumed scenario inputs), and a tide offset from −1 to 2 m. The comparison shows the changes against the base, overall and by ward. A what-if keeps its base run's grid (cell size and 30 m version).
+Screenshots: [05_what_if_simulation](../ui/screenshots/05_what_if_simulation.webp), [14_tab_what_if](../ui/screenshots/b64_mapbox_followups/14_tab_what_if.webp).
 
 ## 6 Reservoir Monitoring
 
 The CFM-DSS public dashboard snapshot (`PUBLISHED_SNAPSHOT`, date-only `source_date`). In live runs, the A28 outlet inflow is labelled **ASSUMPTION**, never as a release.
-Screenshot: [06_reservoir_monitoring](../ui/screenshots/06_reservoir_monitoring.webp).
+Screenshots: [06_reservoir_monitoring](../ui/screenshots/06_reservoir_monitoring.webp), [15_tab_reservoirs](../ui/screenshots/b64_mapbox_followups/15_tab_reservoirs.webp).
 
 ## 7 Digital Twin 3D City
 
-CesiumJS with Google Photorealistic 3D Tiles. Water is draped or extruded from the depth grid and animated by the modelled `/flow` velocities. Layers cover buildings by depth class, roads, shelters, incidents and wards. You can switch between 2D, 3D and satellite views. The Google logo and attribution always stay visible.
-Screenshots: [07_digital_twin_3d_city](../ui/screenshots/07_digital_twin_3d_city.webp), [14_flow_modelled_velocity](../ui/screenshots/14_flow_modelled_velocity.webp), [17_g5_packaged_digital_twin](../ui/screenshots/17_g5_packaged_digital_twin.webp), [20_live_digital_twin](../ui/screenshots/20_live_digital_twin.webp).
+The full-screen view of the map above, with layer controls (buildings by depth class, roads, shelters, incidents, wards, animated water) and a "3D Rendering" panel showing the Mapbox settings (renderer, GPU tier, level of detail). *Satellite 3D* switches to Cesium with Google Photorealistic 3D Tiles, where the water is draped or extruded and the Google logo and attribution stay visible.
+Screenshots: [16_tab_twin](../ui/screenshots/b64_mapbox_followups/16_tab_twin.webp), [10_digital_twin_30m_v2_adyar](../ui/screenshots/b60_mapbox_twin/10_digital_twin_30m_v2_adyar.webp), [07_digital_twin_3d_city](../ui/screenshots/07_digital_twin_3d_city.webp) (Cesium, v1.0).
 
 \pagebreak
 
 # Runbook
 
-*Added 10 Nov 2026 (B55). All commands run from the repository root `D:\TIWNGUARD`. No keys or tokens appear in this handbook: the UI's 3D token lives in the git-ignored `frontend/.env.local`, and the API never accepts or returns it.* [repo: `services/ai-service/README.md`]
+*Added 10 Nov 2026 (B55); refreshed 17 Nov 2026 for v1.1 (B69). All commands run from the repository root `D:\TIWNGUARD`. No keys or tokens appear in this handbook: the UI's Mapbox and Cesium tokens live in the git-ignored `frontend/.env.local` (`VITE_MAPBOX_TOKEN`, Cesium ion), and the API never accepts or returns them.* [repo: `services/ai-service/README.md`]
 
 ## Choose one way to run it
 
 Run **exactly one live scheduler at a time**. The local launcher and the packaged stack each keep their own Open-Meteo call counter, and both bind `127.0.0.1:8000`. To run both, set `TWINGUARD_V3_LIVE=0` on one of them and remove its `:8000` host port.
 
-### A. Local service with GPU (recommended for the demo)
+### A. One click: service, UI and browser
+
+Double-click `start_twinguard.bat` in the repository root, or run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File start_twinguard.ps1
+```
+
+- **What it does:**
+  - starts the AI service through `start_live.ps1 -Background`, if nothing answers on `:8000`, and waits for `/health`;
+  - starts the UI dev server on `http://localhost:5173`;
+  - opens the browser.
+- **First run:** installs the UI dependencies (`npm ci`).
+- **Missing token:** warns if `frontend\.env.local` is missing.
+- **Options:** `-Stop` stops the UI and the AI service, `-NoBrowser` skips the browser, and `-UiPort` sets the UI port.
+- **Logs:** `data\features\v3\logs\`.
+
+### B. Local AI service only (GPU)
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File services\ai-service\start_live.ps1 -Background
 ```
 
-- **What it starts:** the AI service on `http://127.0.0.1:8000`, with `TWINGUARD_V3_LIVE=1`, `TWINGUARD_V3_DEVICE=auto` and `TWINGUARD_V3_WORKER=auto` (persistent GPU worker when CUDA is available).
+- **What it starts:** the AI service on `http://127.0.0.1:8000`, with live mode on, `TWINGUARD_V3_DEVICE=auto` and `TWINGUARD_V3_WORKER=auto` (persistent GPU worker when CUDA is available).
+- **Options:**
+
+  | Option | Effect |
+  |---|---|
+  | `-LiveCellM 30\|60\|90\|120` | Live cell size on CUDA (`TWINGUARD_V3_LIVE_CELL_M`; default 30) |
+  | `-CitywideM 30\|60\|90\|120` | Default citywide cell size of user runs without `cell_m` (default 120) |
+  | `-Grid30M v1\|v2` | 30 m grid version for user runs and live cycles (default v2) |
+  | `-NoLive` | Live mode off |
+  | `-Port <n>` | Port (default 8000) |
+  | `-Stop` | Stops the service and its GPU worker |
+
 - **Detached:** it survives closing the terminal. A service started from a Claude session instead stops when that session ends.
 - **Logs:** `data\features\v3\logs\ai-service-<timestamp>.log`.
-- **Stop:** `start_live.ps1 -Stop`. `start_live.bat` takes the same options.
 - **Second copies:** it refuses to start one if something already answers on the port.
 - **Auto-start:** add a Task Scheduler "At log on" task that runs the same line.
 - **UI in development:** run `npm run dev` in `frontend/`. The Vite proxy sends `/api/ai/*` to `127.0.0.1:8000`; set `TWINGUARD_AI_URL` only if the service runs elsewhere.
 
-### B. Packaged stack (B11)
+### C. Packaged stack (B11)
 
 ```powershell
 docker compose -p twinguard-b11 -f docker-compose.b11.yml up -d --build --wait
 ```
 
 - **Ports:** UI at `http://127.0.0.1:8081` (nginx proxies `/api/ai/` to the AI container), AI at `:8000`, backend at `:8080`.
-- **Mounts:** grids and bundles are read-only; `data/features/v3/runs` is the only writable mount.
+- **Mounts:** grids, bundles and the display masks are read-only; `data/features/v3/runs` is the only writable mount.
 - **Stop:** `docker compose -p twinguard-b11 -f docker-compose.b11.yml stop`. Never use `down -v`, and never delete volumes.
 - **Always on:** add `-f docker-compose.always-on.yml` (`restart: unless-stopped`, live on).
-- **GPU:** add `-f docker-compose.gpu.yml`. This builds the AI image with CUDA PyTorch (`TWINGUARD_GPU=1`, pin `torch==2.14.1` from cu126, kept in step with `requirements-gpu.txt`) and requests `gpus: all`. It needs the NVIDIA Container Toolkit (Docker Desktop with WSL 2 GPU support). CPU stays the default.
+- **GPU:** add `-f docker-compose.gpu.yml`. This builds the AI image with CUDA PyTorch (`TWINGUARD_GPU=1`, pin `torch==2.14.1` from cu126, kept in step with `requirements-gpu.txt`) and requests `gpus: all`. It needs the NVIDIA Container Toolkit (Docker Desktop with WSL 2 GPU support). CPU stays the default; the CPU image runs live cycles at the 60 m fallback.
+
+## The service stops when the laptop sleeps
+
+The local service does not survive sleep reliably. Several times in Round 5, `:8000` was found down after the laptop had slept.
+
+- **Check:** `curl http://127.0.0.1:8000/health`.
+- **If it is down:** start it again with option A or B.
+- **Missed cycles:** a cycle overdue at start-up runs at once as a catch-up.
+
+## Restarting `:8000` safely
+
+A restart loads whatever code is in the working tree, so commit changes before restarting.
+
+1. Wait until nothing is running: `GET /v3/live/status` → `state: idle`, and `GET /v3/status` → `running: false`, `queue_length: 0`. A restart mid-cycle loses that cycle, and a running user run is marked failed ("interrupted by a service restart").
+2. Stop: `start_live.ps1 -Stop`.
+3. Start: `start_live.ps1 -Background`, with the same options as before.
+4. Check `/health`, then `/v3/live/status`: `cell_size_m` 30, `grid_version` v2 and `cpu_fallback_cell_size_m` 60 on a GPU machine.
 
 ## Settings
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `TWINGUARD_V3_LIVE` | `1` | `0` disables live mode: no scheduler, and `/v3/live/latest` and `/refresh` return 503 |
+| `TWINGUARD_V3_LIVE_CELL_M` | `30` | Live cell size on CUDA (CR-022, B62). `120` returns to the CR-021 grid. |
+| `TWINGUARD_V3_LIVE_CPU_CELL_M` | `60` | Live cell size without CUDA; never finer than the CUDA size |
+| `TWINGUARD_V3_LIVE_GRID_30M` | `v2` | 30 m grid version of live cycles (`citywide_30m_v2`, pit-filled) |
+| `TWINGUARD_V3_LIVE_MEMBERS` | `1` | `0` turns the CR-023 members off (headline only) |
+| `TWINGUARD_V3_A25_CITYWIDE_M` | `120` | Citywide cell size of user runs that do not give `cell_m` |
+| `TWINGUARD_V3_GRID_30M` | `v2` | 30 m grid version of user runs that do not give `grid_version` |
+| `TWINGUARD_V3_DISPLAY_MASK` | `data/features/simulation/a31_deep_cells_v1/display_mask_citywide_30m.npz` | A31 mask for v1. The A32 mask for v2 (`display_mask_citywide_30m_v2.npz`) is read from the same folder unless `TWINGUARD_V3_DISPLAY_MASK_V2` is set. |
 | `TWINGUARD_V3_DEVICE` | `auto` | `auto`, `cuda` or `cpu` |
 | `TWINGUARD_V3_WORKER` | `auto` | `persistent`, `per_run` or `auto` (persistent when CUDA resolves) |
 | `TWINGUARD_V3_RUNS` | `data/features/v3/runs` | Run store (runs, live state, weather cache, resources) |
 | `TWINGUARD_V3_A25_STATIC` | `data/features/live/a25_static_v1` | A25 bundle; without it the service falls back to the 600 m A06 pilot |
 | `TWINGUARD_V3_WEATHER_MIN_INTERVAL_S` | `600` | Minimum seconds between Open-Meteo fetches for the weather panel and forecast runs |
 
+## Live cycle, members and retention
+
+- **Order:** the headline run (ECMWF, 30 m v2) is published first. The members — the driest and median models at 60 m — follow under the same live lock.
+- **Budget:** a member is skipped when the cycle would pass 30 min. The estimate is the headline's wall time × (30/60)² × 1.5. A member whose model is the headline's is also skipped, and both reasons are shown. Measured on 17 Nov: headline 643 s, one member 101 s, whole cycle 744 s.
+- **User runs first:** a user-submitted run goes ahead of a queued live run. A due scheduled cycle waits up to 30 min while user runs are queued or running; a manual refresh does not wait.
+- **Retention:** the last 16 live runs are kept, but only the **newest 4** keep their frames and flow. Older live runs keep their run document and summary, and their frame and flow endpoints return 503. Members are pruned with their cycle. User runs (event, custom, forecast, what-if) are never pruned.
+- **Storage:** depth and flow caches are compressed per frame (`depth_cm.tgzs`, `flow_<u|v|wse>.tgzs`; B63). A 72 h 30 m live run takes about 64 MB. Runs stored before B63 keep their `.npy` caches until converted with `app.v3.frames.compact(run_dir)`.
+- **First flow request:** building a run's flow cache takes about 10–20 s on 30 m runs. Later requests are fast.
+
 ## Open-Meteo budget
 
 - **Free tier:** the published figure is 10,000 calls a day. The scheduler stops before **5,000 counted calls per UTC day** and returns 503 on refresh, while keeping the last good run.
-- **Usage:** one live cycle counts about 297 location-calls (99 lattice points × 3 models). Eight scheduled cycles a day use about 2,400, plus any manual refreshes.
+- **Usage:** one live cycle counts about 297 location-calls (99 lattice points × 3 models). Eight scheduled cycles a day use about 2,400, plus any manual refreshes. The forecast spread and the members reuse that fetch, so they make no extra calls.
 - **Where to check:** `GET /v3/live/status` → `sources.open_meteo.calls_today`.
 - **CFM-DSS:** read at most once a day (2 requests).
 - **Credentials:** none are used for either source.
+
+## Building heights and tiles (Earth Engine)
+
+The building tiles are generated once and git-ignored. To regenerate them:
+
+1. **Authenticate once:** `earthengine authenticate`. This uses the non-commercial Earth Engine project `twinguard-ee` (Community tier, no billing; OD-2026-11-14).
+2. **Export footprints and heights:**
+   ```powershell
+   .venv\Scripts\python.exe tools\ui\export_open_buildings_heights.py --bbox 79.984,12.832,80.366,13.311 --step 0.015 --tiles-dir data/features/buildings/ob_heights_cma --workers 6
+   ```
+   - Footprints come from Open Buildings v3 (confidence ≥ 0.7), heights from Open Buildings 2.5D Temporal (2023).
+   - The export resumes: existing tiles are skipped.
+3. **Build the vector tiles:**
+   ```powershell
+   .venv\Scripts\python.exe tools\ui\build_building_tiles.py --out frontend\public\tiles\buildings
+   ```
+   This produces about 1,240 tiles and 94 MB, served by Vite and nginx under `/tiles/buildings/`.
+
+The display masks come from Lane A's A31 and A32 work, under `data/features/simulation/a31_deep_cells_v1/` (`display_mask_citywide_30m.npz` for v1, `display_mask_citywide_30m_v2.npz` for v2). The API serves them; the UI no longer reads them from disk.
 
 ## Health checks
 
 | Check | Command |
 |---|---|
 | Service | `curl http://127.0.0.1:8000/health` |
-| Engine, device and worker | `curl http://127.0.0.1:8000/v3/status` (`device.resolved`, `worker.state` = warm) |
-| Live mode | `curl http://127.0.0.1:8000/v3/live/status` (`state`, `next_scheduled_at`, `last_error`, `sources`) |
-| Latest live run | `curl http://127.0.0.1:8000/v3/live/latest` (404 before the first run) |
+| Engine, device and worker | `curl http://127.0.0.1:8000/v3/status` (`device.resolved`, `worker.state` = warm, `running`, `queue_length`) |
+| Live mode | `curl http://127.0.0.1:8000/v3/live/status` (`state`, `cell_size_m`, `grid_version`, `next_scheduled_at`, `last_error`, `sources`) |
+| Latest live run | `curl http://127.0.0.1:8000/v3/live/latest` (404 before the first run; `forecast_spread`, `members`) |
+| Display mask | `curl -o NUL -w "%{http_code}" "http://127.0.0.1:8000/v3/static/display-mask.bin?grid_version=v2"` (200) |
 | Packaged through nginx | Same paths under `http://127.0.0.1:8081/api/ai/` |
 
 ## Common situations
 
 | Symptom | Cause and fix |
 |---|---|
-| The UI shows fixtures or "API unavailable" | Nothing on `:8000`. Start option A or B. |
-| A live cycle missed its slot | The machine was asleep. On wake the overdue cycle runs at once as `scheduled`, or as `catch_up` if more than 6 h late. |
+| The UI shows fixtures or "API unavailable" | Nothing on `:8000`, often after the laptop slept. Start option A or B. |
+| A live cycle missed its slot | The machine was asleep or the service was down. On start-up the overdue cycle runs at once as `scheduled`, or as `catch_up` if more than 6 h late. |
 | `last_error` with `fetch_forecast` | An Open-Meteo outage or the budget was reached. The last good run is still served, and the next cycle retries. |
 | A second Refresh gives 429 | Manual refresh is limited to once per 600 s (`Retry-After` is set). |
-| GPU not used | `GET /v3/status` → `device.cuda_available` false, or `worker.mode` per_run. Check the NVIDIA driver and the CUDA PyTorch install (`pip install -r requirements-gpu.txt`). |
+| "Models disagree" banner | Expected when the weather models differ (B66). The run uses ECMWF only; the members show the driest and median models. |
+| A member shows "cycle budget" or "same model as headline" | Expected skips (CR-023); the headline is never skipped. |
+| A frame or flow endpoint returns 503 "removed by retention" | An older live run; only the newest 4 keep frames and flow. |
+| `display-mask.bin?grid_version=v2` returns 503 | The A32 mask file is missing next to the v1 mask, or the service predates 4f5d533; restart it. |
+| GPU not used | `GET /v3/status` → `device.cuda_available` false, or `worker.mode` per_run. Check the NVIDIA driver and the CUDA PyTorch install (`pip install -r requirements-gpu.txt`). Without CUDA, live runs at 60 m. |
 | "â€”" instead of "—" in a terminal | The client decoded UTF-8 as cp1252. The server sends `application/json; charset=utf-8`. |
 
 ## Tests
 
 ```powershell
-.venv\Scripts\python.exe -m pytest -q tests\ai_service tests\packaging
+.venv\Scripts\python.exe -m pytest -q tests\master tests\ai_service tests\packaging
 .venv\Scripts\python.exe tools\validate_api_contracts.py
 .venv\Scripts\python.exe tools\audit_raw_logs.py
 ```
 
-The end-to-end evidence scripts (`tests/e2e/b13_product_replay.py`, `tests/e2e/b53_live_cycle.py`) need the packaged stack to be running.
+- **Isolation:** `tests/ai_service/conftest.py` keeps the real live scheduler off during tests and waits for background work after each test (B65). The suite does not touch a running `:8000`.
+- **Soak:** `tests/e2e/b65_suite_soak.py` runs the suite repeatedly. In Round 5 it passed 10 of 10 runs, 3 of them during a live cycle.
+- **Packaged-stack scripts:** `tests/e2e/b13_product_replay.py` and `tests/e2e/b53_live_cycle.py` need the packaged stack.
+- **Measurement scripts:** `tests/e2e/b61_live_30m_cycle.py` (one measured 30 m live cycle in an isolated store) and `tests/e2e/b63_cache_compaction.py` (cache size and byte-identity check).

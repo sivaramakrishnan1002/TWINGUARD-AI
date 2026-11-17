@@ -158,3 +158,15 @@ This matrix maps the current project documentation, code, data folders and raw d
 | `docs/api/ai-service.yaml` (C4 v3), `services/ai-service/README.md` | 03 Architecture; 19 Runbook |
 | `docs/trackb/B13_E2E_SCENARIO.md`, `docs/trackb/B53_LIVE_CYCLE_REPORT.md` | 03 Architecture; 13 Risks; 19 Runbook |
 | `docs/ui/screenshots/README.md` and screenshots (linked, not copied) | 18 User Guide |
+
+## B69 refresh (17 Nov 2026) — v1.1 sources
+
+| Source | Covered in |
+|---|---|
+| `docs/master/FINAL_YEAR_OWNER_DECISIONS.md` (OD-2026-11-10b/14/15/17/17b) | 00 Project on a Page; 04 Decision Log; 13 Risks and Limitations; 16 References and Attribution |
+| `docs/master/CR-022_LIVE_30M_PROPOSAL.md`, `CR-023_LIVE_MODEL_MEMBERS.md`, `CHANGE_REQUESTS.md` | 03 Architecture; 04 Decision Log; 19 Runbook |
+| `pipelines/a25_hires/A31_DEEP_CELLS.md` (A30/A31/A32 grids and display masks) | 03 Architecture; 13 Risks; 18 User Guide; 19 Runbook |
+| `docs/ui/B60_MAPBOX_TWIN.md`, `B64_MAPBOX_FOLLOWUPS.md`, `B67_FORECAST_SPREAD.md` and their screenshot folders (linked, not copied) | 03 Architecture; 18 User Guide |
+| `docs/trackb/B61_LIVE_30M_REPORT.md`, `B63_CACHE_EVIDENCE.json`, `B65_SUITE_SOAK.json`, `B68_LIVE_MEMBERS_EVIDENCE.json` | 03 Architecture; 13 Risks; 19 Runbook |
+| `start_twinguard.bat` / `.ps1`, `services/ai-service/start_live.ps1`, `services/ai-service/README.md` | 19 Runbook |
+| `tools/ui/export_open_buildings_heights.py`, `tools/ui/build_building_tiles.py` | 03 Architecture; 16 References; 19 Runbook |

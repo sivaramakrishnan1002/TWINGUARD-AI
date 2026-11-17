@@ -1,5 +1,20 @@
 # Document control
 
+<!-- B69 refresh -->
+## Refresh record — 17 Nov 2026 (B69, v1.1, Round 5)
+
+| Item | Detail |
+|---|---|
+| Scope | Round 5 product state: Mapbox 3D twin with Open Buildings heights (OD-2026-11-14), citywide 30 m and live at 30 m v2 (OD-2026-11-15, CR-022), forecast-model spread and members (OD-2026-11-17, CR-023), v1.1 close-out (OD-2026-11-17b) |
+| Rewritten | 00 Project on a Page; 03 Architecture and Tech Stack; 18 User Guide (map modes, study boundary, mask legend, grid label, spread banner, members); 19 Runbook (one-click launcher, `start_live.ps1` options, live settings, safe restart, laptop sleep, members and retention, Earth Engine export, display-mask files, tests) |
+| Updated (new section on top, older content kept) | 04 Decision Log (OD-2026-11-10b/14/15/17/17b, CR-022/023); 13 Risks and Limitations (Round 5 additions); 16 References and Attribution (Google Open Buildings, Google Earth Engine, Mapbox, pit-filled DEM; M7 status) |
+| Unchanged history | 01, 02, 05–12, 14, 15 |
+| Sources | `docs/master/FINAL_YEAR_OWNER_DECISIONS.md`, `CHANGE_REQUESTS.md`, `CR-022_LIVE_30M_PROPOSAL.md`, `CR-023_LIVE_MODEL_MEMBERS.md`; `pipelines/a25_hires/A31_DEEP_CELLS.md`; `docs/ui/B60_MAPBOX_TWIN.md`, `B64_MAPBOX_FOLLOWUPS.md`, `B67_FORECAST_SPREAD.md`; `docs/trackb/B61_LIVE_30M_REPORT.md`, `B63_CACHE_EVIDENCE.json`, `B65_SUITE_SOAK.json`, `B68_LIVE_MEMBERS_EVIDENCE.json`; `services/ai-service/README.md`; the running service's OpenAPI (28 `/v3` paths, 30 operations); `start_twinguard.ps1`, `tools/ui/export_open_buildings_heights.py` |
+| Secrets | No keys, tokens or credentials; token names (`VITE_MAPBOX_TOKEN`) only. Pattern scan of the handbook found none (see B69 notes). |
+| Not edited | `docs/master/`, `docs/api/`, `frontend/`, Lane A reports |
+
+---
+
 <!-- B55 refresh -->
 ## Refresh record — 10 Nov 2026 (B55, Round 4)
 

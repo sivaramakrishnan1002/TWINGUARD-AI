@@ -1,5 +1,22 @@
 # Risks and limitations
 
+<!-- B69 refresh -->
+## Round 5 additions (v1.1, 17 Nov 2026)
+
+These add to the G1–G5 and Round 2 limitations below; nothing below is withdrawn. [repo: `docs/master/CR-022_LIVE_30M_PROPOSAL.md`, `CR-023_LIVE_MODEL_MEMBERS.md`, `pipelines/a25_hires/A31_DEEP_CELLS.md`, `docs/trackb/B61_LIVE_30M_REPORT.md`, `docs/trackb/B68_LIVE_MEMBERS_EVIDENCE.json`]
+
+| Area | Limitation |
+|---|---|
+| **30 m citywide (A30, CR-022)** | A finer grid shows more detail, not more accuracy: the same unvalidated model on the same GLO-30 *surface* DEM, with no storm drains. The measured 72 h live run passed its engineering gates (mass balance 2 × 10⁻⁶, 294 MB GPU memory, about 12 min), which says nothing about skill. |
+| **Pit-filled grid (A31, `citywide_30m_v2`)** | 15,088 cells (1.3 % of active cells) were raised by a rule, not by survey. This removed about 90 % of the deep DEM-artefact tail; remaining deep cells are still hatched as "DEM pit — uncertain". v1 runs remain available and differ from v2 at those cells. |
+| **Display mask (A31/A32)** | The mask changes what is **drawn**, not what is simulated. Rivers and tanks are shown as water features, quarries are hidden and DEM pits are hatched. The colour scale is capped at 3 m, though deeper simulated values still exist and are shown on click. |
+| **One driving forecast model** | Live runs are driven by ECMWF alone. The other two fetched models (UK Met Office, ICON) appear only as the rainfall spread and as 60 m members. Example: the 04:11Z forecast of 17 Nov gave ECMWF 122 mm over 72 h (a 260 km² flood), while the coordinator's check at Open-Meteo gave ICON 0 mm for the same days; by 09:16Z ECMWF itself had turned dry. A single live run can change sharply from one cycle to the next. |
+| **Members (CR-023)** | Two extra deterministic runs at 60 m, one per model, are not an ensemble or a probability. Members may be skipped by the 30 min budget or when the role falls on ECMWF. |
+| **Building heights** | Open Buildings 2.5D heights are modelled estimates from satellite imagery (2023 mosaic, footprints at confidence ≥ 0.7), not surveyed heights. Missing or merged footprints occur. |
+| **Mapbox and Earth Engine terms** | The Mapbox public token is visible client-side, so a shared build needs a URL-restricted token. Earth Engine was used under a non-commercial Community-tier project; the exported heights follow the Open Buildings licence (CC BY 4.0 / ODbL). See [References and Attribution](16_References_and_Attribution.md). |
+| **Operations** | The local service stops when the laptop sleeps; it is restarted by hand ([Runbook](19_Runbook.md)). The newest-4 retention keeps frames and flow for 4 live runs only. |
+| **Public remote** | The GitHub remote is public by the owner's choice (OD-2026-11-17b), so every push is preceded by a full-history secret scan. `data/`, `.env*`, images and run stores are never pushed. |
+
 <!-- B55 refresh -->
 ## Current limitations (G1–G5 and Round 2) — for the thesis
 
@@ -15,7 +32,7 @@ These come from the Integrator's gate reviews (`docs/master/GATE_G1_REPORT.md` �
 | **Engine** | Simplified local-inertial model on the GLO-30 *surface* DEM (buildings and vegetation included). No storm-drain network. Not validated against observed depths. Building heights are mostly estimated. Event rainfall is spatially uniform. |
 | **Live mode (Round 2)** | A numerical weather-model forecast pushed through the 120 m model. **Not an official warning, and its skill is not validated.** Packaged verification ran on CPU (about 4.6 min per cycle); pruning past 16 runs is shown by a test, not 17 real cycles. Run only one live scheduler at a time, because the local launcher and the package each count Open-Meteo calls separately. |
 | **Reservoirs** | CFM-DSS publishes level and storage, never releases. A28 outlet inflows are **assumptions** from a storage threshold rule, never observed releases. The source has no published terms; CR-016/CR-021 bounds apply. |
-| **Security and licensing** | The Cesium ion token is compiled into the frontend bundle from git-ignored `.env.local`: do not publish images or bundles as built (I04). Data licences are pending owner confirmation (G6 M7; see [References and Attribution](16_References_and_Attribution.md)). |
+| **Security and licensing** | The Cesium ion token is compiled into the frontend bundle from git-ignored `.env.local`: do not publish images or bundles as built (I04). Data licences were accepted as recorded in G6 M7 (OD-2026-11-10b); see [References and Attribution](16_References_and_Attribution.md). |
 | **Operations** | A service started from a Claude session stops when that session ends. Use `start_live.ps1 -Background` or the always-on compose overlay ([Runbook](19_Runbook.md)). |
 
 ---

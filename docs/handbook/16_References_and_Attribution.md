@@ -3,7 +3,7 @@
 <!-- B55 refresh -->
 ## Data sources and services (G6 checklist §3)
 
-**Status: pending owner confirmation (G6 item M7).** Each row is confirmed by the owner, or marked "use removed", before the final report. The licence and terms column is what must be confirmed, not a legal opinion. [repo: `docs/master/G6_OWNER_DECISION_CHECKLIST.md` §3]
+**Status: accepted as recorded (G6 item M7, OD-2026-11-10b).** The CFM-DSS dashboard is "cited as source, no published terms". The Round 5 rows below — Google Open Buildings, Google Earth Engine and Mapbox — were added for v1.1 under OD-2026-11-14 §2 (B69, 17 Nov 2026). The licence and terms column records the terms followed, not a legal opinion. [repo: `docs/master/G6_OWNER_DECISION_CHECKLIST.md` §3, `docs/master/FINAL_YEAR_OWNER_DECISIONS.md`]
 
 | Source | Use in the project | Licence or terms to confirm | Attribution |
 |---|---|---|---|
@@ -19,7 +19,11 @@
 | NRSC/NDEM flood maps (2021, 2023) | Diagnostic out-of-event check | Government publication; confirm reuse terms | NRSC citation |
 | Kaggle Chennai reservoir levels | Track B replay | Dataset licence on Kaggle (confirm) | Dataset citation |
 | Google Map Tiles / Photorealistic 3D Tiles | 3D city in the UI | Google Maps Platform terms (attribution and logo visible; no caching beyond the terms) | On-map Google attribution and logo (kept visible) |
-| CesiumJS / Cesium ion | 3D engine and terrain | CesiumJS Apache-2.0; Cesium ion terms (free tier, non-commercial) | Cesium credit (on map) |
+| CesiumJS / Cesium ion | 3D engine and terrain (*Satellite 3D* view) | CesiumJS Apache-2.0; Cesium ion terms (free tier, non-commercial) | Cesium credit (on map) |
+| **Google Open Buildings v3 (polygons)** and **Open Buildings 2.5D Temporal (2023)** | Building footprints (confidence ≥ 0.7) and modelled heights for the 3D twin (about 1.69 M buildings in the CMA) | CC BY 4.0 / ODbL v1.0, as published by Google Research | "Buildings: Google Open Buildings 2.5D (CC BY 4.0)", visible on the map |
+| **Google Earth Engine** | One-time export of the Open Buildings footprints and heights (project `twinguard-ee`) | Earth Engine terms of service; registered for non-commercial (Community tier) use, no billing. Only the exported building attributes are kept, git-ignored. | Dataset attribution as above |
+| **Mapbox GL JS and Mapbox Standard style** | Centre map of the 3D twin (basemap, camera, rendering) | Mapbox Terms of Service (Mapbox GL JS v2+ is not open source); free-tier public token kept in git-ignored `.env.local`, URL-restricted for any shared build | Mapbox logo and "© Mapbox © OpenStreetMap", visible on the map |
+| Copernicus GLO-30 DEM, pit-filled (`citywide_30m_v2`) | 30 m engine grid with 15,088 DEM pits raised by rule A31-PITFILL-v1 | Copernicus DEM licence (derived product) | Copernicus DEM notice as above |
 | Census data (if used) | — | Confirm whether any census table is used; WorldPop is the population source | — |
 
 ### Software (open source)
@@ -30,10 +34,13 @@
 | PyTorch (optional GPU backend) | BSD-3-Clause; NVIDIA CUDA runtime under NVIDIA's EULA |
 | React, Vite, Tailwind CSS | MIT |
 | CesiumJS | Apache-2.0 |
+| three.js (water and particle layers) | MIT |
+| Mapbox GL JS | Mapbox Terms of Service (proprietary since v2) |
+| Earth Engine Python API (`earthengine-api`, export tool only) | Apache-2.0; service under the Earth Engine terms |
 | nginx | BSD-2-Clause |
 | Docker Desktop | Docker subscription terms (personal/educational use) |
 
-The UI keeps the Open-Meteo, OpenStreetMap, Google and Cesium credits visible. The handbook contains no keys or tokens.
+The UI keeps the Open-Meteo, OpenStreetMap, Mapbox, Google Open Buildings, Google and Cesium credits visible. The handbook contains no keys or tokens.
 
 ---
 

@@ -7772,10 +7772,12 @@
       "lane": "I",
       "title": "v1.1 release review and local tag",
       "phase": "I",
-      "status": "ready",
+      "status": "blocked_prerequisite",
       "depends_on": [
         "A33",
-        "B69"
+        "B69",
+        "B70",
+        "B71"
       ],
       "prerequisites": [],
       "inputs": [
@@ -7802,7 +7804,84 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-17 Registered by Integrator under OD-2026-11-17b (Round 5 close-out, v1.1)."
+        "2026-11-17 Registered by Integrator under OD-2026-11-17b (Round 5 close-out, v1.1).",
+        "2026-11-17 HELD under OD-2026-11-17d until B70 and B71 land. Interim checks already passed (2026-11-17, before the hold): A33 and B69 verified; verify_state clean; gate_check G1-G6 READY (G0 only flagged the running I29); pip check clean; migrations unique; contracts 41 paths / 43 operations; backend 30 passed; full-history secret scan of main (290 commits) clean: no Mapbox pk./sk., Google AIza, Cesium JWT, GitHub token or private key; the only env match is a \"replace_...\" placeholder in .env.example; no data/, backups, .env or .env.local, or raster/array file ever committed. The secret scan, full suite, raw audit and final e2e are repeated at tag time over the new commits."
+      ]
+    },
+    {
+      "id": "B70",
+      "lane": "B",
+      "title": "Low-end GPU and memory optimisation of the UI - ui session",
+      "phase": "B",
+      "status": "ready",
+      "depends_on": [
+        "B67",
+        "B68"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "docs/master/FINAL_YEAR_OWNER_DECISIONS.md"
+      ],
+      "outputs": [
+        "frontend/",
+        "tests/ui/",
+        "tools/ui/",
+        "docs/ui/",
+        "tests/e2e/ui_7tabs_e2e.mjs"
+      ],
+      "acceptance": [
+        "Automatic quality tiers driven by an FPS monitor (e.g. building detail, particles, water resolution, pixel ratio); render on demand when idle; Cesium lazy-loaded; code-split tabs; bounded caches; Web Worker decoding of TGV3 frames and tiles.",
+        "Targets, measured and recorded before and after: >= 30 FPS on the Intel Iris Xe on battery for pan, timeline playback and tab switching; JS heap under about 400 MB through a 7-tab tour with a 30 m run; the RTX 3050 path not regressed.",
+        "All B60/B64/B67 behaviour kept: mask, 3 m cap, attribution, badges, disclaimer, spread banner, /v3 data. e2e passes on both GPUs, and no key is committed or sent to /api/ai."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-17 Registered by Integrator under OD-2026-11-17d (owner: \"optimise the system to run without any lagging and seamlessly even at low laptop graphics and less memory usage\"). Already briefed and started by the coordinator."
+      ]
+    },
+    {
+      "id": "B71",
+      "lane": "B",
+      "title": "AI-service memory reduction (idle and live-cycle peak)",
+      "phase": "B",
+      "status": "ready",
+      "depends_on": [
+        "B67",
+        "B68"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "docs/master/FINAL_YEAR_OWNER_DECISIONS.md"
+      ],
+      "outputs": [
+        "services/ai-service/",
+        "tests/ai_service/",
+        "tests/packaging/"
+      ],
+      "acceptance": [
+        "Reduce idle RSS of the AI service (about 3.2 GB today with about 2.5 GB free) to about 1-1.5 GB, and lower the live-cycle peak (e.g. lazy static loading, bounded or evictable caches, freeing engine arrays after publish, a persistent worker that releases host memory). Record idle, cycle-peak and per-request RSS before and after.",
+        "No contract change: /v3 responses (JSON, binary, tiles) stay byte-identical, proven by hashes on one v2 run and one live run. Live-cycle timing within the CR-022/023 budgets.",
+        "Gate suite and packaging tests pass; the B65 soak is not regressed."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-17 Registered by Integrator under OD-2026-11-17d (owner: \"optimise the system to run without any lagging and seamlessly even at low laptop graphics and less memory usage\"). Already briefed and started by the coordinator."
       ]
     }
   ],

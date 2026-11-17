@@ -187,3 +187,11 @@ See [CR-014](CR-014_OPEN_METEO_WEATHER_CONTEXT.md) for endpoint fields, timestam
 - **Decision:** M8 is **handled by the owner outside the project and is not tracked**.
 - **Effect on the release:** it is removed from the open items and from release gating. It does not block I29 or the `v1.1` tag.
 - **Records:** earlier decision records that mention M8 (OD-2026-11-10b, the G6 checklist §4, `GATE_G6_REPORT.md`) are kept unchanged as history.
+
+## OD-2026-11-17d — Low-end performance before v1.1 (recorded 2026-11-17)
+
+**Decision-maker:** project owner, relayed verbatim by the coordinator: "optimise the system to run without any lagging and seamlessly even at low laptop graphics and less memory usage".
+- **Tasks:**
+  - B70 (UI): low-end GPU and memory optimisation, target ≥ 30 FPS on the Intel Iris Xe on battery for pan, playback and tab switching, and a JS heap under about 400 MB.
+  - B71 (Lane B): AI-service memory, idle RSS from about 3.2 GB to about 1–1.5 GB, a lower cycle peak, byte-identical outputs.
+- **Sequencing:** I29 (the v1.1 review, secret scan and tag) is **held until B70 and B71 land**, so v1.1 includes the optimisation. A33 and B69 get a one-line performance note if needed.

@@ -12,7 +12,8 @@
 
 ## Ready tasks by lane B
 
-- None.
+- **B70 — Low-end GPU and memory optimisation of the UI - ui session** (ready)
+- **B71 — AI-service memory reduction (idle and live-cycle peak)** (ready)
 
 ## Ready tasks by lane I
 
@@ -25,7 +26,7 @@
 
 ## Running tasks
 
-- **A33 — v1.1: final report and paper update since v1.0** (running)
+- None.
 
 ## Next gate
 

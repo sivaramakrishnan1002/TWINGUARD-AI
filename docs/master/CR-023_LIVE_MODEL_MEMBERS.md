@@ -20,3 +20,13 @@ Live runs are driven by ECMWF IFS alone. UKMO 10 km and ICON global are fetched 
 
 - **B68 (Lane B):** member runs in the live scheduler, the contract draft first, tests, and one measured cycle (≤ 30 min, VRAM within 4 GB).
 - **B67 (UI):** the B66 spread banner, and later the member display (B68). The banner comes first, after B64.
+
+## Implemented (2026-11-17)
+
+B66 (7de9f4f) and B68 (6427515, 80a068a) were observed on the real `:8000` cycle of 10:27–10:39Z. Evidence: `docs/trackb/B68_LIVE_MEMBERS_EVIDENCE.json`.
+- **Cycle:** 744 s against the 1,800 s budget. Headline: ECMWF 30 m v2, 643 s, 294 MB VRAM. Median member: ICON 60 m, 101 s, 74 MB. Whole-GPU peak 509 MiB.
+- **Spread:** all three models 0.0 mm (agree). ECMWF's earlier wet forecast had been replaced upstream.
+
+**Caveats:**
+- The driest member was skipped on an all-zero tie because of name ordering. This is fixed in 80a068a with a regression test, but a two-member real cycle has not yet been observed; it needs the next `:8000` restart.
+- The "disagree" banner path is proven by tests only so far.

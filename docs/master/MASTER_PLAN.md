@@ -10,8 +10,8 @@ Build an auditable flood digital twin for the Chennai Metropolitan Area. Current
 
 - G0: `ready`; C1-C8: frozen at v0.
 - Gate status: G0 `ready` ([report](GATE_G0_REPORT.md)); G1 `ready` ([report](GATE_G1_REPORT.md)); G2 `ready` ([report](GATE_G2_REPORT.md)); G3 `ready` ([report](GATE_G3_REPORT.md)); G4 `ready` ([report](GATE_G4_REPORT.md)); G5 `ready` ([report](GATE_G5_REPORT.md)); G6 `ready` ([report](GATE_G6_REPORT.md)).
-- Running tasks: B66.
-- Selector-ready tasks: A: none; B: B67, B68; I: none.
+- Running tasks: none.
+- Selector-ready tasks: A: none; B: none; I: none.
 
 <!-- CURRENT STATE END -->
 
@@ -225,8 +225,8 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | B63 | Shrink 30 m live serving caches (storage, CR-022 follow-up) | B | B61 | done |
 | B64 | Mapbox twin follow-ups: flow particles, depth-coloured buildings, attribution, mask/cap tests - ui session | B | B60 | done |
 | B65 | Harden flaky live/cache tests ('live run missing' race) | B | B62, B63 | done |
-| B66 | Show forecast-model spread on live runs (LiveForecastSpread) | B | B62 | running |
-| B67 | Live forecast-model disagreement banner (and later member display) - ui session | B | B64 | ready |
-| B68 | CR-023 extra 60 m forecast-model members on live runs | B | B65 | ready |
+| B66 | Show forecast-model spread on live runs (LiveForecastSpread) | B | B62 | done |
+| B67 | Live forecast-model disagreement banner (and later member display) - ui session | B | B64 | done |
+| B68 | CR-023 extra 60 m forecast-model members on live runs | B | B65 | done |
 
 <!-- TASK TABLE END -->

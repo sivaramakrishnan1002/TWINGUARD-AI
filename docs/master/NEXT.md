@@ -16,8 +16,7 @@
 
 ## Ready tasks by lane B
 
-- **B67 — Live forecast-model disagreement banner (and later member display) - ui session** (ready)
-- **B68 — CR-023 extra 60 m forecast-model members on live runs** (ready)
+- None.
 
 ## Ready tasks by lane I
 
@@ -30,7 +29,7 @@
 
 ## Running tasks
 
-- **B66 — Show forecast-model spread on live runs (LiveForecastSpread)** (running)
+- None.
 
 ## Next gate
 

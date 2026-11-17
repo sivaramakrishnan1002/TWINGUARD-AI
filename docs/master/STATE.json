@@ -7546,7 +7546,7 @@
       "lane": "B",
       "title": "Show forecast-model spread on live runs (LiveForecastSpread)",
       "phase": "B",
-      "status": "running",
+      "status": "done",
       "depends_on": [
         "B62"
       ],
@@ -7565,11 +7565,14 @@
         "Tests with fixture snapshots: an agree case, a disagree case (ratio and range rules), the 1 mm floor, an excluded model, and that driving_model matches provenance rainfall. Send the UI session the field names for its banner (B64 or a UI follow-up).",
         "Extra model members (driest and median at 60 m) are out of scope; they need a separate CR covering the GPU budget and member/p05/p95 fields."
       ],
-      "evidence": [],
+      "evidence": [
+        "tests/ai_service/test_v3_forecast_spread.py",
+        "docs/trackb/B68_LIVE_MEMBERS_EVIDENCE.json"
+      ],
       "session": "Lane B",
       "claimed_at": "2026-11-17T15:43:10+0530",
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-17T16:12:40+0530",
+      "commit": "7de9f4f",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
@@ -7578,7 +7581,10 @@
         "2026-11-17 Registered by Integrator at the coordinator's request (owner delegation), from Lane B's finding that live runs are driven by ECMWF alone (UKMO and ICON discarded) while the models disagreed strongly. Lane B asked for this as 'B65', but B65 was already registered (flaky live tests), so it is B66. Recommended order: B65 first, since the suite is the gate evidence; B66 is independent.",
         "2026-11-17 The coordinator refers to this task as \"B65\" (Lane B's original name); it is B66 in STATE because B65 is the flaky-test fix. The contract was already recorded in b201559.",
         "2026-11-17 Code committed (7de9f4f). Finish after the first real live cycle carrying forecast_spread (needs the coordinator's :8000 restart).",
-        "2026-11-17 Integrator: live.py removed from outputs (implementation committed in 7de9f4f) to clear the selector conflict with B68; the remaining step is observation only."
+        "2026-11-17 Integrator: live.py removed from outputs (implementation committed in 7de9f4f) to clear the selector conflict with B68; the remaining step is observation only.",
+        "B66 (7de9f4f): LiveForecastSpread on live runs (live.forecast_spread, /v3/live/latest, live/status latest); per-model 72 h domain-mean totals from the fetched snapshot, no extra upstream calls.",
+        "Real cycle sim-20261117T102708Z-757954bb (10:27Z): ECMWF / UKMO / ICON 0.0 / 0.0 / 0.0 mm, agreement 'agree'; matches the engine's own forecast_check total and the raw snapshot (the 04:11Z ECMWF forecast of 122 mm was replaced upstream by a dry one). Disagree case covered by tests. UI has the field names (B67).",
+        "2026-11-17 Integrator verification: real :8000 cycle 10:27Z gave forecast_spread with ECMWF, UKMO and ICON all 0.0 mm (agree), cross-checked by Lane B against the engine forecast_check and the raw snapshot. ECMWF's earlier wet 04:11Z forecast (122 mm) was replaced upstream by 09:16Z. The \"disagree\" path is proven by tests only, not yet by real data. Gate suite 253 passed."
       ]
     },
     {
@@ -7586,7 +7592,7 @@
       "lane": "B",
       "title": "Live forecast-model disagreement banner (and later member display) - ui session",
       "phase": "B",
-      "status": "ready",
+      "status": "done",
       "depends_on": [
         "B64"
       ],
@@ -7606,11 +7612,15 @@
         "Null spread (runs before B66) shows nothing extra. e2e checks for the banner in both the agree and the disagree case.",
         "Later, once B68 lands: show the CR-023 members (driest/median at 60 m) labelled by model and role, with the ECMWF 30 m run as the headline."
       ],
-      "evidence": [],
-      "session": null,
-      "claimed_at": null,
-      "finished_at": null,
-      "commit": null,
+      "evidence": [
+        "docs/ui/B67_FORECAST_SPREAD.md",
+        "docs/ui/screenshots/b67_forecast_spread/",
+        "tests/ui/product/spread.test.mjs"
+      ],
+      "session": "ui",
+      "claimed_at": "2026-11-17T15:53:54+0530",
+      "finished_at": "2026-11-17T16:13:18+0530",
+      "commit": "b06676a",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
@@ -7618,7 +7628,8 @@
       "notes": [
         "2026-11-17 Registered by Integrator under OD-2026-11-17 (coordinator: 'the UI must show that disagreement on live runs ... after B64').",
         "2026-11-17 Integrator: B64 done; B66 is mounted (7de9f4f) and the UI has the field names, so B67 is set ready. B66's formal finish awaits the first live cycle carrying forecast_spread after the coordinator restarts :8000 (planned together with B68).",
-        "2026-11-17 Integrator: B66 dropped from depends_on. B66 code and contract are mounted (7de9f4f); only its live-cycle observation is pending, which must not block claiming."
+        "2026-11-17 Integrator: B66 dropped from depends_on. B66 code and contract are mounted (7de9f4f); only its live-cycle observation is pending, which must not block claiming.",
+        "Banner on Overview + header chip on every tab from live forecast_spread; B68 members row. Real cycle sim-20261117T102708Z-757954bb (agree, all 0.0 mm; median ICON member 0.02 km2). Disagree state unit-tested from the contract example. Follow-up fix commit 74873d9."
       ]
     },
     {
@@ -7626,7 +7637,7 @@
       "lane": "B",
       "title": "CR-023 extra 60 m forecast-model members on live runs",
       "phase": "B",
-      "status": "ready",
+      "status": "done",
       "depends_on": [
         "B65"
       ],
@@ -7644,11 +7655,14 @@
         "Cycle <= 30 min: if the budget would be exceeded, skip members (never the headline) and record it. VRAM within 4 GB. Member runs follow CR-022 retention.",
         "Tests (fake clock and transport) and one measured real cycle with timings and VRAM. Coordinate with Lane A if the engine needs changes for 60 m members."
       ],
-      "evidence": [],
-      "session": null,
-      "claimed_at": null,
-      "finished_at": null,
-      "commit": null,
+      "evidence": [
+        "tests/ai_service/test_v3_live_members.py",
+        "docs/trackb/B68_LIVE_MEMBERS_EVIDENCE.json"
+      ],
+      "session": "Lane B",
+      "claimed_at": "2026-11-17T16:12:40+0530",
+      "finished_at": "2026-11-17T16:12:41+0530",
+      "commit": "80a068a",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
@@ -7656,7 +7670,10 @@
       "notes": [
         "2026-11-17 Registered by Integrator under CR-023 / OD-2026-11-17 (lower priority, after B65, B64 and B66).",
         "2026-11-17 Integrator: LiveMember contract draft recorded (Lane B design: headline published first, members sequential under the live lock, skipped by deadline or same-model, CR-022 retention). Set ready although B66 is not finished: B66 code is committed (7de9f4f) and only its live-cycle observation is pending.",
-        "2026-11-17 Integrator: B66 dropped from depends_on. B66 code and contract are mounted (7de9f4f); only its live-cycle observation is pending, which must not block claiming."
+        "2026-11-17 Integrator: B66 dropped from depends_on. B66 code and contract are mounted (7de9f4f); only its live-cycle observation is pending, which must not block claiming.",
+        "B68 (6427515 + 80a068a): CR-023 members - driest and median forecast model at 60 m after the ECMWF 30 m headline, sequential under the live lock, 30 min budget and same-model skips with reasons, CR-022 retention, TWINGUARD_V3_LIVE_MEMBERS switch; no extra upstream calls, no engine change.",
+        "Real cycle 10:27-10:39Z: 744 s total (budget 1,800 s); headline 643 s / 294 MB VRAM; median member ICON 60 m 101 s (solve 81 s) / 74 MB; whole GPU peak 509 MiB; live/latest schema-valid. Driest skipped as 'same model as headline' because all totals were 0 mm and the tie fell on ECMWF - fixed in 80a068a (ties put the headline model last). Gate suite 253 pass.",
+        "2026-11-17 Integrator verification: 6427515 and 80a068a are in Lane B paths. Real cycle 744 s against the 1,800 s budget: headline ECMWF 30 m v2 643 s (294 MB); median member ICON 60 m 101 s (74 MB, mass balance 2.7e-5); whole-GPU peak 509 MiB. Caveat: the driest member was wrongly skipped on an all-0 mm tie (name order), fixed in 80a068a with a regression test; it takes effect on the next :8000 restart, so a two-member real cycle is not yet observed. Gate suite 253 passed."
       ]
     }
   ],

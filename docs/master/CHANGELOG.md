@@ -899,3 +899,15 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-17 15:53:16 B64 verified (9ce1447, e2e 79/79 on both GPUs incl. attribution and mask/cap checks); B67 set ready.
 
 - 2026-11-17 15:53:30 B67/B68 unblocked: B66 dropped from their depends_on; live.py removed from B66 outputs.
+
+- 2026-11-17 15:53:54 Claimed B67 by ui
+
+- 2026-11-17 16:12:40 Finished B66: done
+
+- 2026-11-17 16:12:40 Claimed B68 by Lane B
+
+- 2026-11-17 16:12:41 Finished B68: done
+
+- 2026-11-17 16:13:18 Finished B67: done
+
+- 2026-11-17 16:14:58 B66 and B68 verified (real cycle 744 s; single member observed because of a tie bug fixed in 80a068a); CR-023 implemented with caveats.

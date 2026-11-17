@@ -1,6 +1,6 @@
 # TwinGuard: an integrated rainfall–reservoir flood digital twin with three-state routing and shelter decisions for Chennai
 
-*Bachelor's final-year project paper · Round 4 (A29), November 2026*
+*Bachelor's final-year project paper · v1.1 (A33), 17 November 2026; v1.0 was Round 4 (A29)*
 
 ## Abstract
 
@@ -8,11 +8,11 @@ Urban flood response needs more than a hazard map. Decision makers need to see h
 
 The pipeline works as follows:
 - **Inputs:** historical, user-defined or live three-model numerical weather forecasts (Open-Meteo), plus public reservoir storage (CFM-DSS) through a documented assumption rule.
-- **Engine:** a local-inertial shallow-water solver at 120 m citywide and 30 m in four focus areas, on CPU or a 4 GB laptop GPU (a 72 h live forecast in 18.3 s on GPU against 154.6 s on CPU).
+- **Engine:** a local-inertial shallow-water solver that runs the **whole metropolitan area at 30 m** (1.18 M active cells) on a 4 GB laptop GPU (Dec 2015, 48 h: 600 s and 285 MB of VRAM), with 60–120 m grids and a CPU fallback.
 - **Outputs:** depth and velocity fields; per-building impact for 382,294 footprints and per-ward summaries for 200 wards; roads classified as passable, blocked or unknown; and shelter reachability.
-- **Delivery:** a versioned 36-operation API and a seven-tab 3D control room, with an automatic 3-hour live-forecast cycle.
+- **Delivery:** a versioned API and a seven-tab Mapbox 3D city twin (1.69 M buildings with Open Buildings 2.5D heights, a 3D water surface, flow particles), with an automatic 3-hour live-forecast cycle at 30 m (about 15 min per cycle on the GPU) that reports how much the weather models disagree.
 
-On 108,000 simulated origin–destination cases, three-state routing raised route availability from 8–18% (fail-closed) to 98–99.7%, while flagging 86% of cases as needing verification. The contribution is the integrated, provenance-labelled system. Component accuracy is not validated against independent observations.
+On 108,000 simulated origin–destination cases, three-state routing raised route availability from 8–18% (fail-closed) to 98–99.7%, while flagging 86% of cases as needing verification. A real live day showed why forecast-model disagreement must be visible: ECMWF's 72 h rain forecast for Chennai fell from 122 mm to 0 mm between two issues six hours apart. The contribution is the integrated, provenance-labelled system. Component accuracy is not validated against independent observations.
 
 ## 1. Introduction
 
@@ -56,7 +56,8 @@ The 157 raw files are hash-audited (157/157 matches). Flood labels passed throug
 The engine (`services/flood_engine/hires.py`) solves the local-inertial equations on a regular grid:
 - **Physics:** Manning friction from land cover; plan-area porosity from building coverage; land-cover infiltration rates; per-cell rainfall; point inflows at river cells for reservoir releases; a sea boundary at a fixed stage (tide offset).
 - **Time stepping:** CFL-limited, with depth frames saved every 15 or 30 minutes.
-- **Grids:** citywide 120 m (440 × 343 cells, 77,296 active) and 30 m focus grids for Velachery, Adyar, T. Nagar and Porur (200 × 200 each). Focus grids take their boundary water surface from the matching citywide run.
+- **Grids:** citywide 30 m over the whole CMA (1,760 × 1,370 cells, 1,175,660 active; native GLO-30), plus 60, 90 and 120 m (440 × 343, 77,296 active) citywide grids and 30 m focus grids for Velachery, Adyar, T. Nagar and Porur (200 × 200 each). Focus grids take their boundary water surface from the matching citywide run. Large 30 m frame and flow stacks spill to memory-mapped files.
+- **Pit-filled 30 m grid (v2):** DEM cells ≥ 2 m below their 7 × 7 median that are not mapped water, channel or quarry are raised to the median − 0.5 m (rule A31-PITFILL-v1, 15,088 cells). A per-cell display mask (water body, channel, quarry, DEM artefact) tells the UI what to draw as water, what to hide and what to flag ([A31/A32](../pipelines/a25_hires/A31_DEEP_CELLS.md)).
 - **Ensemble:** an optional 3-member set (Manning × {1, 0.75, 2}, infiltration × {1, 1.5, 0.5}) gives p05/p95 bracket members.
 - **Outputs:** per-frame depth, depth-averaged velocity (u, v) and water-surface elevation ([A27](../pipelines/a25_hires/A27_FLOW.md)).
 
@@ -87,8 +88,11 @@ Phase 9B/9C random-forest ensembles were trained on the November 2015 UNOSAT lab
 ### 4.5 Software system
 
 - **API:** a FastAPI service exposes the C4 v3 contract, 36 operations covering simulations, depth, flow, wards, buildings, roads, routes, shelters, incidents, the emergency plan, what-if comparison, static layers and live mode ([contract](master/contracts/c4_openapi_v3.md)).
-- **UI:** a React/CesiumJS interface with seven tabs (Situation Overview, Flood Simulation, Emergency Support, Road Routing, What-if Simulation, Reservoir Monitoring, Digital Twin 3D City) over Google Photorealistic 3D Tiles.
+- **UI:** a React interface with seven tabs (Situation Overview, Flood Simulation, Emergency Support, Road Routing, What-if Simulation, Reservoir Monitoring, Digital Twin 3D City). Since v1.1 it uses a Mapbox 3D city with Google Open Buildings 2.5D heights (1,685,600 CMA buildings), a 3D water surface from binary depth tiles, flow particles, depth-coloured buildings, the display mask, a 3 m colour cap and a CMA-only view (I28, B59, B60, B64).
 - **Live mode:** a scheduler runs a 72 h forecast every 3 hours, with a 600 s manual-refresh limit, a daily Open-Meteo budget, and last-good fallback (CR-021).
+  - Since CR-022 it runs at citywide 30 m on the v2 grid (GPU), with a 60 m CPU fallback, and serves compressed per-frame caches (B63).
+  - Each run reports the three models' 72 h totals and agreement (B66/B67).
+  - Since CR-023, extra 60 m runs for the driest and the median model follow the headline (B68).
 - **Packaging:** nginx, the AI service and the backend are packaged with Docker Compose (B11).
 
 ## 5. Results
@@ -140,9 +144,41 @@ Source: [three-state routing](ROUTING_THREE_STATE_BATCH3.md), commit f33797b. On
 - **Packaged live cycle:** `sim-20261110T120422Z-1a781dbd` and `sim-20261110T121126Z-979f9524`, with A28 coupling applied, refresh limits enforced, and last-good fallback under a simulated upstream failure ([B53](trackb/B53_LIVE_CYCLE_REPORT.md)).
 - **UI views:** [overview](ui/screenshots/01_situation_overview.webp), [modelled flow](ui/screenshots/14_flow_modelled_velocity.webp), [30 m focus run](ui/screenshots/18_focus_run_after_t24.webp), [live mode](ui/screenshots/20_live_overview.webp).
 
+### 5.6 Citywide 30 m twin (v1.1)
+
+| Run (Dec 2015, 48 h, GPU) | Grid | Steps | Solve / total | VRAM | Mass balance | Flooded ≥ 0.10 m | Max depth | run_id |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| 30 m citywide | v1 | 57,893 | 568.6 / 599.5 s | 285 MB | 1.2e-4 | 447.8 km² | 12.41 m | `evt-20261114T163242Z-9ddd951d` |
+| 30 m citywide, pit-filled | v2 | 57,628 | 562.1 / 593.1 s | 285 MB | 1.3e-4 | 449.5 km² | 12.41 m (quarry) | `evt-20261115T110348Z-6e1c8924` |
+| 60 m citywide | — | 25,848 | 70.0 / 97.1 s | 72 MB | 1e-6 | 426.1 km² | 11.71 m | `evt-20261115T060654Z-d9c6e4f9` |
+| 120 m citywide (A25, CPU) | — | 11,827 | — / 250 s | — | 1e-6 | 406.7 km² | 7.84 m | `evt-20261107T120140Z-b0df587c` |
+
+Sources: [A30](../pipelines/a25_hires/A30_CITYWIDE_30M.md), [A31/A32](../pipelines/a25_hires/A31_DEEP_CELLS.md).
+
+- **Comparison with the nested focus run:** inside the Velachery window, the citywide 30 m run agrees with the Velachery 30 m focus run (flooded IoU 0.89, depth correlation 0.90).
+- **The deep tail is real water:** the deepest 0.1% of cells are channels (50%), water bodies (28%) and quarries (1.5%).
+- **Effect of the pit fill:** in v2, DEM artefacts in that tail drop from 119 to 11 cells, and artefact cells ≥ 3 m from 931 to 132.
+- **Product replay:** the UI's default replay is `evt-20261116T122337Z-8844d4fa`. Its product summary (416.3 km², 106,321 buildings) takes the peak over 30-minute frames, so it sits slightly below the engine's within-frame peak (449.5 km²).
+- **Screenshots:** [30 m Velachery street level](ui/screenshots/b60_mapbox_twin/08_30m_velachery_street_level.webp), [flooded buildings and flow particles](ui/screenshots/b64_mapbox_followups/04_30m_street_particles_buildings.webp), [river water by mask at Adyar](ui/screenshots/b64_mapbox_followups/05_adyar_mask_river_water.webp).
+
+### 5.7 Live forecast at 30 m and model disagreement
+
+| Live run (72 h, citywide 30 m v2, CUDA) | ECMWF total | Solve | Flooded ≥ 0.10 m | Buildings | run_id |
+|---|---:|---:|---:|---:|---|
+| 17 Nov 04:11 UTC (catch-up) | 122.3 mm | 769 s (14 min 37 s cycle) | 260.3 km² | 76,039 | `sim-20261117T041149Z-87b2db92` |
+| 17 Nov 10:27 UTC (manual) | 0.0 mm (UKMO 0.0, ICON 0.0: agree) | 585 s (744 s with the ICON 60 m member) | 0.04 km² | 0 | `sim-20261117T102708Z-757954bb` |
+
+Sources: [B61 evidence](trackb/B61_LIVE_30M_EVIDENCE_v2.json), [B68 evidence](trackb/B68_LIVE_MEMBERS_EVIDENCE.json); commits 70f5930, 7de9f4f, 80a068a.
+
+- **Upstream change:** between the two issues, ECMWF replaced its wet forecast with a dry one.
+- **Run cost:** peak VRAM was 294 MB for the headline run and 509 MiB for the whole GPU with the member. Compressed caches cut a 72 h live run from 2,807 MB to 63.7 MB (B63).
+- **What the UI shows:** the driving model and the agree/disagree state on every tab ([spread banner](ui/screenshots/b67_forecast_spread/01_overview_live_spread_banner.webp)).
+
 ## 6. Discussion
 
-The system shows that the full chain, from forecast or reservoir state to routing and shelter decisions, can run on one laptop. The GPU path makes a 72-hour citywide forecast take under 20 seconds, which is what makes the 3-hour live cycle and interactive what-if scenarios practical.
+The system shows that the full chain, from forecast or reservoir state to routing and shelter decisions, can run on one laptop. The GPU path makes a 72-hour forecast take under 20 seconds at 120 m and about 15 minutes for the whole city at 30 m, which keeps a 3-hour live cycle at street-level resolution practical.
+
+The 17 November cycles show the main risk of a single-model live product: ECMWF's 122 mm forecast became 0 mm six hours later. Showing the spread across models and running extra model members does not make the forecast more accurate. It does make that uncertainty visible to the user instead of hiding it behind one confident map.
 
 Keeping provenance explicit (SIMULATED, MODEL_FORECAST, PUBLISHED_SNAPSHOT, SCENARIO_INPUT, REPLAY) matters most where inputs are weak: reservoir releases are never published, and road states are often unassessed. The three-state ledger turns that missing evidence into a short, prioritised verification list (50 arcs) instead of silently treating unknown roads as open or closed.
 
@@ -150,22 +186,24 @@ The main open question is accuracy. With one accepted training event and no inde
 
 ## 7. Limitations
 
-1. **Validation:** a single training event (Nov 2015). The out-of-event check uses an unaccepted 2023 map. There are no independent depth or road observations.
-2. **Hydraulics:** a simplified 120 m (30 m focus) local-inertial model on a surface DEM with no storm drains, so flood extents are upper-end and DEM pits can show unrealistic local depths.
-3. **Assumptions:** reservoir outlet inflows, shelter capacities, road thresholds and 98% of building heights are assumed and labelled as such.
-4. **Forecast:** live mode is a numerical-model forecast through this simplified model, not an official warning, and its skill is unmeasured.
-5. **Deployment:** the packaged checks ran on CPU (the GPU container image is not built), and the Cesium token is compiled into the local bundle.
+1. **Validation:** a single training event (Nov 2015). The out-of-event check uses an unaccepted 2023 map. There are no observed depth or road outcomes.
+2. **Forecast disagreement:** each live headline is driven by one deterministic model (ECMWF IFS). Spread and 60 m members are context, not a calibrated ensemble, and forecasts can swing sharply between issues (122 mm → 0 mm on 17 Nov). Output is a model forecast, not an official warning.
+3. **Terrain and hydraulics:** the 30 m GLO-30 surface DEM, with no storm drains, so extents are upper-end. The v2 pit fill and the display mask are documented heuristics.
+4. **Estimates and assumptions:** building heights (Open Buildings 2.5D; mostly estimated OSM heights in the engine), reservoir outlet inflows, shelter capacities and road thresholds.
+5. **Deployment:** the packaged checks ran on CPU (the GPU image is not built), and map tokens live in git-ignored local files.
 
 ## 8. Conclusion
 
-TwinGuard delivers an integrated rainfall + reservoir → flood simulation → 3D digital twin → impact, three-state routing and shelter decision pipeline with what-if scenarios for Chennai. It is reproducible, provenance-labelled and fast enough for live use on modest hardware. The most valuable next step is independent evidence: accepted flood maps for further events, observed depths, and road-closure records, to calibrate the engine and turn its relative scenario outputs into validated estimates.
+TwinGuard delivers an integrated rainfall + reservoir → flood simulation → 3D digital twin → impact, three-state routing and shelter decision pipeline with what-if scenarios for Chennai. Since v1.1 it runs as a citywide 30 m GPU digital twin with live forecasts and visible model disagreement. It is reproducible, provenance-labelled and fast enough for live use on modest hardware. The most valuable next step is independent evidence: accepted flood maps for further events, observed depths, and road-closure records, to calibrate the engine and turn its relative scenario outputs into validated estimates.
 
 ## Reproducibility
 
-- **Commits:** A25 a4b2cbc; A27 b90c0c6; A26 887d089, a64cc30 and 943ae77; A28 bf50c38; A21 f33797b; B47 d5a45e9; B51 818c7fc; B53 bb6e690; B50 720264b.
+- **Commits:**
+  - v1.0: A25 a4b2cbc; A27 b90c0c6; A26 887d089, a64cc30 and 943ae77; A28 bf50c38; A21 f33797b; B47 d5a45e9; B51 818c7fc; B53 bb6e690; B50 720264b.
+  - v1.1: A30 f525c43; A31 0e2e241 and dc15f1b; A32 57e6151; I28 40c601c; B59 ba09bc8; B60 cee0441; B61 4f5d533; B62 70f5930; B63 3347f73; B64 9ce1447; B66 7de9f4f; B67 b06676a; B68 6427515 and 80a068a.
 - **Run outputs:** `data/features/simulation/a25_runs_v1/`, `a26_benchmark_v1/` and `a28_live_check_v1/`, with manifests and hashes.
 - **Gate evidence:** `docs/master/GATE_G1_REPORT.md` to `GATE_G5_REPORT.md` and `ROUND2_LIVE_REVIEW.md`.
-- **Report checks:** recorded in the A29 closeout. No new science runs were made for this paper.
+- **Report checks:** recorded in the A29 (v1.0) and A33 (v1.1) closeouts. No new science runs were made for this paper.
 
 ## References
 

@@ -7806,7 +7806,8 @@
       "target_day": null,
       "notes": [
         "2026-11-17 Registered by Integrator under OD-2026-11-17b (Round 5 close-out, v1.1).",
-        "2026-11-17 HELD under OD-2026-11-17d until B70 and B71 land. Interim checks already passed (2026-11-17, before the hold): A33 and B69 verified; verify_state clean; gate_check G1-G6 READY (G0 only flagged the running I29); pip check clean; migrations unique; contracts 41 paths / 43 operations; backend 30 passed; full-history secret scan of main (290 commits) clean: no Mapbox pk./sk., Google AIza, Cesium JWT, GitHub token or private key; the only env match is a \"replace_...\" placeholder in .env.example; no data/, backups, .env or .env.local, or raster/array file ever committed. The secret scan, full suite, raw audit and final e2e are repeated at tag time over the new commits."
+        "2026-11-17 HELD under OD-2026-11-17d until B70 and B71 land. Interim checks already passed (2026-11-17, before the hold): A33 and B69 verified; verify_state clean; gate_check G1-G6 READY (G0 only flagged the running I29); pip check clean; migrations unique; contracts 41 paths / 43 operations; backend 30 passed; full-history secret scan of main (290 commits) clean: no Mapbox pk./sk., Google AIza, Cesium JWT, GitHub token or private key; the only env match is a \"replace_...\" placeholder in .env.example; no data/, backups, .env or .env.local, or raster/array file ever committed. The secret scan, full suite, raw audit and final e2e are repeated at tag time over the new commits.",
+        "2026-11-17 Interim results that finished after the hold (repeat at tag time): full Python suite 528 passed, 1 skipped (12 m 46 s, machine busy); raw audit 157/157. Final e2e (tests/e2e/ui_7tabs_e2e.mjs on the Vite dev server :5174, committed frontend at 74873d9, no uncommitted frontend changes): 78/79. FAIL \"overview Max depth = /v3 depth max_value (frame 51)\": UI 0 m vs API 2.32 m. A real defect in committed UI, reported to the ui session for B70. Interim screenshots were discarded and the results JSON kept outside the repo."
       ]
     },
     {
@@ -7833,7 +7834,8 @@
       "acceptance": [
         "Automatic quality tiers driven by an FPS monitor (e.g. building detail, particles, water resolution, pixel ratio); render on demand when idle; Cesium lazy-loaded; code-split tabs; bounded caches; Web Worker decoding of TGV3 frames and tiles.",
         "Targets, measured and recorded before and after: >= 30 FPS on the Intel Iris Xe on battery for pan, timeline playback and tab switching; JS heap under about 400 MB through a 7-tab tour with a 30 m run; the RTX 3050 path not regressed.",
-        "All B60/B64/B67 behaviour kept: mask, 3 m cap, attribution, badges, disclaimer, spread banner, /v3 data. e2e passes on both GPUs, and no key is committed or sent to /api/ai."
+        "All B60/B64/B67 behaviour kept: mask, 3 m cap, attribution, badges, disclaimer, spread banner, /v3 data. e2e passes on both GPUs, and no key is committed or sent to /api/ai.",
+        "Fix the defect found in the Integrator's v1.1 interim e2e (2026-11-17, committed frontend 74873d9): the Overview 'Max depth' tile shows 0 m while GET /v3 depth max_value is 2.32 m at frame 51 (check 'overview Max depth = /v3 depth max_value'). The e2e must pass that check."
       ],
       "evidence": [],
       "session": null,

@@ -933,3 +933,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-17 21:00:51 OD-2026-11-17d: B70 (UI low-end optimisation) and B71 (AI-service memory) registered; I29 held until both land (interim checks recorded).
 
 - 2026-11-17 21:01:57 A34 registered (v1.1 performance note, after B70/B71); I29 now also depends on A34.
+
+- 2026-11-17 21:03:58 I29 interim: full suite 528 passed, raw audit 157/157, e2e 78/79 (Overview Max depth 0 vs API 2.32); defect added to B70.

@@ -27,6 +27,8 @@
 
 - **M4 — Create GitHub repo/push** (blocked_manual)
 - **M8 — Mentor review dates** (blocked_manual)
+- **B67 — Live forecast-model disagreement banner (and later member display) - ui session** (blocked_prerequisite)
+- **B68 — CR-023 extra 60 m forecast-model members on live runs** (blocked_prerequisite)
 
 ## Running tasks
 

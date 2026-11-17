@@ -161,3 +161,13 @@ See [CR-014](CR-014_OPEN_METEO_WEATHER_CONTEXT.md) for endpoint fields, timestam
   4. one measured 72 h, 30 m run passing before the default flips.
 - **Additional gate:** the Integrator's A31 check of the deepest cells, which the coordinator may waive.
 - **Unchanged:** the Open-Meteo budget and all other CR-021 rules.
+
+## OD-2026-11-17 — Forecast-model spread and extra live members (recorded 2026-11-17)
+
+**Decision-maker:** the coordinator ("General"), under the owner's delegation. Owner's words: "do as your wish i need to finish it all properly".
+1. **Show the spread:** the forecast-model spread (B66, `LiveForecastSpread`) is shown on live runs. The UI must make model disagreement visible with a banner (B67). Background: live runs are ECMWF-only, while ECMWF gave about 150 mm and ICON 0 mm for 17–20 Nov.
+2. **Extra members:** [CR-023](CR-023_LIVE_MODEL_MEMBERS.md) is approved at lower priority, after B65, B64 and B66. It adds two extra 60 m members (driest and median model) per live cycle. Conditions:
+   - a cycle stays ≤ 30 min;
+   - members are labelled per model;
+   - the deterministic ECMWF 30 m run stays the headline;
+   - the Open-Meteo budget is unchanged.

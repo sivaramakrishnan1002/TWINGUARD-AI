@@ -226,5 +226,7 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | B64 | Mapbox twin follow-ups: flow particles, depth-coloured buildings, attribution, mask/cap tests - ui session | B | B60 | running |
 | B65 | Harden flaky live/cache tests ('live run missing' race) | B | B62, B63 | ready |
 | B66 | Show forecast-model spread on live runs (LiveForecastSpread) | B | B62 | ready |
+| B67 | Live forecast-model disagreement banner (and later member display) - ui session | B | B64, B66 | blocked_prerequisite |
+| B68 | CR-023 extra 60 m forecast-model members on live runs | B | B65, B66 | blocked_prerequisite |
 
 <!-- TASK TABLE END -->

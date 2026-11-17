@@ -883,3 +883,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-17 10:09:48 C4 v3 LiveForecastSpread recorded (optional); B66 registered (forecast-model spread on live runs); live runs found to be ECMWF-only.
 
 - 2026-11-17 10:12:27 B65 evidence: third flaky live-test failure (test_schedule_and_catch_up) in a full-suite run.
+
+- 2026-11-17 10:14:03 OD-2026-11-17 recorded; CR-023 (extra 60 m live members) approved, lower priority; B67 (UI disagreement banner) and B68 (members) registered.

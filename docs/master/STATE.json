@@ -7562,7 +7562,84 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-17 Registered by Integrator at the coordinator's request (owner delegation), from Lane B's finding that live runs are driven by ECMWF alone (UKMO and ICON discarded) while the models disagreed strongly. Lane B asked for this as 'B65', but B65 was already registered (flaky live tests), so it is B66. Recommended order: B65 first, since the suite is the gate evidence; B66 is independent."
+        "2026-11-17 Registered by Integrator at the coordinator's request (owner delegation), from Lane B's finding that live runs are driven by ECMWF alone (UKMO and ICON discarded) while the models disagreed strongly. Lane B asked for this as 'B65', but B65 was already registered (flaky live tests), so it is B66. Recommended order: B65 first, since the suite is the gate evidence; B66 is independent.",
+        "2026-11-17 The coordinator refers to this task as \"B65\" (Lane B's original name); it is B66 in STATE because B65 is the flaky-test fix. The contract was already recorded in b201559."
+      ]
+    },
+    {
+      "id": "B67",
+      "lane": "B",
+      "title": "Live forecast-model disagreement banner (and later member display) - ui session",
+      "phase": "B",
+      "status": "blocked_prerequisite",
+      "depends_on": [
+        "B64",
+        "B66"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "docs/api/ai-service.yaml",
+        "docs/master/CR-023_LIVE_MODEL_MEMBERS.md"
+      ],
+      "outputs": [
+        "frontend/",
+        "tests/ui/",
+        "docs/ui/",
+        "tests/e2e/ui_7tabs_e2e.mjs"
+      ],
+      "acceptance": [
+        "On live runs, read forecast_spread (LiveLatest, LiveStatus.latest, SimulationRun.live). Show which model drives the run (e.g. 'Driven by ECMWF IFS HRES') and each model's 72 h total. When agreement is 'disagree', show a clear banner (e.g. 'Forecast models disagree: 0-148 mm; this run uses the wettest model') next to the LIVE FORECAST badge and the disclaimer.",
+        "Null spread (runs before B66) shows nothing extra. e2e checks for the banner in both the agree and the disagree case.",
+        "Later, once B68 lands: show the CR-023 members (driest/median at 60 m) labelled by model and role, with the ECMWF 30 m run as the headline."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-17 Registered by Integrator under OD-2026-11-17 (coordinator: 'the UI must show that disagreement on live runs ... after B64')."
+      ]
+    },
+    {
+      "id": "B68",
+      "lane": "B",
+      "title": "CR-023 extra 60 m forecast-model members on live runs",
+      "phase": "B",
+      "status": "blocked_prerequisite",
+      "depends_on": [
+        "B65",
+        "B66"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "docs/master/CR-023_LIVE_MODEL_MEMBERS.md"
+      ],
+      "outputs": [
+        "services/ai-service/app/v3/live.py",
+        "services/ai-service/app/v3/runs.py",
+        "tests/ai_service/test_v3_live_members.py"
+      ],
+      "acceptance": [
+        "Send the Integrator an additive C4 v3 draft first (e.g. SimulationRun.live.members[] and the corresponding LiveLatest fields), then implement two 60 m members per live cycle (driest and median model from the B66 spread) reusing the fetched snapshot with no extra upstream calls. Members are labelled by model, grid and role; the ECMWF 30 m run stays the headline.",
+        "Cycle <= 30 min: if the budget would be exceeded, skip members (never the headline) and record it. VRAM within 4 GB. Member runs follow CR-022 retention.",
+        "Tests (fake clock and transport) and one measured real cycle with timings and VRAM. Coordinate with Lane A if the engine needs changes for 60 m members."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-17 Registered by Integrator under CR-023 / OD-2026-11-17 (lower priority, after B65, B64 and B66)."
       ]
     }
   ],

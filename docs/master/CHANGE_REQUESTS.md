@@ -59,3 +59,7 @@ Approved as OD-2026-11-10 (owner delegation to the coordinator).
 - **Tasks:** A28, B51, B52, B53, I27.
 
 See `CR-021_LIVE_FORECAST_MODE.md`.
+
+## CR-023 — Extra forecast-model members on live runs
+
+Approved 2026-11-17 (OD-2026-11-17, coordinator under owner delegation), at lower priority. Each live cycle adds two 60 m members (driest and median model) alongside the deterministic ECMWF 30 m headline. A cycle stays ≤ 30 min, members are labelled per model, the Open-Meteo budget is unchanged, and the contract is drafted first. Tasks B68 (Lane B) and B67 (UI). See `CR-023_LIVE_MODEL_MEMBERS.md`.

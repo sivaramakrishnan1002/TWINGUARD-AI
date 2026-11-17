@@ -881,3 +881,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-17 10:05:45 B62 and B63 verified (70f5930, 3347f73); CR-022 implemented on :8000 (30 m v2 live); B65 registered (flaky live tests, reproduced 2/2 full runs).
 
 - 2026-11-17 10:09:48 C4 v3 LiveForecastSpread recorded (optional); B66 registered (forecast-model spread on live runs); live runs found to be ECMWF-only.
+
+- 2026-11-17 10:12:27 B65 evidence: third flaky live-test failure (test_schedule_and_catch_up) in a full-suite run.

@@ -7523,7 +7523,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-17 Registered by Integrator at Lane B's offer, after the Integrator reproduced the flake. Priority: the suite is the gate evidence for every later change."
+        "2026-11-17 Registered by Integrator at Lane B's offer, after the Integrator reproduced the flake. Priority: the suite is the gate evidence for every later change.",
+        "2026-11-17 Integrator: third occurrence in a full run of tests/master + ai_service: test_v3_live.py::test_schedule_and_catch_up failed. It passes alone (2/2), and test_v3_live.py alone passes 13/13. So the flake appears only in full-suite runs (cross-test interference or load), on 3 of 3 full runs today, each time in a different live test."
       ]
     },
     {

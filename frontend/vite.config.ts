@@ -30,7 +30,7 @@ function cesiumStatic(): Plugin {
   };
 }
 
-// B60: generated map data under public/tiles (building vector tiles, A31 mask). A missing tile must be a 404, not the
+// B60: generated map data under public/tiles (building vector tiles). A missing tile must be a 404, not the
 // SPA's index.html, or Mapbox fails to parse it; .pbf tiles are uncompressed protobuf.
 function staticTiles(): Plugin {
   const root = resolve(__dirname, 'public/tiles');

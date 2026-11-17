@@ -179,7 +179,7 @@ tl.oninput = () => setFrame(+tl.value);
 
 map.on('load', async () => {
   try {
-    const THREE = await import(/* @vite-ignore */ 'https://unpkg.com/three@0.160.0/build/three.module.js');
+    const THREE = await import('three'); // B64: npm three (same 0.160.0) instead of the CDN
     addBuildings();
     setDepth = await addWater(THREE);
     tl.max = String(frames.length - 1);

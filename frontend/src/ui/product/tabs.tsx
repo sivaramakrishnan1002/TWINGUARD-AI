@@ -8,6 +8,7 @@ import { TRACKB_BACKTEST, TRACKB_REPLAY } from '../evidence/reports';
 import { DEPTH_CLASS_STYLE, EDGE_STYLE, WATER_EXAGGERATION, googleTilesConfigured, imagerySourceLabel, ionConfigured } from '../twin/constants';
 import type { GpuInfo, PickInfo, TwinLayers } from '../twin/Twin3D';
 import { BarList, Columns, Donut, LineChart } from './Charts';
+import { detectQuality, LOD } from '../twin/mapbox/quality';
 import { DEFAULT_LAYERS, Icon, LAYER_LABELS, MAPBOX_TWIN, MapStage, Timeline, sampleFrames, useGazetteer, type ProductSection } from './ProductExperience';
 import { depthHistogram, frameArea, type TwinData } from './state';
 import { gridVersion, gridVersionLabel, isAssumptionInput, isFocusRun, runTitle } from './runs';
@@ -698,6 +699,7 @@ export function ReservoirTab({ data }: TabProps) {
 
 export function TwinTab({ data }: TabProps) {
   const [gpu, setGpu] = useState<GpuInfo | null>(null);
+  const mbq = useMemo(() => (typeof document !== 'undefined' ? detectQuality() : { tier: 'standard' as const, renderer: '' }), []);
   useEffect(() => { let off: (() => void) | undefined; import('../twin/Twin3D').then((m) => { off = m.onGpuInfo(setGpu); }); return () => off?.(); }, []);
   const [layers, setLayers] = useState<TwinLayers>({ ...DEFAULT_LAYERS, wards: true });
   const [pick, setPick] = useState<PickInfo | null>(null);
@@ -757,7 +759,15 @@ export function TwinTab({ data }: TabProps) {
           </ul>
         </Panel>
         <Panel title="3D Rendering" icon="cube">
-          <ul className="tg-fresh"><li><span>GPU</span><b>{gpu ? (gpu.tier === 'high' ? 'High quality' : gpu.tier === 'standard' ? 'Standard' : 'Reduced') : '—'}</b><small>{gpu ? gpu.renderer : 'detecting…'}</small></li><li><span>Water surface</span><b>×{WATER_EXAGGERATION}</b><small>vertical exaggeration of depth</small></li><li><span>Building height</span><b>{3} m/level</b><small>OSM levels or area estimate</small></li><li><span>Imagery</span><b>{imagerySourceLabel()}</b><small>dark-tinted in 3D mode</small></li></ul>
+          {MAPBOX_TWIN ? <ul className="tg-fresh">
+            <li><span>Renderer</span><b>Mapbox GL JS 3.8</b><small>3D City / 2D Map; Satellite 3D uses CesiumJS</small></li>
+            <li><span>GPU</span><b>{mbq.tier === 'high' ? 'High quality' : mbq.tier === 'standard' ? 'Standard' : 'Reduced'}</b><small>{mbq.renderer || 'unknown renderer'}</small></li>
+            <li><span>Level of detail</span><b>{`${LOD[mbq.tier].waterTiles} water tiles`}</b><small>{`water tiles by zoom (30 m cells at street level); buildings from zoom ${LOD[mbq.tier].buildingsMinZoom}; ${LOD[mbq.tier].particles ? `${LOD[mbq.tier].particles.toLocaleString('en-IN')} flow particles from zoom 12.5` : 'no flow particles'}`}</small></li>
+            <li><span>Water surface</span><b>true depth</b><small>3D surface at depth + 0.3 m, no exaggeration; colour capped at 3 m (A31)</small></li>
+            <li><span>Buildings</span><b>Open Buildings 2.5D</b><small>real heights; flooded buildings coloured by the depth at the building (street zoom)</small></li>
+            <li><span>Basemap</span><b>Mapbox Standard</b><small>dusk light preset, flat ground</small></li>
+          </ul> :
+          <ul className="tg-fresh"><li><span>GPU</span><b>{gpu ? (gpu.tier === 'high' ? 'High quality' : gpu.tier === 'standard' ? 'Standard' : 'Reduced') : '—'}</b><small>{gpu ? gpu.renderer : 'detecting…'}</small></li><li><span>Water surface</span><b>×{WATER_EXAGGERATION}</b><small>vertical exaggeration of depth</small></li><li><span>Building height</span><b>{3} m/level</b><small>OSM levels or area estimate</small></li><li><span>Imagery</span><b>{imagerySourceLabel()}</b><small>dark-tinted in 3D mode</small></li></ul>}
         </Panel>
       </div>
       <div className="tg-row4">

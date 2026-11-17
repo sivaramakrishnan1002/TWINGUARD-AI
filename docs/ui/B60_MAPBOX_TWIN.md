@@ -22,9 +22,8 @@ I28 prototype (`frontend/city-3d.html`, `frontend/src/proto/city3d.ts`, commit 4
 - **A31 / A32 display mask** (`pipelines/a25_hires/A31_DEEP_CELLS.md` item 1): classes 1-2 (water body, channel) are
   drawn as river / tank water "level above normal" in a muted teal with their own legend entry; class 3 (quarry) is
   hidden; class 4 (DEM artefact) only from 1 m, hatched ("DEM pit, uncertain"). The mask is read from
-  `GET /v3/static/display-mask.bin?cell_m=30&grid_version=v1|v2` (B61, contract 3c57c2f); until that is mounted, the v1
-  (A31) mask comes from `frontend/public/tiles/a31_display_mask.bin` (`tools/ui/export_display_mask.py`). A v2 run never
-  borrows the v1 mask.
+  `GET /v3/static/display-mask.bin?cell_m=30&grid_version=v1|v2` (B61, contract 3c57c2f). A v2 run never borrows the v1 mask.
+  (The interim static export used before B61 was mounted was retired in B64.)
 - **Grid version**: citywide 30 m runs show "30 m v1" or "30 m v2 (pit-filled)" from `SimulationRun.grid.grid_version`
   (stored 30 m runs without it are v1) in the run picker and Run Details, with the mask source (A31 / A32).
 - **Overlays** (GeoJSON layers): 3-state roads (passable roads quiet, blocked bold), ward outlines and the searched ward,
@@ -46,7 +45,6 @@ I28 prototype (`frontend/city-3d.html`, `frontend/src/proto/city3d.ts`, commit 4
 | Path | Built by | Notes |
 | --- | --- | --- |
 | `frontend/public/tiles/buildings/{z}/{x}/{y}.pbf` | `python tools/ui/build_building_tiles.py --out frontend/public/tiles/buildings` (input from `tools/ui/export_open_buildings_heights.py`) | 1,237 tiles, 94 MB, uncompressed protobuf |
-| `frontend/public/tiles/a31_display_mask.bin` | `python tools/ui/export_display_mask.py` | 2.4 MB TGV3 kind 3; only until B61 serves the mask |
 
 Vite serves `public/tiles` with a 404 for missing tiles (`staticTiles` in `vite.config.ts`); the build copies it into
 `dist`, and nginx serves `/tiles/` with `try_files $uri =404` so a missing tile is an empty area, never `index.html`.

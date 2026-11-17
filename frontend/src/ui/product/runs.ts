@@ -22,7 +22,9 @@ export function gridVersion(r: T.SimulationRun | null | undefined): 'v1' | 'v2' 
   if (!r || isFocusRun(r)) return null;
   const cell = runCellSize(r);
   if (cell !== 30) return null;
-  return r.grid?.grid_version ?? (r.grid?.grid_name?.endsWith('_v2') ? 'v2' : 'v1');
+  // the run's grid wins; listings may omit it, then the request says which grid was asked for; neither = stored v1 run
+  const req = (r.request as { grid_version?: 'v1' | 'v2' } | undefined)?.grid_version;
+  return r.grid?.grid_version ?? (r.grid?.grid_name ? (r.grid.grid_name.endsWith('_v2') ? 'v2' : 'v1') : req ?? 'v1');
 }
 /** "30 m v2 (pit-filled)" / "30 m v1" for citywide 30 m runs. */
 export const gridVersionLabel = (v: 'v1' | 'v2' | null) => (v === 'v2' ? 'v2 (pit-filled)' : v === 'v1' ? 'v1' : '');

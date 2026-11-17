@@ -47,7 +47,8 @@ const MAP_PAINT = `new Promise((resolve) => {
     let lit = 0, n = 0; for (let y = 0; y < H; y += 8) for (let x = 0; x < W; x += 8) { const i = (y * W + x) * 4; n += 1; if (px[i] + px[i + 1] + px[i + 2] > 60) lit += 1; }
     resolve({ engine: 'cesium', lit: +(lit / n).toFixed(3), tilesLoaded: v.scene.globe.tilesLoaded, imagery: v.imageryLayers.length }); });
   v.scene.requestRender(); })`;
-const painted = (p) => p == null || (p.imagery >= 1 && p.lit >= 0.15 && (p.tilesLoaded || p.lit >= 0.3));
+// a clearly painted frame (>= 30 % lit) passes while imagery / detail tiles are still streaming in
+const painted = (p) => p == null || (p.lit >= 0.3) || (p.imagery >= 1 && p.lit >= 0.15 && p.tilesLoaded);
 const mapPainted = async (timeoutMs = 25000) => {
   const t0 = Date.now(); let p = null;
   while (Date.now() - t0 < timeoutMs) { p = await b.evaluate(MAP_PAINT); if (painted(p)) break; await sleep(1000); }
@@ -80,6 +81,20 @@ try {
     check('live run: source health shown', /Open-Meteo/.test(await text()) && /CFM-DSS/.test(await text()));
   } else check('live run available', false, 'GET /v3/live/status has no latest run (live mode off?)');
   { const paint = await mapPainted(); check('first load: map not black (live run)', paint.ok, paint.detail); }
+  /* B64 owner request: only the CMA study boundary is shown (outside masked in the app background, no outside labels) */
+  if (await b.evaluate(MAPBOX_ON)) {
+    const outside = await b.evaluate(`new Promise((resolve) => { const m = window.__tgMap; m.once('render', () => {
+      const gl = m.getCanvas().getContext('webgl2'); const H = gl.drawingBufferHeight, W = gl.drawingBufferWidth, dpr = W / m.getCanvas().clientWidth;
+      let p = m.project([79.91, 13.14]); const onScreen = p.x > 20 && p.y > 20 && p.x < m.getCanvas().clientWidth - 20 && p.y < m.getCanvas().clientHeight - 60;
+      if (!onScreen) p = { x: 30, y: 30 };
+      const px = new Uint8Array(4 * 25); gl.readPixels(Math.round(p.x * dpr) - 2, H - Math.round(p.y * dpr) - 2, 5, 5, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      let maxDiff = 0; for (let i = 0; i < 25; i += 1) maxDiff = Math.max(maxDiff, Math.abs(px[i * 4] - 4), Math.abs(px[i * 4 + 1] - 13), Math.abs(px[i * 4 + 2] - 22));
+      const labels = m.queryRenderedFeatures({ layers: ['tg-labels'] }).filter((f) => { const [x, y] = f.geometry.coordinates; return x < 79.984 || x > 80.366 || y < 12.832 || y > 13.311; }).length;
+      resolve({ where: onScreen ? 'Tiruvallur (79.91 E, 13.14 N)' : 'canvas corner', rgb: [px[0], px[1], px[2]], maxDiff, labelsOutside: labels, basemapPlaceLabels: m.getConfigProperty('basemap', 'showPlaceLabels'), basemapRoadLabels: m.getConfigProperty('basemap', 'showRoadLabels') }); });
+      m.triggerRepaint(); })`);
+    check('outside the CMA boundary renders the mask colour', outside.maxDiff <= 6, JSON.stringify(outside));
+    check('no labels outside the study area (own labels inside, basemap labels off)', outside.labelsOutside === 0 && outside.basemapPlaceLabels === false && outside.basemapRoadLabels === false, JSON.stringify(outside));
+  }
   check('map attribution (Mapbox + Open Buildings, or Google / Cesium)', await b.evaluate(`${MAPBOX_ON} ? !!document.querySelector('.tg-stage .mapboxgl-ctrl-logo') && /Open Buildings/.test(document.querySelector('.tg-stage .mapboxgl-ctrl-attrib')?.innerHTML ?? '') : /Google/.test(document.querySelector('.cesium-widget-credits')?.innerHTML ?? '') && !!document.querySelector('.cesium-credit-logoContainer')`));
   await shot('00_overview_live_run');
 
@@ -157,7 +172,7 @@ try {
   check('camera flies to Royapuram', !camPos || (Math.abs(camPos[1] - 13.11) < 0.08 && Math.abs(camPos[0] - 80.29) < 0.08 && camPos[2] < 15000), camPos ? camPos.map((x) => x.toFixed(3)).join(', ') : 'viewer not exposed (production build)');
 
   /* 6b. B60: the citywide 30 m run (A30) in the Mapbox 3D city: water streamed from B59 tiles, buildings, timeline */
-  const run30 = await b.evaluate(`(() => { const s = ${q('select[aria-label="Run on map"]')}; const o = s && [...s.options].find((x) => /citywide 30 m/i.test(x.textContent) && x.textContent.startsWith(${JSON.stringify(REPLAY_LABEL)})); return o ? o.value : null; })()`);
+  const run30 = await b.evaluate(`(() => { const s = ${q('select[aria-label="Run on map"]')}; const ok = (x) => /citywide 30 m/i.test(x.textContent) && x.textContent.startsWith(${JSON.stringify(REPLAY_LABEL)}); const o = s && ([...s.options].find((x) => ok(x) && /30 m v2/.test(x.textContent)) || [...s.options].find(ok)); return o ? o.value : null; })()`);
   if (run30 && await b.evaluate(MAPBOX_ON)) {
     await b.evaluate(`document.querySelectorAll('.tg-stage .tg-seg button')[0].click(), 1`);
     await setValue('select[aria-label="Run on map"]', run30);
@@ -166,15 +181,37 @@ try {
     const w50 = await b.waitFor(`window.__tgWater && window.__tgWater.frame === 50 && window.__tgWater.wetCells > 0 && window.__tgWater`, 30000).catch(() => null);
     check('30 m run: 3D water drawn from depth tiles (citywide view)', !!w50, w50 ? `level ${w50.level}, ${w50.tiles} tiles, ${w50.wetCells} wet cells` : JSON.stringify(await water()));
     await b.evaluate(`window.__tgMap.jumpTo({ center: [80.2196, 12.9786], zoom: 15.4, pitch: 65, bearing: 28 }), 1`);
-    const close = await b.waitFor(`window.__tgWater && window.__tgWater.level === 0 && window.__tgWater.at > Date.now() - 20000 && window.__tgMap.areTilesLoaded() && window.__tgWater`, 40000).catch(() => null);
-    const bld = await b.evaluate(`window.__tgMap.queryRenderedFeatures({ layers: ['tg-buildings'] }).length`);
+    const close = await b.waitFor(`window.__tgWater && window.__tgWater.level === 0 && window.__tgWater.wetCells > 0 && !window.__tgMap.isMoving() && window.__tgWater`, 40000).catch(() => null);
+    // building tiles at the new view can arrive after the water: wait for them (up to 30 s)
+    const bld = await b.waitFor(`(() => { const n = window.__tgMap.queryRenderedFeatures({ layers: ['tg-buildings'] }).length; return n > 100 ? n : 0; })()`, 30000).catch(() => b.evaluate(`window.__tgMap.queryRenderedFeatures({ layers: ['tg-buildings'] }).length`));
     check('30 m run: full-resolution water at street level (level 0)', !!close && close.wetCells > 0, close ? `${close.tiles} tiles, ${close.wetCells} wet cells` : JSON.stringify(await water()));
     check('3D city: buildings rendered with heights', bld > 100, `${bld} building features in view`);
     { const paint = await mapPainted(); check('3D city close-up: map not black', paint.ok, paint.detail); }
+    /* B64: display mask, 3 m cap, flow particles, flooded buildings */
+    const v2 = /30 m v2/.test(await b.evaluate(`${q('select[aria-label="Run on map"] option:checked')}?.textContent ?? ''`));
+    if (v2) check('v2 run requests its own display mask (grid_version=v2)', b.requests.some((r) => r.url.includes('/static/display-mask.bin') && r.url.includes('grid_version=v2')), b.requests.filter((r) => r.url.includes('display-mask')).map((r) => r.url.replace(/^https?:\/\/[^/]+/, '')).join(' | '));
+    check('depth colours capped at 3 m (shader and legend)', await b.evaluate(`window.__tgWaterProbe.cap() === 3 && /3 m\+/.test(document.querySelector('.tg-stage .tg-legend__ticks')?.textContent ?? '')`), await b.evaluate(`'cap ' + window.__tgWaterProbe.cap() + ' m, legend ' + (document.querySelector('.tg-stage .tg-legend__ticks')?.textContent ?? '')`));
+    const parts = await b.waitFor(`window.__tgWaterProbe.particles() > 100 && window.__tgWaterProbe.particles()`, 25000).catch(() => 0);
+    check('flow particles on the water at street level', parts > 100, `${parts} particles from the run's flow tiles`);
+    const fl = await b.waitFor(`(window.__tgFlooded ?? 0) > 0 && window.__tgFlooded`, 25000).catch(() => 0);
+    check('flooded buildings coloured by depth (feature-state)', fl > 0, `${fl} flooded buildings in view`);
     await shot('30m_velachery_street_level');
     await setValue('input.tg-timeline__range', 60, 'input');
     const w60 = await b.waitFor(`window.__tgWater && window.__tgWater.frame === 60 && window.__tgWater`, 30000).catch(() => null);
     check('30 m run: water follows the timeline (frame 61)', !!w60, w60 ? `${w60.wetCells} wet cells at frame 61` : JSON.stringify(await water()));
+    // A31 / A32 display mask at the Adyar river mouth: channel / water-body cells are drawn as river water, never as flood
+    // depth; quarries are never drawn
+    await b.evaluate(`window.__tgMap.jumpTo({ center: [80.2600, 13.0150], zoom: 14.6, pitch: 0, bearing: 0 }), 1`);
+    await b.waitFor(`window.__tgWater && window.__tgWater.level === 0 && window.__tgWater.at > Date.now() - 20000 && !window.__tgMap.isMoving()`, 30000).catch(() => null);
+    await sleep(2500);
+    const mask = await b.evaluate(`(() => { const m = window.__tgMap; const bb = m.getBounds(); const st = { water: 0, waterAsFlood: 0, quarryDrawn: 0, pitShallow: 0, sampled: 0 };
+      for (let i = 0; i < 70; i += 1) for (let j = 0; j < 50; j += 1) { const lon = bb.getWest() + (bb.getEast() - bb.getWest()) * (i + 0.5) / 70; const lat = bb.getSouth() + (bb.getNorth() - bb.getSouth()) * (j + 0.5) / 50; const p = window.__tgWaterProbe.at(lon, lat); if (!p) continue; st.sampled += 1;
+        if ((p.cls === 1 || p.cls === 2) && p.depth > 0.04) { if (p.kind === 1) st.water += 1; else st.waterAsFlood += 1; }
+        if (p.cls === 3 && p.depth > 0) st.quarryDrawn += 1;
+        if (p.cls === 4 && p.depth > 0 && p.depth < 1) st.pitShallow += 1; }
+      return st; })()`);
+    check('display mask applied: water / channel cells drawn as river water, never as flood', mask.water > 0 && mask.waterAsFlood === 0 && mask.quarryDrawn === 0 && mask.pitShallow === 0, JSON.stringify(mask));
+    await shot('30m_adyar_mask_river_water');
     results.fps.city30 = await measure(async () => { await b.click(`${q('button.tg-play')}`); await sleep(8000); await b.click(`${q('button.tg-play[aria-pressed="true"]')}`); });
     check('30 m run playback ≥ 30 fps (street level)', results.fps.city30.fps >= 30, `${results.fps.city30.fps} fps, p95 ${results.fps.city30.p95ms} ms`);
     await clickText('.tg-tools button', 'Whole city view');

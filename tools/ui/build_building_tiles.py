@@ -3,6 +3,8 @@
 Input:  data/features/buildings/ob_heights_cma/*.geojson (tools/ui/export_open_buildings_heights.py), clipped to the
         CMA boundary (data/raw/boundary/chennai_cma_boundary.geojson).
 Output: <out>/{z}/{x}/{y}.pbf for z = ZMIN..ZMAX (web mercator, extent 4096). Lower zooms drop small buildings.
+        Each feature has a stable numeric id (B64: Mapbox feature-state, flooded buildings coloured by depth) and its
+        centroid as properties cx, cy (degrees, 1e-5) so the UI can sample the flood depth at the building.
 Usage:  python tools/ui/build_building_tiles.py --out frontend/public/tiles/buildings   (B60: served by Vite and nginx at /tiles/buildings; git-ignored)
         The I28 prototype (frontend/city-3d.html) read the same tiles from frontend/src/proto/generated/btiles.
 """
@@ -55,16 +57,16 @@ def main():
             for z in range(ZMIN, ZMAX + 1):
                 if area < MIN_AREA[z]: continue
                 tx, ty = lonlat_to_tile(c.x, c.y, z)
-                buckets[z][(int(tx), int(ty))].append((g, h))
+                buckets[z][(int(tx), int(ty))].append((g, h, n_keep, round(c.x, 5), round(c.y, 5)))
     print(f"buildings read {n_in:,}, inside CMA {n_keep:,}", flush=True)
     out = Path(a.out); total = 0
     for z, tiles in buckets.items():
         for (x, y), items in tiles.items():
             w, s, e, n = tile_bounds(x, y, z)
             feats = []
-            for g, h in items:
+            for g, h, bid, cx, cy in items:
                 # to tile-local integer coords (y down); MVT encoder takes quantize_bounds for us
-                feats.append({"geometry": g.wkt, "properties": {"h": h}})
+                feats.append({"geometry": g.wkt, "properties": {"h": h, "cx": cx, "cy": cy}, "id": bid})
             data = mapbox_vector_tile.encode([{"name": "buildings", "features": feats}],
                                              default_options={"quantize_bounds": (w, s, e, n), "extents": EXTENT, "y_coord_down": False})
             p = out / str(z) / str(x); p.mkdir(parents=True, exist_ok=True)

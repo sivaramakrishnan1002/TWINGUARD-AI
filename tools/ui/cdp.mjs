@@ -21,6 +21,10 @@ export async function launch({ port = 9391, width = 1600, height = 1000, gpu = t
     if (!page) await sleep(300);
   }
   if (!page) { proc.kill(); throw new Error('DevTools endpoint not reachable'); }
+  // never leave a headless Chrome behind (it keeps rendering on the GPU and holds the debugging port)
+  const reap = () => { try { proc.kill(); } catch { /* gone */ } };
+  process.once('exit', reap);
+  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(sig, () => { reap(); process.exit(130); });
   const ws = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((r, j) => { ws.addEventListener('open', r, { once: true }); ws.addEventListener('error', j, { once: true }); });
   let id = 0;

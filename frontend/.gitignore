@@ -3,5 +3,5 @@
 # prototype data (Google Open Buildings extract)
 src/proto/generated/
 
-# B60: generated static map data (building vector tiles, A31 display mask); regenerate, see docs/ui/B60_MAPBOX_TWIN.md
+# B60: generated static map data (building vector tiles); regenerate, see docs/ui/B60_MAPBOX_TWIN.md
 public/tiles/

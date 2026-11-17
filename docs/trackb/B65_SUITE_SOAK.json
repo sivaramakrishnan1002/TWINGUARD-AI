@@ -1,0 +1,183 @@
+{
+  "task": "B65",
+  "suite": [
+    "tests/master",
+    "tests/ai_service",
+    "tests/packaging"
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "started_at": "2026-11-17T09:22:33Z",
+      "seconds": 632.8,
+      "exit_code": 0,
+      "summary": "242 passed, 1 warning, 115 subtests passed in 628.60s (0:10:28)",
+      "failed": [],
+      "live_at_start": {
+        "state": "running",
+        "running_run_id": "sim-20261117T091633Z-d40625de"
+      },
+      "live_at_end": {
+        "state": "running",
+        "running_run_id": "sim-20261117T091633Z-d40625de"
+      },
+      "during_live_cycle": true
+    },
+    {
+      "run": 2,
+      "started_at": "2026-11-17T09:33:06Z",
+      "seconds": 228.1,
+      "exit_code": 0,
+      "summary": "242 passed, 1 warning, 115 subtests passed in 226.01s (0:03:46)",
+      "failed": [],
+      "live_at_start": {
+        "state": "running",
+        "running_run_id": "sim-20261117T091633Z-d40625de"
+      },
+      "live_at_end": {
+        "state": "running",
+        "running_run_id": "sim-20261117T091633Z-d40625de"
+      },
+      "during_live_cycle": true
+    },
+    {
+      "run": 3,
+      "started_at": "2026-11-17T09:36:54Z",
+      "seconds": 221.0,
+      "exit_code": 0,
+      "summary": "242 passed, 1 warning, 115 subtests passed in 218.13s (0:03:38)",
+      "failed": [],
+      "live_at_start": {
+        "state": "running",
+        "running_run_id": "sim-20261117T091633Z-d40625de"
+      },
+      "live_at_end": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "during_live_cycle": true
+    },
+    {
+      "run": 4,
+      "started_at": "2026-11-17T09:40:35Z",
+      "seconds": 616.6,
+      "exit_code": 0,
+      "summary": "242 passed, 1 warning, 115 subtests passed in 613.44s (0:10:13)",
+      "failed": [],
+      "live_at_start": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "live_at_end": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "during_live_cycle": false
+    },
+    {
+      "run": 5,
+      "started_at": "2026-11-17T09:50:51Z",
+      "seconds": 632.5,
+      "exit_code": 0,
+      "summary": "242 passed, 1 warning, 115 subtests passed in 630.43s (0:10:30)",
+      "failed": [],
+      "live_at_start": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "live_at_end": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "during_live_cycle": false
+    },
+    {
+      "run": 6,
+      "started_at": "2026-11-17T10:01:25Z",
+      "seconds": 147.8,
+      "exit_code": 0,
+      "summary": "242 passed, 1 warning, 115 subtests passed in 145.67s (0:02:25)",
+      "failed": [],
+      "live_at_start": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "live_at_end": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "during_live_cycle": false
+    },
+    {
+      "run": 7,
+      "started_at": "2026-11-17T10:03:53Z",
+      "seconds": 135.1,
+      "exit_code": 0,
+      "summary": "242 passed, 1 warning, 115 subtests passed in 132.92s (0:02:12)",
+      "failed": [],
+      "live_at_start": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "live_at_end": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "during_live_cycle": false
+    },
+    {
+      "run": 8,
+      "started_at": "2026-11-17T10:06:10Z",
+      "seconds": 131.0,
+      "exit_code": 0,
+      "summary": "242 passed, 1 warning, 115 subtests passed in 129.08s (0:02:09)",
+      "failed": [],
+      "live_at_start": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "live_at_end": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "during_live_cycle": false
+    },
+    {
+      "run": 9,
+      "started_at": "2026-11-17T10:08:21Z",
+      "seconds": 135.3,
+      "exit_code": 0,
+      "summary": "242 passed, 1 warning, 115 subtests passed in 133.63s (0:02:13)",
+      "failed": [],
+      "live_at_start": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "live_at_end": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "during_live_cycle": false
+    },
+    {
+      "run": 10,
+      "started_at": "2026-11-17T10:10:37Z",
+      "seconds": 128.0,
+      "exit_code": 0,
+      "summary": "242 passed, 1 warning, 115 subtests passed in 126.33s (0:02:06)",
+      "failed": [],
+      "live_at_start": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "live_at_end": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "during_live_cycle": false
+    }
+  ],
+  "all_passed": true,
+  "consecutive_passes_from_start": 10,
+  "runs_during_live_cycle": 3
+}

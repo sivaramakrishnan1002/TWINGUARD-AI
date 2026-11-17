@@ -911,3 +911,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-17 16:13:18 Finished B67: done
 
 - 2026-11-17 16:14:58 B66 and B68 verified (real cycle 744 s; single member observed because of a tie bug fixed in 80a068a); CR-023 implemented with caveats.
+
+- 2026-11-17 16:16:15 B67 verified (b06676a); OD-2026-11-17b recorded (v1.1 close-out; public remote noted); registered A33 and B69 (ready) and I29 (after A33/B69).

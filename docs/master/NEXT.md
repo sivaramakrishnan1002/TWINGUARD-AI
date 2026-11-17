@@ -12,11 +12,11 @@
 
 ## Ready tasks by lane A
 
-- None.
+- **A33 — v1.1: final report and paper update since v1.0** (ready)
 
 ## Ready tasks by lane B
 
-- None.
+- **B69 — v1.1: handbook and sources update since v1.0** (ready)
 
 ## Ready tasks by lane I
 
@@ -26,6 +26,7 @@
 
 - **M4 — Create GitHub repo/push** (blocked_manual)
 - **M8 — Mentor review dates** (blocked_manual)
+- **I29 — v1.1 release review and local tag** (blocked_prerequisite)
 
 ## Running tasks
 

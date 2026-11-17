@@ -7629,7 +7629,8 @@
         "2026-11-17 Registered by Integrator under OD-2026-11-17 (coordinator: 'the UI must show that disagreement on live runs ... after B64').",
         "2026-11-17 Integrator: B64 done; B66 is mounted (7de9f4f) and the UI has the field names, so B67 is set ready. B66's formal finish awaits the first live cycle carrying forecast_spread after the coordinator restarts :8000 (planned together with B68).",
         "2026-11-17 Integrator: B66 dropped from depends_on. B66 code and contract are mounted (7de9f4f); only its live-cycle observation is pending, which must not block claiming.",
-        "Banner on Overview + header chip on every tab from live forecast_spread; B68 members row. Real cycle sim-20261117T102708Z-757954bb (agree, all 0.0 mm; median ICON member 0.02 km2). Disagree state unit-tested from the contract example. Follow-up fix commit 74873d9."
+        "Banner on Overview + header chip on every tab from live forecast_spread; B68 members row. Real cycle sim-20261117T102708Z-757954bb (agree, all 0.0 mm; median ICON member 0.02 km2). Disagree state unit-tested from the contract example. Follow-up fix commit 74873d9.",
+        "2026-11-17 Integrator verification: b06676a touches UI paths only; no token tracked; spread.test.mjs passes 2/2. ForecastSpread.tsx shows the driving model, per-model totals and the agree/disagree headline. Screenshots in docs/ui/screenshots/b67_forecast_spread/ (2). Caveat: today's real spread is 'agree' (all 0 mm), so the disagree banner is evidenced by tests only."
       ]
     },
     {
@@ -7674,6 +7675,122 @@
         "B68 (6427515 + 80a068a): CR-023 members - driest and median forecast model at 60 m after the ECMWF 30 m headline, sequential under the live lock, 30 min budget and same-model skips with reasons, CR-022 retention, TWINGUARD_V3_LIVE_MEMBERS switch; no extra upstream calls, no engine change.",
         "Real cycle 10:27-10:39Z: 744 s total (budget 1,800 s); headline 643 s / 294 MB VRAM; median member ICON 60 m 101 s (solve 81 s) / 74 MB; whole GPU peak 509 MiB; live/latest schema-valid. Driest skipped as 'same model as headline' because all totals were 0 mm and the tie fell on ECMWF - fixed in 80a068a (ties put the headline model last). Gate suite 253 pass.",
         "2026-11-17 Integrator verification: 6427515 and 80a068a are in Lane B paths. Real cycle 744 s against the 1,800 s budget: headline ECMWF 30 m v2 643 s (294 MB); median member ICON 60 m 101 s (74 MB, mass balance 2.7e-5); whole-GPU peak 509 MiB. Caveat: the driest member was wrongly skipped on an all-0 mm tie (name order), fixed in 80a068a with a regression test; it takes effect on the next :8000 restart, so a two-member real cycle is not yet observed. Gate suite 253 passed."
+      ]
+    },
+    {
+      "id": "A33",
+      "lane": "A",
+      "title": "v1.1: final report and paper update since v1.0",
+      "phase": "A",
+      "status": "ready",
+      "depends_on": [
+        "A32",
+        "B68",
+        "B67"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "docs/master/FINAL_YEAR_OWNER_DECISIONS.md",
+        "docs/master/CR-022_LIVE_30M_PROPOSAL.md",
+        "docs/master/CR-023_LIVE_MODEL_MEMBERS.md"
+      ],
+      "outputs": [
+        "docs/FINAL_REPORT.md",
+        "docs/PAPER_DRAFT.md",
+        "docs/figures/"
+      ],
+      "acceptance": [
+        "Update docs/FINAL_REPORT.md and docs/PAPER_DRAFT.md for everything since v1.0: A30 citywide 30 m on GPU; A31/A32 deep-cell check, pit-filled citywide_30m_v2 and display masks; the Mapbox 3D twin with Google Open Buildings 2.5D heights (1,685,600 buildings in the CMA; I28); B59 binary/tile delivery; the 3D water, flow particles and depth-coloured buildings (B60/B64); live 30 m (CR-022, B61/B62) and compressed caches (B63); the forecast-model spread (B66/B67) and members (CR-023, B68). Cite run_ids, commits and report paths for every number (e.g. the 30 m v2 replay evt-20261116T122337Z-8844d4fa; live sim-20261117T041149Z-87b2db92; the CR-022 evidence B61_LIVE_30M_EVIDENCE_v2.json; B68_LIVE_MEMBERS_EVIDENCE.json).",
+        "Figures: reuse the WebP screenshots from docs/ui/screenshots/b60_mapbox_twin, b64_mapbox_followups and b67_forecast_spread, by reference or as copies under docs/figures/ (WebP, small).",
+        "Limitations, updated and short: forecast-model disagreement (live runs are driven by one deterministic model, with spread and members as context; the 2026-11-17 ECMWF wet-to-dry change); building heights are Open Buildings 2.5D estimates; the 30 m GLO-30 surface DEM, pit-fill rule and display mask; no drains; model forecast, not an official warning.",
+        "Keep the novelty wording verbatim (OD-2026-11-07). No new science runs; Lane A tests and raw audit pass. Do not edit docs/master/, docs/api/, docs/handbook/ or frontend/."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-17 Registered by Integrator under OD-2026-11-17b (Round 5 close-out, v1.1)."
+      ]
+    },
+    {
+      "id": "B69",
+      "lane": "B",
+      "title": "v1.1: handbook and sources update since v1.0",
+      "phase": "B",
+      "status": "ready",
+      "depends_on": [
+        "B68",
+        "B67"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "docs/master/FINAL_YEAR_OWNER_DECISIONS.md",
+        "docs/master/CR-022_LIVE_30M_PROPOSAL.md",
+        "docs/master/CR-023_LIVE_MODEL_MEMBERS.md"
+      ],
+      "outputs": [
+        "docs/handbook/"
+      ],
+      "acceptance": [
+        "Update docs/handbook 00 (overview), 03 (architecture: Mapbox twin, Open Buildings, B59 binary/tiles, display mask, live 30 m v2, spread and members, compressed caches, persistent GPU worker), 18 User Guide (the Mapbox twin, grid version, mask, the spread banner and members), 19 Runbook (start_live.ps1 -LiveCellM, TWINGUARD_V3_LIVE_CELL_M, live members, retention of the newest 4, the :8000 restart, display-mask files, Earth Engine export tools), 13 Risks and Limitations, and the 04 decision log (OD-2026-11-14/15/17/17b; CR-022/023).",
+        "16_References_and_Attribution.md: add Google Open Buildings v3 and 2.5D Temporal (CC BY 4.0 / ODbL), Google Earth Engine (non-commercial Community tier) and Mapbox GL JS / Standard style terms, per the G6 checklist \u00a73 rows. Rebuild TwinGuard_Project_Handbook.docx with the existing tool.",
+        "No keys or tokens. Links resolve. Do not edit docs/master/, docs/api/, frontend/ or Lane A reports."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-17 Registered by Integrator under OD-2026-11-17b (Round 5 close-out, v1.1)."
+      ]
+    },
+    {
+      "id": "I29",
+      "lane": "I",
+      "title": "v1.1 release review and local tag",
+      "phase": "I",
+      "status": "blocked_prerequisite",
+      "depends_on": [
+        "A33",
+        "B69"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "docs/master/FINAL_YEAR_OWNER_DECISIONS.md",
+        "docs/master/CR-022_LIVE_30M_PROPOSAL.md",
+        "docs/master/CR-023_LIVE_MODEL_MEMBERS.md"
+      ],
+      "outputs": [
+        "docs/master/RELEASE_V1_1_REVIEW.md",
+        "git tag v1.1"
+      ],
+      "acceptance": [
+        "After A33 and B69: verify both and run the G6-style protocol (verify_state, gate_check G0-G6, requirements, migrations, the full Python suite, backend Maven, the API contract validator, raw audit), plus a final e2e pass (tests/e2e/ui_7tabs_e2e.mjs on the running stack, recorded).",
+        "Secret scan of the full history that will be pushed (Mapbox pk./sk., Google AIza, Cesium ion JWT, .env*): the remote is PUBLIC. Confirm data/, .env*, images and run stores are not tracked.",
+        "Write docs/master/RELEASE_V1_1_REVIEW.md, then create the local annotated tag v1.1 on the final docs/master commit. Do not push; the coordinator pushes to twinguard-ai-demo after the scan."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-17 Registered by Integrator under OD-2026-11-17b (Round 5 close-out, v1.1)."
       ]
     }
   ],

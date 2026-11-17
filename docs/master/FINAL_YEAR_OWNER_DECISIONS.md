@@ -171,3 +171,11 @@ See [CR-014](CR-014_OPEN_METEO_WEATHER_CONTEXT.md) for endpoint fields, timestam
    - members are labelled per model;
    - the deterministic ECMWF 30 m run stays the headline;
    - the Open-Meteo budget is unchanged.
+
+## OD-2026-11-17b — Round 5 close-out and v1.1 release (recorded 2026-11-17)
+
+**Decision-maker:** the coordinator ("General"), under the owner's delegation ("do as your wish i need to finish it all properly").
+- **Close-out tasks:** A33 (final report and paper update), B69 (handbook and sources update) and I29 (v1.1 release review).
+- **Tag:** `v1.1` is tagged locally by the Integrator after A33, B69 and a final e2e pass. `v1.0` stays as tagged.
+- **Push:** the **coordinator** pushes to the remote `twinguard-ai-demo` (https://github.com/sivaramakrishnan1002/TWINGUARD-AI) after a secret scan. No other session pushes.
+- **Remote visibility:** the coordinator's notes record that this remote is **public by the owner's choice (2026-11-11)** and that `v1.0` is already pushed there. This supersedes OD-2026-11-10b §M4's "private remote" recommendation. Because the remote is public, the pre-push secret scan is mandatory, covering the full history being pushed. Never push `data/`, `.env*`, images, run stores or backups.

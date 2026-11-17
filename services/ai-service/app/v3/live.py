@@ -438,7 +438,7 @@ class LiveScheduler:
 
 def _cycle_cell_m(engine: str) -> int | None:
     """Citywide cell size of the next live cycle: TWINGUARD_V3_LIVE_CELL_M on CUDA, the CPU fallback size otherwise
-    (CR-022 proposes 30 m on CUDA / 60 m on CPU; the default stays 120 m per CR-021 until it is approved)."""
+    (CR-022, flipped in B62: 30 m citywide_30m_v2 on CUDA, 60 m on CPU)."""
     if engine != "a25":
         return None
     from . import device

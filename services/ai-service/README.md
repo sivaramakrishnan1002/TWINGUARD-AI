@@ -83,8 +83,8 @@ A service started from a Claude session (the app's preview runner or a session's
 ### Citywide cell size (B59, CR-022)
 
 - **User runs:** add `"cell_m": 30 | 60 | 90 | 120` to a citywide `POST /v3/simulations`. Without it, the run uses `TWINGUARD_V3_A25_CITYWIDE_M` (default 120). A stored run is always read on its own grid.
-- **Live cycles:** use `TWINGUARD_V3_LIVE_CELL_M` on CUDA (default 120, per CR-021) and `TWINGUARD_V3_LIVE_CPU_CELL_M` without CUDA (default 60, never finer than the CUDA size). `GET /v3/live/status` reports `cell_size_m` and `cpu_fallback_cell_size_m`.
-- **CR-022:** it approves 30 m on CUDA once A31 clears. Then start with `start_live.ps1 -Background -LiveCellM 30`.
+- **Live cycles:** use `TWINGUARD_V3_LIVE_CELL_M` on CUDA (default 30 on `citywide_30m_v2` since the CR-022 flip, B62; 120 returns to CR-021) and `TWINGUARD_V3_LIVE_CPU_CELL_M` without CUDA (default 60, never finer than the CUDA size). `GET /v3/live/status` reports `cell_size_m` and `cpu_fallback_cell_size_m`.
+- **CR-022 (flipped in B62):** live runs at 30 m on CUDA by default. Evidence: `docs/trackb/B61_LIVE_30M_EVIDENCE_v2.json` (9eac18c), A31 0e2e241, A32 57e6151, and B60 cee0441 (UI mask and 3 m cap). `start_live.ps1 -Background -LiveCellM 120` returns to the CR-021 grid.
 - **Large grids:** use the binary and tile operations (`depth.bin`, `flow.bin`, `depth-tiles`, `flow-tiles`, `tiles`) rather than JSON `/depth`.
 
 ### Live retention and priority (B61)

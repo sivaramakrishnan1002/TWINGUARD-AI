@@ -65,8 +65,8 @@ $env:TWINGUARD_V3_DEVICE = "auto"
 $env:TWINGUARD_V3_WORKER = "auto"
 $env:TWINGUARD_LIVE_SCHEDULE_MIN = "0"
 $env:PYTHONUNBUFFERED = "1"
-# Citywide grid for user runs without cell_m (default 120) and for live cycles on CUDA (default 120 per CR-021;
-# CR-022 approves 30 once A31 clears). Live CPU fallback stays TWINGUARD_V3_LIVE_CPU_CELL_M (default 60).
+# Citywide grid for user runs without cell_m (default 120) and for live cycles on CUDA (default 30 m, grid v2, per
+# CR-022 / B62; -LiveCellM 120 returns to the CR-021 grid). Live CPU fallback: TWINGUARD_V3_LIVE_CPU_CELL_M (default 60).
 if ($CitywideM -gt 0) { $env:TWINGUARD_V3_A25_CITYWIDE_M = "$CitywideM" }
 if ($LiveCellM -gt 0) { $env:TWINGUARD_V3_LIVE_CELL_M = "$LiveCellM" }
 # 30 m grid version for user runs and 30 m live cycles (default v2 = citywide_30m_v2, A31-PITFILL-v1; B61).

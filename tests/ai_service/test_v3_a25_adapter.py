@@ -283,6 +283,7 @@ def test_live_cycle_passes_reservoir_snapshot_to_a28(env, monkeypatch):
     from test_v3_live import Clock, FakeOpenMeteo, FakeReservoir
     from app.v3 import live
 
+    monkeypatch.setenv("TWINGUARD_V3_LIVE_CELL_M", "120")  # B62 made 30 m the default; this test is about A28 coupling
     seen = {}
     inner = fake_run_scenario(env["calls"])
 
@@ -416,10 +417,12 @@ def test_live_cycle_cell_size_and_cpu_fallback(env, monkeypatch):
                                forecast_calls=lambda b: 240)
     monkeypatch.setattr(live, "SCHEDULER", sched)
     monkeypatch.setenv("TWINGUARD_V3_LIVE", "1")
+    monkeypatch.delenv("TWINGUARD_V3_LIVE_CELL_M", raising=False)
+    monkeypatch.setenv("TWINGUARD_V3_LIVE_CELL_M", "120")
     status = assert_contract(env["client"].get("/v3/live/status"), "/v3/live/status")
-    assert status["cell_size_m"] == 120 and status["cpu_fallback_cell_size_m"] == 120  # CR-021 default until A31 clears CR-022
+    assert status["cell_size_m"] == 120 and status["cpu_fallback_cell_size_m"] == 120  # explicit CR-021 setting
     assert status["grid_version"] is None  # only 30 m live cycles have a grid version
-    monkeypatch.setenv("TWINGUARD_V3_LIVE_CELL_M", "30")
+    monkeypatch.delenv("TWINGUARD_V3_LIVE_CELL_M")  # B62: the default is now 30 m (grid v2), 60 m on CPU
     monkeypatch.setattr(device, "probe", lambda refresh=False: {"cuda_available": True, "name": "Test GPU", "backend": "torch"})
     gpu_engine = lambda root, runs_root, *, device="cpu", **kw: fake_run_scenario(env["calls"])(root, runs_root, **kw)  # noqa: E731
     monkeypatch.setattr(scenario, "run_scenario", gpu_engine)

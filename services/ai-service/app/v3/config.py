@@ -136,12 +136,13 @@ CITYWIDE_CELL_M = (30, 60, 90, 120)  # B59: 30 m citywide (A30) and a 60 m optio
 
 
 def live_cell_m() -> int:
-    """Citywide cell size of live cycles on CUDA (TWINGUARD_V3_LIVE_CELL_M). Default 120 = CR-021; 30 needs CR-022."""
+    """Citywide cell size of live cycles on CUDA (TWINGUARD_V3_LIVE_CELL_M). Default 30 (CR-022 flip, B62; grid v2 via
+    TWINGUARD_V3_LIVE_GRID_30M); set 120 to return to the CR-021 grid."""
     try:
-        value = int(os.environ.get("TWINGUARD_V3_LIVE_CELL_M", "120"))
+        value = int(os.environ.get("TWINGUARD_V3_LIVE_CELL_M", "30"))
     except ValueError:
-        return 120
-    return value if value in CITYWIDE_CELL_M else 120
+        return 30
+    return value if value in CITYWIDE_CELL_M else 30
 
 
 def live_cpu_cell_m() -> int:

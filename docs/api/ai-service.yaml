@@ -9610,6 +9610,17 @@
                 },
                 "disclaimer": {
                   "const": "Model forecast \u2014 not an official warning"
+                },
+                "forecast_spread": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/x-c4-v3-product-api/components/schemas/LiveForecastSpread"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Stored with each live run; null for runs before B66."
                 }
               }
             }
@@ -11904,6 +11915,17 @@
             },
             "disclaimer": {
               "const": "Model forecast \u2014 not an official warning"
+            },
+            "forecast_spread": {
+              "oneOf": [
+                {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/LiveForecastSpread"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Model spread for this live run (optional; null for runs before B66). LiveStatus.latest uses this schema too."
             }
           },
           "example": {
@@ -12427,6 +12449,185 @@
               "4": "show_if_depth_ge_1m_hatched",
               "depth_colour_cap_m": 3
             }
+          }
+        },
+        "LiveForecastSpread": {
+          "type": "object",
+          "description": "Spread of the Open-Meteo forecast models fetched for a live cycle (B66, 2026-11-17). The live run is driven by one model (driving_model); the others are shown for context only and are not run. domain_mean_total_mm is the 72 h total averaged over the active cells of citywide_120m using the engine's map_to_grid, the same quantity as the engine's domain_mean_forecast_total_mm. Computed from the snapshot already fetched, with no extra upstream calls.",
+          "required": [
+            "window_utc",
+            "horizon_hours",
+            "driving_model",
+            "models",
+            "agreement",
+            "source_mode",
+            "disclaimer"
+          ],
+          "properties": {
+            "window_utc": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "horizon_hours": {
+              "type": "integer",
+              "const": 72
+            },
+            "driving_model": {
+              "type": "string"
+            },
+            "driving_label": {
+              "type": "string"
+            },
+            "models": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "model",
+                  "status",
+                  "used_by_run"
+                ],
+                "properties": {
+                  "model": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "excluded"
+                    ]
+                  },
+                  "reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "domain_mean_total_mm": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "domain_max_hourly_mm": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "used_by_run": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "min_total_mm": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "max_total_mm": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "range_mm": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "ratio_max_over_min": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "max_total_mm / max(min_total_mm, 1 mm)."
+            },
+            "agreement": {
+              "type": "string",
+              "enum": [
+                "agree",
+                "disagree"
+              ],
+              "description": "disagree when ratio_max_over_min > 3 or range_mm > 50 mm (the 1 mm floor stops near-zero pairs counting as disagreement)."
+            },
+            "source_mode": {
+              "const": "MODEL_FORECAST"
+            },
+            "fetched_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "disclaimer": {
+              "const": "Model forecast \u2014 not an official warning"
+            }
+          },
+          "example": {
+            "window_utc": [
+              "2026-11-17T04:00:00Z",
+              "2026-11-20T04:00:00Z"
+            ],
+            "horizon_hours": 72,
+            "driving_model": "ecmwf_ifs",
+            "driving_label": "ECMWF IFS HRES",
+            "models": [
+              {
+                "model": "ecmwf_ifs",
+                "label": "ECMWF IFS HRES",
+                "status": "ok",
+                "reason": null,
+                "domain_mean_total_mm": 148.2,
+                "domain_max_hourly_mm": 21.4,
+                "used_by_run": true
+              },
+              {
+                "model": "ukmo_global_deterministic_10km",
+                "label": "UKMO Global 10 km",
+                "status": "ok",
+                "reason": null,
+                "domain_mean_total_mm": 38.0,
+                "domain_max_hourly_mm": 6.1,
+                "used_by_run": false
+              },
+              {
+                "model": "icon_global",
+                "label": "DWD ICON Global",
+                "status": "ok",
+                "reason": null,
+                "domain_mean_total_mm": 0.4,
+                "domain_max_hourly_mm": 0.2,
+                "used_by_run": false
+              }
+            ],
+            "min_total_mm": 0.4,
+            "max_total_mm": 148.2,
+            "range_mm": 147.8,
+            "ratio_max_over_min": 148.2,
+            "agreement": "disagree",
+            "source_mode": "MODEL_FORECAST",
+            "fetched_at": "2026-11-17T04:01:12Z",
+            "disclaimer": "Model forecast \u2014 not an official warning"
           }
         }
       }

@@ -127,3 +127,11 @@ B47 moves an operation from `x-c4-v3-product-api.paths` into the top-level `path
   - **Mask files:** v1 is `data/features/simulation/a31_deep_cells_v1/display_mask_citywide_30m.npz` (SHA-256 907ecb01…). v2 is **`data/features/simulation/a31_deep_cells_v1/display_mask_citywide_30m_v2.npz`** (A32, 57e6151, SHA-256 145ad2ee…). The `a31_deep_cells_v2/` intermediate was superseded and removed by Lane A.
   - **Status:** recorded; runtime acceptance once B61 mounts it. Tests: 219 passed.
 - **2026-11-16 grid_version mounted:** B61 (01439a5) mounts every recorded grid-version field and the mask `grid_version` query. The Integrator checked the runtime OpenAPI (the request model has `grid_version`; both mask operations take it). There is no structural change: the fields already sat in promoted schemas and operations.
+- **2026-11-17 live forecast-model spread (B66), additive and optional; drafted before mounting:**
+  - **New schema** `LiveForecastSpread`:
+    - the driving model;
+    - per-model 72 h domain-mean total and maximum hourly rain, status, and whether the run used it;
+    - min, max, range and ratio;
+    - `agreement` (disagree when ratio > 3 or range > 50 mm), `source_mode` MODEL_FORECAST and the disclaimer.
+  - **Where it appears:** `LiveLatest.forecast_spread` (so `LiveStatus.latest` too) and `SimulationRun.live.forecast_spread`. All are nullable; runs before B66 have null.
+  - **Background:** Lane B found that every live run so far is driven by **ECMWF alone**. UKMO and ICON are fetched and then discarded, and on 2026-11-17 the models disagreed strongly (about 150 mm, 17 mm and 0 mm over 17–20 Nov in the coordinator's spot check). This field makes the single-model basis and the disagreement visible. Running extra model members would be a separate CR.

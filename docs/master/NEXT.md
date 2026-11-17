@@ -17,6 +17,7 @@
 ## Ready tasks by lane B
 
 - **B65 — Harden flaky live/cache tests ('live run missing' race)** (ready)
+- **B66 — Show forecast-model spread on live runs (LiveForecastSpread)** (ready)
 
 ## Ready tasks by lane I
 

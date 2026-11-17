@@ -7525,6 +7525,44 @@
       "notes": [
         "2026-11-17 Registered by Integrator at Lane B's offer, after the Integrator reproduced the flake. Priority: the suite is the gate evidence for every later change."
       ]
+    },
+    {
+      "id": "B66",
+      "lane": "B",
+      "title": "Show forecast-model spread on live runs (LiveForecastSpread)",
+      "phase": "B",
+      "status": "ready",
+      "depends_on": [
+        "B62"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "docs/api/ai-service.yaml",
+        "docs/master/contracts/c4_openapi_v3.md"
+      ],
+      "outputs": [
+        "services/ai-service/app/v3/weather.py",
+        "services/ai-service/app/v3/live.py",
+        "tests/ai_service/test_v3_live_spread.py"
+      ],
+      "acceptance": [
+        "Compute LiveForecastSpread in each live cycle from the snapshot already fetched (ecmwf_ifs, ukmo_global_deterministic_10km, icon_global), before reducing it to the driving model. Use the engine's map_to_grid on citywide_120m for domain_mean_total_mm. No extra upstream calls; the stored snapshot may stay single-model.",
+        "Mount LiveLatest.forecast_spread (and so LiveStatus.latest) and SimulationRun.live.forecast_spread exactly as recorded in C4 v3: nullable, null for runs before B66, schema-valid. Models that fail or are excluded are listed with status excluded and a reason.",
+        "Tests with fixture snapshots: an agree case, a disagree case (ratio and range rules), the 1 mm floor, an excluded model, and that driving_model matches provenance rainfall. Send the UI session the field names for its banner (B64 or a UI follow-up).",
+        "Extra model members (driest and median at 60 m) are out of scope; they need a separate CR covering the GPU budget and member/p05/p95 fields."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-17 Registered by Integrator at the coordinator's request (owner delegation), from Lane B's finding that live runs are driven by ECMWF alone (UKMO and ICON discarded) while the models disagreed strongly. Lane B asked for this as 'B65', but B65 was already registered (flaky live tests), so it is B66. Recommended order: B65 first, since the suite is the gate evidence; B66 is independent."
+      ]
     }
   ],
   "gates": [

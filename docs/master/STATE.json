@@ -2642,7 +2642,7 @@
       "lane": "M",
       "title": "Mentor review dates",
       "phase": "Manual",
-      "status": "blocked_manual",
+      "status": "parked",
       "depends_on": [],
       "prerequisites": [
         "human action required"
@@ -2661,7 +2661,8 @@
       "target_day": null,
       "notes": [
         "2026-11-10 Integrator: docs/master/G6_OWNER_DECISION_CHECKLIST.md \u00a74 asks for two dates (draft review after A29/B55; final demo before tagging v1.0).",
-        "2026-11-10 OD-2026-11-10b (owner: \"choose best\" = recommended G6 defaults). Owner action, not blocking G6: the owner schedules a draft review now and the final demo."
+        "2026-11-10 OD-2026-11-10b (owner: \"choose best\" = recommended G6 defaults). Owner action, not blocking G6: the owner schedules a draft review now and the final demo.",
+        "2026-11-17 OD-2026-11-17c: the owner said \"delete mentor dates i will handle that\". Handled by the owner outside the project; not tracked; not a gate for I29 or v1.1."
       ]
     },
     {
@@ -7682,7 +7683,7 @@
       "lane": "A",
       "title": "v1.1: final report and paper update since v1.0",
       "phase": "A",
-      "status": "running",
+      "status": "done",
       "depends_on": [
         "A32",
         "B68",
@@ -7705,17 +7706,20 @@
         "Limitations, updated and short: forecast-model disagreement (live runs are driven by one deterministic model, with spread and members as context; the 2026-11-17 ECMWF wet-to-dry change); building heights are Open Buildings 2.5D estimates; the 30 m GLO-30 surface DEM, pit-fill rule and display mask; no drains; model forecast, not an official warning.",
         "Keep the novelty wording verbatim (OD-2026-11-07). No new science runs; Lane A tests and raw audit pass. Do not edit docs/master/, docs/api/, docs/handbook/ or frontend/."
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/FINAL_REPORT.md"
+      ],
       "session": "A33 v1.1 report + paper (Lane A)",
       "claimed_at": "2026-11-17T20:37:12+0530",
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-17T20:47:34+0530",
+      "commit": "703f5f8",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-17 Registered by Integrator under OD-2026-11-17b (Round 5 close-out, v1.1)."
+        "2026-11-17 Registered by Integrator under OD-2026-11-17b (Round 5 close-out, v1.1).",
+        "v1.1 report + paper: A30-A32 citywide 30 m GPU + v2 pit fill, Mapbox twin (I28/B59/B60/B64), live 30 m (CR-022, B61-B63), spread + 60 m members (CR-023, B66-B68) incl. 17 Nov ECMWF 122->0 mm. Links, 29 run_ids, commits verified; Lane A tests 44/44; raw audit 157/157. No new science runs; not pushed."
       ]
     },
     {

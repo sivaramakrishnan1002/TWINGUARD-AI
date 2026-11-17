@@ -921,3 +921,7 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-17 20:42:35 Finished B69: done
 
 - 2026-11-17 20:44:29 B69 verified (8a72482). I29 waits on A33.
+
+- 2026-11-17 20:47:27 M8 closed (OD-2026-11-17c): handled by the owner outside the project, not tracked; parked. render_board no longer lists parked manual tasks as owner actions.
+
+- 2026-11-17 20:47:34 Finished A33: done

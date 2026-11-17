@@ -51,6 +51,8 @@
 
 ## 4. M8 — mentor review dates
 
+> **Closed 2026-11-17 (OD-2026-11-17c):** the owner said "delete mentor dates i will handle that". M8 is handled outside the project, not tracked, and not a release gate. The table below is kept as history.
+
 | # | Decision | Recommended |
 |---|---|---|
 | 4.1 | Dates for mentor/supervisor review of the final report and demo | Set two dates: a draft review after A29 and B55, and the final demo before tagging `v1.0` |

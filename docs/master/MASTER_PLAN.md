@@ -135,7 +135,7 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | M5 | Install MLflow | M | — | done_with_caveats |
 | M6 | Optional PDF georeferencing | M | — | parked |
 | M7 | Census/licence checks | M | — | done_with_caveats |
-| M8 | Mentor review dates | M | — | blocked_manual |
+| M8 | Mentor review dates | M | — | parked |
 | I05 | Reconcile OpenAPI projections with C4-C8 evidence | I | A07, A09, B02, B15, I06, B16 | done_with_caveats |
 | A18 | C1 T6 GeoTIFF metadata conformance repair | A | A02 | done_with_caveats |
 | A19 | C2 accepted-label GeoJSON export and serialization tests | A | A01 | done_with_caveats |

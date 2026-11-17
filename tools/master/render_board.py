@@ -1,5 +1,5 @@
 from state import read_state, ROOT
-s=read_state(); tasks=s['tasks']; manual=[t for t in tasks if t['manual'] and t['status'] not in ('done','done_with_caveats')]
+s=read_state(); tasks=s['tasks']; manual=[t for t in tasks if t['manual'] and t['status'] not in ('done','done_with_caveats','parked')]  # parked manual items are not owner actions
 ready=[]; blocked=[]; running=[]
 for t in tasks:
  if t['status']=='running': running.append(t)

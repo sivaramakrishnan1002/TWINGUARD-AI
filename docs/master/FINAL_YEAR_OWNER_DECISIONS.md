@@ -179,3 +179,11 @@ See [CR-014](CR-014_OPEN_METEO_WEATHER_CONTEXT.md) for endpoint fields, timestam
 - **Tag:** `v1.1` is tagged locally by the Integrator after A33, B69 and a final e2e pass. `v1.0` stays as tagged.
 - **Push:** the **coordinator** pushes to the remote `twinguard-ai-demo` (https://github.com/sivaramakrishnan1002/TWINGUARD-AI) after a secret scan. No other session pushes.
 - **Remote visibility:** the coordinator's notes record that this remote is **public by the owner's choice (2026-11-11)** and that `v1.0` is already pushed there. This supersedes OD-2026-11-10b §M4's "private remote" recommendation. Because the remote is public, the pre-push secret scan is mandatory, covering the full history being pushed. Never push `data/`, `.env*`, images, run stores or backups.
+
+## OD-2026-11-17c — Mentor review dates (M8) closed (recorded 2026-11-17)
+
+**Decision-maker:** project owner, relayed verbatim by the coordinator: "delete mentor dates i will handle that".
+
+- **Decision:** M8 is **handled by the owner outside the project and is not tracked**.
+- **Effect on the release:** it is removed from the open items and from release gating. It does not block I29 or the `v1.1` tag.
+- **Records:** earlier decision records that mention M8 (OD-2026-11-10b, the G6 checklist §4, `GATE_G6_REPORT.md`) are kept unchanged as history.

@@ -871,3 +871,11 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-16 23:03:51 Claimed B64 by ui
 
 - 2026-11-16 23:04:03 B62 outputs narrowed to exact files (selector conflict with B63).
+
+- 2026-11-17 09:46:10 Claimed B62 by Lane B
+
+- 2026-11-17 09:46:26 Finished B63: done
+
+- 2026-11-17 09:59:03 Finished B62: done
+
+- 2026-11-17 10:05:45 B62 and B63 verified (70f5930, 3347f73); CR-022 implemented on :8000 (30 m v2 live); B65 registered (flaky live tests, reproduced 2/2 full runs).

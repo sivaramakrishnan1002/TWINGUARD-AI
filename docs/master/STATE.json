@@ -7363,7 +7363,7 @@
       "lane": "B",
       "title": "CR-022 flip: live default to 30 m (grid v2)",
       "phase": "B",
-      "status": "ready",
+      "status": "done",
       "depends_on": [
         "B61",
         "B60"
@@ -7384,11 +7384,15 @@
         "Update tests and the packaging check for the new default; LiveStatus reports cell_size_m 30, grid_version v2 and cpu_fallback_cell_size_m 60.",
         "Then the coordinator (General) restarts :8000 with start_live.ps1 and confirms the next live cycle publishes a 30 m v2 run."
       ],
-      "evidence": [],
-      "session": null,
-      "claimed_at": null,
-      "finished_at": null,
-      "commit": null,
+      "evidence": [
+        "services/ai-service/app/v3/config.py",
+        "tests/ai_service/test_v3_a25_adapter.py",
+        "docs/trackb/B61_LIVE_30M_EVIDENCE_v2.json"
+      ],
+      "session": "Lane B",
+      "claimed_at": "2026-11-17T09:46:10+0530",
+      "finished_at": "2026-11-17T09:59:03+0530",
+      "commit": "70f5930",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
@@ -7396,7 +7400,10 @@
       "notes": [
         "2026-11-16 Registered by Integrator at Lane B's request. The coordinator agrees: live stays at 120 m until B60 lands with the mask and 3 m cap, with no early -LiveCellM 30. B61 commits: 3037909, 3005ffe, eb58e97, 01439a5, 9eac18c.",
         "2026-11-16 Integrator: CR-022 condition (c) met by B60 (cee0441): per-grid display mask and 3 m colour cap in the UI that shows live runs. B62 is ready. :8000 also needs the restart for B61 4f5d533 (v2 mask endpoint).",
-        "2026-11-16 Integrator: outputs narrowed to the exact files the flip touches (config.py default, compose, live and packaging tests) to clear the selector output conflict with the running B63 (folder-level outputs). Both are Lane B tasks; coordinate edits to config.py."
+        "2026-11-16 Integrator: outputs narrowed to the exact files the flip touches (config.py default, compose, live and packaging tests) to clear the selector output conflict with the running B63 (folder-level outputs). Both are Lane B tasks; coordinate edits to config.py.",
+        "B62 (Lane B, 70f5930): TWINGUARD_V3_LIVE_CELL_M default 30 on citywide_30m_v2 (CUDA), CPU fallback 60. Evidence: (a) B61_LIVE_30M_EVIDENCE_v2.json 9eac18c, (b) A31 0e2e241 + A32 57e6151, (c) B60 cee0441. 198 ai_service + 17 packaging pass; compose unchanged (CPU image runs the 60 m fallback).",
+        "First real 30 m live cycle on :8000: sim-20261117T041149Z-87b2db92 (catch_up), 04:11:49Z -> 04:26:26Z (14 min 37 s; 3 h cycle), cuda (RTX 3050, no fallback), citywide_30m_v2 / v2, 145 frames, A28-RES-STORAGE-v1 applied, last_error null; run, live/status (30 / v2 / 60) and live/latest schema-valid; depth.bin, tiles, wards, flow.bin, incidents, emergency-plan 200; stored with B63 TGZS caches (~136 MB incl. flow).",
+        "2026-11-17 Integrator verification: 70f5930 is a separate commit in Lane B paths and names all three CR-022 evidence items (9eac18c; 0e2e241 + 57e6151; cee0441). :8000 /v3/live/status reports cell_size_m 30, grid_version v2, cpu_fallback_cell_size_m 60, latest sim-20261117T041149Z-87b2db92, last_error null. CR-022 is implemented."
       ]
     },
     {
@@ -7404,7 +7411,7 @@
       "lane": "B",
       "title": "Shrink 30 m live serving caches (storage, CR-022 follow-up)",
       "phase": "B",
-      "status": "running",
+      "status": "done",
       "depends_on": [
         "B61"
       ],
@@ -7422,17 +7429,25 @@
         "No contract change: every /v3 response, including binary and tile payloads, stays byte-identical. Prove it with hash comparisons on one v2 run. Retention rules from CR-022 still hold (newest 4 live runs keep their outputs).",
         "Tests; non-blocking for B62."
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/trackb/B63_CACHE_EVIDENCE.json",
+        "tests/e2e/b63_cache_compaction.py",
+        "tests/ai_service/test_v3_binary.py"
+      ],
       "session": "Lane B",
       "claimed_at": "2026-11-16T18:17:26+0530",
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-17T09:46:26+0530",
+      "commit": "3347f73",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-16 Registered by Integrator at Lane B's offer (from the CR-022 storage note: about 11.5 GB for newest-4 retention at 30 m; 96 GB free on D:)."
+        "2026-11-16 Registered by Integrator at Lane B's offer (from the CR-022 storage note: about 11.5 GB for newest-4 retention at 30 m; 96 GB free on D:).",
+        "B63 (Lane B, 3347f73): depth and flow serving caches stored as per-frame zlib TGZS (depth_cm.tgzs, flow_<u|v|wse>.tgzs) with a 4-frame LRU; legacy .npy runs still load; frames.compact() converts and verifies. No contract change.",
+        "Proof on the v2 Dec 2015 replay (evt-20261116T122337Z-8844d4fa): 54 /v3 requests incl. depth.bin, flow.bin, depth/flow tiles and JSON byte-identical (sha256). Serving files 1,884 MB -> 185 MB; cold total 30.9 -> 26.0 s (first flow.bin 13.1 -> 9.3 s); warm 4.75 -> 4.34 s. 72 h 30 m v2 live run (B61 measurement): 2,807 MB -> 63.7 MB, so newest-4 retention ~11.2 GB -> ~255 MB. Retention trims the new files.",
+        "Existing runs in data/features/v3/runs keep their .npy until compacted (offline, frames.compact).",
+        "2026-11-17 Integrator verification: 3347f73 (Lane B paths plus its tests/e2e/b63_cache_compaction.py). Per-frame zlib caches; 54 responses byte-identical by sha256 (B63_CACHE_EVIDENCE.json); 72 h live run 2,807 MB -> 63.7 MB; newest-4 retention about 11.2 GB -> about 255 MB. Older :8000 runs keep .npy caches until frames.compact() is run (not done)."
       ]
     },
     {
@@ -7473,6 +7488,42 @@
       "target_day": null,
       "notes": [
         "2026-11-16 Registered by Integrator from the B60 caveats and the Integrator review (attribution, mask/cap test coverage)."
+      ]
+    },
+    {
+      "id": "B65",
+      "lane": "B",
+      "title": "Harden flaky live/cache tests ('live run missing' race)",
+      "phase": "B",
+      "status": "ready",
+      "depends_on": [
+        "B62",
+        "B63"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "tests/ai_service/test_v3_live.py"
+      ],
+      "outputs": [
+        "tests/ai_service/",
+        "services/ai-service/app/v3/live.py"
+      ],
+      "acceptance": [
+        "Reproduce and fix the intermittent full-suite failure 'live cycle failed at engine: live run missing'. The Integrator reproduced it on 2026-11-17 in 2 of 2 full runs (tests/master + ai_service + packaging), each time in a different test: test_daily_budget_stops_before_5000, then test_reservoir_snapshot_at_most_daily. Both pass alone 3/3. Probable cause is a timing race or shared state between live-cycle tests (or the inline worker under load).",
+        "Make the tests deterministic (fake clock, explicit waits on run completion, isolated stores per test) without weakening assertions. If the race is in live.py, fix it there and add a regression test.",
+        "Proof: 10 consecutive full runs of tests/ai_service + packaging + master with 0 failures, recorded with timings, including at least 3 while :8000 runs a live cycle."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-17 Registered by Integrator at Lane B's offer, after the Integrator reproduced the flake. Priority: the suite is the gate evidence for every later change."
       ]
     }
   ],

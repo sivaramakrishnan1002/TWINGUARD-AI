@@ -84,3 +84,11 @@ Lane A's stats-exclusion rule and the pit-filled `citywide_30m_v2` bundle are pr
 - **Storage note:** each 30 m live run is about 2.88 GB. Almost all of that is uncompressed serving caches (depth_cm 0.70 GB plus flow_u/v/wse 2.1 GB); the engine's own outputs are 63 MB. Newest-4 retention therefore holds about 11.5 GB. The D: drive has 96 GB free, so this fits. Compressing or trimming the caches is a recommended but non-blocking improvement.
 
 **(c) met 2026-11-16:** B60 (cee0441) applies the per-grid A31/A32 display mask and the 3 m colour cap in the UI that shows live runs. All three conditions are now met, and B62 (the flip) is ready for Lane B.
+
+## Implemented (2026-11-17)
+
+B62 (70f5930) sets the live default to 30 m on `citywide_30m_v2` (CUDA), with the 60 m CPU fallback. On `:8000` the first 30 m v2 live cycle, `sim-20261117T041149Z-87b2db92`, took 14 min 37 s on CUDA with no fallback, published 145 frames, applied A28 and reported no error. `/v3/live/status` reports 30 / v2 / 60.
+
+B63 (3347f73) compresses the serving caches with no change to any response (byte-identical by sha256). A 72 h 30 m live run now takes about 64 MB, and newest-4 retention about 255 MB.
+
+Caveat: the live and cache tests are intermittently flaky in full-suite runs ("live run missing"). The Integrator reproduced it, and B65 is registered to fix it.

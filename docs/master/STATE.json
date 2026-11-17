@@ -7719,7 +7719,8 @@
       "target_day": null,
       "notes": [
         "2026-11-17 Registered by Integrator under OD-2026-11-17b (Round 5 close-out, v1.1).",
-        "v1.1 report + paper: A30-A32 citywide 30 m GPU + v2 pit fill, Mapbox twin (I28/B59/B60/B64), live 30 m (CR-022, B61-B63), spread + 60 m members (CR-023, B66-B68) incl. 17 Nov ECMWF 122->0 mm. Links, 29 run_ids, commits verified; Lane A tests 44/44; raw audit 157/157. No new science runs; not pushed."
+        "v1.1 report + paper: A30-A32 citywide 30 m GPU + v2 pit fill, Mapbox twin (I28/B59/B60/B64), live 30 m (CR-022, B61-B63), spread + 60 m members (CR-023, B66-B68) incl. 17 Nov ECMWF 122->0 mm. Links, 29 run_ids, commits verified; Lane A tests 44/44; raw audit 157/157. No new science runs; not pushed.",
+        "2026-11-17 Integrator verification: 703f5f8 touches docs/FINAL_REPORT.md and docs/PAPER_DRAFT.md only; novelty wording verbatim in both; 0 broken relative links; every cited commit exists (the other hex ids are run ids and the v2-mask SHA prefix); no validated-accuracy or operational claim."
       ]
     },
     {
@@ -7771,7 +7772,7 @@
       "lane": "I",
       "title": "v1.1 release review and local tag",
       "phase": "I",
-      "status": "blocked_prerequisite",
+      "status": "ready",
       "depends_on": [
         "A33",
         "B69"

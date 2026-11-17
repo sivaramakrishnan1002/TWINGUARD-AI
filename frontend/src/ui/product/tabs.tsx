@@ -406,7 +406,8 @@ export function EmergencyTab({ data }: TabProps) {
   const [msg, setMsg] = useState<string | null>(null);
   const [pick, setPick] = useState<PickInfo | null>(null);
   useEffect(() => { data.api?.getResources().then((r) => { setResources(r); setDraft(Object.fromEntries(r.resources.map((x) => [x.resource_id, x.count]))); }).catch(() => setResources(null)); }, [data.api]);
-  useEffect(() => { data.api?.emergencyPlan(data.runId, data.frameIndex).then(setPlan).catch(() => setPlan(null)); }, [data.api, data.runId, data.frameIndex, resources?.version]);
+  // only for a run the API listed (the initial placeholder id would 404 before the run list loads)
+  useEffect(() => { if (!data.run) return; data.api?.emergencyPlan(data.runId, data.frameIndex).then(setPlan).catch(() => setPlan(null)); }, [data.api, data.runId, data.run, data.frameIndex, resources?.version]);
   const queue = useMemo(() => [...data.incidents].sort((a, b) => SEV_RANK[b.severity] - SEV_RANK[a.severity] || (b.metrics?.depth_m ?? 0) - (a.metrics?.depth_m ?? 0)).slice(0, QUEUE_LIMIT), [data.incidents]);
   const gaz = useGazetteer();
   const locality = useMemo(() => localityFinder(gaz?.places ?? []), [gaz]);

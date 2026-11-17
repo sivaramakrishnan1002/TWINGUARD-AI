@@ -34,6 +34,9 @@ test('B67 spread sentence: disagree names every model and where the driving mode
     const a = F.spreadSentence(spread('agree', [12, null, 9.5]));
     assert.equal(a.headline, 'Forecast models agree: ECMWF 12 mm, UK Met Office (unavailable), ICON 9.5 mm.');
     assert.equal(F.modelShort({ model: 'x', label: 'UK Met Office Global 10 km' }), 'UK Met Office');
+    const dry = F.spreadSentence(spread('agree', [0, 0, 0]));
+    assert.equal(dry.detail, 'This run uses ECMWF.', 'all-dry cycle: no wettest / driest ranking');
+    assert.equal(dry.position, null);
   } finally { await vite.close(); }
 });
 
@@ -48,7 +51,7 @@ test('B67 banner: shown only for live runs with a spread; members listed with fl
     assert.match(html, /data-agreement="disagree"/);
     assert.match(html, /Forecast models disagree: ECMWF 148 mm, UK Met Office 38 mm, ICON 0.4 mm\./);
     assert.match(html, /drives this run/);
-    assert.match(html, /Driest · ICON 60 m.*0\.3 km² flooded · max 0\.21 m/);
+    assert.match(html, /Driest · ICON 60 m.*0\.30 km² flooded · max 0\.21 m/);
     assert.match(html, /skipped: cycle budget/);
     const chip = renderToStaticMarkup(React.createElement(F.ForecastSpreadChip, { data: data(liveRun(spread('disagree', [148.2, 38, 0.4]))) }));
     assert.match(chip, />Models disagree</);

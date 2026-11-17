@@ -33,7 +33,8 @@ export function spreadSentence(s: T.LiveForecastSpread): { headline: string; det
   const drv = s.models.find((m) => m.used_by_run) ?? s.models.find((m) => m.model === s.driving_model);
   const totals = ok.map((m) => m.domain_mean_total_mm as number);
   let position: 'wettest' | 'driest' | 'between' | null = null;
-  if (drv?.domain_mean_total_mm != null && totals.length > 1) {
+  // rank the driving model only when the totals actually differ (all-dry cycles read 0.0 mm for every model)
+  if (drv?.domain_mean_total_mm != null && totals.length > 1 && Math.max(...totals) - Math.min(...totals) >= 0.5) {
     const v = drv.domain_mean_total_mm;
     position = v >= Math.max(...totals) ? 'wettest' : v <= Math.min(...totals) ? 'driest' : 'between';
   }
@@ -78,7 +79,7 @@ function MembersRow({ data, members }: { data: TwinData; members: T.LiveMember[]
       {members.map((m) => (
         <li key={`${m.role}-${m.model}`}>
           <b>{m.role === 'driest' ? 'Driest' : 'Median'} · {modelShort(m)} {m.cell_size_m} m</b>
-          <span>{m.state === 'completed' && m.summary ? `${m.summary.flooded_area_km2?.toFixed(1) ?? '—'} km² flooded · max ${m.summary.max_depth_m?.toFixed(2) ?? '—'} m` : m.state === 'skipped' ? `skipped${m.skipped_reason ? `: ${m.skipped_reason}` : ''}` : m.state}</span>
+          <span>{m.state === 'completed' && m.summary ? `${m.summary.flooded_area_km2 == null ? '—' : m.summary.flooded_area_km2 < 1 ? m.summary.flooded_area_km2.toFixed(2) : m.summary.flooded_area_km2.toFixed(1)} km² flooded · max ${m.summary.max_depth_m?.toFixed(2) ?? '—'} m` : m.state === 'skipped' ? `skipped${m.skipped_reason ? `: ${m.skipped_reason}` : ''}` : m.state}</span>
           {m.state === 'completed' && m.run_id && <button type="button" className="tg-link" onClick={() => data.setRunId(m.run_id!)}>Open run →</button>}
         </li>
       ))}

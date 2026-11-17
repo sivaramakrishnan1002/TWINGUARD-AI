@@ -1,0 +1,164 @@
+{
+  "task": "B66 + B68 (CR-023)",
+  "cycle": "manual refresh approved by the coordinator, :8000, 2026-11-17",
+  "cycle_window_utc": [
+    "2026-11-17T10:27:08Z",
+    "2026-11-17T10:39:32Z"
+  ],
+  "cycle_wall_s": 744,
+  "events": [
+    {
+      "at": "2026-11-17T10:27:08Z",
+      "state": "running",
+      "running_run_id": "sim-20261117T102708Z-757954bb"
+    },
+    {
+      "at": "2026-11-17T10:37:52Z",
+      "state": "running",
+      "running_run_id": "sim-20261117T103751Z-f923a26a"
+    },
+    {
+      "at": "2026-11-17T10:39:32Z",
+      "state": "idle",
+      "running_run_id": null
+    }
+  ],
+  "headline": {
+    "run_id": "sim-20261117T102708Z-757954bb",
+    "grid": "citywide_30m_v2",
+    "device": "cuda",
+    "wall_s": 643,
+    "engine_timing_s": {
+      "forcing_and_setup": 6.43,
+      "solve": 585.49,
+      "post_processing": 33.54
+    },
+    "peak_vram_mb": 294.3,
+    "mass_balance": 4.3e-05,
+    "summary": {
+      "max_depth_m": 3.06,
+      "flooded_area_km2": 0.04,
+      "buildings_affected": 0,
+      "population_exposed": 26,
+      "roads_blocked_km": 0.38,
+      "wards_affected": 4,
+      "peak_time_utc": "2026-11-20T08:00:00Z"
+    }
+  },
+  "members": [
+    {
+      "role": "driest",
+      "model": "ecmwf_ifs",
+      "label": "ECMWF IFS HRES",
+      "cell_size_m": 60,
+      "grid_name": "citywide_60m",
+      "state": "skipped",
+      "run_id": null,
+      "skipped_reason": "same model as headline",
+      "domain_mean_total_mm": 0.0,
+      "summary": null,
+      "device": null
+    },
+    {
+      "role": "median",
+      "model": "icon_global",
+      "label": "DWD ICON Global",
+      "cell_size_m": 60,
+      "grid_name": "citywide_60m",
+      "state": "completed",
+      "run_id": "sim-20261117T103751Z-f923a26a",
+      "skipped_reason": null,
+      "domain_mean_total_mm": 0.0,
+      "summary": {
+        "max_depth_m": 2.16,
+        "flooded_area_km2": 0.02,
+        "buildings_affected": 0,
+        "population_exposed": 3,
+        "roads_blocked_km": 0.1,
+        "wards_affected": 1,
+        "peak_time_utc": "2026-11-17T09:30:00Z"
+      },
+      "device": "cuda"
+    }
+  ],
+  "member_measured": {
+    "run_id": "sim-20261117T103751Z-f923a26a",
+    "role": "median",
+    "model": "icon_global",
+    "grid": "citywide_60m",
+    "wall_s": 101,
+    "engine_timing_s": {
+      "forcing_and_setup": 2.23,
+      "solve": 81.1,
+      "post_processing": 12.44
+    },
+    "peak_vram_mb": 74.1,
+    "mass_balance": 2.7e-05
+  },
+  "whole_gpu_peak_mib": 509,
+  "vram_samples": 358,
+  "budget": {
+    "limit_s": 1800,
+    "used_s": 744,
+    "member_estimate_s": "headline 643 s x (30/60)^2 x 1.5 = 241 s (actual 101 s)"
+  },
+  "forecast_spread": {
+    "window_utc": [
+      "2026-11-17T09:00:00Z",
+      "2026-11-20T09:00:00Z"
+    ],
+    "horizon_hours": 72,
+    "driving_model": "ecmwf_ifs",
+    "driving_label": "ECMWF IFS HRES",
+    "models": [
+      {
+        "model": "ecmwf_ifs",
+        "label": "ECMWF IFS HRES",
+        "status": "ok",
+        "reason": null,
+        "domain_mean_total_mm": 0.0,
+        "domain_max_hourly_mm": 0.0,
+        "used_by_run": true
+      },
+      {
+        "model": "ukmo_global_deterministic_10km",
+        "label": "UK Met Office Global 10 km",
+        "status": "ok",
+        "reason": null,
+        "domain_mean_total_mm": 0.0,
+        "domain_max_hourly_mm": 0.02,
+        "used_by_run": false
+      },
+      {
+        "model": "icon_global",
+        "label": "DWD ICON Global",
+        "status": "ok",
+        "reason": null,
+        "domain_mean_total_mm": 0.0,
+        "domain_max_hourly_mm": 0.0,
+        "used_by_run": false
+      }
+    ],
+    "min_total_mm": 0.0,
+    "max_total_mm": 0.0,
+    "range_mm": 0.0,
+    "ratio_max_over_min": 0.0,
+    "agreement": "agree",
+    "source_mode": "MODEL_FORECAST",
+    "fetched_at": "2026-11-17T10:27:01Z",
+    "disclaimer": "Model forecast — not an official warning"
+  },
+  "b66_cross_check": {
+    "engine_forecast_check_domain_mean_total_mm": {
+      "ecmwf_ifs": 0.0
+    },
+    "snapshot_future_sum_mm_per_point": {
+      "forecast_20261117T102701Z (ecmwf)": 0.01,
+      "forecast_20261117T091617Z (ecmwf)": 0.01,
+      "forecast_20261117T041136Z (ecmwf)": 116.71
+    },
+    "note": "All three models were ~0 mm for 17-20 Nov at 10:27Z: the ECMWF forecast fetched at 04:11Z (122 mm, sim-20261117T041149Z-87b2db92) was replaced upstream by a dry one by 09:16Z. The spread matches the engine's own total and the raw snapshot. The 'disagree' case is covered by tests (test_v3_forecast_spread)."
+  },
+  "tie_finding": "With all totals 0.0 mm the driest role fell on ECMWF by name and was skipped ('same model as headline'); ties now put the headline's model last (test_ties_prefer_models_other_than_the_headline).",
+  "schema": "live/latest validated against C4 v3 (0 errors)"
+}

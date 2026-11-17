@@ -90,3 +90,12 @@ def test_member_plan_edges():
     assert [(m["role"], m["model"], m["state"]) for m in live.member_plan(spread({"a": 9.0, "b": 1.0}))] == [("driest", "b", "queued")]
     plan = live.member_plan(spread({"a": 0.0, "b": 5.0, "c": 9.0}))
     assert [(m["role"], m["model"], m["state"]) for m in plan] == [("driest", "a", "skipped"), ("median", "b", "queued")]
+
+
+def test_ties_prefer_models_other_than_the_headline():
+    """Real cycle 2026-11-17 10:27Z: all three models 0.0 mm. A tie must not hand a role to the headline's own model."""
+    spread = {"driving_model": "ecmwf_ifs", "models": [{"model": k, "label": k, "status": "ok", "domain_mean_total_mm": 0.0}
+                                                       for k in ("ecmwf_ifs", "ukmo_global_deterministic_10km", "icon_global")]}
+    plan = live.member_plan(spread)
+    assert [(m["role"], m["model"], m["state"]) for m in plan] == [("driest", "icon_global", "queued"),
+                                                                  ("median", "ukmo_global_deterministic_10km", "queued")]

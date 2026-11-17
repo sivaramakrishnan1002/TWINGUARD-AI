@@ -113,7 +113,7 @@ def member_plan(spread: dict | None) -> list[dict]:
     if not spread:
         return []
     usable = sorted((m for m in spread["models"] if m["status"] == "ok" and m["domain_mean_total_mm"] is not None),
-                    key=lambda m: (m["domain_mean_total_mm"], m["model"]))
+                    key=lambda m: (m["domain_mean_total_mm"], m["model"] == spread.get("driving_model"), m["model"]))  # ties: headline last
     roles = []
     if usable:
         roles.append(("driest", usable[0]))

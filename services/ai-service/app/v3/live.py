@@ -23,6 +23,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 
+import numpy as np
+
 from . import config
 
 log = logging.getLogger("twinguard.v3.live")
@@ -50,6 +52,49 @@ def iso(dt: datetime | None) -> str | None:
 
 def parse(text: str | None) -> datetime | None:
     return datetime.fromisoformat(text.replace("Z", "+00:00")) if text else None
+
+
+SPREAD_RATIO = 3.0       # B66: models "disagree" when max/max(min, 1 mm) exceeds this ...
+SPREAD_RANGE_MM = 50.0   # ... or when their 72 h totals differ by more than this
+SPREAD_FLOOR_MM = 1.0
+
+
+def forecast_spread(snapshot, valid_from: datetime, horizon_hours: int = HORIZON_HOURS) -> dict | None:
+    """LiveForecastSpread (B66): 72 h totals of every fetched model, averaged over the active cells of citywide_120m with
+    the engine's own map_to_grid, from the snapshot already fetched (no upstream call). None without the A25 bundle."""
+    from services.flood_engine import forcing as fm
+
+    static_npz = config.a25_root() / "citywide_120m" / "static.npz"
+    if not static_npz.exists():
+        return None
+    with np.load(static_npz, allow_pickle=False) as z:
+        lat, lon = z["cell_lat"].astype(float), z["cell_lon"].astype(float)
+        active = z["active"].astype(bool)
+        mask = active | z["boundary"].astype(bool)
+    usable = snapshot.usable
+    driving = usable[0] if usable else None
+    rows, totals = [], []
+    for m in snapshot.models:
+        row = {"model": m.model, "label": m.label, "status": "ok" if m.status == "ok" else "excluded",
+               "reason": m.reason if m.status != "ok" else None, "domain_mean_total_mm": None, "domain_max_hourly_mm": None,
+               "used_by_run": driving is not None and m.model == driving.model}
+        if m.status == "ok":
+            field = fm.map_to_grid(m, lat, lon, mask)[fm.PAST_HOURS:fm.PAST_HOURS + horizon_hours]
+            hourly = np.nanmean(field[:, active], axis=1)  # domain-mean mm per hour
+            total = float(np.nansum(hourly))
+            row["domain_mean_total_mm"] = round(max(total, 0.0), 1)
+            row["domain_max_hourly_mm"] = round(max(float(np.nanmax(hourly)) if hourly.size else 0.0, 0.0), 2)
+            totals.append(row["domain_mean_total_mm"])
+        rows.append(row)
+    lo, hi = (min(totals), max(totals)) if totals else (None, None)
+    ratio = round(hi / max(lo, SPREAD_FLOOR_MM), 2) if totals else None
+    spread_range = round(hi - lo, 1) if totals else None
+    disagree = bool(totals) and (ratio > SPREAD_RATIO or spread_range > SPREAD_RANGE_MM)
+    return {"window_utc": [iso(valid_from), iso(valid_from + timedelta(hours=horizon_hours))], "horizon_hours": horizon_hours,
+            "driving_model": driving.model if driving else None, "driving_label": driving.label if driving else None,
+            "models": rows, "min_total_mm": lo, "max_total_mm": hi, "range_mm": spread_range, "ratio_max_over_min": ratio,
+            "agreement": "disagree" if disagree else "agree", "source_mode": "MODEL_FORECAST",
+            "fetched_at": snapshot.fetched_at, "disclaimer": DISCLAIMER}
 
 
 class LiveBusy(Exception):
@@ -289,6 +334,11 @@ class LiveScheduler:
         model = snapshot.usable[0]
         valid_from = datetime.fromisoformat(model.times_utc[_past_hours()]).replace(tzinfo=timezone.utc) - timedelta(hours=1)
         sources["open_meteo"].update(last_success_at=iso(now), data_time=iso(valid_from), last_error=None)
+        try:  # B66: every fetched model's 72 h total, before the snapshot is reduced to the driving model
+            spread = forecast_spread(snapshot, valid_from)
+        except Exception:  # noqa: BLE001 - context only; never blocks the cycle
+            log.exception("forecast spread failed")
+            spread = None
 
         # 2 reservoir snapshot (at most daily)
         reservoir = st.get("reservoir")
@@ -327,7 +377,7 @@ class LiveScheduler:
                       "forecast_valid_to": iso(valid_from + timedelta(hours=HORIZON_HOURS)),
                       "reservoir_snapshot_received_at": (reservoir or {}).get("received_at"),
                       "reservoir_source_date": (reservoir or {}).get("source_date"),
-                      "reservoir_coupling_rule": coupling_rule, "disclaimer": DISCLAIMER}
+                      "reservoir_coupling_rule": coupling_rule, "forecast_spread": spread, "disclaimer": DISCLAIMER}
         extra_inputs = [{"name": "reservoirs", "source": "cfm-dss:GetLast15daysWaterLevel", "source_mode": "PUBLISHED_SNAPSHOT",
                          "fetched_at": (reservoir or {}).get("received_at"), "sha256": (reservoir or {}).get("sha256")}] if reservoir else []
         run_id = None
@@ -398,7 +448,8 @@ class LiveScheduler:
                 "issued_at": utc_z(live.get("issued_at") or doc["created_at"]), "completed_at": doc.get("completed_at"),
                 "forecast_valid_from": live.get("forecast_valid_from"), "forecast_valid_to": live.get("forecast_valid_to"),
                 "horizon_hours": HORIZON_HOURS, "summary": doc.get("summary"), "inputs": inputs,
-                "device": (prov.get("device") or {}).get("used"), "disclaimer": DISCLAIMER}
+                "device": (prov.get("device") or {}).get("used"), "forecast_spread": live.get("forecast_spread"),
+                "disclaimer": DISCLAIMER}
 
     def status(self) -> dict:
         now = self.clock()

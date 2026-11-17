@@ -7775,6 +7775,7 @@
       "status": "blocked_prerequisite",
       "depends_on": [
         "A33",
+        "A34",
         "B69",
         "B70",
         "B71"
@@ -7882,6 +7883,42 @@
       "target_day": null,
       "notes": [
         "2026-11-17 Registered by Integrator under OD-2026-11-17d (owner: \"optimise the system to run without any lagging and seamlessly even at low laptop graphics and less memory usage\"). Already briefed and started by the coordinator."
+      ]
+    },
+    {
+      "id": "A34",
+      "lane": "A",
+      "title": "v1.1 performance note in the final report and paper (after B70/B71)",
+      "phase": "A",
+      "status": "blocked_prerequisite",
+      "depends_on": [
+        "B70",
+        "B71",
+        "A33"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "docs/master/FINAL_YEAR_OWNER_DECISIONS.md"
+      ],
+      "outputs": [
+        "docs/FINAL_REPORT.md",
+        "docs/PAPER_DRAFT.md"
+      ],
+      "acceptance": [
+        "One line in docs/FINAL_REPORT.md (\u00a78 Product or \u00a711 Reproducibility) and in docs/PAPER_DRAFT.md \u00a75.5, quoting only measured B70/B71 numbers (FPS, GPU, RAM/VRAM, AI-service memory) and citing their evidence files and commits.",
+        "Link and commit check plus the raw audit; Lane A tests only if Lane A code changes. A local commit, then finish.py."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-17 Registered by Integrator under OD-2026-11-17d at Lane A's request; the Integrator tells Lane A when B70 and B71 are verified, with evidence paths and commits."
       ]
     }
   ],

@@ -230,8 +230,9 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | B68 | CR-023 extra 60 m forecast-model members on live runs | B | B65 | done |
 | A33 | v1.1: final report and paper update since v1.0 | A | A32, B68, B67 | done |
 | B69 | v1.1: handbook and sources update since v1.0 | B | B68, B67 | done |
-| I29 | v1.1 release review and local tag | I | A33, B69, B70, B71 | blocked_prerequisite |
+| I29 | v1.1 release review and local tag | I | A33, A34, B69, B70, B71 | blocked_prerequisite |
 | B70 | Low-end GPU and memory optimisation of the UI - ui session | B | B67, B68 | ready |
 | B71 | AI-service memory reduction (idle and live-cycle peak) | B | B67, B68 | ready |
+| A34 | v1.1 performance note in the final report and paper (after B70/B71) | A | B70, B71, A33 | blocked_prerequisite |
 
 <!-- TASK TABLE END -->

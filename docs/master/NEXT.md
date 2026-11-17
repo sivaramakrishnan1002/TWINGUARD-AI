@@ -23,6 +23,7 @@
 
 - **M4 — Create GitHub repo/push** (blocked_manual)
 - **I29 — v1.1 release review and local tag** (blocked_prerequisite)
+- **A34 — v1.1 performance note in the final report and paper (after B70/B71)** (blocked_prerequisite)
 
 ## Running tasks
 

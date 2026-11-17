@@ -7557,7 +7557,6 @@
       ],
       "outputs": [
         "services/ai-service/app/v3/weather.py",
-        "services/ai-service/app/v3/live.py",
         "tests/ai_service/test_v3_live_spread.py"
       ],
       "acceptance": [
@@ -7578,7 +7577,8 @@
       "notes": [
         "2026-11-17 Registered by Integrator at the coordinator's request (owner delegation), from Lane B's finding that live runs are driven by ECMWF alone (UKMO and ICON discarded) while the models disagreed strongly. Lane B asked for this as 'B65', but B65 was already registered (flaky live tests), so it is B66. Recommended order: B65 first, since the suite is the gate evidence; B66 is independent.",
         "2026-11-17 The coordinator refers to this task as \"B65\" (Lane B's original name); it is B66 in STATE because B65 is the flaky-test fix. The contract was already recorded in b201559.",
-        "2026-11-17 Code committed (7de9f4f). Finish after the first real live cycle carrying forecast_spread (needs the coordinator's :8000 restart)."
+        "2026-11-17 Code committed (7de9f4f). Finish after the first real live cycle carrying forecast_spread (needs the coordinator's :8000 restart).",
+        "2026-11-17 Integrator: live.py removed from outputs (implementation committed in 7de9f4f) to clear the selector conflict with B68; the remaining step is observation only."
       ]
     },
     {
@@ -7588,8 +7588,7 @@
       "phase": "B",
       "status": "ready",
       "depends_on": [
-        "B64",
-        "B66"
+        "B64"
       ],
       "prerequisites": [],
       "inputs": [
@@ -7618,7 +7617,8 @@
       "target_day": null,
       "notes": [
         "2026-11-17 Registered by Integrator under OD-2026-11-17 (coordinator: 'the UI must show that disagreement on live runs ... after B64').",
-        "2026-11-17 Integrator: B64 done; B66 is mounted (7de9f4f) and the UI has the field names, so B67 is set ready. B66's formal finish awaits the first live cycle carrying forecast_spread after the coordinator restarts :8000 (planned together with B68)."
+        "2026-11-17 Integrator: B64 done; B66 is mounted (7de9f4f) and the UI has the field names, so B67 is set ready. B66's formal finish awaits the first live cycle carrying forecast_spread after the coordinator restarts :8000 (planned together with B68).",
+        "2026-11-17 Integrator: B66 dropped from depends_on. B66 code and contract are mounted (7de9f4f); only its live-cycle observation is pending, which must not block claiming."
       ]
     },
     {
@@ -7628,8 +7628,7 @@
       "phase": "B",
       "status": "ready",
       "depends_on": [
-        "B65",
-        "B66"
+        "B65"
       ],
       "prerequisites": [],
       "inputs": [
@@ -7656,7 +7655,8 @@
       "target_day": null,
       "notes": [
         "2026-11-17 Registered by Integrator under CR-023 / OD-2026-11-17 (lower priority, after B65, B64 and B66).",
-        "2026-11-17 Integrator: LiveMember contract draft recorded (Lane B design: headline published first, members sequential under the live lock, skipped by deadline or same-model, CR-022 retention). Set ready although B66 is not finished: B66 code is committed (7de9f4f) and only its live-cycle observation is pending."
+        "2026-11-17 Integrator: LiveMember contract draft recorded (Lane B design: headline published first, members sequential under the live lock, skipped by deadline or same-model, CR-022 retention). Set ready although B66 is not finished: B66 code is committed (7de9f4f) and only its live-cycle observation is pending.",
+        "2026-11-17 Integrator: B66 dropped from depends_on. B66 code and contract are mounted (7de9f4f); only its live-cycle observation is pending, which must not block claiming."
       ]
     }
   ],

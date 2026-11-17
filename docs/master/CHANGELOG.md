@@ -897,3 +897,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-17 15:52:26 Finished B64: done
 
 - 2026-11-17 15:53:16 B64 verified (9ce1447, e2e 79/79 on both GPUs incl. attribution and mask/cap checks); B67 set ready.
+
+- 2026-11-17 15:53:30 B67/B68 unblocked: B66 dropped from their depends_on; live.py removed from B66 outputs.

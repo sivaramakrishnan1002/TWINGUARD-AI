@@ -304,3 +304,14 @@ def _check_user_first(client, sched):
     sched.deferred_since -= live.USER_PRIORITY_MAX_WAIT_S + 1
     assert sched._defer_for_users("scheduled") is False  # waits at most 30 min
     _IDS[:] = [user, live_doc["run_id"]]
+
+
+def test_lifespan_starts_no_real_scheduler_in_tests():
+    """B65: `with TestClient(app)` runs the lifespan; the session conftest keeps the real scheduler off, so no cycle
+    with real Open-Meteo / CFM-DSS calls can leak into later tests."""
+    import os
+    import threading
+    assert os.environ["TWINGUARD_V3_LIVE_SCHEDULER"] == "0"
+    with TestClient(main.app) as client:
+        assert client.get("/health").status_code == 200
+        assert not [t for t in threading.enumerate() if t.name == "v3-live-scheduler" and t.is_alive()]

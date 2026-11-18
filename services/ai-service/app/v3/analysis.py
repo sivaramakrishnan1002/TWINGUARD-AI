@@ -526,3 +526,101 @@ def _km(a: dict, b: dict) -> float:
 
 def frame_times(start: datetime, n: int, minutes: int) -> list[str]:
     return [iso(start + timedelta(minutes=minutes * (k + 1))) for k in range(n)]
+
+
+# --------------------------------------------------------------------------------------------------- B74 additions
+WET_THRESHOLD_M = 0.01  # the engine's wet threshold
+
+
+def run_stats(grid: Grid, frames: dict | None) -> dict:
+    """provenance.stats cell counts: active cells; wet (>= 0.01 m) and flooded (summary rule) cells at the peak."""
+    out = {"active_cells": int(grid.active.sum())}
+    if frames is not None:
+        peak = np.nan_to_num(peak_until(frames, None)[0], nan=0.0)
+        land = grid.active & (grid.arrays["landcover"] != 80)
+        out["wet_cells_peak"] = int(np.count_nonzero(grid.active & (peak >= WET_THRESHOLD_M)))
+        out["flooded_cells_peak"] = int(np.count_nonzero(land & (peak >= config.FLOOD_THRESHOLD_M)))
+    return out
+
+
+def ward_series(grid: Grid, frames: dict, n_wards: int) -> dict:
+    """Per-ward, per-frame max depth, mean flooded depth and flooded area (same rules as the ward summaries: active
+    cells, FLOOD_THRESHOLD_M), all wards in one pass over the frames. Arrays are [n_wards, frames]."""
+    stack = _stack(frames["depth_mean"])
+    w = grid.arrays["ward_id"].astype(np.int64).ravel()
+    keep = grid.active.ravel() & (w > 0) & (w < n_wards)
+    idx, wv = np.flatnonzero(keep), w[keep]
+    order = np.argsort(wv, kind="stable")
+    idx, wv = idx[order], wv[order]
+    starts = np.searchsorted(wv, np.arange(n_wards))
+    present = np.bincount(wv, minlength=n_wards) > 0
+    cell_km2 = (grid.cell_size_m / 1000.0) ** 2
+    nf = len(stack)
+    mx = np.full((n_wards, nf), np.nan)
+    mean = np.full((n_wards, nf), np.nan)
+    area = np.full((n_wards, nf), np.nan)
+    for f in range(nf):
+        d = np.nan_to_num(np.asarray(stack[f], dtype=np.float64).ravel()[idx], nan=0.0)
+        seg_max = np.maximum.reduceat(d, np.minimum(starts, len(d) - 1)) if len(d) else np.zeros(n_wards)
+        wet = d >= config.FLOOD_THRESHOLD_M
+        cnt = np.bincount(wv, weights=wet, minlength=n_wards)
+        tot = np.bincount(wv, weights=np.where(wet, d, 0.0), minlength=n_wards)
+        mx[present, f] = np.maximum(seg_max[present], 0.0)
+        area[present, f] = cnt[present] * cell_km2
+        with np.errstate(invalid="ignore", divide="ignore"):
+            mean[present, f] = np.where(cnt[present] > 0, tot[present] / np.maximum(cnt[present], 1), np.nan)
+    return {"max_depth_m": mx, "mean_flooded_depth_m": mean, "flooded_area_km2": area}
+
+
+def evacuation_plan(grid: Grid, product: Product, depth: np.ndarray, router: "Router", threshold_m: float,
+                    capacity_factor: float, names: dict, only_ward: int | None = None,
+                    block_threshold_m: float = config.DEFAULT_BLOCK_THRESHOLD_M) -> tuple[list[dict], dict]:
+    """B74 decision support: per ward, the population of active cells at >= threshold_m must move. Wards are taken by
+    people (descending) and assigned greedily to reachable shelters with remaining assumed capacity, nearest by walking
+    travel time from the ward's people-weighted flooded centroid (walk graph of this depth field). conditional = only
+    reachable through roads of UNKNOWN state. Shelter reachability is judged as in shelter_report."""
+    flat = np.nan_to_num(depth, nan=0.0).ravel()
+    pop = np.nan_to_num(grid.arrays["population"], nan=0.0).ravel()
+    w = grid.arrays["ward_id"].astype(np.int64).ravel()
+    lon, lat = grid.arrays["cell_lon"].ravel().astype(np.float64), grid.arrays["cell_lat"].ravel().astype(np.float64)
+    n = int(max(names) if names else 0) + 1
+    move = grid.active.ravel() & (flat >= threshold_m) & (w > 0) & (w < n) & (pop > 0)
+    people = np.bincount(w[move], weights=pop[move], minlength=n)
+    cx = np.bincount(w[move], weights=pop[move] * lon[move], minlength=n)
+    cy = np.bincount(w[move], weights=pop[move] * lat[move], minlength=n)
+    sites = []
+    s_nodes, s_dist = router.snap_many([s["lon"] for s in product.shelters], [s["lat"] for s in product.shelters])
+    for s, cell, node, dist in zip(product.shelters, grid.shelter_cells(product), s_nodes, s_dist):
+        node = int(node)
+        site = flat[cell] if cell >= 0 else np.nan
+        if np.isfinite(site) and site < block_threshold_m and dist <= SNAP_LIMIT_M and router.node_has_open_arc(node):
+            sites.append({"shelter_id": s["shelter_id"], "name": s["name"], "node": node,
+                          "left": int(round(s["capacity_people"] * capacity_factor))})
+    wards = []
+    placed_total = moved_total = 0
+    for ward_id in sorted((k for k in range(1, n) if people[k] >= 0.5), key=lambda k: -people[k]):
+        need = int(round(float(people[ward_id])))
+        if need <= 0:
+            continue
+        targets, left = [], need
+        node, _ = router.snap(float(cx[ward_id] / people[ward_id]), float(cy[ward_id] / people[ward_id]))
+        t_any = router.times_from("avoid_blocked", node)
+        t_safe = router.times_from("avoid_blocked_and_unknown", node)
+        for site in sorted((x for x in sites if x["left"] > 0 and np.isfinite(t_any[x["node"]])), key=lambda x: t_any[x["node"]]):
+            take = min(left, site["left"])
+            site["left"] -= take
+            left -= take
+            targets.append({"shelter_id": site["shelter_id"], "name": site["name"], "people": int(take),
+                            "travel_min": round(float(t_any[site["node"]]) / 60.0, 1),
+                            "conditional": bool(not np.isfinite(t_safe[site["node"]]))})
+            if left == 0:
+                break
+        moved_total += need
+        placed_total += need - left
+        if only_ward is None or ward_id == only_ward:
+            wards.append({"ward_id": int(ward_id), "ward_name": names.get(ward_id, (f"Ward {ward_id}", None))[0],
+                          "people_to_move": need, "targets": targets, "unplaced_people": int(left)})
+    if only_ward is not None and not wards:
+        wards.append({"ward_id": int(only_ward), "ward_name": names.get(only_ward, (f"Ward {only_ward}", None))[0],
+                      "people_to_move": 0, "targets": [], "unplaced_people": 0})
+    return wards, {"people_to_move": int(moved_total), "placed": int(placed_total), "unplaced": int(moved_total - placed_total)}

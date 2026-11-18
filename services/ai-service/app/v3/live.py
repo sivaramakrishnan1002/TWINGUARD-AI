@@ -77,13 +77,16 @@ def forecast_spread(snapshot, valid_from: datetime, horizon_hours: int = HORIZON
     for m in snapshot.models:
         row = {"model": m.model, "label": m.label, "status": "ok" if m.status == "ok" else "excluded",
                "reason": m.reason if m.status != "ok" else None, "domain_mean_total_mm": None, "domain_max_hourly_mm": None,
-               "used_by_run": driving is not None and m.model == driving.model}
+               "used_by_run": driving is not None and m.model == driving.model, "hourly_mm": None, "next24_mm": None}
         if m.status == "ok":
             field = fm.map_to_grid(m, lat, lon, mask)[fm.PAST_HOURS:fm.PAST_HOURS + horizon_hours]
             hourly = np.nanmean(field[:, active], axis=1)  # domain-mean mm per hour
             total = float(np.nansum(hourly))
             row["domain_mean_total_mm"] = round(max(total, 0.0), 1)
             row["domain_max_hourly_mm"] = round(max(float(np.nanmax(hourly)) if hourly.size else 0.0, 0.0), 2)
+            series = [round(max(float(v), 0.0), 3) if np.isfinite(v) else 0.0 for v in hourly]  # B74
+            row["hourly_mm"] = series
+            row["next24_mm"] = round(sum(series[:24]), 2)
             totals.append(row["domain_mean_total_mm"])
         rows.append(row)
     lo, hi = (min(totals), max(totals)) if totals else (None, None)

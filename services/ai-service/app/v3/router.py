@@ -510,7 +510,48 @@ def list_simulations(response: Response, cursor: str | None = Query(default=None
 @router.get("/simulations/{run_id}", operation_id="v3GetSimulation", responses=errors(404, 503))
 def get_simulation(run_id: str, response: Response) -> dict:
     _no_store(response)
-    return public(_run(run_id, completed=False))
+    doc = _run(run_id, completed=False)
+    out = public(doc)
+    if doc["state"] == "completed":  # B74: measured run statistics, computed on read
+        stats = _run_stats(doc)
+        if stats is not None:
+            out["provenance"] = {**(out.get("provenance") or {}), "stats": stats}
+    return out
+
+
+def _run_stats(doc: dict) -> dict | None:
+    def build():
+        try:
+            grid = _grid_doc(doc)
+        except V3Error:
+            return None
+        try:
+            frames = None if doc.get("_slimmed") else MANAGER.frames(doc["run_id"])
+        except (OSError, KeyError, ValueError):
+            frames = None
+        stats = analysis.run_stats(grid, frames)
+        timing = {}
+        try:
+            result = json.loads((MANAGER.run_dir(doc["run_id"]) / "result.json").read_text(encoding="utf-8"))
+            timing = (result.get("diagnostics") or {}).get("engine_timing") or {}
+        except (OSError, ValueError):
+            pass
+        parts = [timing.get(k) for k in ("solve_s", "post_processing_s") if isinstance(timing.get(k), (int, float))]
+        stats["compute_s"] = round(float(sum(parts)), 2) if parts else None
+        start, end = _parse_utc(doc.get("created_at")), _parse_utc(doc.get("completed_at"))
+        stats["wall_s"] = round((end - start).total_seconds(), 1) if start and end else None
+        return stats
+    return DERIVED.get(("stats", doc["run_id"]), build)
+
+
+def _parse_utc(text):
+    if not text:
+        return None
+    try:
+        value = datetime.fromisoformat(str(text).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
 
 
 @router.get("/simulations/{run_id}/depth", operation_id="v3GetDepthFrame", responses=errors(404, 422, 503))
@@ -1091,13 +1132,172 @@ def get_display_mask_tile(level: int, ty: int, tx: int, request: Request, cell_m
     return _bin_response(request, binfmt.KIND_MASK, header, out.tobytes())
 
 
+# ------------------------------------------------------------------------------------------------ B74 additions
+@router.get("/simulations/{run_id}/wards/{ward_id}/series", operation_id="v3GetWardSeries", responses=errors(404, 503))
+def get_ward_series(run_id: str, ward_id: int, response: Response) -> dict:
+    """Per-frame max depth, mean flooded depth and flooded area of one ward (same rules as GET .../wards)."""
+    _no_store(response)
+    doc = _run(run_id)
+    grid = _grid_doc(doc)
+    if "ward_id" not in grid.arrays or not static.wards_available():
+        raise V3Error(503, "Ward boundaries are not installed for this grid.")
+    names = static.ward_names(grid)
+    if ward_id not in names:
+        raise V3Error(404, "Ward not found.")
+    n = int(max(names)) + 1
+    series = DERIVED.get(("ward_series", run_id), lambda: analysis.ward_series(grid, _frames(doc), n))
+
+    def col(key, digits):
+        return [None if not np.isfinite(v) else round(float(v), digits) for v in series[key][ward_id]]
+    return {"run_id": run_id, "ward_id": ward_id, "ward_name": names[ward_id][0], "cell_size_m": grid.cell_size_m,
+            "flood_threshold_m": config.FLOOD_THRESHOLD_M, "valid_time_utc": _times(doc),
+            "max_depth_m": col("max_depth_m", 2), "mean_flooded_depth_m": col("mean_flooded_depth_m", 2),
+            "flooded_area_km2": col("flooded_area_km2", 4), "source_mode": "SIMULATED"}
+
+
+@router.get("/simulations/{run_id}/evacuation", operation_id="v3GetEvacuationPlan", responses=errors(404, 422, 503))
+def get_evacuation(run_id: str, response: Response, frame_index: int | None = Query(default=None, ge=0),
+                   ward_id: int | None = Query(default=None), threshold_m: float = Query(default=0.5, ge=0.15, le=2.0),
+                   capacity_factor: float = Query(default=1.0)) -> dict:
+    """Decision support: people to move per ward and greedy shelter targets with walking travel times (ASSUMPTION)."""
+    _no_store(response)
+    if capacity_factor not in (0.5, 1.0, 2.0):
+        raise V3Error(422, "capacity_factor must be one of 0.5, 1.0, 2.0")
+    doc = _run(run_id)
+    frame_index = _frame_index(doc, frame_index)
+    grid, product = _grid_doc(doc), _product()
+    if "ward_id" not in grid.arrays or not static.wards_available():
+        raise V3Error(503, "Ward boundaries are not installed for this grid.")
+    names = static.ward_names(grid)
+    if ward_id is not None and ward_id not in names:
+        raise V3Error(404, "Ward not found.")
+    wards, totals = DERIVED.get(
+        ("evac", run_id, frame_index, float(threshold_m), float(capacity_factor), ward_id),
+        lambda: analysis.evacuation_plan(grid, product, _depth(doc, frame_index), _router(doc, frame_index, "walk"),
+                                         float(threshold_m), float(capacity_factor), names, ward_id))
+    return {"run_id": run_id, "frame_index": frame_index, "threshold_m": float(threshold_m),
+            "capacity_factor": capacity_factor if capacity_factor != 1.0 else 1, "wards": wards, "totals": totals,
+            "source_mode": "SIMULATED",
+            "basis": "ASSUMPTION: evacuation threshold, shelter capacities and walking speed are assumptions; "
+                     "decision support, not an evacuation order."}
+
+
+RESERVOIR_NAMES_DISPLAY = {"CHEMBARAMBAKKAM": "Chembarambakkam", "POONDI": "Poondi", "PUZHAL": "Puzhal (Red Hills)",
+                           "CHOLAVARAM": "Cholavaram"}
+FRL_NOTE = "not published by the snapshot source; public FRL figures conflict between gauge and MSL datums"
+PROJECTED_NOTE = ("no storage trajectory is modelled (A28-RES-STORAGE-v1 applies a constant release from snapshot "
+                  "storage %)")
+MCFT_PER_MCM = 1.0 / 0.0283168
+
+
+@router.get("/reservoirs", operation_id="v3GetReservoirs", responses=errors(503))
+def get_reservoirs(response: Response) -> dict:
+    """The four A28 reservoirs: CFM-DSS snapshot (PUBLISHED_SNAPSHOT) plus nominal capacity and the assumed release."""
+    _no_store(response)
+    try:
+        from services.flood_engine import reservoir_coupling as rc
+    except ImportError:
+        raise V3Error(503, "Reservoir coupling (A28) is not installed.") from None
+    st = live.SCHEDULER.load()
+    snap = st.get("reservoir") or {}
+    if not snap.get("records"):
+        raise V3Error(503, "No CFM-DSS reservoir snapshot yet (read at most daily by the live cycle).")
+    records = {}
+    for rec in snap["records"]:
+        key = rc._key(str(rec.get("reservoir_name") or ""))
+        if key and (key not in records or str(rec.get("source_date")) > str(records[key].get("source_date"))):
+            records[key] = rec
+    releases = {}
+    latest = live.SCHEDULER.latest() if live.enabled() else None
+    if latest:
+        coupling = live._engine_coupling(MANAGER.run_dir(latest["run_id"])) or {}
+        releases = {r.get("reservoir"): r for r in coupling.get("reservoirs") or []}
+    rows = []
+    for key, spec in rc.RESERVOIRS.items():
+        rec = records.get(key) or {}
+        cap = float(spec["capacity_mcm"])
+        storage = rec.get("average_storage_mcm")
+        rel = releases.get(key) or {}
+        rows.append({
+            "reservoir_id": key, "name": RESERVOIR_NAMES_DISPLAY.get(key, key.title()), "source_date": rec.get("source_date"),
+            "water_level_m": round(float(rec["water_level_m"]), 2) if rec.get("water_level_m") is not None else None,
+            "storage_mcm": round(float(storage), 2) if storage is not None else None,
+            "storage_pct": round(100.0 * float(storage) / cap, 1) if storage is not None and cap > 0 else None,
+            "capacity_mcm": round(cap, 1), "capacity_mcft": round(cap * MCFT_PER_MCM),
+            "capacity_basis": "assumption",
+            "capacity_source": "A28 nominal capacity (WRD/CMWSSB published nominal values, per reservoir_coupling.py); "
+                               "not an authoritative table",
+            "frl_m": None, "frl_note": FRL_NOTE,
+            "assumed_release_m3s": rel.get("release_m3s"), "release_basis": "ASSUMPTION",
+            "rule_id": rc.RULE_ID if hasattr(rc, "RULE_ID") else "A28-RES-STORAGE-v1",
+            "projected_72h": None, "projected_note": PROJECTED_NOTE})
+    return {"reservoirs": rows, "source_mode": "PUBLISHED_SNAPSHOT", "fetched_at": snap.get("received_at"),
+            "disclaimer": live.DISCLAIMER}
+
+
+LICENCES = [  # the handbook's M7 table (docs/handbook/16_References_and_Attribution.md)
+    {"source": "OpenStreetMap (Geofabrik extract)", "use": "Roads, buildings, facilities, shelters, rivers", "licence": "ODbL 1.0", "attribution": "© OpenStreetMap contributors"},
+    {"source": "WorldPop", "use": "Population exposure", "licence": "CC BY 4.0", "attribution": "WorldPop"},
+    {"source": "Copernicus GLO-30 DEM", "use": "Terrain (engine surface; pit-filled citywide_30m_v2)", "licence": "Copernicus DEM licence", "attribution": "© DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA"},
+    {"source": "GPM IMERG (NASA)", "use": "Event rainfall totals", "licence": "NASA open data", "attribution": "NASA GES DISC"},
+    {"source": "ERA5 (Copernicus C3S)", "use": "Hourly rainfall shape", "licence": "Copernicus licence", "attribution": "Copernicus Climate Change Service"},
+    {"source": "Open-Meteo", "use": "Forecast rainfall, weather panel", "licence": "CC BY 4.0 (data); free non-commercial use", "attribution": "Weather data by Open-Meteo.com"},
+    {"source": "CFM-DSS public dashboard (Tamil Nadu)", "use": "Reservoir snapshot; A28 coupling input", "licence": "cited as source, no published terms", "attribution": "CFM-DSS (no endorsement)"},
+    {"source": "Google Open Buildings v3 and 2.5D Temporal", "use": "Building footprints and modelled heights (3D twin)", "licence": "CC BY 4.0 / ODbL v1.0", "attribution": "Buildings: Google Open Buildings 2.5D (CC BY 4.0)"},
+    {"source": "Google Earth Engine", "use": "One-time export of Open Buildings attributes", "licence": "Earth Engine terms (non-commercial Community tier)", "attribution": "Dataset attribution as above"},
+    {"source": "Mapbox GL JS / Mapbox Standard", "use": "3D twin basemap and rendering", "licence": "Mapbox Terms of Service", "attribution": "© Mapbox © OpenStreetMap"},
+    {"source": "Google Map Tiles / Photorealistic 3D Tiles", "use": "Satellite 3D view", "licence": "Google Maps Platform terms", "attribution": "Google logo and attribution (on map)"},
+    {"source": "CesiumJS / Cesium ion", "use": "Satellite 3D engine and terrain", "licence": "Apache-2.0; Cesium ion terms", "attribution": "Cesium credit (on map)"},
+]
+
+
+@router.get("/system", operation_id="v3GetSystemInfo")
+def get_system(response: Response) -> dict:
+    """Facts about the running system: weather-call budget, per-source freshness, licences. No confidence score."""
+    _no_store(response)
+    status = live.SCHEDULER.status()
+    srcs = status.get("sources") or {}
+    sources = []
+    for name, label in (("open_meteo", "Open-Meteo"), ("cfm_dss", "CFM-DSS")):
+        s = srcs.get(name) or {}
+        state = s.get("state") if s.get("state") in ("ok", "stale", "error", "disabled") else "unknown"
+        sources.append({"source": label, "last_success_at": s.get("last_success_at"), "data_time": s.get("data_time"),
+                        "state": state, "version": None})
+    for label, getter in (("A25 engine bundle", lambda: _grid({"resolution": "citywide"}).version),
+                          ("Product static bundle", lambda: _product().version)):
+        try:
+            version = getter()
+            sources.append({"source": label, "last_success_at": None, "data_time": None, "state": "ok", "version": version})
+        except V3Error:
+            sources.append({"source": label, "last_success_at": None, "data_time": None, "state": "error", "version": None})
+    latest = status.get("latest") or {}
+    spread = latest.get("forecast_spread") or {}
+    return {"weather_budget": {"source": "open_meteo", "calls_today": int((srcs.get("open_meteo") or {}).get("calls_today") or 0),
+                               "daily_cap": live.DAILY_CALL_BUDGET},
+            "sources": sources, "licences": LICENCES,
+            "facts": {"live_grid_version": status.get("grid_version"), "live_cell_size_m": status.get("cell_size_m"),
+                      "forecast_agreement": spread.get("agreement"),
+                      "validation_status": "not validated against observed depths"}}
+
+
 @router.get("/static/{layer}", operation_id="v3GetStaticLayer", responses=errors(400, 404, 422, 503))
-def get_static_layer(layer: Literal["wards", "buildings", "shelters", "focus_areas"], response: Response,
+def get_static_layer(layer: Literal["wards", "buildings", "shelters", "focus_areas", "rivers"], response: Response,
                      bbox: str | None = Query(default=None, pattern=BBOX), cursor: str | None = Query(default=None),
                      limit: int = Query(default=1000, ge=1, le=5000)) -> dict:
     _no_store(response)
     box, start = _bbox(bbox), _cursor(cursor)
     osm = "© OpenStreetMap contributors (ODbL)"
+    if layer == "rivers":  # B74: built offline by services/ai-service/build_static_rivers.py
+        path = config.product_static_dir() / "rivers.geojson"
+        if not path.exists():
+            raise V3Error(503, "rivers layer is not built yet (build_static_rivers.py).")
+        collection = static._cached(("geojson", str(path), static._stamp(path)),
+                                    lambda: json.loads(path.read_text(encoding="utf-8")))
+        features = collection["features"]
+        page = features[start:start + limit]
+        return {"type": "FeatureCollection", "layer": "rivers", "source": collection.get("source"),
+                "source_mode": "STATIC_REFERENCE", "attribution": collection.get("attribution"), "features": page,
+                "next_cursor": str(start + limit) if start + limit < len(features) else None}
     if layer in ("wards", "focus_areas"):
         collection = static.geojson_layer(layer)
         if collection is None:

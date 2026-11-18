@@ -951,3 +951,7 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-18 15:17:04 Claimed B74 by Lane B
 
 - 2026-11-18 15:36:34 B71 verified (memory 2.96 GB -> 0.63 GB peak WS); B74 operations promoted (45 paths / 47 ops).
+
+- 2026-11-18 15:36:59 Finished B74: done_with_caveats
+
+- 2026-11-18 15:37:50 A35 registered (measure-then-reduce engine worker 30 m peak private memory; does not block I29); B71 note corrected.

@@ -8,7 +8,7 @@
 
 ## Ready tasks by lane A
 
-- None.
+- **A35 — Measure then reduce the engine worker's 30 m peak private memory (about 4.3 GB)** (ready)
 
 ## Ready tasks by lane B
 
@@ -29,7 +29,6 @@
 ## Running tasks
 
 - **B70 — Low-end GPU and memory optimisation of the UI - ui session** (running)
-- **B74 — API additions for the 9-tab UI data gaps (contract-first)** (running)
 
 ## Next gate
 

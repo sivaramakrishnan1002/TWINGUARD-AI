@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "TwinGuard AI Service",
-    "version": "0.9.0",
+    "version": "0.10.0",
     "description": "C4 v0 remains the frozen G0 baseline; C4 v1 selectors follow CR-008. The AI service implements health, layers, B08 exact saved-artifact selectors, and B21 C9 metadata GETs in the local B11 package. The CR-010 C9 v1 raster-byte GET is verified in that same local package by B25 (commit 0aebc59); it serves only exact saved A20 research/simulation bytes. Forecast, uncertainty, route computation, and scenario computation remain HTTP 501. No live or deployment-wide operation is implied; C9 remains proposed and unfrozen. C4 v2 / CR-012 defines a test-scoped, read-only date-only replay projection; it is not mounted until B27 evidence passes. C4 v3 (OD-2026-11-07 / CR-019) is a proposed, unmounted product-API section under `x-c4-v3-product-api`; operations move into `paths` only when mounted and tested."
   },
   "paths": {
@@ -1894,7 +1894,7 @@
                 "rivers"
               ]
             },
-            "description": "rivers (B74): Adyar, Cooum, Kosasthalaiyar and Buckingham Canal from the local OSM extract, clipped to the CMA, simplified to about 10 m; STATIC_REFERENCE, (c) OpenStreetMap contributors (ODbL). Accepted once B74 mounts it; 503 until the file is built."
+            "description": "rivers (B74): Adyar, Cooum, Kosasthalaiyar and Buckingham Canal from the local OSM extract, clipped to the CMA, simplified to about 10 m; STATIC_REFERENCE, (c) OpenStreetMap contributors (ODbL). Mounted by B74 (eef203c); 503 when the file is not built."
           },
           {
             "name": "bbox",
@@ -3023,6 +3023,233 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v3/simulations/{run_id}/wards/{ward_id}/series": {
+      "get": {
+        "operationId": "v3GetWardSeries",
+        "summary": "Per-ward depth and flooded-area time series for one run",
+        "tags": [
+          "c4-v3"
+        ],
+        "x-current-runtime-status": 200,
+        "x-owner": "Lane B (B74)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/WardSeries"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown run or ward.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Frames removed by retention or unreadable; no partial body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(sim|evt|whatif)-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}$"
+            }
+          },
+          {
+            "name": "ward_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          }
+        ]
+      }
+    },
+    "/v3/reservoirs": {
+      "get": {
+        "operationId": "v3GetReservoirs",
+        "summary": "Reservoir status: live snapshot plus nominal capacity and assumed release",
+        "tags": [
+          "c4-v3"
+        ],
+        "x-current-runtime-status": 200,
+        "x-owner": "Lane B (B74)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/ReservoirList"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No snapshot available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v3/simulations/{run_id}/evacuation": {
+      "get": {
+        "operationId": "v3GetEvacuationPlan",
+        "summary": "Derived evacuation plan per ward (SIMULATED/ASSUMPTION; decision support, not an order)",
+        "tags": [
+          "c4-v3"
+        ],
+        "x-current-runtime-status": 200,
+        "x-owner": "Lane B (B74)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/EvacuationPlan"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown run or ward.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid frame, threshold or capacity factor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Run results unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(sim|evt|whatif)-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}$"
+            }
+          },
+          {
+            "name": "frame_index",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "ward_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "threshold_m",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "minimum": 0.15,
+              "maximum": 2.0,
+              "default": 0.5
+            },
+            "description": "ASSUMPTION: 0.5 m person-safety rule of thumb (the 0.30 m road-block threshold is a vehicle rule)."
+          },
+          {
+            "name": "capacity_factor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "enum": [
+                0.5,
+                1,
+                2
+              ],
+              "default": 1
+            }
+          }
+        ]
+      }
+    },
+    "/v3/system": {
+      "get": {
+        "operationId": "v3GetSystemInfo",
+        "summary": "System info: weather-call budget, source freshness, licences and facts (no confidence score)",
+        "tags": [
+          "c4-v3"
+        ],
+        "x-current-runtime-status": 200,
+        "x-owner": "Lane B (B74)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/SystemInfo"
                 }
               }
             }
@@ -7779,7 +8006,7 @@
                   "rivers"
                 ]
               },
-              "description": "rivers (B74): Adyar, Cooum, Kosasthalaiyar and Buckingham Canal from the local OSM extract, clipped to the CMA, simplified to about 10 m; STATIC_REFERENCE, (c) OpenStreetMap contributors (ODbL). Accepted once B74 mounts it; 503 until the file is built."
+              "description": "rivers (B74): Adyar, Cooum, Kosasthalaiyar and Buckingham Canal from the local OSM extract, clipped to the CMA, simplified to about 10 m; STATIC_REFERENCE, (c) OpenStreetMap contributors (ODbL). Mounted by B74 (eef203c); 503 when the file is not built."
             },
             {
               "name": "bbox",
@@ -8908,6 +9135,233 @@
                 "application/json": {
                   "schema": {
                     "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v3/simulations/{run_id}/wards/{ward_id}/series": {
+        "get": {
+          "operationId": "v3GetWardSeries",
+          "summary": "Per-ward depth and flooded-area time series for one run",
+          "tags": [
+            "c4-v3"
+          ],
+          "x-current-runtime-status": 200,
+          "x-owner": "Lane B (B74)",
+          "responses": {
+            "200": {
+              "description": "OK",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/WardSeries"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Unknown run or ward.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Frames removed by retention or unreadable; no partial body.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            }
+          },
+          "parameters": [
+            {
+              "name": "run_id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "pattern": "^(sim|evt|whatif)-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}$"
+              }
+            },
+            {
+              "name": "ward_id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200
+              }
+            }
+          ]
+        }
+      },
+      "/v3/reservoirs": {
+        "get": {
+          "operationId": "v3GetReservoirs",
+          "summary": "Reservoir status: live snapshot plus nominal capacity and assumed release",
+          "tags": [
+            "c4-v3"
+          ],
+          "x-current-runtime-status": 200,
+          "x-owner": "Lane B (B74)",
+          "responses": {
+            "200": {
+              "description": "OK",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ReservoirList"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "No snapshot available.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v3/simulations/{run_id}/evacuation": {
+        "get": {
+          "operationId": "v3GetEvacuationPlan",
+          "summary": "Derived evacuation plan per ward (SIMULATED/ASSUMPTION; decision support, not an order)",
+          "tags": [
+            "c4-v3"
+          ],
+          "x-current-runtime-status": 200,
+          "x-owner": "Lane B (B74)",
+          "responses": {
+            "200": {
+              "description": "OK",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/EvacuationPlan"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Unknown run or ward.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            },
+            "422": {
+              "description": "Invalid frame, threshold or capacity factor.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Run results unavailable.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            }
+          },
+          "parameters": [
+            {
+              "name": "run_id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "pattern": "^(sim|evt|whatif)-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}$"
+              }
+            },
+            {
+              "name": "frame_index",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            {
+              "name": "ward_id",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer"
+              }
+            },
+            {
+              "name": "threshold_m",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "number",
+                "minimum": 0.15,
+                "maximum": 2.0,
+                "default": 0.5
+              },
+              "description": "ASSUMPTION: 0.5 m person-safety rule of thumb (the 0.30 m road-block threshold is a vehicle rule)."
+            },
+            {
+              "name": "capacity_factor",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "number",
+                "enum": [
+                  0.5,
+                  1,
+                  2
+                ],
+                "default": 1
+              }
+            }
+          ]
+        }
+      },
+      "/v3/system": {
+        "get": {
+          "operationId": "v3GetSystemInfo",
+          "summary": "System info: weather-call budget, source freshness, licences and facts (no confidence score)",
+          "tags": [
+            "c4-v3"
+          ],
+          "x-current-runtime-status": 200,
+          "x-owner": "Lane B (B74)",
+          "responses": {
+            "200": {
+              "description": "OK",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/SystemInfo"
                   }
                 }
               }
@@ -13339,234 +13793,6 @@
     "proposed_paths": {},
     "proposed_paths_rule": "Stages. (0) `draft_paths`: approved, recorded contract that is not mounted yet; no test reads it. (1) `planned_paths` and (2) `proposed_paths`: B47's tests read both and require the operations to be mounted, so only mounted operations may sit there. (3) `paths` plus top-level `paths`: promoted by the Integrator after the parity tests pass. When a lane mounts a draft operation, it tells the Integrator, who moves it from `draft_paths` straight to `paths` after a runtime-parity check.",
     "planned_paths": {},
-    "draft_paths": {
-      "/v3/simulations/{run_id}/wards/{ward_id}/series": {
-        "get": {
-          "operationId": "v3GetWardSeries",
-          "summary": "Per-ward depth and flooded-area time series for one run",
-          "tags": [
-            "c4-v3"
-          ],
-          "x-current-runtime-status": "unimplemented",
-          "x-owner": "Lane B (B74)",
-          "responses": {
-            "200": {
-              "description": "OK",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/x-c4-v3-product-api/components/schemas/WardSeries"
-                  }
-                }
-              }
-            },
-            "404": {
-              "description": "Unknown run or ward.",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
-                  }
-                }
-              }
-            },
-            "503": {
-              "description": "Frames removed by retention or unreadable; no partial body.",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
-                  }
-                }
-              }
-            }
-          },
-          "parameters": [
-            {
-              "name": "run_id",
-              "in": "path",
-              "required": true,
-              "schema": {
-                "type": "string",
-                "pattern": "^(sim|evt|whatif)-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}$"
-              }
-            },
-            {
-              "name": "ward_id",
-              "in": "path",
-              "required": true,
-              "schema": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 200
-              }
-            }
-          ]
-        }
-      },
-      "/v3/reservoirs": {
-        "get": {
-          "operationId": "v3GetReservoirs",
-          "summary": "Reservoir status: live snapshot plus nominal capacity and assumed release",
-          "tags": [
-            "c4-v3"
-          ],
-          "x-current-runtime-status": "unimplemented",
-          "x-owner": "Lane B (B74)",
-          "responses": {
-            "200": {
-              "description": "OK",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/x-c4-v3-product-api/components/schemas/ReservoirList"
-                  }
-                }
-              }
-            },
-            "503": {
-              "description": "No snapshot available.",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "/v3/simulations/{run_id}/evacuation": {
-        "get": {
-          "operationId": "v3GetEvacuationPlan",
-          "summary": "Derived evacuation plan per ward (SIMULATED/ASSUMPTION; decision support, not an order)",
-          "tags": [
-            "c4-v3"
-          ],
-          "x-current-runtime-status": "unimplemented",
-          "x-owner": "Lane B (B74)",
-          "responses": {
-            "200": {
-              "description": "OK",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/x-c4-v3-product-api/components/schemas/EvacuationPlan"
-                  }
-                }
-              }
-            },
-            "404": {
-              "description": "Unknown run or ward.",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
-                  }
-                }
-              }
-            },
-            "422": {
-              "description": "Invalid frame, threshold or capacity factor.",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
-                  }
-                }
-              }
-            },
-            "503": {
-              "description": "Run results unavailable.",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
-                  }
-                }
-              }
-            }
-          },
-          "parameters": [
-            {
-              "name": "run_id",
-              "in": "path",
-              "required": true,
-              "schema": {
-                "type": "string",
-                "pattern": "^(sim|evt|whatif)-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}$"
-              }
-            },
-            {
-              "name": "frame_index",
-              "in": "query",
-              "required": false,
-              "schema": {
-                "type": "integer",
-                "minimum": 0
-              }
-            },
-            {
-              "name": "ward_id",
-              "in": "query",
-              "required": false,
-              "schema": {
-                "type": "integer"
-              }
-            },
-            {
-              "name": "threshold_m",
-              "in": "query",
-              "required": false,
-              "schema": {
-                "type": "number",
-                "minimum": 0.15,
-                "maximum": 2.0,
-                "default": 0.5
-              },
-              "description": "ASSUMPTION: 0.5 m person-safety rule of thumb (the 0.30 m road-block threshold is a vehicle rule)."
-            },
-            {
-              "name": "capacity_factor",
-              "in": "query",
-              "required": false,
-              "schema": {
-                "type": "number",
-                "enum": [
-                  0.5,
-                  1,
-                  2
-                ],
-                "default": 1
-              }
-            }
-          ]
-        }
-      },
-      "/v3/system": {
-        "get": {
-          "operationId": "v3GetSystemInfo",
-          "summary": "System info: weather-call budget, source freshness, licences and facts (no confidence score)",
-          "tags": [
-            "c4-v3"
-          ],
-          "x-current-runtime-status": "unimplemented",
-          "x-owner": "Lane B (B74)",
-          "responses": {
-            "200": {
-              "description": "OK",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/x-c4-v3-product-api/components/schemas/SystemInfo"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
+    "draft_paths": {}
   }
 }

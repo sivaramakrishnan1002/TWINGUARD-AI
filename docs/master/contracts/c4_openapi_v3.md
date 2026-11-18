@@ -147,3 +147,4 @@ B47 moves an operation from `x-c4-v3-product-api.paths` into the top-level `path
     - FRL and projected storage stay null with notes.
     - Evacuation uses a 0.5 m default threshold, labelled ASSUMPTION (a person rule; the 0.30 m road rule is for vehicles).
     - No confidence score anywhere.
+- **2026-11-18 B74 promoted:** ward series, reservoirs, evacuation and system are mounted by B74 (eef203c) and promoted from `draft_paths` to `paths` (status 200) after a runtime-parity check; the `rivers` layer is mounted. The contract now has 45 paths and 47 operations; 267 tests pass.

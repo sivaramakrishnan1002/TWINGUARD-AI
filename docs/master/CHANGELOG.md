@@ -945,3 +945,9 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-18 14:47:26 OD-2026-11-18b recorded; B74 (contract-first API additions for 9-tab data gaps) registered; I29 also waits on B74.
 
 - 2026-11-18 15:00:10 C4 v3 B74 draft recorded (ward series, reservoirs, evacuation, system, rivers, stats, hourly series); capacity unit correction (mcft -> MCM).
+
+- 2026-11-18 15:17:01 Finished B71: done
+
+- 2026-11-18 15:17:04 Claimed B74 by Lane B
+
+- 2026-11-18 15:36:34 B71 verified (memory 2.96 GB -> 0.63 GB peak WS); B74 operations promoted (45 paths / 47 ops).

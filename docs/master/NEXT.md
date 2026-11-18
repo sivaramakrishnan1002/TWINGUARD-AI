@@ -12,7 +12,7 @@
 
 ## Ready tasks by lane B
 
-- **B74 — API additions for the 9-tab UI data gaps (contract-first)** (ready)
+- None.
 
 ## Ready tasks by lane I
 
@@ -29,7 +29,7 @@
 ## Running tasks
 
 - **B70 — Low-end GPU and memory optimisation of the UI - ui session** (running)
-- **B71 — AI-service memory reduction (idle and live-cycle peak)** (running)
+- **B74 — API additions for the 9-tab UI data gaps (contract-first)** (running)
 
 ## Next gate
 

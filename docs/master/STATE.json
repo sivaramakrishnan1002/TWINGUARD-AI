@@ -7858,7 +7858,7 @@
       "lane": "B",
       "title": "AI-service memory reduction (idle and live-cycle peak)",
       "phase": "B",
-      "status": "running",
+      "status": "done",
       "depends_on": [
         "B67",
         "B68"
@@ -7877,17 +7877,27 @@
         "No contract change: /v3 responses (JSON, binary, tiles) stay byte-identical, proven by hashes on one v2 run and one live run. Live-cycle timing within the CR-022/023 budgets.",
         "Gate suite and packaging tests pass; the B65 soak is not regressed."
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/trackb/B71_CYCLE_before_cpu60.json",
+        "docs/trackb/B71_CYCLE_after_gpu30.json",
+        "docs/trackb/B71_MEMORY_before.json",
+        "docs/trackb/B71_MEMORY_after.json",
+        "docs/trackb/B71_SUITE_SOAK.json",
+        "tests/ai_service/test_v3_memory.py"
+      ],
       "session": "Lane B",
       "claimed_at": "2026-11-18T07:54:46+0530",
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-18T15:17:01+0530",
+      "commit": "e07bf39",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-17 Registered by Integrator under OD-2026-11-17d (owner: \"optimise the system to run without any lagging and seamlessly even at low laptop graphics and less memory usage\"). Already briefed and started by the coordinator."
+        "2026-11-17 Registered by Integrator under OD-2026-11-17d (owner: \"optimise the system to run without any lagging and seamlessly even at low laptop graphics and less memory usage\"). Already briefed and started by the coordinator.",
+        "B71 (05de814, e07bf39): OpenBLAS one thread (numpy+scipy each committed ~500 MB on the 16-thread laptop, in service and worker); ROUTERS/DERIVED byte-bounded; partial peaks uint16, <= 3 per run; 4 runs' stacks; <= 3 grids; worker gc after each job. Live-state read retry (soak finding). Venv python.exe pairs are launcher stubs (~0 MB), not duplicates.",
+        "Measured on :8000: service peak 2,955 -> 628 MB WS; service idle after a cycle 3,297 -> 252 MB WS (4,686 -> 394 MB private); worker idle 458 MB WS; whole stack idle ~0.7 GB WS. In-process profile: private 1,977 -> 747 MB; 65 responses byte-identical. Worker peak during a 30 m GPU cycle ~4.5 GB is engine-held frames (Lane A). Soak: 9/10 twice (race fixed; standby exclusion with Kernel-Power evidence). Gate suite 267 pass.",
+        "2026-11-18 Integrator verification: 05de814, e07bf39 and 02279c2 are in Lane B paths (plus handbook notes). Measured on :8000: service peak 2,955 -> 628 MB WS; idle after a cycle 3,297 -> 252 MB WS; 65 responses byte-identical. The soak standby failure is recorded as an environment exclusion (Kernel-Power 506/507). Open: the GPU worker peak during a 30 m cycle (about 4.5 GB, engine-held frames) is flagged to Lane A and not reduced by B71."
       ]
     },
     {
@@ -8009,7 +8019,7 @@
       "lane": "B",
       "title": "API additions for the 9-tab UI data gaps (contract-first)",
       "phase": "B",
-      "status": "ready",
+      "status": "running",
       "depends_on": [
         "B66",
         "B68"
@@ -8035,8 +8045,8 @@
         "Implement after the draft is recorded, with schema and parity tests, fail-closed errors and existing responses unchanged. The gate suite and the B65 soak must not regress."
       ],
       "evidence": [],
-      "session": null,
-      "claimed_at": null,
+      "session": "Lane B",
+      "claimed_at": "2026-11-18T15:17:04+0530",
       "finished_at": null,
       "commit": null,
       "heavy": false,
@@ -8045,7 +8055,8 @@
       "target_day": null,
       "notes": [
         "2026-11-18 Registered by Integrator at the coordinator's request (B72 data gaps found by the ui session). B72 shows '\u2014' for these panels until B74 lands. Lane B is also running B71 and owns B73.",
-        "2026-11-18 Integrator: draft recorded under draft_paths with schemas. Correction: capacity_mcm must be in MCM (the draft quoted mcft: 3,645 mcft = 103.2 MCM); capacity_mcft and capacity_basis added. Evacuation default threshold 0.5 m (ASSUMPTION) confirmed."
+        "2026-11-18 Integrator: draft recorded under draft_paths with schemas. Correction: capacity_mcm must be in MCM (the draft quoted mcft: 3,645 mcft = 103.2 MCM); capacity_mcft and capacity_basis added. Evacuation default threshold 0.5 m (ASSUMPTION) confirmed.",
+        "2026-11-18 Integrator: mounted (eef203c) and promoted after a parity check (267 tests pass). Units: capacity_mcm in MCM (103.2 for Chembarambakkam), capacity_basis \"assumption\". Smoke test on the v2 replay: 1,175,660 active cells; evacuation 672,697 to move, 60,131 placed within assumed capacities. :8000 needs a restart to serve B74. Finish via finish.py."
       ]
     }
   ],

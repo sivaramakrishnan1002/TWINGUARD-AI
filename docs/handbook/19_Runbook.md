@@ -61,7 +61,7 @@ docker compose -p twinguard-b11 -f docker-compose.b11.yml up -d --build --wait
 
 ## Memory
 
-After B71 the service idles at about 250 MB and the GPU worker at about 460 MB (working set); during a 30 m GPU cycle the worker peaks near 4.5 GB. `run_local.py` and the Docker image set `OPENBLAS_NUM_THREADS=1`; if you start the service another way, set it yourself, or numpy and scipy each reserve about 500 MB. Evidence: `docs/trackb/B71_CYCLE_after_gpu30.json`.
+After B71 the service idles at about 250 MB and the GPU worker at about 460 MB (working set); during a 30 m GPU cycle the worker peaks near 4.5 GB, partly file-backed frame stacks that Windows can reclaim under memory pressure. `run_local.py` and the Docker image set `OPENBLAS_NUM_THREADS=1`; if you start the service another way, set it yourself, or numpy and scipy each reserve about 500 MB. Evidence: `docs/trackb/B71_CYCLE_after_gpu30.json`.
 
 ## The service stops when the laptop sleeps
 

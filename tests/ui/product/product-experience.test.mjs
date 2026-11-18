@@ -19,11 +19,11 @@ const TABS = [
   ['forecast', 'Live Forecast & Weather', '72-hour Rainfall Forecast (Chennai CMA)'],
   ['simulation', 'Flood Simulation', 'Select Run'],
   ['wards', 'Ward Impact', 'Ward Ranking (Top Affected)'],
-  ['routing', 'Road Network & Routing', 'Route Request'],
-  ['emergency', 'Emergency & Shelters', 'Incident Priority Queue'],
-  ['what-if', 'What-if Scenario Lab', 'Scenario Builder'],
-  ['reservoirs', 'Reservoirs & Rivers', 'Historical Alert Replay (2015)'],
-  ['twin', 'Digital Twin Studio & Data', 'Digital Twin Layers'],
+  ['routing', 'Road Network & Routing', 'Route Planner'],
+  ['emergency', 'Emergency & Shelters', 'Incident Queue (live)'],
+  ['what-if', 'What-if Scenario Lab', 'Scenario Comparison – Flood Extent (Chennai CMA)'],
+  ['reservoirs', 'Reservoirs & Rivers', 'Reservoir Status (CFM-DSS)'],
+  ['twin', 'Digital Twin Studio & Data', 'Data, Models & System'],
 ];
 const esc = (s) => s.replaceAll('&', '&amp;');
 
@@ -56,6 +56,7 @@ test('generated incidents and scenario resources stay labelled; reservoir snapsh
     const render = (id) => renderToStaticMarkup(React.createElement(ui.ProductExperience, { initialSection: id }));
     assert.match(render('overview'), /Alerts are generated from the simulation, not issued warnings/);
     assert.match(render('emergency'), /Generated from the simulation \(generated: true\)/);
+    assert.match(render('emergency'), /SCENARIO_INPUT/);
     const reservoirs = render('reservoirs');
     assert.match(reservoirs, /Fetch published snapshot/);
     assert.match(reservoirs, /PUBLISHED_SNAPSHOT/);

@@ -55,7 +55,7 @@ test('B52 run-kind badges, assumption inputs and the disclaimer on every tab', a
       assert.ok(markup.includes('Model forecast — not an official warning'), `${id}: disclaimer`);
     }
     const res = renderToStaticMarkup(React.createElement(ui.ProductExperience, { initialSection: 'reservoirs' }));
-    assert.match(res, /ASSUMPTION<\/b> Live forecast runs derive reservoir outlet inflows/);
+    assert.match(res, /ASSUMPTION<\/b> Reservoir-coupling: live forecast runs derive reservoir outlet inflows/);
     const api = await fx.createFixtureApi();
     const st = await api.liveStatus();
     assert.equal(st.enabled, false, 'saved-results mode has no live cycle');

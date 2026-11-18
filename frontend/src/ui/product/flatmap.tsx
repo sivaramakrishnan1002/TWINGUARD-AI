@@ -6,6 +6,7 @@
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { utmToLonLat } from '../api/geo';
+import { loadCityRoads, type CityRoads } from '../api/fixtures';
 import type * as T from '../api/v3types';
 
 export type BBox = [number, number, number, number];
@@ -29,13 +30,15 @@ function makeProj(view: BBox, w: number, h: number): Proj {
   return f;
 }
 
-export function FlatMap({ bbox = CMA_BBOX, draw, deps, pills = [], onPick, label, overlay, className = '', minHeight = 360, controls = true }: {
+export function FlatMap({ bbox = CMA_BBOX, draw, deps, pills = [], onPick, onView, label, overlay, className = '', minHeight = 360, controls = true }: {
   bbox?: BBox;
   draw: Draw;
   /** values that should trigger a redraw */
   deps: unknown[];
   pills?: Pill[];
   onPick?: (lon: number, lat: number, p: Proj) => void;
+  /** the visible lon/lat box after pan/zoom (debounced) */
+  onView?: (b: BBox) => void;
   label: string;
   overlay?: ReactNode;
   className?: string;
@@ -58,6 +61,12 @@ export function FlatMap({ bbox = CMA_BBOX, draw, deps, pills = [], onPick, label
     return () => ro.disconnect();
   }, []);
   const proj = size[0] > 0 ? makeProj(view, size[0], size[1]) : null;
+  useEffect(() => {
+    if (!onView || !proj) return;
+    const t = window.setTimeout(() => { const [a, b] = proj.inv(0, proj.h); const [c, d] = proj.inv(proj.w, 0); onView([a, b, c, d]); }, 400);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, size[0], size[1]]);
   useEffect(() => {
     const c = cv.current;
     if (!c || !proj) return;
@@ -199,4 +208,34 @@ export function FlatLegend({ title, items, className = '' }: { title: string; it
       <ul>{items.map((it, i) => <li key={i}><i className={`is-${it.kind ?? 'box'}`} style={{ background: it.kind === 'hatch' ? `repeating-linear-gradient(45deg, ${it.color} 0 3px, transparent 3px 6px)` : it.color }} />{it.label}</li>)}</ul>
     </div>
   );
+}
+
+/* ───────── citywide major roads (bundled context layer, tools/ui/export_ui_roads_cma.py) ───────── */
+let cityRoadsCache: CityRoads | null | undefined;
+export function useCityRoads(): CityRoads | null {
+  const [r, setR] = useState<CityRoads | null>(cityRoadsCache ?? null);
+  useEffect(() => { if (cityRoadsCache === undefined) loadCityRoads().then((x) => { cityRoadsCache = x ?? null; setR(cityRoadsCache); }); }, []);
+  return r;
+}
+/** Draw the delta-encoded CMA road lines ([class, lon0e5, lat0e5, dlon, dlat, ...]); major classes thicker. */
+export function drawCityRoads(ctx: CanvasRenderingContext2D, p: Proj, roads: CityRoads | null, colour = 'rgba(120,160,190,.35)', scale = 1) {
+  if (!roads) return;
+  ctx.strokeStyle = colour; ctx.setLineDash([]);
+  for (let cls = 0; cls < roads.classes.length; cls += 1) {
+    ctx.lineWidth = (cls <= 1 ? 1.6 : cls === 2 ? 1.2 : 0.8) * scale;
+    ctx.beginPath();
+    for (const l of roads.lines) {
+      if (l[0] !== cls) continue;
+      let lon = l[1]; let lat = l[2];
+      let [x, y] = p(lon / 1e5, lat / 1e5); ctx.moveTo(x, y);
+      for (let i = 3; i + 1 < l.length; i += 2) { lon += l[i]; lat += l[i + 1]; [x, y] = p(lon / 1e5, lat / 1e5); ctx.lineTo(x, y); }
+    }
+    ctx.stroke();
+  }
+}
+/** A map pin with a ring. */
+export function pin(ctx: CanvasRenderingContext2D, p: Proj, lon: number, lat: number, colour: string) {
+  const [x, y] = p(lon, lat);
+  ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fillStyle = `${colour}44`; ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fillStyle = colour; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
 }

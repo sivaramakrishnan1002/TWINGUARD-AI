@@ -35,6 +35,15 @@ const fc = (features: GeoJSON.Feature[]): GeoJSON.FeatureCollection => ({ type: 
 
 interface Shared { map: mapboxgl.Map; el: HTMLDivElement; water: FloodWaterLayer; quality: Quality; ready: Promise<void> }
 let SHARED: Shared | null = null;
+/** B72 Studio: Mapbox Standard light preset (Day / Dusk / Night / Dawn); dusk is the default look. */
+export type LightPreset = 'day' | 'dusk' | 'night' | 'dawn';
+let LIGHT: LightPreset = 'dusk';
+export function setTwinLight(p: LightPreset) {
+  LIGHT = p;
+  const m = SHARED?.map;
+  if (m && m.isStyleLoaded()) m.setConfigProperty('basemap', 'lightPreset', p);
+}
+export const twinLight = () => LIGHT;
 
 function createShared(): Shared {
   mapboxgl.accessToken = TOKEN;
@@ -49,7 +58,7 @@ function createShared(): Shared {
     container: el, style: 'mapbox://styles/mapbox/standard', ...HOME, antialias: L.antialias,
     pixelRatio: Math.min(window.devicePixelRatio || 1, L.pixelRatioCap), ...(L.maxTileCacheSize ? { maxTileCacheSize: L.maxTileCacheSize } : {}),
     maxBounds: [[CMA_BOUNDS[0] - CAMERA_MARGIN, CMA_BOUNDS[1] - CAMERA_MARGIN], [CMA_BOUNDS[2] + CAMERA_MARGIN, CMA_BOUNDS[3] + CAMERA_MARGIN]],
-    attributionControl: false, config: { basemap: { lightPreset: 'dusk', show3dObjects: false, showPointOfInterestLabels: false, showTransitLabels: false, showPlaceLabels: false, showRoadLabels: false } },
+    attributionControl: false, config: { basemap: { lightPreset: LIGHT, show3dObjects: false, showPointOfInterestLabels: false, showTransitLabels: false, showPlaceLabels: false, showRoadLabels: false } },
   } as mapboxgl.MapOptions);
   // B64: attribution visible by default (Mapbox, OpenStreetMap, Google Open Buildings), not only behind the (i) toggle
   map.addControl(new mapboxgl.AttributionControl({ compact: false, customAttribution: 'Buildings © Google Open Buildings 2.5D (CC BY 4.0) · Flood: TwinGuard simulation (SIMULATED)' }), 'bottom-right');

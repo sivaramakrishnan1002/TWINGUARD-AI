@@ -195,3 +195,12 @@ See [CR-014](CR-014_OPEN_METEO_WEATHER_CONTEXT.md) for endpoint fields, timestam
   - B70 (UI): low-end GPU and memory optimisation, target ≥ 30 FPS on the Intel Iris Xe on battery for pan, playback and tab switching, and a JS heap under about 400 MB.
   - B71 (Lane B): AI-service memory, idle RSS from about 3.2 GB to about 1–1.5 GB, a lower cycle peak, byte-identical outputs.
 - **Sequencing:** I29 (the v1.1 review, secret scan and tag) is **held until B70 and B71 land**, so v1.1 includes the optimisation. A33 and B69 get a one-line performance note if needed.
+
+## OD-2026-11-18 — 9-tab UI redesign (recorded 2026-11-18)
+
+**Decision-maker:** project owner, relayed by the coordinator. Owner's words: "try to replicate this completely, dont provide digital twin on every tab like now, only place it where ever required … each tab has to be dominant in their area".
+- **Design:** the UI is redesigned to **9 tabs** following `docs/ui/reference_images/owner_9tab_reference_20261118.webp` and the brief `docs/ui/CHATGPT_UI_REDESIGN_BRIEF.md`.
+- **3D twin:** it appears only on Command Overview, Flood Simulation and Digital Twin Studio. The other tabs get dedicated 2D maps, charts and tables, each dominant in its own area.
+- **Data:** all of it comes from the real `/v3` API. Data the new panels need but the API lacks (e.g. reservoir trend history, ward depth over time, inundation growth series, evacuation plan details) is listed by the UI, routed by the coordinator, and added contract-first by Lane B.
+- **Unchanged:** the honesty rules (badges, disclaimer, the mask, the 3 m cap, attribution, generated labels).
+- **v1.1:** it now waits for B70, B71 and **B72**. The final report and handbook are updated for the 9-tab product (A34, B73).

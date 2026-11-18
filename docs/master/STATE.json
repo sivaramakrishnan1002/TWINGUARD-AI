@@ -7778,7 +7778,9 @@
         "A34",
         "B69",
         "B70",
-        "B71"
+        "B71",
+        "B72",
+        "B73"
       ],
       "prerequisites": [],
       "inputs": [
@@ -7815,7 +7817,7 @@
       "lane": "B",
       "title": "Low-end GPU and memory optimisation of the UI - ui session",
       "phase": "B",
-      "status": "ready",
+      "status": "running",
       "depends_on": [
         "B67",
         "B68"
@@ -7838,8 +7840,8 @@
         "Fix the defect found in the Integrator's v1.1 interim e2e (2026-11-17, committed frontend 74873d9): the Overview 'Max depth' tile shows 0 m while GET /v3 depth max_value is 2.32 m at frame 51 (check 'overview Max depth = /v3 depth max_value'). The e2e must pass that check."
       ],
       "evidence": [],
-      "session": null,
-      "claimed_at": null,
+      "session": "ui",
+      "claimed_at": "2026-11-18T07:48:51+0530",
       "finished_at": null,
       "commit": null,
       "heavy": false,
@@ -7855,7 +7857,7 @@
       "lane": "B",
       "title": "AI-service memory reduction (idle and live-cycle peak)",
       "phase": "B",
-      "status": "ready",
+      "status": "running",
       "depends_on": [
         "B67",
         "B68"
@@ -7875,8 +7877,8 @@
         "Gate suite and packaging tests pass; the B65 soak is not regressed."
       ],
       "evidence": [],
-      "session": null,
-      "claimed_at": null,
+      "session": "Lane B",
+      "claimed_at": "2026-11-18T07:54:46+0530",
       "finished_at": null,
       "commit": null,
       "heavy": false,
@@ -7894,9 +7896,10 @@
       "phase": "A",
       "status": "blocked_prerequisite",
       "depends_on": [
+        "A33",
         "B70",
         "B71",
-        "A33"
+        "B72"
       ],
       "prerequisites": [],
       "inputs": [
@@ -7908,7 +7911,8 @@
       ],
       "acceptance": [
         "One line in docs/FINAL_REPORT.md (\u00a78 Product or \u00a711 Reproducibility) and in docs/PAPER_DRAFT.md \u00a75.5, quoting only measured B70/B71 numbers (FPS, GPU, RAM/VRAM, AI-service memory) and citing their evidence files and commits.",
-        "Link and commit check plus the raw audit; Lane A tests only if Lane A code changes. A local commit, then finish.py."
+        "Link and commit check plus the raw audit; Lane A tests only if Lane A code changes. A local commit, then finish.py.",
+        "Also update the product description (FINAL_REPORT \u00a78, PAPER_DRAFT \u00a74.5) from 7 tabs to the 9-tab UI of B72 (OD-2026-11-18), citing B72's screenshots."
       ],
       "evidence": [],
       "session": null,
@@ -7921,6 +7925,81 @@
       "target_day": null,
       "notes": [
         "2026-11-17 Registered by Integrator under OD-2026-11-17d at Lane A's request; the Integrator tells Lane A when B70 and B71 are verified, with evidence paths and commits."
+      ]
+    },
+    {
+      "id": "B72",
+      "lane": "B",
+      "title": "9-tab UI redesign to the owner's reference - ui session",
+      "phase": "B",
+      "status": "blocked_prerequisite",
+      "depends_on": [
+        "B70"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "docs/ui/reference_images/owner_9tab_reference_20261118.webp",
+        "docs/ui/CHATGPT_UI_REDESIGN_BRIEF.md",
+        "docs/api/ai-service.yaml"
+      ],
+      "outputs": [
+        "frontend/",
+        "tests/ui/",
+        "tools/ui/",
+        "docs/ui/",
+        "tests/e2e/ui_7tabs_e2e.mjs",
+        "tests/e2e/ui_9tabs_e2e.mjs"
+      ],
+      "acceptance": [
+        "Replicate the owner's 9-tab reference (owner_9tab_reference_20261118.webp, brief \u00a74). The 3D twin appears only on Command Overview, Flood Simulation and Digital Twin Studio; every other tab is dominated by its own 2D map, charts or tables.",
+        "All values come from the real /v3 API, with no placeholder shown as data. List any data the API lacks (e.g. reservoir trend history, ward depth over time, inundation growth series, evacuation plan details) to the coordinator for contract-first routing to Lane B; until then show 'not available' rather than inventing values.",
+        "Keep the B52-B70 behaviour and honesty rules: badges and disclaimer, spread banner, mask, 3 m cap, attribution, generated and ASSUMPTION labels, low-end performance (B70 targets).",
+        "e2e covering all 9 tabs (a new or extended script), passing on the RTX and the Iris Xe, with WebP screenshots of every tab under docs/ui/."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-18 Registered by Integrator under OD-2026-11-18 (9-tab redesign)."
+      ]
+    },
+    {
+      "id": "B73",
+      "lane": "B",
+      "title": "Handbook update for the 9-tab UI (v1.1)",
+      "phase": "B",
+      "status": "blocked_prerequisite",
+      "depends_on": [
+        "B72",
+        "B71"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "docs/ui/CHATGPT_UI_REDESIGN_BRIEF.md"
+      ],
+      "outputs": [
+        "docs/handbook/"
+      ],
+      "acceptance": [
+        "Update docs/handbook 00, 03 and 18 User Guide (and 19 Runbook if anything changed) from 7 tabs to the 9-tab product, linking B72's screenshots. Add the B71 memory and B70 performance one-liners with measured numbers. Rebuild the DOCX; links resolve; no tokens."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-18 Registered by Integrator under OD-2026-11-18 (9-tab redesign). Lane B owns docs/handbook (B55/B69)."
       ]
     }
   ],

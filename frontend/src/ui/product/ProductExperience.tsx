@@ -7,7 +7,8 @@ import type { CameraInfo, PickInfo, TwinCommand, TwinLayers, ViewMode } from '..
 import { frameArea, useTwinData, type TwinData } from './state';
 import { badgeFor, focusAreaLabel, gridVersion, isFocusRun, istTime, LIVE_DISCLAIMER, runKindOf, runTitle } from './runs';
 import { EmergencyTab, OverviewTab, ReservoirTab, RoutingTab, SimulationTab, TwinTab, WhatIfTab } from './tabs';
-import { ForecastSpreadBanner, ForecastSpreadChip } from './ForecastSpread';
+import { ForecastTab, WardsTab } from './tabs9';
+import { ForecastSpreadChip } from './ForecastSpread';
 import { perfController, type PerfMode, type Quality } from '../twin/mapbox/quality';
 import './product.css';
 
@@ -17,15 +18,20 @@ const MapboxTwin = lazy(() => import('../twin/MapboxTwin').then((m) => ({ defaul
 export const MAPBOX_TWIN = ((import.meta.env.VITE_MAPBOX_TOKEN as string | undefined) ?? '').trim().length > 0;
 const MODE_LABEL: Record<ViewMode, string> = MAPBOX_TWIN ? { '3d': '3D City', '2d': '2D Map', satellite: 'Satellite 3D' } : { '3d': '3D Digital Twin', '2d': '2D Map', satellite: 'Satellite' };
 
-const sections = [
-  { id: 'overview', label: 'Situation Overview', icon: 'home' },
-  { id: 'simulation', label: 'Flood Simulation', icon: 'waves' },
-  { id: 'emergency', label: 'Emergency Support', icon: 'siren' },
-  { id: 'routing', label: 'Road Routing', icon: 'route' },
-  { id: 'what-if', label: 'What-if Simulation', icon: 'branch' },
-  { id: 'reservoirs', label: 'Reservoir Monitoring', icon: 'dam' },
-  { id: 'twin', label: 'Digital Twin (3D City)', icon: 'cube' },
+/** B72: nine tabs, each with its own dominant view (the 3D twin only on Command Overview, Flood Simulation and Studio). */
+export const sections = [
+  { id: 'overview', label: 'Command Overview', lines: ['Command', 'Overview'], icon: 'home' },
+  { id: 'forecast', label: 'Live Forecast & Weather', lines: ['Live Forecast', '& Weather'], icon: 'cloud' },
+  { id: 'simulation', label: 'Flood Simulation', lines: ['Flood', 'Simulation'], icon: 'waves' },
+  { id: 'wards', label: 'Ward Impact', lines: ['Ward', 'Impact'], icon: 'building' },
+  { id: 'routing', label: 'Road Network & Routing', lines: ['Road Network', '& Routing'], icon: 'route' },
+  { id: 'emergency', label: 'Emergency & Shelters', lines: ['Emergency', '& Shelters'], icon: 'siren' },
+  { id: 'what-if', label: 'What-if Scenario Lab', lines: ['What-if', 'Scenario Lab'], icon: 'branch' },
+  { id: 'reservoirs', label: 'Reservoirs & Rivers', lines: ['Reservoirs', '& Rivers'], icon: 'dam' },
+  { id: 'twin', label: 'Digital Twin Studio & Data', lines: ['Digital Twin', 'Studio & Data'], icon: 'cube' },
 ] as const;
+/** Tabs whose dominant view is the 3D twin (the e2e checks that no other tab mounts it). */
+export const TWIN_TABS: readonly string[] = ['overview', 'simulation', 'twin'];
 export type ProductSection = typeof sections[number]['id'];
 
 export type GateStatus = 'ready' | 'not_ready' | 'unknown';
@@ -65,7 +71,7 @@ export function ProductExperience({ initialSection = 'overview' }: { initialSect
       <nav className="tg-nav" aria-label="Product sections">
         {sections.map((s, i) => (
           <button type="button" key={s.id} className={section === s.id ? 'is-active' : ''} aria-label={s.label} aria-current={section === s.id ? 'page' : undefined} onClick={() => setSection(s.id)}>
-            <Icon name={s.icon} /><span aria-hidden="true">{i + 1}. {s.label}</span>
+            <Icon name={s.icon} /><span aria-hidden="true" className="tg-nav__label">{s.lines[0]}<br />{s.lines[1]}</span><small aria-hidden="true" className="tg-nav__num">{i + 1}</small>
           </button>
         ))}
       </nav>
@@ -81,11 +87,12 @@ export function ProductExperience({ initialSection = 'overview' }: { initialSect
             {data.live.last_good_run_id ? ` Showing the last good live run ${data.live.last_good_run_id}.` : ' No earlier live run is available.'}
           </p>}
           {data.error && data.apiKind !== 'connecting' && <p className="tg-toast" role="status">{data.error}</p>}
-          {section === 'overview' && <ForecastSpreadBanner data={data} />}
         </div>
         <div className="tg-tabhost" ref={hostRef}>
           {section === 'overview' && <OverviewTab {...tabProps} />}
+          {section === 'forecast' && <ForecastTab {...tabProps} />}
           {section === 'simulation' && <SimulationTab {...tabProps} />}
+          {section === 'wards' && <WardsTab {...tabProps} />}
           {section === 'emergency' && <EmergencyTab {...tabProps} />}
           {section === 'routing' && <RoutingTab {...tabProps} />}
           {section === 'what-if' && <WhatIfTab {...tabProps} />}

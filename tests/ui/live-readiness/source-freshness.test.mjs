@@ -108,10 +108,13 @@ test('current product shows data freshness and never presents unfetched or saved
   try {
     const ui = await server.ssrLoadModule('/src/ui/product/ProductExperience.tsx');
     const markup = renderToStaticMarkup(React.createElement(ui.ProductExperience, { initialSection: 'overview' }));
-    assert.match(markup, /Confidence &amp; Data Freshness/);
     assert.match(markup, /DATA: CONNECTING|DATA: SAVED RESULTS|DATA: C4 v3 API/);
-    assert.match(markup, /Not fetched\. Snapshots are read only when you ask\./);
     assert.doesNotMatch(markup, /LIVE · current/);
+    // B72: data freshness lives in tab 9 (Digital Twin Studio & Data); reservoir snapshots stay on request only
+    const studio = renderToStaticMarkup(React.createElement(ui.ProductExperience, { initialSection: 'twin' }));
+    assert.match(studio, /Data, Models &amp; System|City Twin Health/);
+    const res = renderToStaticMarkup(React.createElement(ui.ProductExperience, { initialSection: 'reservoirs' }));
+    assert.match(res, /Fetch published snapshot/);
   } finally {
     await server.close();
   }

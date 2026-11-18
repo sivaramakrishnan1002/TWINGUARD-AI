@@ -50,7 +50,7 @@ test('B52 run-kind badges, assumption inputs and the disclaimer on every tab', a
     assert.equal(R.isAssumptionInput({ name: 'reservoir_outlet_inflow', source: 'A28-RES-STORAGE-v1 (ASSUMPTION; not an observed release)', source_mode: 'SCENARIO_INPUT' }), true);
     assert.equal(R.isAssumptionInput({ name: 'rainfall', source: 'open-meteo:ecmwf_ifs', source_mode: 'MODEL_FORECAST' }), false);
     assert.equal(R.LIVE_DISCLAIMER, 'Model forecast — not an official warning');
-    for (const id of ['overview', 'simulation', 'emergency', 'routing', 'what-if', 'reservoirs', 'twin']) {
+    for (const id of ['overview', 'forecast', 'simulation', 'wards', 'routing', 'emergency', 'what-if', 'reservoirs', 'twin']) {
       const markup = renderToStaticMarkup(React.createElement(ui.ProductExperience, { initialSection: id }));
       assert.ok(markup.includes('Model forecast — not an official warning'), `${id}: disclaimer`);
     }

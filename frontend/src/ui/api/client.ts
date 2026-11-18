@@ -90,7 +90,11 @@ export function createHttpApi(fetcher: Fetcher = fetch): TwinGuardApi {
     route: (req: RouteRequest) => call<T.RouteResponse>(fetcher, '/routes', { method: 'POST', body: JSON.stringify(req) }),
     getResources: () => get<T.ResourceSet>('/scenario-resources'),
     putResources: (set: ResourceSet) => call<T.ResourceSet>(fetcher, '/scenario-resources', { method: 'PUT', body: JSON.stringify(set) }),
-    staticLayer: (layer: StaticLayer, bbox) => get<T.StaticFeatureCollection>(`/static/${layer}${q({ bbox: bboxParam(bbox), limit: 5000 })}`),
+    staticLayer: (layer: StaticLayer, bbox) => get<T.StaticFeatureCollection>(`/static/${layer}${q({ bbox: bboxParam(bbox), limit: layer === 'rivers' ? undefined : 5000 })}`),
+    wardSeries: (id, ward) => get<T.WardSeries>(`/simulations/${encodeURIComponent(id)}/wards/${ward}/series`),
+    reservoirs: () => get<T.ReservoirSet>('/reservoirs'),
+    evacuation: (id, frame, o = {}) => get<T.Evacuation>(`/simulations/${encodeURIComponent(id)}/evacuation${q({ frame_index: frame, ward_id: o.wardId, threshold_m: o.thresholdM, capacity_factor: o.capacityFactor })}`),
+    system: () => get<T.SystemInfo>('/system'),
   };
 }
 

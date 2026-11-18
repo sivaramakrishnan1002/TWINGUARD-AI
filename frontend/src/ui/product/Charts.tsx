@@ -29,12 +29,12 @@ export function LineChart({ title, xLabels, series, unit, height = 190, highligh
     <figure className="tg-chart">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title} (${unit}). ${summary}`}>
         {ticks.map((t) => <g key={t}><line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} className="tg-chart__grid" /><text x={pad.l - 8} y={y(t) + 4} textAnchor="end" className="tg-chart__tick">{fmt(t)}</text></g>)}
-        {xLabels.map((l, i) => <text key={l} x={x(i)} y={H - 8} textAnchor="middle" className={`tg-chart__tick${i === highlightIndex ? ' is-current' : ''}`}>{l}</text>)}
+        {xLabels.map((l, i) => (xLabels.length > 14 && i % Math.ceil(xLabels.length / 12) !== 0 && i !== highlightIndex ? null : <text key={i} x={x(i)} y={H - 8} textAnchor="middle" className={`tg-chart__tick${i === highlightIndex ? ' is-current' : ''}`}>{l}</text>))}
         {highlightIndex !== undefined && <line x1={x(highlightIndex)} x2={x(highlightIndex)} y1={pad.t} y2={H - pad.b} className="tg-chart__cursor" />}
         {series.map((s, si) => {
           const color = s.color ?? SERIES_COLORS[si % SERIES_COLORS.length];
           const d = s.values.map((v, i) => `${i ? 'L' : 'M'}${x(i)},${y(v)}`).join(' ');
-          return <g key={s.name}><path d={d} fill="none" stroke={color} strokeWidth="2" />{s.values.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={i === highlightIndex ? 4 : 2.6} fill={color} />)}</g>;
+          return <g key={s.name}><path d={d} fill="none" stroke={color} strokeWidth="2" />{s.values.map((v, i) => (s.values.length > 40 && i !== highlightIndex ? null : <circle key={i} cx={x(i)} cy={y(v)} r={i === highlightIndex ? 4 : 2.6} fill={color} />))}</g>;
         })}
       </svg>
       {series.length > 1 && <figcaption className="tg-legend-row">{series.map((s, si) => <span key={s.name}><i style={{ background: s.color ?? SERIES_COLORS[si % SERIES_COLORS.length] }} />{s.name}</span>)}</figcaption>}

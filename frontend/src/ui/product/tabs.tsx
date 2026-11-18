@@ -11,7 +11,8 @@ import { BarList, Columns, Donut, LineChart } from './Charts';
 import { detectQuality, LOD, perfController, type Quality } from '../twin/mapbox/quality';
 import { DEFAULT_LAYERS, Icon, LAYER_LABELS, MAPBOX_TWIN, MapStage, Timeline, sampleFrames, useGazetteer, type ProductSection } from './ProductExperience';
 import { depthHistogram, frameArea, type TwinData } from './state';
-import { gridVersion, gridVersionLabel, isAssumptionInput, isFocusRun, runTitle } from './runs';
+import { badgeFor, gridVersion, gridVersionLabel, isAssumptionInput, isFocusRun, runKindOf, runTitle } from './runs';
+import { modelShort, spreadFor } from './ForecastSpread';
 
 interface TabProps { data: TwinData; go: (s: ProductSection) => void }
 
@@ -49,8 +50,6 @@ function Stat({ label, value, unit, note, tone, icon }: { label: string; value: 
 const fmtN = (v: number | null | undefined, d = 1) => (v === null || v === undefined ? '—' : v.toLocaleString('en-IN', { maximumFractionDigits: d }));
 const fmtTime = (iso?: string | null) => (iso ? `${iso.slice(0, 16).replace('T', ' ')} UTC` : '—');
 const sevTone = (s: T.Severity) => (s === 'critical' ? 'red' : s === 'warning' ? 'amber' : s === 'watch' ? 'cyan' : 'green');
-const RISK_TONE: Record<T.RiskLevel, 'red' | 'amber' | 'cyan' | 'green'> = { severe: 'red', high: 'amber', moderate: 'cyan', low: 'green' };
-const topRisk = (wards: T.WardSummary[]): T.RiskLevel => (['severe', 'high', 'moderate', 'low'] as T.RiskLevel[]).find((r) => wards.some((w) => w.risk_level === r)) ?? 'low';
 const errText = (e: unknown) => (e instanceof ApiRequestError ? `${e.body?.detail ?? e.message}${e.body?.retry_after_s ? ` (retry in ${e.body.retry_after_s} s)` : ''}` : e instanceof Error ? e.message : String(e));
 
 const SHARES = new WeakMap<T.RoadFeatureCollection, Record<T.EdgeState, number>>();
@@ -226,97 +225,76 @@ function incidentTitle(i: T.Incident, area = ''): string {
   return `${i.title ?? i.type.replace(/_/g, ' ')}${at}`;
 }
 
-/* ───────── 1 · Situation overview ───────── */
+/* ───────── 1 · Command overview (3D city dominant) ───────── */
 
 let reservoirSnapshot: ReservoirSnapshot | null = null;
 
+/** B72: city risk derived from the ward risk counts (no official city-level rule exists). */
+export function cityRisk(wards: T.WardSummary[]): { level: 'SEVERE' | 'HIGH' | 'MODERATE' | 'LOW' | '—'; counts: Record<T.RiskLevel, number> } {
+  const counts: Record<T.RiskLevel, number> = { severe: 0, high: 0, moderate: 0, low: 0 };
+  for (const w of wards) counts[w.risk_level] = (counts[w.risk_level] ?? 0) + 1;
+  if (!wards.length) return { level: '—', counts };
+  const level = counts.severe > 0 || counts.high >= 0.2 * wards.length ? 'HIGH' : counts.high > 0 || counts.moderate > 0 ? 'MODERATE' : 'LOW';
+  return { level, counts };
+}
+const lakh = (v: number | null | undefined) => (v == null ? '—' : v >= 1e5 ? `${(v / 1e5).toLocaleString('en-IN', { maximumFractionDigits: 1 })} lakh` : v.toLocaleString('en-IN'));
+
 export function OverviewTab({ data, go }: TabProps) {
   const s = data.run?.summary;
-  const risk = topRisk(data.wards);
-  const area = frameArea(data.depth);
-  const affected = data.wards.filter((w) => (w.max_depth_m ?? 0) >= 0.1).length;
-  const hourly = (data.weather?.hourly ?? []).slice(0, 24);
-  const rain24 = hourly.length ? hourly.reduce((a, h) => a + (h.precipitation_mm ?? 0), 0) : null;
+  const { level, counts } = cityRisk(data.wards);
   const gaz = useGazetteer();
   const groups = useMemo(() => groupAlerts(data.incidents, gaz?.places ?? []), [data.incidents, gaz]);
-  const [snap, setSnap] = useState<ReservoirSnapshot | null>(reservoirSnapshot);
-  const [snapState, setSnapState] = useState<string | null>(null);
-  const [resources, setResources] = useState<T.ResourceSet | null>(null);
-  useEffect(() => { data.api?.getResources().then(setResources).catch(() => setResources(null)); }, [data.api]);
-  const fetchSnap = () => {
-    setSnapState('Fetching…');
-    fetchReservoirHistory('daily').then((x) => { reservoirSnapshot = x; setSnap(x); setSnapState(null); }).catch((e) => setSnapState(`Unavailable: ${errText(e)}`));
-  };
-  const shelters = data.shelters?.shelters ?? [];
-  const reachable = shelters.filter((x) => x.reachable);
-  const capacity = reachable.reduce((a, x) => a + (x.capacity_people ?? 0), 0);
-  const resCount = (types: T.ResourceType[]) => (resources?.resources ?? []).filter((r) => types.includes(r.type)).reduce((a, r) => a + r.count, 0);
-  const sev = (k: T.Severity) => data.incidents.filter((i) => i.severity === k).length;
-  const km = roadShares(data.roads);
-  const roadTotal = km.ASSESSED_PASSABLE + km.ASSESSED_BLOCKED + km.UNKNOWN;
-  const frame = data.run?.frames[data.frameIndex];
+  const affected = data.wards.filter((w) => (w.max_depth_m ?? 0) >= 0.1).length;
+  const { spread } = spreadFor({ run: data.run, runId: data.runId, live: data.live });
+  const liveSpread = spread ?? data.live?.latest?.forecast_spread ?? null;
+  const frames = data.run?.frames ?? [];
+  const cur = frames[data.frameIndex];
   return (
-    <div className="tg-layout tg-layout--map2">
+    <div className="tg-layout tg-layout--three tg-layout--cmd">
       <div className="tg-col">
-        <Panel title="City Risk Snapshot" icon="gauge" sub="(Chennai)">
-          <div className={`tg-risk tg-risk--${RISK_TONE[risk]}`}><Icon name="alert" size={26} /><div><small>Highest ward risk</small><strong>{risk.toUpperCase()}</strong></div><div><small>Current frame</small><strong className="tg-risk__time">{frame ? `T+${Math.round((frame.elapsed_minutes ?? 0) / 60)} h` : '—'}</strong></div></div>
-          <div className="tg-stats tg-stats--2">
-            <Stat icon="cloud" label="Rain next 24 h" value={fmtN(rain24, 1)} unit="mm" note="Open-Meteo model" tone="cyan" />
-            <Stat icon="waves" label="Max depth" value={fmtN(data.depth?.max_value, 2)} unit="m" note={`peak ${fmtN(s?.max_depth_m, 2)} m`} tone="violet" />
-            <Stat icon="pin" label="Inundation ≥ 0.10 m" value={fmtN(area, 1)} unit="km²" note="this frame" tone="amber" />
-            <Stat icon="building" label="Wards affected" value={<>{affected}<small> / {data.wards.length || '—'}</small></>} note={`roads ≥ 0.30 m: ${fmtN(s?.roads_blocked_km, 0)} km peak`} tone="red" />
+        <Panel title="City Risk – Chennai (CMA)" icon="gauge">
+          <div className={`tg-risk tg-risk--big tg-risk--${level === 'HIGH' || level === 'SEVERE' ? 'red' : level === 'MODERATE' ? 'amber' : 'green'}`}>
+            <strong>{level}</strong>
+            <div><small>{counts.severe} severe · {counts.high} high · {counts.moderate} moderate wards</small><small className="tg-source">derived from ward risk</small></div>
           </div>
         </Panel>
-        <Panel title={`Active Alerts (${Math.min(3, groups.length)})`} icon="alert" actions={<button type="button" className="tg-link" onClick={() => go('emergency')}>View all →</button>}>
-          <div className="tg-alerts">{groups.slice(0, 3).map((g) => <AlertGroupRow key={g.type} g={g} onClick={() => go('emergency')} />)}{!groups.length && <p className="tg-muted">No generated alerts for this frame.</p>}</div>
-          <p className="tg-source">{data.incidents.length ? `${data.incidents.length.toLocaleString('en-IN')} generated incidents in this frame, grouped by type and nearest locality. ` : ''}Alerts are generated from the simulation, not issued warnings.</p>
-        </Panel>
-        <Panel title="Rainfall & Forecast" icon="cloud" actions={<button type="button" className="tg-link" onClick={data.refreshWeather}>Refresh</button>}>
-          {hourly.length ? <Columns title="Hourly precipitation" unit="mm" labels={hourly.map((h) => `${new Date(h.time_utc).toLocaleTimeString('en-IN', { hour: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' })}h`)} values={hourly.map((h) => h.precipitation_mm ?? null)} height={104} />
-            : <p className="tg-muted">{data.weatherError ?? 'Loading weather…'}</p>}
-          <p className="tg-source">Next 24 h, hourly (mm) · {data.weather?.attribution ?? 'Weather data by Open-Meteo.com (CC BY 4.0)'} · MODEL_FORECAST</p>
-        </Panel>
-        <Panel title="Confidence & Data Freshness" icon="shield">
-          <ul className="tg-fresh tg-fresh--tight">
-            <li><span>Flood run</span><b>{data.run ? 'SIMULATED' : '—'}</b><small>{data.run ? runTitle(data.run) : ''}</small></li>
-            <li><span>Rainfall forcing</span><b>{data.run?.provenance.inputs[0]?.source_mode ?? '—'}</b><small>{data.run?.provenance.inputs[0]?.source ?? ''}</small></li>
-            {(data.run?.provenance.inputs ?? []).filter((i) => /inflow|release/i.test(i.name)).map((i, k) => <li key={`${i.name}-${k}`}><span>Reservoir inflow</span><b className="tg-assume">ASSUMPTION</b><small>{i.source ?? i.name} · modelled from storage, not an observed release</small></li>)}
-            <li><span>Data service</span><b>{data.apiKind === 'api' ? 'C4 v3 API' : 'Saved results'}</b><small>{data.run?.provenance.engine_version ?? ''}</small></li>
-          </ul>
-        </Panel>
+        <div className="tg-kpis">
+          <Stat icon="waves" label="Max Depth" value={fmtN(s?.max_depth_m ?? data.depth?.max_value, 2)} unit="m" note={`this frame ${fmtN(data.depth?.max_value, 2)} m`} tone="violet" />
+          <Stat icon="pin" label="Flooded Area" value={fmtN(s?.flooded_area_km2, 1)} unit="km²" note={`this frame ${fmtN(frameArea(data.depth), 1)} km²`} tone="cyan" />
+          <Stat icon="building" label="Wards Affected" value={<>{fmtN(s?.wards_affected ?? affected, 0)}<small> / {data.wards.length || 200}</small></>} note="peak of the run" tone="amber" />
+          <Stat icon="people" label="People Exposed" value={lakh(s?.population_exposed)} note="WorldPop, peak" tone="red" />
+        </div>
       </div>
       <div className="tg-col tg-col--map">
-        <MapStage data={data} title="Chennai flood map" height="fill" />
-        <Timeline data={data} />
-        <div className="tg-minirow">
-          <Panel title="Reservoir Status" icon="dam" sub="(CFM-DSS)" actions={<button type="button" className="tg-link" onClick={() => go('reservoirs')}>Details →</button>}>
-            {snap ? <table className="tg-table tg-table--mini"><thead><tr><th>Reservoir</th><th>Level (m)</th><th>Storage (MCM)</th></tr></thead>
-              <tbody>{snap.series.map((r) => <tr key={r.reservoirId}><th>{r.reservoirName}</th><td>{r.latest.waterLevelM.toFixed(2)}</td><td>{r.latest.averageStorageMcm.toFixed(1)}</td></tr>)}</tbody></table>
-              : <div className="tg-empty"><p>{snapState ?? 'Not fetched. Snapshots are read only when you ask.'}</p><button type="button" className="tg-btn tg-btn--small" onClick={fetchSnap}>Fetch published snapshot</button></div>}
-            {snap && <p className="tg-source">PUBLISHED_SNAPSHOT · {snap.series[0]?.latest.sourceDate ?? ''}</p>}
-          </Panel>
-          <Panel title="Emergency Support" icon="people" actions={<button type="button" className="tg-link" onClick={() => go('emergency')}>Details →</button>}>
-            <ul className="tg-mini">
-              <li><Icon name="shelter" /><span>Relief shelters reachable<small>{fmtN(capacity, 0)} places (assumed capacity)</small></span><b>{reachable.length}<small>/{shelters.length || '—'}</small></b></li>
-              <li><Icon name="boat" /><span>Boats · rescue teams<small>SCENARIO_INPUT counts</small></span><b>{resCount(['boat'])}<small> · </small>{resCount(['rescue_team'])}</b></li>
-              <li><Icon name="alert" /><span>Critical · warning incidents<small>generated this frame</small></span><b className="is-bad">{sev('critical')}<small> · </small>{sev('warning')}</b></li>
-            </ul>
-          </Panel>
-          <Panel title="Road Routing (Safe Routes)" icon="route" actions={<button type="button" className="tg-link" onClick={() => go('routing')}>Plan route →</button>}>
-            <div className="tg-roadmini">
-              <RoadDonut roads={data.roads} size={92} compact />
-              <ul className="tg-mini tg-mini--plain">
-                <li><i style={{ background: EDGE_STYLE.ASSESSED_PASSABLE.color }} /><span>Passable</span><b>{km.ASSESSED_PASSABLE.toFixed(0)} km</b></li>
-                <li><i style={{ background: EDGE_STYLE.ASSESSED_BLOCKED.color }} /><span>Blocked</span><b>{km.ASSESSED_BLOCKED.toFixed(0)} km</b></li>
-                <li><i style={{ background: EDGE_STYLE.UNKNOWN.color }} /><span>Unknown</span><b>{km.UNKNOWN.toFixed(0)} km</b></li>
-              </ul>
-            </div>
-            <p className="tg-source">{roadTotal ? `Roads in view · ${FOCUS_AREAS.find((a) => a.id === data.focusArea)!.label} by default` : 'Loading road status…'}</p>
-          </Panel>
-        </div>
+        <MapStage data={data} title="Chennai Digital Twin (3D city)" height="fill" layersInit={{ incidents: false, shelters: false }} />
+      </div>
+      <div className="tg-col">
+        <Panel title={`Active Alerts (${Math.min(3, groups.length)})`} icon="alert" actions={<button type="button" className="tg-link" onClick={() => go('emergency')}>View all →</button>}>
+          <div className="tg-alerts">{groups.slice(0, 3).map((g) => <AlertGroupRow key={g.type} g={g} onClick={() => go('emergency')} />)}{!groups.length && <p className="tg-muted">No generated alerts for this frame.</p>}</div>
+          <p className="tg-source">Alerts are generated from the simulation, not issued warnings.</p>
+        </Panel>
+        <Panel title="Ward Risk" icon="building" actions={<button type="button" className="tg-link" onClick={() => go('wards')}>Wards →</button>}>
+          <ul className="tg-risklegend">{(['severe', 'high', 'moderate', 'low'] as T.RiskLevel[]).map((r) => <li key={r}><i className={`is-${r}`} /><span>{r[0].toUpperCase() + r.slice(1)}</span><b>{counts[r]}</b></li>)}</ul>
+        </Panel>
+        <Panel title="Forecast Models (72 h)" icon="cloud" actions={liveSpread ? <span className={`tg-chip tg-chip--${liveSpread.agreement === 'disagree' ? 'red' : 'green'}`}>{liveSpread.agreement === 'disagree' ? 'DISAGREE' : 'AGREE'}</span> : undefined}>
+          {liveSpread ? <table className="tg-table tg-table--mini"><tbody>{liveSpread.models.map((m) => <tr key={m.model}><th>{modelShort(m)}{m.used_by_run ? <small> · drives run</small> : null}</th><td>{m.status === 'ok' && m.domain_mean_total_mm != null ? `${m.domain_mean_total_mm.toFixed(1)} mm` : '—'}</td></tr>)}</tbody></table>
+            : <p className="tg-muted">No live forecast spread yet.</p>}
+          <button type="button" className="tg-link" onClick={() => go('forecast')}>Forecast details →</button>
+        </Panel>
+      </div>
+      <div className="tg-span-all">
+        <Panel title={`Forecast Timeline${data.run?.live ? ' (next 72 hours)' : ''}`} icon="clock" sub={cur ? `· ${istStamp(cur.valid_time_utc)}` : undefined}>
+          <Timeline data={data} />
+        </Panel>
       </div>
     </div>
   );
+}
+/** "18 Nov 08:00 IST" */
+export function istStamp(iso?: string | null) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return `${d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', timeZone: 'Asia/Kolkata' })} ${d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' })} IST`;
 }
 
 /* ───────── 2 · Flood simulation ───────── */
@@ -353,72 +331,86 @@ export function SimulationTab({ data }: TabProps) {
       setBusy(false);
     }
   };
+  const [layers, setLayers] = useState<TwinLayers>({ ...DEFAULT_LAYERS, incidents: false, shelters: false });
   const s = data.run?.summary;
-  const topWards = [...data.wards].filter((w) => w.max_depth_m !== null).sort((a, b) => (b.max_depth_m ?? 0) - (a.max_depth_m ?? 0)).slice(0, 7);
+  const frames = data.run?.frames ?? [];
+  const cur = frames[data.frameIndex];
+  const hh = (m?: number) => (m == null ? '—' : `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+  // the run picker: the latest live run, one replay per event, the latest what-if runs
+  const picks = useMemo(() => {
+    const done = data.runs.filter((r) => r.state === 'completed');
+    const live = done.find((r) => runKindOf(r) === 'LIVE_FORECAST');
+    const seen = new Set<string>();
+    const replays = done.filter((r) => runKindOf(r) === 'REPLAY' && !isFocusRun(r)).filter((r) => { const k = runTitle(r); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 4);
+    const whatifs = done.filter((r) => runKindOf(r) === 'WHAT_IF').slice(0, 2);
+    const list = [live, ...replays, ...whatifs].filter(Boolean) as T.SimulationRun[];
+    if (data.run && !list.some((r) => r.run_id === data.run!.run_id)) list.push(data.run);
+    return list;
+  }, [data.runs, data.run]);
   return (
     <div className="tg-layout tg-layout--three">
       <div className="tg-col">
-        <Panel title="Simulation Setup" icon="gauge">
-          <fieldset className="tg-radio-row"><legend>Simulation event</legend>
+        <Panel title="Select Run" icon="layers">
+          <div className="tg-runpick" role="radiogroup" aria-label="Simulation run">{picks.map((r) => { const k = runKindOf(r); return (
+            <label key={r.run_id} className={r.run_id === data.runId ? 'is-active' : ''}><input type="radio" name="sim-run" checked={r.run_id === data.runId} onChange={() => data.setRunId(r.run_id)} />
+              <span><b>{badgeFor(k)}</b> {runTitle(r)}<small>{r.grid ? `${r.grid.cell_size_m} m` : ''}{r.summary?.max_depth_m != null ? ` · ${r.summary.max_depth_m.toFixed(2)} m max` : ''}</small></span></label>); })}</div>
+          <details className="tg-details"><summary>All saved runs ({data.runs.length})</summary><RunSelect data={data} /></details>
+        </Panel>
+        <Panel title="Simulation Settings" icon="gauge">
+          <fieldset className="tg-radio-row"><legend>New run</legend>
             {(['event', 'custom', 'forecast'] as T.SimMode[]).map((m) => <label key={m}><input type="radio" name="sim-mode" checked={mode === m} onChange={() => setMode(m)} />{m === 'event' ? 'Historical event' : m === 'custom' ? 'Custom rainfall' : 'Open-Meteo forecast'}</label>)}
           </fieldset>
           {mode === 'event' && <label className="tg-field"><span>Event</span><select aria-label="Simulation event" value={eventKey} onChange={(e) => setEventKey(e.target.value)}>{events.map((e) => <option key={e.event_key} value={e.event_key}>{e.label}</option>)}</select></label>}
           {mode === 'custom' && <div className="tg-hyeto"><span>Rainfall input (mm per hour)</span>
-            <Columns title="Custom hyetograph" unit="mm" labels={rain.map((_, i) => `${i}h`)} values={rain} height={110} />
+            <Columns title="Custom hyetograph" unit="mm" labels={rain.map((_, i) => `${i}h`)} values={rain} height={90} />
             <div className="tg-hyeto__inputs">{rain.map((v, i) => <input key={i} type="number" min={0} max={200} value={v} aria-label={`Rainfall hour ${i}`} onChange={(e) => setRain(rain.map((x, j) => (j === i ? Math.max(0, Math.min(200, Number(e.target.value))) : x)))} />)}</div></div>}
           {mode === 'forecast' && <p className="tg-muted">Fetches the Open-Meteo forecast on demand (cached, at most once every 10 minutes).</p>}
           <div className="tg-field-row">
             <label className="tg-field"><span>Duration</span><select aria-label="Duration" value={duration} onChange={(e) => setDuration(Number(e.target.value))}>{[6, 12, 24, 48, 72].map((h) => <option key={h} value={h}>{h} hours</option>)}</select></label>
-            <label className="tg-field"><span>Resolution</span><select aria-label="Resolution" value={resolution} onChange={(e) => setResolution(e.target.value as 'citywide' | 'focus')}><option value="citywide">Citywide</option><option value="focus">Focus area (30 m)</option></select></label>
+            <label className="tg-field"><span>Grid size</span><select aria-label="Resolution" value={resolution} onChange={(e) => setResolution(e.target.value as 'citywide' | 'focus')}><option value="citywide">Citywide (default grid)</option><option value="focus">Focus area (30 m)</option></select></label>
           </div>
           <button type="button" className="tg-btn tg-btn--primary tg-btn--wide" onClick={run} disabled={busy || !data.api}><Icon name="play" />Run Simulation</button>
           {status && <p className="tg-status" role="status">{status}</p>}
         </Panel>
-        <Panel title="Saved Simulations" icon="layers" sub={`(${data.runs.length})`}>
-          <div className="tg-runlist">{data.runs.map((r) => <button type="button" key={r.run_id} className={r.run_id === data.runId ? 'is-active' : ''} onClick={() => data.setRunId(r.run_id)}><span>{runTitle(r)}</span><small>{r.summary?.max_depth_m != null ? `${r.summary.max_depth_m.toFixed(2)} m max` : r.state}</small></button>)}</div>
+        <Panel title="Map Layers" icon="layers">
+          <div className="tg-checks">{(['water', 'hqWater', 'buildings', 'roads', 'wards'] as (keyof TwinLayers)[]).map((k) => <label key={k} className="tg-check"><input type="checkbox" checked={layers[k]} onChange={(e) => setLayers({ ...layers, [k]: e.target.checked })} />{k === 'hqWater' ? 'Flow velocity (animated water)' : LAYER_LABELS[k]}</label>)}</div>
         </Panel>
       </div>
       <div className="tg-col tg-col--map">
-        <MapStage data={data} title="Flood simulation map" height="fill" layersInit={{ incidents: false, shelters: false }} />
-        <Timeline data={data} />
+        <MapStage data={data} title={`GPU Flood Simulation – Chennai CMA${data.run?.grid ? ` · Grid ${data.run.grid.cell_size_m} m` : ''}`} height="fill" layers={layers} onLayers={setLayers} />
+        <div className="tg-player"><Timeline data={data} /><span className="tg-player__clock">T + {hh(cur?.elapsed_minutes)} / {hh(frames[frames.length - 1]?.elapsed_minutes)}</span></div>
       </div>
       <div className="tg-col">
-        <Panel title={`Simulation Results @ T+${data.run?.frames[data.frameIndex] ? Math.round((data.run.frames[data.frameIndex].elapsed_minutes ?? 0) / 60) : '—'} h`} icon="waves">
-          <div className="tg-stats tg-stats--2">
-            <Stat label="Flood extent" value={fmtN(frameArea(data.depth), 1)} unit="km²" tone="cyan" />
-            <Stat label="Max depth" value={fmtN(data.depth?.max_value, 2)} unit="m" tone="violet" />
-            <Stat label="Peak extent" value={fmtN(s?.flooded_area_km2, 1)} unit="km²" note={fmtTime(s?.peak_time_utc)} tone="amber" />
-            <Stat label="Wards affected (peak)" value={<>{fmtN(s?.wards_affected, 0)}<small> / {data.wards.length || 200}</small></>} tone="red" />
-            <Stat label="Buildings affected" value={fmtN(s?.buildings_affected, 0)} note={s?.buildings_affected == null ? 'needs engine (A25)' : 'peak'} />
-            <Stat label="Roads screened" value={fmtN(s?.roads_blocked_km, 0)} unit="km" note="≥ 0.30 m, peak" />
-          </div>
+        <Panel title="Flood Extent (Current)" icon="waves">
+          <ul className="tg-fresh tg-fresh--tight">
+            <li><span>Flooded area</span><b>{fmtN(frameArea(data.depth), 1)} km²</b><small>≥ 0.10 m · peak {fmtN(s?.flooded_area_km2, 1)} km²</small></li>
+            <li><span>Max depth</span><b>{fmtN(data.depth?.max_value, 2)} m</b><small>peak {fmtN(s?.max_depth_m, 2)} m</small></li>
+            <li><span>Wards affected</span><b>{data.wards.filter((w) => (w.max_depth_m ?? 0) >= 0.1).length} / {data.wards.length || 200}</b></li>
+          </ul>
         </Panel>
-        <Panel title="Inundation Growth" icon="waves">
+        <Panel title="Inundation Growth (Area)" icon="waves">
           <LineChart title="Inundation area by frame" unit="km²" xLabels={areas.labels} series={[{ name: 'Area', values: areas.areas.map((a) => a ?? 0), color: '#2fa8ff' }]} highlightIndex={nearestIdx(areas.idx, data.frameIndex)} height={150} />
         </Panel>
-        <Panel title="Run Details" icon="shield">
+        <Panel title="Depth (m)" icon="layers">
+          <div className="tg-depthbar" aria-hidden="true"><i /></div>
+          <div className="tg-depthbar__ticks"><span>0.05</span><span>0.1</span><span>0.3</span><span>0.5</span><span>1.0</span><span>2.0</span><span>3.0+</span></div>
+          <ul className="tg-mini tg-mini--plain">
+            <li><i style={{ background: '#2b6f9e' }} /><span>Normal river / lake (permanent)</span></li>
+            <li><i style={{ background: 'repeating-linear-gradient(45deg,#c9a227 0 3px,transparent 3px 6px)' }} /><span>Uncertain (terrain data)<small> DEM artefact, hatched ≥ 1 m</small></span></li>
+          </ul>
+          <p className="tg-source">Colour capped at 3 m (A31){hist.nodata ? ` · ${hist.nodata} no-data cells` : ''}</p>
+        </Panel>
+        <details className="tg-details tg-panel"><summary>Run details</summary>
           <ul className="tg-fresh">
             <li><span>Run</span><b>{data.run?.state ?? '—'}</b><small>{data.run?.run_id}</small></li>
             <li><span>Engine</span><b>SIMULATED</b><small>{data.run?.provenance.engine_version}</small></li>
-            {data.run?.provenance.device?.used && <li><span>Compute</span><b>{data.run.provenance.device.used.toUpperCase()}</b><small>{data.run.provenance.device.name ?? ''}{data.run.provenance.device.fallback_reason ? ` · fallback: ${data.run.provenance.device.fallback_reason}` : ''}</small></li>}
-            <li><span>Water motion</span><b>{data.flow ? 'MODELLED /flow' : 'ESTIMATED'}</b><small>{data.flow ? `u/v velocity, frame ${data.flow.frame_index}, stride ${data.flow.stride}` : 'no flow output for this run; surface-slope estimate'}</small></li>
-            <li><span>Grid</span><b>{data.run?.grid ? `${data.run.grid.cell_size_m} m${gridVersion(data.run) ? ` ${gridVersionLabel(gridVersion(data.run))}` : ''}` : '—'}</b><small>{data.run?.grid ? `${data.run.grid.cols} × ${data.run.grid.rows} · ${data.run.grid.crs}${data.run.grid.grid_name ? ` · ${data.run.grid.grid_name}` : gridVersion(data.run) ? ' · citywide_30m' : ''}${gridVersion(data.run) ? ` · display mask ${gridVersion(data.run) === 'v2' ? 'A32' : 'A31'}, colour capped at 3 m` : ''}` : ''}</small></li>
-            {(data.run?.limitations ?? []).slice(0, 3).map((l) => <li key={l}><span>Note</span><small>{l}</small></li>)}
+            {data.run?.provenance.device?.used && <li><span>Compute</span><b>{data.run.provenance.device.used.toUpperCase()}</b><small>{data.run.provenance.device.name ?? ''}</small></li>}
+            <li><span>Water motion</span><b>{data.flow ? 'MODELLED /flow' : 'ESTIMATED'}</b></li>
+            <li><span>Grid</span><b>{data.run?.grid ? `${data.run.grid.cell_size_m} m${gridVersion(data.run) ? ` ${gridVersionLabel(gridVersion(data.run))}` : ''}` : '—'}</b></li>
+            {(data.run?.provenance.inputs ?? []).map((i, k) => <li key={`${i.name}-${k}`}><span>{i.name.replace(/_/g, ' ')}</span><b>{i.source_mode}{isAssumptionInput(i) && /inflow|release/i.test(i.name) && <em className="tg-assume"> · ASSUMPTION</em>}</b><small>{i.source}</small></li>)}
           </ul>
-        </Panel>
+        </details>
       </div>
-      <DeferredRow className="tg-row4 tg-row4--3">
-        <Panel title="Depth Distribution" icon="layers" sub="(model cells)">
-          <Donut title="Depth distribution" centre={`${fmtN(frameArea(data.depth, 0.01), 0)}`} sub="km² wet" slices={[
-            { label: '< 0.15 m', value: hist.bins[0], color: '#7fe3ff' }, { label: '0.15 – 0.3 m', value: hist.bins[1], color: '#2fa8ff' }, { label: '0.3 – 0.5 m', value: hist.bins[2], color: '#1f5cff' }, { label: '0.5 – 1.0 m', value: hist.bins[3], color: '#9b5cff' }, { label: '> 1.0 m', value: hist.bins[4], color: '#ff3b8a' }]} />
-        </Panel>
-        <Panel title="Most Affected Wards" icon="building">
-          <BarList title="Ward max depth" unit="m" rows={topWards.map((w) => ({ label: `${w.ward_name}`, value: w.max_depth_m ?? null, color: w.risk_level === 'severe' ? '#ff3b5c' : w.risk_level === 'high' ? '#ff9f43' : '#2fa8ff' }))} />
-        </Panel>
-        <Panel title="Rainfall Forcing" icon="cloud">
-          <ul className="tg-fresh">{(data.run?.provenance.inputs ?? []).map((i, k) => <li key={`${i.name}-${k}`}><span>{i.name.replace(/_/g, ' ')}</span><b>{i.source_mode}{isAssumptionInput(i) && /inflow|release/i.test(i.name) && <em className="tg-assume"> · ASSUMPTION</em>}</b><small>{i.source}</small></li>)}</ul>
-        </Panel>
-      </DeferredRow>
     </div>
   );
 }
@@ -822,3 +814,7 @@ export function TwinTab({ data }: TabProps) {
     </div>
   );
 }
+
+/* B72: shared pieces for the new tab modules */
+export { AlertGroupRow, DeferredRow, IncidentRow, Panel, PickCard, RoadDonut, RunSelect, Stat, errText, fmtN, fmtTime, incidentTitle, nearestIdx, roadShares, sevTone, useFrameAreas, waitForRun, SEV_RANK, lakh };
+export type { TabProps };

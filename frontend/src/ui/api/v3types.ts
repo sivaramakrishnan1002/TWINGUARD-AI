@@ -10,7 +10,9 @@ export interface LonLat { lon: number; lat: number }
 export interface ApiError { detail: string; code: 'bad_request' | 'not_found' | 'conflict' | 'invalid' | 'rate_limited' | 'unavailable'; retry_after_s?: number | null }
 
 export interface ProvenanceInput { name: string; source: string; source_mode: SourceMode; fetched_at?: string | null; sha256?: string | null }
-export interface Provenance { engine_version: string; run_id: string; forcing_sha256?: string | null; static_assets_version?: string | null; inputs: ProvenanceInput[]; device?: { used?: string; name?: string | null; fallback_reason?: string | null } | null }
+export interface Provenance { engine_version: string; run_id: string; forcing_sha256?: string | null; static_assets_version?: string | null; inputs: ProvenanceInput[]; device?: { used?: string; name?: string | null; fallback_reason?: string | null } | null;
+  /** B74 run statistics (null when not measured) */
+  stats?: { active_cells?: number | null; wet_cells_peak?: number | null; flooded_cells_peak?: number | null; compute_s?: number | null; wall_s?: number | null } | null }
 
 /** Contract enum is 30/90/100/120 m; saved A05/A06/A23 runs are 600 m (flagged to the Integrator). */
 export interface GridSpec { crs: 'EPSG:32644'; origin_x_m: number; origin_y_m: number; cell_size_m: number; rows: number; cols: number; bbox_wgs84: [number, number, number, number];
@@ -66,7 +68,9 @@ export interface LiveLatest {
   members?: LiveMember[] | null;
 }
 /** B66 (C4 v3 LiveForecastSpread): Open-Meteo models fetched for a live cycle; the run is driven by one of them. */
-export interface LiveForecastModel { model: string; label?: string; status: 'ok' | 'excluded'; reason?: string | null; domain_mean_total_mm?: number | null; domain_max_hourly_mm?: number | null; used_by_run: boolean }
+export interface LiveForecastModel { model: string; label?: string; status: 'ok' | 'excluded'; reason?: string | null; domain_mean_total_mm?: number | null; domain_max_hourly_mm?: number | null; used_by_run: boolean;
+  /** B74: domain-mean mm/h for each hour after window_utc[0] (72 values); null for excluded models / runs before B74 */
+  hourly_mm?: (number | null)[] | null; next24_mm?: number | null }
 export interface LiveForecastSpread {
   window_utc: [string, string]; horizon_hours: number; driving_model: string; driving_label?: string; models: LiveForecastModel[];
   min_total_mm?: number | null; max_total_mm?: number | null; range_mm?: number | null; ratio_max_over_min?: number | null;
@@ -296,9 +300,24 @@ export interface EngineStatus {
   last_completed_run_id?: string | null;
   weather_min_refresh_interval_s?: number;
   weather_next_fetch_allowed_at?: string | null;
+  device?: { requested?: string; resolved?: string; name?: string | null; cuda_available?: boolean } | null;
 }
 export interface StaticFeatureCollection { type: 'FeatureCollection'; layer?: string; source?: string; source_mode?: 'STATIC_REFERENCE'; attribution?: string; features: { type: 'Feature'; geometry: { type: string; coordinates: unknown }; properties: Record<string, unknown> }[]; next_cursor?: string | null }
-export type StaticLayer = 'wards' | 'buildings' | 'shelters' | 'focus_areas';
+export type StaticLayer = 'wards' | 'buildings' | 'shelters' | 'focus_areas' | 'rivers';
+
+/* ───────── B74 (Lane B eef203c) ───────── */
+export interface WardSeries { ward_id?: number; ward_name: string; flood_threshold_m: number; valid_time_utc: string[]; max_depth_m: (number | null)[]; mean_flooded_depth_m: (number | null)[]; flooded_area_km2: (number | null)[] }
+export interface ReservoirRow { name: string; source_date: string | null; water_level_m: number | null; storage_mcm: number | null; storage_pct: number | null; capacity_mcm: number | null; capacity_mcft?: number | null; capacity_basis?: string | null; capacity_source?: string | null; frl_m: number | null; frl_note?: string | null; assumed_release_m3s?: number | null; release_basis?: string | null; rule_id?: string | null; projected_72h: unknown | null; projected_note?: string | null }
+export interface ReservoirSet { reservoirs: ReservoirRow[]; source_mode: string; fetched_at: string | null; disclaimer?: string | null }
+export interface EvacTarget { shelter_id: string; name: string; people: number; travel_min: number | null; conditional: boolean }
+export interface EvacWard { ward_id: number; ward_name: string; people_to_move: number; targets: EvacTarget[]; unplaced_people: number }
+export interface Evacuation { run_id?: string; frame_index?: number | null; wards: EvacWard[]; totals: { people_to_move: number; placed: number; unplaced: number }; source_mode: string; basis?: string | null }
+export interface SystemInfo {
+  weather_budget?: { calls_today: number | null; daily_cap: number | null } | null;
+  sources?: { source: string; last_success_at?: string | null; data_time?: string | null; state: string; version?: string | null }[];
+  licences?: { source: string; use?: string | null; licence: string; attribution?: string | null }[];
+  facts?: { live_grid_version?: string | null; live_cell_size_m?: number | null; forecast_agreement?: string | null; validation_status?: string | null } | null;
+}
 
 /** The operations the UI needs. Implemented by the HTTP client (B47) and by typed fixtures until then. */
 export interface TwinGuardApi {
@@ -329,6 +348,11 @@ export interface TwinGuardApi {
   getResources(): Promise<ResourceSet>;
   putResources(set: ResourceSet): Promise<ResourceSet>;
   staticLayer(layer: StaticLayer, bbox?: [number, number, number, number]): Promise<StaticFeatureCollection>;
+  /* B74 */
+  wardSeries(runId: string, wardId: number): Promise<WardSeries>;
+  reservoirs(): Promise<ReservoirSet>;
+  evacuation(runId: string, frameIndex: number | null, opts?: { wardId?: number; thresholdM?: number; capacityFactor?: number }): Promise<Evacuation>;
+  system(): Promise<SystemInfo>;
 }
 
 export class ApiRequestError extends Error {

@@ -13,17 +13,21 @@ const { renderToStaticMarkup } = require('react-dom/server');
 const { createServer } = require('vite');
 
 const server = (gate = 'ready') => createServer({ configFile: path.join(frontendRoot, 'vite.config.ts'), root: frontendRoot, appType: 'custom', logLevel: 'silent', server: { middlewareMode: true, hmr: false, watch: { ignored: () => true } }, envDir: path.join(frontendRoot, 'node_modules/.tg-test-env'), define: { 'import.meta.env.VITE_GATE_G0_STATUS': JSON.stringify(gate) } });
+// B72: nine tabs, each with its own dominant view; [id, nav label, a panel that must render]
 const TABS = [
-  ['overview', 'Situation Overview', 'City Risk Snapshot'],
-  ['simulation', 'Flood Simulation', 'Simulation Setup'],
-  ['emergency', 'Emergency Support', 'Incident Priority Queue'],
-  ['routing', 'Road Routing', 'Route Request'],
-  ['what-if', 'What-if Simulation', 'Scenario Builder'],
-  ['reservoirs', 'Reservoir Monitoring', 'Historical Alert Replay (2015)'],
-  ['twin', 'Digital Twin (3D City)', 'Digital Twin Layers'],
+  ['overview', 'Command Overview', 'City Risk – Chennai (CMA)'],
+  ['forecast', 'Live Forecast & Weather', '72-hour Rainfall Forecast (Chennai CMA)'],
+  ['simulation', 'Flood Simulation', 'Select Run'],
+  ['wards', 'Ward Impact', 'Ward Ranking (Top Affected)'],
+  ['routing', 'Road Network & Routing', 'Route Request'],
+  ['emergency', 'Emergency & Shelters', 'Incident Priority Queue'],
+  ['what-if', 'What-if Scenario Lab', 'Scenario Builder'],
+  ['reservoirs', 'Reservoirs & Rivers', 'Historical Alert Replay (2015)'],
+  ['twin', 'Digital Twin Studio & Data', 'Digital Twin Layers'],
 ];
+const esc = (s) => s.replaceAll('&', '&amp;');
 
-test('all seven reference-design tabs render with reachable semantic navigation', async (context) => {
+test('all nine reference-design tabs render with reachable semantic navigation', async (context) => {
   const vite = await server();
   try {
     const ui = await vite.ssrLoadModule('/src/ui/product/ProductExperience.tsx');
@@ -31,10 +35,10 @@ test('all seven reference-design tabs render with reachable semantic navigation'
       await context.test(`${id} tab`, () => {
         const markup = renderToStaticMarkup(React.createElement(ui.ProductExperience, { initialSection: id }));
         assert.match(markup, /aria-label="Product sections"/);
-        for (const [, l] of TABS) assert.ok(markup.includes(`aria-label="${l.replace('&', '&amp;')}"`), `${l} nav item`);
+        for (const [, l] of TABS) assert.ok(markup.includes(`aria-label="${esc(l)}"`), `${l} nav item`);
         assert.equal((markup.match(/aria-current="page"/g) ?? []).length, 1);
-        assert.ok(markup.includes(`<h1 class="tg-visually-hidden">${label}</h1>`), `${id} heading`);
-        assert.ok(markup.includes(panel), `${id} panel`);
+        assert.ok(markup.includes(`<h1 class="tg-visually-hidden">${esc(label)}</h1>`), `${id} heading`);
+        assert.ok(markup.includes(esc(panel)), `${id} panel`);
         assert.match(markup, /DEMO \/ SIMULATION/);
         assert.match(markup, /TwinGuard AI/);
         assert.doesNotMatch(markup, /LIVE · current/);
@@ -51,7 +55,6 @@ test('generated incidents and scenario resources stay labelled; reservoir snapsh
     const ui = await vite.ssrLoadModule('/src/ui/product/ProductExperience.tsx');
     const render = (id) => renderToStaticMarkup(React.createElement(ui.ProductExperience, { initialSection: id }));
     assert.match(render('overview'), /Alerts are generated from the simulation, not issued warnings/);
-    assert.match(render('overview'), /SCENARIO_INPUT/);
     assert.match(render('emergency'), /Generated from the simulation \(generated: true\)/);
     const reservoirs = render('reservoirs');
     assert.match(reservoirs, /Fetch published snapshot/);

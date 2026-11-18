@@ -7820,7 +7820,7 @@
       "lane": "B",
       "title": "Low-end GPU and memory optimisation of the UI - ui session",
       "phase": "B",
-      "status": "running",
+      "status": "done_with_caveats",
       "depends_on": [
         "B67",
         "B68"
@@ -7842,17 +7842,27 @@
         "All B60/B64/B67 behaviour kept: mask, 3 m cap, attribution, badges, disclaimer, spread banner, /v3 data. e2e passes on both GPUs, and no key is committed or sent to /api/ai.",
         "Fix the defect found in the Integrator's v1.1 interim e2e (2026-11-17, committed frontend 74873d9): the Overview 'Max depth' tile shows 0 m while GET /v3 depth max_value is 2.32 m at frame 51 (check 'overview Max depth = /v3 depth max_value'). The e2e must pass that check."
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/ui/B70_PERFORMANCE.md",
+        "docs/ui/perf/b70_after_igpu.json",
+        "docs/ui/perf/b70_after_igpu_low.json",
+        "docs/ui/perf/b70_after_rtx.json",
+        "docs/ui/perf/b70_before_igpu.json",
+        "docs/ui/perf/b70_before_rtx.json",
+        "docs/ui/screenshots/b70_perf/"
+      ],
       "session": "ui",
       "claimed_at": "2026-11-18T07:48:51+0530",
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-18T21:23:58+0530",
+      "commit": "8208cd8",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-17 Registered by Integrator under OD-2026-11-17d (owner: \"optimise the system to run without any lagging and seamlessly even at low laptop graphics and less memory usage\"). Already briefed and started by the coordinator."
+        "2026-11-17 Registered by Integrator under OD-2026-11-17d (owner: \"optimise the system to run without any lagging and seamlessly even at low laptop graphics and less memory usage\"). Already briefed and started by the coordinator.",
+        "Idle-GPU mains before/after: 30 m street playback RTX 40->58 FPS, Iris Xe 56->63 (auto) / 124 (Low); tab switch median 118->81 ms (RTX), 137->108 ms (Iris Low). e2e RTX auto 80/80; Iris Xe Low 79/80 (only fail: external Mapbox terrain ERR_CONNECTION_CLOSED). Heap 250-354 MB after tour (<400). Caveats: RAM not reduced on auto (Low saves ~170 MB GPU process vs Medium); battery pair incomplete; tabs not lazy-split (deferred to B72).",
+        "2026-11-18 Integrator verification: 8208cd8 touches UI paths only; no token. Perf probes in docs/ui/perf/b70_*.json. e2e (per B70_PERFORMANCE.md; the result JSONs are not committed): RTX auto 80/80 (JS heap 354 MB); Iris Xe Low 79/80, the only failure a Mapbox terrain ERR_CONNECTION_CLOSED (external). JS heap <= 354 MB (target < 400 MB). The Integrator's Overview max-depth defect is fixed (stale depth on run switch). Caveats: the acceptance target (>= 30 FPS on Iris Xe ON BATTERY) is not evidenced; the battery pair did not complete, though Iris on mains is 116-288 FPS on Low. Tab code-splitting moved to B72."
       ]
     },
     {
@@ -7947,7 +7957,7 @@
       "lane": "B",
       "title": "9-tab UI redesign to the owner's reference - ui session",
       "phase": "B",
-      "status": "blocked_prerequisite",
+      "status": "ready",
       "depends_on": [
         "B70"
       ],
@@ -7969,7 +7979,8 @@
         "Replicate the owner's 9-tab reference (owner_9tab_reference_20261118.webp, brief \u00a74). The 3D twin appears only on Command Overview, Flood Simulation and Digital Twin Studio; every other tab is dominated by its own 2D map, charts or tables.",
         "All values come from the real /v3 API, with no placeholder shown as data. List any data the API lacks (e.g. reservoir trend history, ward depth over time, inundation growth series, evacuation plan details) to the coordinator for contract-first routing to Lane B; until then show 'not available' rather than inventing values.",
         "Keep the B52-B70 behaviour and honesty rules: badges and disclaimer, spread banner, mask, 3 m cap, attribution, generated and ASSUMPTION labels, low-end performance (B70 targets).",
-        "e2e covering all 9 tabs (a new or extended script), passing on the RTX and the Iris Xe, with WebP screenshots of every tab under docs/ui/."
+        "e2e covering all 9 tabs (a new or extended script), passing on the RTX and the Iris Xe, with WebP screenshots of every tab under docs/ui/.",
+        "Code-split the tabs (moved from B70) and record an on-battery Iris Xe measurement (pan, playback, tab switch >= 30 FPS) that B70 could not complete."
       ],
       "evidence": [],
       "session": null,
@@ -7982,7 +7993,8 @@
       "target_day": null,
       "notes": [
         "2026-11-18 Registered by Integrator under OD-2026-11-18 (9-tab redesign).",
-        "2026-11-18 Panels whose data is missing from the API show \"\u2014\" until B74 lands (OD-2026-11-18b); B72 does not wait on B74 to finish. City Risk is derived from ward counts and labelled; \"Uncertain\" means mask class 4; no confidence number."
+        "2026-11-18 Panels whose data is missing from the API show \"\u2014\" until B74 lands (OD-2026-11-18b); B72 does not wait on B74 to finish. City Risk is derived from ward counts and labelled; \"Uncertain\" means mask class 4; no confidence number.",
+        "2026-11-18 Integrator: B70 done (8208cd8); B72 is ready (the ui session has started). B72 inherits B70's code-splitting of tabs."
       ]
     },
     {

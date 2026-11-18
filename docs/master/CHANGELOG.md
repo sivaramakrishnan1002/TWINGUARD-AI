@@ -961,3 +961,7 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-18 20:44:02 A35 part 1 recorded (d5d8593, forcing memory 4.4 -> 0.9 GB, bit-identical); A35 no longer after I29; I29 now waits on A35.
 
 - 2026-11-18 21:13:57 A35 step 2 recorded (844e6a0): forcing +83 MB, outputs bit-identical, peak private 4,366 -> 3,240 MB, WS 3,886 -> 1,514 MB; <= 2 GB private target not met (CUDA floor ~2.3 GB), accepted by the coordinator.
+
+- 2026-11-18 21:23:58 Finished B70: done_with_caveats
+
+- 2026-11-18 21:25:20 B70 verified (8208cd8): RTX 80/80, Iris Low 79/80 (external Mapbox error); on-battery evidence missing and carried to B72; B72 set ready.

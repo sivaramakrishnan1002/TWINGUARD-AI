@@ -7780,7 +7780,8 @@
         "B70",
         "B71",
         "B72",
-        "B73"
+        "B73",
+        "B74"
       ],
       "prerequisites": [],
       "inputs": [
@@ -7966,7 +7967,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-18 Registered by Integrator under OD-2026-11-18 (9-tab redesign)."
+        "2026-11-18 Registered by Integrator under OD-2026-11-18 (9-tab redesign).",
+        "2026-11-18 Panels whose data is missing from the API show \"\u2014\" until B74 lands (OD-2026-11-18b); B72 does not wait on B74 to finish. City Risk is derived from ward counts and labelled; \"Uncertain\" means mask class 4; no confidence number."
       ]
     },
     {
@@ -8000,6 +8002,49 @@
       "target_day": null,
       "notes": [
         "2026-11-18 Registered by Integrator under OD-2026-11-18 (9-tab redesign). Lane B owns docs/handbook (B55/B69)."
+      ]
+    },
+    {
+      "id": "B74",
+      "lane": "B",
+      "title": "API additions for the 9-tab UI data gaps (contract-first)",
+      "phase": "B",
+      "status": "ready",
+      "depends_on": [
+        "B66",
+        "B68"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "docs/ui/CHATGPT_UI_REDESIGN_BRIEF.md",
+        "docs/api/ai-service.yaml"
+      ],
+      "outputs": [
+        "services/ai-service/",
+        "tests/ai_service/",
+        "tests/packaging/"
+      ],
+      "acceptance": [
+        "Send the Integrator one additive C4 v3 draft BEFORE mounting, covering:",
+        "(1) LiveForecastSpread per-model hourly rainfall series (UTC, mm per hour) and next-24 h totals;",
+        "(2) provenance.stats on runs: active cells, compute seconds and wall seconds, as measured;",
+        "(3) a per-ward depth and area time-series endpoint per run (frames, units, NoData; ward ids from the GCC boundary);",
+        "(4) reservoir FRL and capacity with a cited source (or labelled ASSUMPTION if not from a published source); A28 projected storage ONLY if the engine actually computes it (label ASSUMPTION, never observed); and /v3/static/rivers from the OSM waterways inventory (STATIC_REFERENCE, ODbL attribution);",
+        "(5) an evacuation plan per incident or ward, derived only from existing shelter, route and emergency-plan outputs and labelled SIMULATED/ASSUMPTION, never as official guidance;",
+        "(6) system info: Open-Meteo call budget and usage, per-source freshness (Open-Meteo, CFM-DSS, static bundles) and a sources/licences list matching the M7 table. No invented confidence score anywhere.",
+        "Implement after the draft is recorded, with schema and parity tests, fail-closed errors and existing responses unchanged. The gate suite and the B65 soak must not regress."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-18 Registered by Integrator at the coordinator's request (B72 data gaps found by the ui session). B72 shows '\u2014' for these panels until B74 lands. Lane B is also running B71 and owns B73."
       ]
     }
   ],

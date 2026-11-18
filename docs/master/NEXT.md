@@ -12,7 +12,7 @@
 
 ## Ready tasks by lane B
 
-- None.
+- **B74 — API additions for the 9-tab UI data gaps (contract-first)** (ready)
 
 ## Ready tasks by lane I
 

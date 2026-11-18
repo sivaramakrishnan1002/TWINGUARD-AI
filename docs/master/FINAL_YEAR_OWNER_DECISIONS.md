@@ -204,3 +204,11 @@ See [CR-014](CR-014_OPEN_METEO_WEATHER_CONTEXT.md) for endpoint fields, timestam
 - **Data:** all of it comes from the real `/v3` API. Data the new panels need but the API lacks (e.g. reservoir trend history, ward depth over time, inundation growth series, evacuation plan details) is listed by the UI, routed by the coordinator, and added contract-first by Lane B.
 - **Unchanged:** the honesty rules (badges, disclaimer, the mask, the 3 m cap, attribution, generated labels).
 - **v1.1:** it now waits for B70, B71 and **B72**. The final report and handbook are updated for the 9-tab product (A34, B73).
+
+## OD-2026-11-18b — 9-tab data rules (recorded 2026-11-18)
+
+**Decision-maker:** the coordinator, under the owner's delegation, for B72.
+- **City Risk:** derived from ward risk counts, and labelled as derived.
+- **"Uncertain" legend:** means display-mask class 4 (DEM artefact).
+- **No model-confidence number** anywhere.
+- **API gaps:** handled contract-first by Lane B as **B74**. Until it lands, B72 shows "—" for those panels. v1.1 also waits on B74.

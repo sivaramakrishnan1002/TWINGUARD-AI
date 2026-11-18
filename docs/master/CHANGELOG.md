@@ -941,3 +941,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-18 07:54:46 Claimed B71 by Lane B
 
 - 2026-11-18 08:38:08 OD-2026-11-18 (9-tab redesign) recorded; B72 (after B70) and B73 (handbook, after B72/B71) registered; A34 extended to the 9-tab product; I29 waits on B70, B71, B72, B73 and A34.
+
+- 2026-11-18 14:47:26 OD-2026-11-18b recorded; B74 (contract-first API additions for 9-tab data gaps) registered; I29 also waits on B74.

@@ -30,6 +30,7 @@ NODATA_CM = 65535
 MAX_CM = 65534
 ZMAGIC = b"TGZS"
 DEPTH_NPY, DEPTH_Z = "depth_cm.npy", "depth_cm.tgzs"
+PARTIAL_CACHE = 3  # B71: running-max frames cached per run (each 2 x 2-byte cells; ~10 MB at 30 m)
 ZLEVEL = 3  # measured on a 30 m v2 run: ~8x smaller than raw at ~11 ms decode per depth frame
 
 
@@ -188,20 +189,20 @@ class DepthStack:
         k = int(frame_index)
         if k not in self._partial:
             best = np.zeros(self.data.shape[1:], np.uint16)
-            arg = np.zeros(self.data.shape[1:], np.int64)
+            arg = np.zeros(self.data.shape[1:], np.uint16)  # B71: frame indices fit uint16 (4x smaller than int64)
             outside = np.asarray(self.data[0]) == NODATA_CM
             for i in range(k + 1):
                 frame = np.asarray(self.data[i])
                 frame = np.where(frame == NODATA_CM, 0, frame)
                 higher = frame > best
                 best = np.where(higher, frame, best)
-                arg = np.where(higher, i, arg)
+                arg = np.where(higher, i, arg).astype(np.uint16)
             best = np.where(outside, NODATA_CM, best).astype(np.uint16)
-            if len(self._partial) > 8:
+            if len(self._partial) >= PARTIAL_CACHE:
                 self._partial.pop(next(iter(self._partial)))
             self._partial[k] = (best, arg)
         best, arg = self._partial[k]
-        return from_cm(best), arg
+        return from_cm(best), arg.astype(np.int64)
 
 
 class FloatStack:

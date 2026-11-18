@@ -1,6 +1,7 @@
 FROM python:3.12.8-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    OPENBLAS_NUM_THREADS=1 \
     PYTHONPATH=/app/services/ai-service:/app
 WORKDIR /app
 RUN apt-get update \

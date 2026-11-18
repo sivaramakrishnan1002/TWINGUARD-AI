@@ -1,0 +1,83 @@
+"""B71: sample the memory of the running :8000 service and its engine worker(s) through one live cycle.
+
+    .venv/Scripts/python.exe tests/e2e/b71_cycle_memory.py <label>
+
+Waits until /v3/live/status is running (or samples the cycle already running), then every 2 s records working set and
+private bytes of every python process running run_local.py or app.v3.worker, until the live state is idle. Read-only:
+it starts nothing and stops nothing. Writes docs/trackb/B71_CYCLE_<label>.json. Not collected by pytest.
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import time
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+PS = ("Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | Where-Object { $_.CommandLine -match "
+      "'run_local|app\\.v3\\.worker' } | ForEach-Object { $p = Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue; "
+      "if ($p) { '{0} {1} {2} {3}' -f $_.ProcessId, $p.WorkingSet64, $p.PrivateMemorySize64, "
+      "($(if ($_.CommandLine -match 'worker') {'worker'} else {'service'})) } }")
+
+
+def status() -> dict:
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:8000/v3/live/status", timeout=10) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except Exception as error:  # noqa: BLE001
+        return {"state": f"unreachable ({type(error).__name__})"}
+
+
+def sample() -> list[dict]:
+    out = subprocess.run(["powershell", "-NoProfile", "-Command", PS], capture_output=True, text=True, timeout=60).stdout
+    rows = []
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) == 4:
+            rows.append({"pid": int(parts[0]), "ws_mb": int(parts[1]) >> 20, "private_mb": int(parts[2]) >> 20, "role": parts[3]})
+    return rows
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def main() -> int:
+    label = sys.argv[1]
+    idle_before = sample()
+    while status().get("state") != "running":
+        time.sleep(10)
+    st = status()
+    started, samples = now(), []
+    while True:
+        rows = sample()
+        samples.append({"at": now(), "rows": rows})
+        st = status()
+        if st.get("state") != "running":
+            break
+        time.sleep(2)
+    time.sleep(20)
+    idle_after = sample()
+
+    def peak(role, key):
+        vals = [sum(r[key] for r in s["rows"] if r["role"] == role) for s in samples]
+        return max(vals) if vals else None
+
+    totals = [sum(r["private_mb"] for r in s["rows"]) for s in samples]
+    doc = {"label": label, "cycle_started": started, "cycle_ended": now(), "cell_size_m": st.get("cell_size_m"),
+           "latest_run": (st.get("latest") or {}).get("run_id"), "device": (st.get("latest") or {}).get("device"),
+           "idle_before": idle_before, "idle_after": idle_after,
+           "peak": {"service_ws_mb": peak("service", "ws_mb"), "service_private_mb": peak("service", "private_mb"),
+                    "worker_ws_mb": peak("worker", "ws_mb"), "worker_private_mb": peak("worker", "private_mb"),
+                    "total_private_mb": max(totals) if totals else None},
+           "samples": len(samples)}
+    (ROOT / f"docs/trackb/B71_CYCLE_{label}.json").write_text(json.dumps(doc, indent=1), encoding="utf-8")
+    print(json.dumps({k: doc[k] for k in ("cycle_started", "cycle_ended", "cell_size_m", "device", "peak", "idle_after")}, indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

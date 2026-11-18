@@ -26,6 +26,12 @@ DEFAULTS = {
     "TWINGUARD_LIVE_SCHEDULE_MIN": "0",
     "TWINGUARD_V3_LIVE": "1",  # CR-021 live forecast mode (3 h cycle); set 0 to disable
 }
+# B71: numpy and scipy each bundle OpenBLAS, which commits ~500 MB of per-thread buffers at import on a 16-thread CPU.
+# Nothing here is BLAS-bound (element-wise numpy, graph search), so one thread saves ~1 GB per process (service and GPU
+# worker) at no cost. Set before numpy is imported; the GPU worker inherits it.
+THREAD_DEFAULTS = {"OPENBLAS_NUM_THREADS": "1"}  # not OMP: PyTorch uses OpenMP for its CPU-side work
+for _key, _value in THREAD_DEFAULTS.items():
+    os.environ.setdefault(_key, _value)
 
 
 def main() -> int:

@@ -183,6 +183,8 @@ def serve() -> int:
 
 
 def _free_gpu_cache() -> None:
+    import gc
+    gc.collect()  # B71: drop the finished job's host arrays before the next one (CUDA context stays warm)
     torch = sys.modules.get("torch")
     if torch is not None:
         try:

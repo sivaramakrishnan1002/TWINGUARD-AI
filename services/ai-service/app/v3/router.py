@@ -276,9 +276,27 @@ def _cursor(text: str | None) -> int:
     return int(text)
 
 
+def _nbytes(value, depth: int = 0) -> int:
+    """Approximate memory held by a cached value: numpy arrays exactly, containers recursively, objects through their
+    own array attributes (not shared references such as the Product)."""
+    if isinstance(value, np.ndarray):
+        return int(value.nbytes)
+    if depth > 3:
+        return 64
+    if isinstance(value, dict):
+        return 64 * len(value) + sum(_nbytes(v, depth + 1) for v in value.values())
+    if isinstance(value, (list, tuple)):
+        return 56 + 8 * len(value) + sum(_nbytes(v, depth + 1) for v in value[:2000]) * max(1, len(value) // 2000 or 1)
+    if hasattr(value, "__dict__"):
+        return sum(int(v.nbytes) for v in vars(value).values() if isinstance(v, np.ndarray))
+    return 64
+
+
 class _Lru:
-    def __init__(self, size: int):
-        self.size, self.data, self.lock = size, OrderedDict(), threading.Lock()
+    """LRU by entry count and (B71) by approximate bytes: the newest entry always stays."""
+
+    def __init__(self, size: int, max_bytes: int | None = None):
+        self.size, self.max_bytes, self.data, self.sizes, self.lock = size, max_bytes, OrderedDict(), {}, threading.Lock()
 
     def get(self, key, factory):
         with self.lock:
@@ -288,13 +306,17 @@ class _Lru:
         value = factory()
         with self.lock:
             self.data[key] = value
-            while len(self.data) > self.size:
-                self.data.popitem(last=False)
+            self.data.move_to_end(key)
+            self.sizes[key] = _nbytes(value) if self.max_bytes else 0
+            while len(self.data) > 1 and (len(self.data) > self.size or
+                                          (self.max_bytes and sum(self.sizes.values()) > self.max_bytes)):
+                old, _ = self.data.popitem(last=False)
+                self.sizes.pop(old, None)
         return value
 
 
-ROUTERS = _Lru(6)
-DERIVED = _Lru(32)
+ROUTERS = _Lru(6, max_bytes=192 * 2**20)   # B71: a 30 m run's walk + vehicle routers are ~60 MB
+DERIVED = _Lru(32, max_bytes=96 * 2**20)   # shelters, incidents, plans, building depths
 
 
 def _depth(doc: dict, frame_index: int | None) -> np.ndarray:

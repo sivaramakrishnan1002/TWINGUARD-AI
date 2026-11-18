@@ -1,0 +1,999 @@
+{
+ "label": "before",
+ "runs": [
+  "evt-20261116T122337Z-8844d4fa",
+  "sim-20261117T102708Z-757954bb"
+ ],
+ "steps": [
+  {
+   "step": "python start",
+   "ws_mb": 17,
+   "private_mb": 9,
+   "peak_ws_mb": 17
+  },
+  {
+   "step": "app imported",
+   "ws_mb": 105,
+   "private_mb": 1045,
+   "peak_ws_mb": 105
+  },
+  {
+   "step": "status/overview/list/wards",
+   "ws_mb": 338,
+   "private_mb": 1279,
+   "peak_ws_mb": 426
+  },
+  {
+   "step": "evt-20261116T122337Z /",
+   "ws_mb": 353,
+   "private_mb": 1290,
+   "peak_ws_mb": 426
+  },
+  {
+   "step": "evt-20261116T122337Z /tiles {\"frame_index\": 48}",
+   "ws_mb": 353,
+   "private_mb": 1290,
+   "peak_ws_mb": 426
+  },
+  {
+   "step": "evt-20261116T122337Z /depth.bin {\"frame_index\": 48, \"stride\": 4}",
+   "ws_mb": 354,
+   "private_mb": 1290,
+   "peak_ws_mb": 426
+  },
+  {
+   "step": "evt-20261116T122337Z /depth.bin",
+   "ws_mb": 364,
+   "private_mb": 1296,
+   "peak_ws_mb": 426
+  },
+  {
+   "step": "evt-20261116T122337Z /wards {\"frame_index\": 48}",
+   "ws_mb": 707,
+   "private_mb": 1418,
+   "peak_ws_mb": 776
+  },
+  {
+   "step": "evt-20261116T122337Z /wards",
+   "ws_mb": 712,
+   "private_mb": 1419,
+   "peak_ws_mb": 784
+  },
+  {
+   "step": "evt-20261116T122337Z /roads {\"frame_index\": 48}",
+   "ws_mb": 714,
+   "private_mb": 1421,
+   "peak_ws_mb": 784
+  },
+  {
+   "step": "evt-20261116T122337Z /buildings {\"frame_index\": 48}",
+   "ws_mb": 755,
+   "private_mb": 1462,
+   "peak_ws_mb": 784
+  },
+  {
+   "step": "evt-20261116T122337Z /shelters",
+   "ws_mb": 867,
+   "private_mb": 1579,
+   "peak_ws_mb": 977
+  },
+  {
+   "step": "evt-20261116T122337Z /incidents {\"min_severity\": \"warning\"}",
+   "ws_mb": 891,
+   "private_mb": 1603,
+   "peak_ws_mb": 1057
+  },
+  {
+   "step": "evt-20261116T122337Z /emergency-plan",
+   "ws_mb": 1000,
+   "private_mb": 1717,
+   "peak_ws_mb": 1066
+  },
+  {
+   "step": "evt-20261116T122337Z /flow.bin {\"frame_index\": 48, \"stride\": 4}",
+   "ws_mb": 1004,
+   "private_mb": 1715,
+   "peak_ws_mb": 1066
+  },
+  {
+   "step": "evt-20261116T122337Z /depth-tiles/0/0/1 {\"frame_index\": 48}",
+   "ws_mb": 1004,
+   "private_mb": 1715,
+   "peak_ws_mb": 1066
+  },
+  {
+   "step": "evt-20261116T122337Z /depth-tiles/1/0/0 {\"frame_index\": 48}",
+   "ws_mb": 1004,
+   "private_mb": 1715,
+   "peak_ws_mb": 1066
+  },
+  {
+   "step": "evt-20261116T122337Z /flow-tiles/0/0/1 {\"frame_index\": 48}",
+   "ws_mb": 1006,
+   "private_mb": 1716,
+   "peak_ws_mb": 1066
+  },
+  {
+   "step": "evt-20261116T122337Z /flow-tiles/1/0/0 {\"frame_index\": 48}",
+   "ws_mb": 1007,
+   "private_mb": 1716,
+   "peak_ws_mb": 1066
+  },
+  {
+   "step": "evt-20261116T122337Z warm pass done",
+   "ws_mb": 1018,
+   "private_mb": 1727,
+   "peak_ws_mb": 1080
+  },
+  {
+   "step": "sim-20261117T102708Z /",
+   "ws_mb": 1032,
+   "private_mb": 1741,
+   "peak_ws_mb": 1080
+  },
+  {
+   "step": "sim-20261117T102708Z /tiles {\"frame_index\": 72}",
+   "ws_mb": 1032,
+   "private_mb": 1741,
+   "peak_ws_mb": 1080
+  },
+  {
+   "step": "sim-20261117T102708Z /depth.bin {\"frame_index\": 72, \"stride\": 4}",
+   "ws_mb": 1032,
+   "private_mb": 1741,
+   "peak_ws_mb": 1080
+  },
+  {
+   "step": "sim-20261117T102708Z /depth.bin",
+   "ws_mb": 1032,
+   "private_mb": 1736,
+   "peak_ws_mb": 1080
+  },
+  {
+   "step": "sim-20261117T102708Z /wards {\"frame_index\": 72}",
+   "ws_mb": 1065,
+   "private_mb": 1769,
+   "peak_ws_mb": 1136
+  },
+  {
+   "step": "sim-20261117T102708Z /wards",
+   "ws_mb": 1069,
+   "private_mb": 1768,
+   "peak_ws_mb": 1141
+  },
+  {
+   "step": "sim-20261117T102708Z /roads {\"frame_index\": 72}",
+   "ws_mb": 1073,
+   "private_mb": 1773,
+   "peak_ws_mb": 1141
+  },
+  {
+   "step": "sim-20261117T102708Z /buildings {\"frame_index\": 72}",
+   "ws_mb": 1079,
+   "private_mb": 1779,
+   "peak_ws_mb": 1141
+  },
+  {
+   "step": "sim-20261117T102708Z /shelters",
+   "ws_mb": 1192,
+   "private_mb": 1896,
+   "peak_ws_mb": 1300
+  },
+  {
+   "step": "sim-20261117T102708Z /incidents {\"min_severity\": \"warning\"}",
+   "ws_mb": 1192,
+   "private_mb": 1896,
+   "peak_ws_mb": 1382
+  },
+  {
+   "step": "sim-20261117T102708Z /emergency-plan",
+   "ws_mb": 1258,
+   "private_mb": 1967,
+   "peak_ws_mb": 1382
+  },
+  {
+   "step": "sim-20261117T102708Z /flow.bin {\"frame_index\": 72, \"stride\": 4}",
+   "ws_mb": 1272,
+   "private_mb": 1981,
+   "peak_ws_mb": 1382
+  },
+  {
+   "step": "sim-20261117T102708Z /depth-tiles/0/4/3 {\"frame_index\": 72}",
+   "ws_mb": 1272,
+   "private_mb": 1981,
+   "peak_ws_mb": 1382
+  },
+  {
+   "step": "sim-20261117T102708Z /depth-tiles/1/2/1 {\"frame_index\": 72}",
+   "ws_mb": 1272,
+   "private_mb": 1981,
+   "peak_ws_mb": 1382
+  },
+  {
+   "step": "sim-20261117T102708Z /flow-tiles/0/4/3 {\"frame_index\": 72}",
+   "ws_mb": 1272,
+   "private_mb": 1981,
+   "peak_ws_mb": 1382
+  },
+  {
+   "step": "sim-20261117T102708Z /flow-tiles/1/2/1 {\"frame_index\": 72}",
+   "ws_mb": 1268,
+   "private_mb": 1976,
+   "peak_ws_mb": 1382
+  },
+  {
+   "step": "sim-20261117T102708Z warm pass done",
+   "ws_mb": 1273,
+   "private_mb": 1982,
+   "peak_ws_mb": 1382
+  },
+  {
+   "step": "after gc",
+   "ws_mb": 1268,
+   "private_mb": 1977,
+   "peak_ws_mb": 1382
+  }
+ ],
+ "requests": [
+  {
+   "path": "/v3/status",
+   "status": 200,
+   "s": 10.042,
+   "sha256": null
+  },
+  {
+   "path": "/v3/overview",
+   "status": 200,
+   "s": 1.085,
+   "sha256": null
+  },
+  {
+   "path": "/v3/simulations",
+   "status": 200,
+   "s": 0.006,
+   "sha256": null
+  },
+  {
+   "path": "/v3/static/wards",
+   "status": 200,
+   "s": 0.009,
+   "sha256": "b7b217f94304f457f9478fe01ba0f5886476881f8e505ada9ccd80d1b4fb94d3"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/",
+   "params": null,
+   "pass": "cold",
+   "status": 200,
+   "s": 0.006,
+   "bytes": 9657,
+   "sha256": "e17e981c9139471f659b2a8772d445d0f5ac97820f3f5dd63afcfc77d8f95b4e"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/tiles",
+   "params": {
+    "frame_index": 48
+   },
+   "pass": "cold",
+   "status": 200,
+   "s": 0.015,
+   "bytes": 1282,
+   "sha256": "e3832bf8b64e135b73edf317d230214ffea7c441602c7f4f059aefbd9cb17439"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/depth.bin",
+   "params": {
+    "frame_index": 48,
+    "stride": 4
+   },
+   "pass": "cold",
+   "status": 200,
+   "s": 0.018,
+   "bytes": 302344,
+   "sha256": "ad85d5cc75c89d92665a784984ac65899168dfaf4e116dff529f96715bc0b0d0"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/depth.bin",
+   "params": {},
+   "pass": "cold",
+   "status": 200,
+   "s": 0.204,
+   "bytes": 4822896,
+   "sha256": "a5dc616aaa4f55aa6b63f2a65a2e664b4acf638cd7b1c73fe0b1148b2f54e134"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/wards",
+   "params": {
+    "frame_index": 48
+   },
+   "pass": "cold",
+   "status": 200,
+   "s": 1.483,
+   "bytes": 55587,
+   "sha256": "0e7f8053ff7e97e78b4f9e7ef7b77d1177f51ad85cbb15f0e24e9ce15ff012b1"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/wards",
+   "params": {},
+   "pass": "cold",
+   "status": 200,
+   "s": 0.17,
+   "bytes": 55947,
+   "sha256": "7675299a227676214ee0a1e513e34910c7e017c0d37ddb8c2e675581b543da6d"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/roads",
+   "params": {
+    "frame_index": 48
+   },
+   "pass": "cold",
+   "status": 200,
+   "s": 0.301,
+   "bytes": 5148628,
+   "sha256": "ac4dd7dd9301b16bc9cd58db36735c8110642ea79afdedf1aa918e605e7d4953"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/buildings",
+   "params": {
+    "frame_index": 48
+   },
+   "pass": "cold",
+   "status": 200,
+   "s": 0.236,
+   "bytes": 194673,
+   "sha256": "4fd5b6672b2ef2759573a89a9cd0e3da5c7bd29f7eed6ad802dcc388e4cdce34"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/shelters",
+   "params": {},
+   "pass": "cold",
+   "status": 200,
+   "s": 1.791,
+   "bytes": 231310,
+   "sha256": "96f914adbd8b848be98bbfa02296fd1568f2192264d96319713d288543b14e74"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/incidents",
+   "params": {
+    "min_severity": "warning"
+   },
+   "pass": "cold",
+   "status": 200,
+   "s": 4.67,
+   "bytes": 4606476,
+   "sha256": "cdfbab3333e94c94982bf0ec82a6b863d13f8c109bce933f95141a175ee78631"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/emergency-plan",
+   "params": {},
+   "pass": "cold",
+   "status": 200,
+   "s": 0.961,
+   "bytes": 443125,
+   "sha256": "7ab33fbcb6e29860b2eb37a10fdf19f1f9074b96ffb79d3dfafed910ca416687"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/flow.bin",
+   "params": {
+    "frame_index": 48,
+    "stride": 4
+   },
+   "pass": "cold",
+   "status": 200,
+   "s": 0.055,
+   "bytes": 906104,
+   "sha256": "67055f94d7e405306d8c2061df2c7964260a6586a1bbbe4b6edfec5974079c14"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/depth-tiles/0/0/1",
+   "params": {
+    "frame_index": 48
+   },
+   "pass": "cold",
+   "status": 200,
+   "s": 0.008,
+   "bytes": 131624,
+   "sha256": "95130647d8fa2fae80478682fb81460832363107d91a4b67e37defe4d170d104"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/depth-tiles/1/0/0",
+   "params": {
+    "frame_index": 48
+   },
+   "pass": "cold",
+   "status": 200,
+   "s": 0.008,
+   "bytes": 131624,
+   "sha256": "9d1c45c99242e11b52e6963cc0d453e1b58fadc41749aac2d80ebf97f7c602b2"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/flow-tiles/0/0/1",
+   "params": {
+    "frame_index": 48
+   },
+   "pass": "cold",
+   "status": 200,
+   "s": 0.013,
+   "bytes": 393848,
+   "sha256": "bffb823412375d718c45b0e5db42fbdba365099fad4f6602f2723d6df0d60f46"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/flow-tiles/1/0/0",
+   "params": {
+    "frame_index": 48
+   },
+   "pass": "cold",
+   "status": 200,
+   "s": 0.018,
+   "bytes": 393848,
+   "sha256": "265cc4ac250fe8f99367dfa5d7befe4e707899db5d568e4775e7e0861a568bc2"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/",
+   "params": null,
+   "pass": "warm",
+   "status": 200,
+   "s": 0.005,
+   "bytes": 9657,
+   "sha256": "e17e981c9139471f659b2a8772d445d0f5ac97820f3f5dd63afcfc77d8f95b4e"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/tiles",
+   "params": {
+    "frame_index": 48
+   },
+   "pass": "warm",
+   "status": 200,
+   "s": 0.016,
+   "bytes": 1282,
+   "sha256": "e3832bf8b64e135b73edf317d230214ffea7c441602c7f4f059aefbd9cb17439"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/depth.bin",
+   "params": {
+    "frame_index": 48,
+    "stride": 4
+   },
+   "pass": "warm",
+   "status": 200,
+   "s": 0.015,
+   "bytes": 302344,
+   "sha256": "ad85d5cc75c89d92665a784984ac65899168dfaf4e116dff529f96715bc0b0d0"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/depth.bin",
+   "params": {},
+   "pass": "warm",
+   "status": 200,
+   "s": 0.173,
+   "bytes": 4822896,
+   "sha256": "a5dc616aaa4f55aa6b63f2a65a2e664b4acf638cd7b1c73fe0b1148b2f54e134"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/wards",
+   "params": {
+    "frame_index": 48
+   },
+   "pass": "warm",
+   "status": 200,
+   "s": 0.151,
+   "bytes": 55587,
+   "sha256": "0e7f8053ff7e97e78b4f9e7ef7b77d1177f51ad85cbb15f0e24e9ce15ff012b1"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/wards",
+   "params": {},
+   "pass": "warm",
+   "status": 200,
+   "s": 0.159,
+   "bytes": 55947,
+   "sha256": "7675299a227676214ee0a1e513e34910c7e017c0d37ddb8c2e675581b543da6d"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/roads",
+   "params": {
+    "frame_index": 48
+   },
+   "pass": "warm",
+   "status": 200,
+   "s": 0.261,
+   "bytes": 5148628,
+   "sha256": "ac4dd7dd9301b16bc9cd58db36735c8110642ea79afdedf1aa918e605e7d4953"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/buildings",
+   "params": {
+    "frame_index": 48
+   },
+   "pass": "warm",
+   "status": 200,
+   "s": 0.012,
+   "bytes": 194673,
+   "sha256": "4fd5b6672b2ef2759573a89a9cd0e3da5c7bd29f7eed6ad802dcc388e4cdce34"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/shelters",
+   "params": {},
+   "pass": "warm",
+   "status": 200,
+   "s": 0.006,
+   "bytes": 231310,
+   "sha256": "96f914adbd8b848be98bbfa02296fd1568f2192264d96319713d288543b14e74"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/incidents",
+   "params": {
+    "min_severity": "warning"
+   },
+   "pass": "warm",
+   "status": 200,
+   "s": 0.028,
+   "bytes": 4606476,
+   "sha256": "cdfbab3333e94c94982bf0ec82a6b863d13f8c109bce933f95141a175ee78631"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/emergency-plan",
+   "params": {},
+   "pass": "warm",
+   "status": 200,
+   "s": 0.011,
+   "bytes": 443125,
+   "sha256": "7ab33fbcb6e29860b2eb37a10fdf19f1f9074b96ffb79d3dfafed910ca416687"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/flow.bin",
+   "params": {
+    "frame_index": 48,
+    "stride": 4
+   },
+   "pass": "warm",
+   "status": 200,
+   "s": 0.025,
+   "bytes": 906104,
+   "sha256": "67055f94d7e405306d8c2061df2c7964260a6586a1bbbe4b6edfec5974079c14"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/depth-tiles/0/0/1",
+   "params": {
+    "frame_index": 48
+   },
+   "pass": "warm",
+   "status": 200,
+   "s": 0.007,
+   "bytes": 131624,
+   "sha256": "95130647d8fa2fae80478682fb81460832363107d91a4b67e37defe4d170d104"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/depth-tiles/1/0/0",
+   "params": {
+    "frame_index": 48
+   },
+   "pass": "warm",
+   "status": 200,
+   "s": 0.007,
+   "bytes": 131624,
+   "sha256": "9d1c45c99242e11b52e6963cc0d453e1b58fadc41749aac2d80ebf97f7c602b2"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/flow-tiles/0/0/1",
+   "params": {
+    "frame_index": 48
+   },
+   "pass": "warm",
+   "status": 200,
+   "s": 0.008,
+   "bytes": 393848,
+   "sha256": "bffb823412375d718c45b0e5db42fbdba365099fad4f6602f2723d6df0d60f46"
+  },
+  {
+   "run": "evt-20261116T122337Z-8844d4fa",
+   "path": "/flow-tiles/1/0/0",
+   "params": {
+    "frame_index": 48
+   },
+   "pass": "warm",
+   "status": 200,
+   "s": 0.009,
+   "bytes": 393848,
+   "sha256": "265cc4ac250fe8f99367dfa5d7befe4e707899db5d568e4775e7e0861a568bc2"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/",
+   "params": null,
+   "pass": "cold",
+   "status": 200,
+   "s": 0.007,
+   "bytes": 15485,
+   "sha256": "d40dc749ae0f03a9e3197cae501ddd50ffcfcde4d3eee6be495246e65eff5f03"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/tiles",
+   "params": {
+    "frame_index": 72
+   },
+   "pass": "cold",
+   "status": 200,
+   "s": 0.017,
+   "bytes": 1042,
+   "sha256": "baaad8881571bb4d7bc6a58857c346d66dd7635d78c1dbbe13da7f77dbb0bc4e"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/depth.bin",
+   "params": {
+    "frame_index": 72,
+    "stride": 4
+   },
+   "pass": "cold",
+   "status": 200,
+   "s": 0.009,
+   "bytes": 302344,
+   "sha256": "c8bf6693d2b3e53e0cccd79f657221d2a58d98aad2b0151166247b043f28974e"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/depth.bin",
+   "params": {},
+   "pass": "cold",
+   "status": 200,
+   "s": 0.064,
+   "bytes": 4822896,
+   "sha256": "543df5765734e22ec3186c0e3fdcdb5ba1e25800f0bad581d67f05526babfd9f"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/wards",
+   "params": {
+    "frame_index": 72
+   },
+   "pass": "cold",
+   "status": 200,
+   "s": 1.627,
+   "bytes": 53400,
+   "sha256": "2e2b8d9f3497af0dce39b0647e9820f0a639db672559fb9ba45d6c507cb18750"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/wards",
+   "params": {},
+   "pass": "cold",
+   "status": 200,
+   "s": 0.139,
+   "bytes": 53411,
+   "sha256": "04a9a97990ace23734d2bd3c514c4c2da5eee47ddcb629966e2ba65c628054c4"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/roads",
+   "params": {
+    "frame_index": 72
+   },
+   "pass": "cold",
+   "status": 200,
+   "s": 0.287,
+   "bytes": 5189774,
+   "sha256": "4a0af4ef383b3f952130ecfd4f58e9266519e2a8525448a74b4cf29913ffcc56"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/buildings",
+   "params": {
+    "frame_index": 72
+   },
+   "pass": "cold",
+   "status": 200,
+   "s": 0.029,
+   "bytes": 186890,
+   "sha256": "89e6f92887da193a84b04b29297616fe19ffc12de07017c1787410298a2f140d"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/shelters",
+   "params": {},
+   "pass": "cold",
+   "status": 200,
+   "s": 0.412,
+   "bytes": 228936,
+   "sha256": "bc0cb34f28cd1249bad49a7fb645fcd1dd1f8cdefd820ae9524d72f3da5f0504"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/incidents",
+   "params": {
+    "min_severity": "warning"
+   },
+   "pass": "cold",
+   "status": 200,
+   "s": 0.513,
+   "bytes": 417,
+   "sha256": "eee0750c6428302cb88c8eafb863895dd5dcddfff914c9c021ab8926cf5faec2"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/emergency-plan",
+   "params": {},
+   "pass": "cold",
+   "status": 200,
+   "s": 0.357,
+   "bytes": 276,
+   "sha256": "b7eae4e2c7d47104035f5596630ac7949279b5e37c9cbbb9a8645998fe46e2b8"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/flow.bin",
+   "params": {
+    "frame_index": 72,
+    "stride": 4
+   },
+   "pass": "cold",
+   "status": 200,
+   "s": 0.051,
+   "bytes": 906104,
+   "sha256": "52f103a2fd0d86bc4d4b3beca8ceeca33fd39e37b0828116fcc35dff88b112a3"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/depth-tiles/0/4/3",
+   "params": {
+    "frame_index": 72
+   },
+   "pass": "cold",
+   "status": 200,
+   "s": 0.012,
+   "bytes": 131624,
+   "sha256": "d02dfe99ebb8103d0bca0449c0238a2d0bda7f8f514e6b7704ca22aa70ba2cbe"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/depth-tiles/1/2/1",
+   "params": {
+    "frame_index": 72
+   },
+   "pass": "cold",
+   "status": 200,
+   "s": 0.012,
+   "bytes": 131624,
+   "sha256": "b5c988cdbdad3f6d152c6b409c9310f8bf342596af667b0ab0ff95bfb94c444e"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/flow-tiles/0/4/3",
+   "params": {
+    "frame_index": 72
+   },
+   "pass": "cold",
+   "status": 200,
+   "s": 0.014,
+   "bytes": 393848,
+   "sha256": "a96e2a340bf438a5821e47f42bb3151e77e01a0d5171505357fe717cb0c8adb4"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/flow-tiles/1/2/1",
+   "params": {
+    "frame_index": 72
+   },
+   "pass": "cold",
+   "status": 200,
+   "s": 0.01,
+   "bytes": 393848,
+   "sha256": "3df6e4848d3195c71210d595fa3b72a799c4ad8d5e81e70e9eb4fdd8942ad747"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/",
+   "params": null,
+   "pass": "warm",
+   "status": 200,
+   "s": 0.005,
+   "bytes": 15485,
+   "sha256": "d40dc749ae0f03a9e3197cae501ddd50ffcfcde4d3eee6be495246e65eff5f03"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/tiles",
+   "params": {
+    "frame_index": 72
+   },
+   "pass": "warm",
+   "status": 200,
+   "s": 0.015,
+   "bytes": 1042,
+   "sha256": "baaad8881571bb4d7bc6a58857c346d66dd7635d78c1dbbe13da7f77dbb0bc4e"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/depth.bin",
+   "params": {
+    "frame_index": 72,
+    "stride": 4
+   },
+   "pass": "warm",
+   "status": 200,
+   "s": 0.009,
+   "bytes": 302344,
+   "sha256": "c8bf6693d2b3e53e0cccd79f657221d2a58d98aad2b0151166247b043f28974e"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/depth.bin",
+   "params": {},
+   "pass": "warm",
+   "status": 200,
+   "s": 0.06,
+   "bytes": 4822896,
+   "sha256": "543df5765734e22ec3186c0e3fdcdb5ba1e25800f0bad581d67f05526babfd9f"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/wards",
+   "params": {
+    "frame_index": 72
+   },
+   "pass": "warm",
+   "status": 200,
+   "s": 0.129,
+   "bytes": 53400,
+   "sha256": "2e2b8d9f3497af0dce39b0647e9820f0a639db672559fb9ba45d6c507cb18750"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/wards",
+   "params": {},
+   "pass": "warm",
+   "status": 200,
+   "s": 0.135,
+   "bytes": 53411,
+   "sha256": "04a9a97990ace23734d2bd3c514c4c2da5eee47ddcb629966e2ba65c628054c4"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/roads",
+   "params": {
+    "frame_index": 72
+   },
+   "pass": "warm",
+   "status": 200,
+   "s": 0.252,
+   "bytes": 5189774,
+   "sha256": "4a0af4ef383b3f952130ecfd4f58e9266519e2a8525448a74b4cf29913ffcc56"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/buildings",
+   "params": {
+    "frame_index": 72
+   },
+   "pass": "warm",
+   "status": 200,
+   "s": 0.02,
+   "bytes": 186890,
+   "sha256": "89e6f92887da193a84b04b29297616fe19ffc12de07017c1787410298a2f140d"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/shelters",
+   "params": {},
+   "pass": "warm",
+   "status": 200,
+   "s": 0.01,
+   "bytes": 228936,
+   "sha256": "bc0cb34f28cd1249bad49a7fb645fcd1dd1f8cdefd820ae9524d72f3da5f0504"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/incidents",
+   "params": {
+    "min_severity": "warning"
+   },
+   "pass": "warm",
+   "status": 200,
+   "s": 0.009,
+   "bytes": 417,
+   "sha256": "eee0750c6428302cb88c8eafb863895dd5dcddfff914c9c021ab8926cf5faec2"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/emergency-plan",
+   "params": {},
+   "pass": "warm",
+   "status": 200,
+   "s": 0.012,
+   "bytes": 276,
+   "sha256": "b7eae4e2c7d47104035f5596630ac7949279b5e37c9cbbb9a8645998fe46e2b8"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/flow.bin",
+   "params": {
+    "frame_index": 72,
+    "stride": 4
+   },
+   "pass": "warm",
+   "status": 200,
+   "s": 0.021,
+   "bytes": 906104,
+   "sha256": "52f103a2fd0d86bc4d4b3beca8ceeca33fd39e37b0828116fcc35dff88b112a3"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/depth-tiles/0/4/3",
+   "params": {
+    "frame_index": 72
+   },
+   "pass": "warm",
+   "status": 200,
+   "s": 0.011,
+   "bytes": 131624,
+   "sha256": "d02dfe99ebb8103d0bca0449c0238a2d0bda7f8f514e6b7704ca22aa70ba2cbe"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/depth-tiles/1/2/1",
+   "params": {
+    "frame_index": 72
+   },
+   "pass": "warm",
+   "status": 200,
+   "s": 0.011,
+   "bytes": 131624,
+   "sha256": "b5c988cdbdad3f6d152c6b409c9310f8bf342596af667b0ab0ff95bfb94c444e"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/flow-tiles/0/4/3",
+   "params": {
+    "frame_index": 72
+   },
+   "pass": "warm",
+   "status": 200,
+   "s": 0.013,
+   "bytes": 393848,
+   "sha256": "a96e2a340bf438a5821e47f42bb3151e77e01a0d5171505357fe717cb0c8adb4"
+  },
+  {
+   "run": "sim-20261117T102708Z-757954bb",
+   "path": "/flow-tiles/1/2/1",
+   "params": {
+    "frame_index": 72
+   },
+   "pass": "warm",
+   "status": 200,
+   "s": 0.01,
+   "bytes": 393848,
+   "sha256": "3df6e4848d3195c71210d595fa3b72a799c4ad8d5e81e70e9eb4fdd8942ad747"
+  }
+ ]
+}

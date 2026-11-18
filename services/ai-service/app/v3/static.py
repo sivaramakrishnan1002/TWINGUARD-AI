@@ -156,10 +156,19 @@ def shelter_name(name, category, shelter_id) -> str:
     return text
 
 
+MAX_GRIDS = 3  # B71: model grids kept loaded (a 30 m grid is ~100 MB); others reload from disk on demand
+
+
 def _cached(key: tuple, factory):
     with _LOCK:
         if key not in _CACHE:
             _CACHE[key] = factory()
+            if key[0] == "grid":  # least recently used grids are dropped beyond MAX_GRIDS
+                grids = [k for k in _CACHE if k[0] == "grid"]
+                for old in grids[:-MAX_GRIDS]:
+                    del _CACHE[old]
+        elif key[0] == "grid":
+            _CACHE[key] = _CACHE.pop(key)  # mark as recently used (dicts keep insertion order)
         return _CACHE[key]
 
 

@@ -130,7 +130,7 @@ class RunManager:
                 if "depth_mean" not in layers:
                     raise OSError("run has no depth frames")
                 self.frames_cache[run_id] = layers
-                while len(self.frames_cache) > 6:
+                while len(self.frames_cache) > 4:  # B71: stacks of 4 runs (each holds decoded-frame and peak caches)
                     self.frames_cache.pop(next(iter(self.frames_cache)))
             return self.frames_cache[run_id]
 

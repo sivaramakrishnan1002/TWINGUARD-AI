@@ -1,0 +1,262 @@
+{
+  "task": "B65",
+  "suite": [
+    "tests/master",
+    "tests/ai_service",
+    "tests/packaging"
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "started_at": "2026-11-18T03:26:42Z",
+      "seconds": 133.1,
+      "exit_code": 0,
+      "summary": "260 passed, 1 warning, 121 subtests passed in 130.91s (0:02:10)",
+      "failed": [],
+      "live_at_start": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "live_at_end": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "during_live_cycle": false
+    },
+    {
+      "run": 2,
+      "started_at": "2026-11-18T03:28:55Z",
+      "seconds": 159.3,
+      "exit_code": 0,
+      "summary": "260 passed, 1 warning, 121 subtests passed in 156.80s (0:02:36)",
+      "failed": [],
+      "live_at_start": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "live_at_end": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "during_live_cycle": false
+    },
+    {
+      "run": 3,
+      "started_at": "2026-11-18T03:31:37Z",
+      "seconds": 148.9,
+      "exit_code": 0,
+      "summary": "260 passed, 1 warning, 121 subtests passed in 145.92s (0:02:25)",
+      "failed": [],
+      "live_at_start": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "live_at_end": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "during_live_cycle": false
+    },
+    {
+      "run": 4,
+      "started_at": "2026-11-18T03:34:06Z",
+      "seconds": 205.7,
+      "exit_code": 0,
+      "summary": "260 passed, 1 warning, 121 subtests passed in 203.30s (0:03:23)",
+      "failed": [],
+      "live_at_start": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "live_at_end": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "during_live_cycle": false
+    },
+    {
+      "run": 5,
+      "started_at": "2026-11-18T03:37:32Z",
+      "seconds": 217.9,
+      "exit_code": 0,
+      "summary": "260 passed, 1 warning, 121 subtests passed in 215.69s (0:03:35)",
+      "failed": [],
+      "live_at_start": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "live_at_end": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "during_live_cycle": false
+    },
+    {
+      "run": 6,
+      "started_at": "2026-11-18T03:41:11Z",
+      "seconds": 234.4,
+      "exit_code": 0,
+      "summary": "260 passed, 1 warning, 121 subtests passed in 231.54s (0:03:51)",
+      "failed": [],
+      "live_at_start": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "live_at_end": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "during_live_cycle": false
+    },
+    {
+      "run": 7,
+      "started_at": "2026-11-18T03:45:06Z",
+      "seconds": 193.6,
+      "exit_code": 0,
+      "summary": "260 passed, 1 warning, 121 subtests passed in 190.96s (0:03:10)",
+      "failed": [],
+      "live_at_start": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "live_at_end": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "during_live_cycle": false
+    },
+    {
+      "run": 8,
+      "started_at": "2026-11-18T03:48:19Z",
+      "seconds": 1461.3,
+      "exit_code": 1,
+      "summary": "1 failed, 259 passed, 1 warning, 121 subtests passed in 1459.23s (0:24:19)",
+      "failed": [
+        "FAILED tests/ai_service/test_v3_live.py::test_what_if_on_live_run_makes_no_upstream_fetch"
+      ],
+      "live_at_start": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "live_at_end": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "during_live_cycle": false
+    },
+    {
+      "run": 9,
+      "started_at": "2026-11-18T04:12:41Z",
+      "seconds": 155.1,
+      "exit_code": 0,
+      "summary": "260 passed, 1 warning, 121 subtests passed in 153.17s (0:02:33)",
+      "failed": [],
+      "live_at_start": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "live_at_end": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "during_live_cycle": false
+    },
+    {
+      "run": 10,
+      "started_at": "2026-11-18T04:15:16Z",
+      "seconds": 180.7,
+      "exit_code": 0,
+      "summary": "260 passed, 1 warning, 121 subtests passed in 178.38s (0:02:58)",
+      "failed": [],
+      "live_at_start": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "live_at_end": {
+        "state": "idle",
+        "running_run_id": null
+      },
+      "during_live_cycle": false
+    }
+  ],
+  "all_passed": false,
+  "consecutive_passes_from_start": 7,
+  "runs_during_live_cycle": 0,
+  "code": "05de814 + e07bf39 (B71 memory changes + live state read retry)",
+  "standby": {
+    "window_utc": [
+      "2026-11-18T03:50:46Z",
+      "2026-11-18T04:12:09Z"
+    ],
+    "source": "Windows System log, Kernel-Power 506/507 (Modern Standby, lid)",
+    "affected_run": 8,
+    "note": "Run 8 (1,461 s) spans a 21 min lid-closed standby; its one failure is a wall-clock timeout across the standby, not a code fault. Runs 1-7 and 9-10 pass (260 each)."
+  },
+  "earlier_soak_before_e07bf39": {
+    "runs": [
+      {
+        "run": 1,
+        "seconds": 210.7,
+        "summary": "259 passed, 1 warning, 121 subtests passed in 208.32s (0:03:28)",
+        "failed": []
+      },
+      {
+        "run": 2,
+        "seconds": 233.7,
+        "summary": "259 passed, 1 warning, 121 subtests passed in 231.00s (0:03:51)",
+        "failed": []
+      },
+      {
+        "run": 3,
+        "seconds": 185.4,
+        "summary": "259 passed, 1 warning, 121 subtests passed in 183.18s (0:03:03)",
+        "failed": []
+      },
+      {
+        "run": 4,
+        "seconds": 159.7,
+        "summary": "259 passed, 1 warning, 121 subtests passed in 157.85s (0:02:37)",
+        "failed": []
+      },
+      {
+        "run": 5,
+        "seconds": 182.0,
+        "summary": "1 failed, 258 passed, 1 warning, 121 subtests passed in 179.67s (0:02:59)",
+        "failed": [
+          "FAILED tests/ai_service/test_v3_live.py::test_disclaimer_is_exact_utf8_everywhere"
+        ]
+      },
+      {
+        "run": 6,
+        "seconds": 171.4,
+        "summary": "259 passed, 1 warning, 121 subtests passed in 168.47s (0:02:48)",
+        "failed": []
+      },
+      {
+        "run": 7,
+        "seconds": 218.6,
+        "summary": "259 passed, 1 warning, 121 subtests passed in 215.68s (0:03:35)",
+        "failed": []
+      },
+      {
+        "run": 8,
+        "seconds": 156.0,
+        "summary": "259 passed, 1 warning, 121 subtests passed in 153.59s (0:02:33)",
+        "failed": []
+      },
+      {
+        "run": 9,
+        "seconds": 239.3,
+        "summary": "259 passed, 1 warning, 121 subtests passed in 236.74s (0:03:56)",
+        "failed": []
+      },
+      {
+        "run": 10,
+        "seconds": 218.3,
+        "summary": "259 passed, 1 warning, 121 subtests passed in 215.73s (0:03:35)",
+        "failed": []
+      }
+    ],
+    "finding": "1 failure in 10 (test_disclaimer_is_exact_utf8_everywhere): live state read during a concurrent save -> empty default; fixed in e07bf39 with a regression test."
+  }
+}

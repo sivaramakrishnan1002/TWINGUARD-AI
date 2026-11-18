@@ -59,6 +59,10 @@ docker compose -p twinguard-b11 -f docker-compose.b11.yml up -d --build --wait
 - **Always on:** add `-f docker-compose.always-on.yml` (`restart: unless-stopped`, live on).
 - **GPU:** add `-f docker-compose.gpu.yml`. This builds the AI image with CUDA PyTorch (`TWINGUARD_GPU=1`, pin `torch==2.14.1` from cu126, kept in step with `requirements-gpu.txt`) and requests `gpus: all`. It needs the NVIDIA Container Toolkit (Docker Desktop with WSL 2 GPU support). CPU stays the default; the CPU image runs live cycles at the 60 m fallback.
 
+## Memory
+
+After B71 the service idles at about 250 MB and the GPU worker at about 460 MB (working set); during a 30 m GPU cycle the worker peaks near 4.5 GB. `run_local.py` and the Docker image set `OPENBLAS_NUM_THREADS=1`; if you start the service another way, set it yourself, or numpy and scipy each reserve about 500 MB. Evidence: `docs/trackb/B71_CYCLE_after_gpu30.json`.
+
 ## The service stops when the laptop sleeps
 
 The local service does not survive sleep reliably. Several times in Round 5, `:8000` was found down after the laptop had slept.

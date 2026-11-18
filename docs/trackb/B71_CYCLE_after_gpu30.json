@@ -1,0 +1,69 @@
+{
+ "label": "after_gpu30",
+ "cycle_started": "2026-11-18T09:12:32Z",
+ "cycle_ended": "2026-11-18T09:34:38Z",
+ "cell_size_m": 30,
+ "latest_run": "sim-20261118T091202Z-c981de4c",
+ "device": "cuda",
+ "idle_before": [
+  {
+   "pid": 7764,
+   "ws_mb": 4,
+   "private_mb": 0,
+   "role": "service"
+  },
+  {
+   "pid": 24248,
+   "ws_mb": 130,
+   "private_mb": 103,
+   "role": "service"
+  },
+  {
+   "pid": 22088,
+   "ws_mb": 4,
+   "private_mb": 0,
+   "role": "worker"
+  },
+  {
+   "pid": 27356,
+   "ws_mb": 3279,
+   "private_mb": 3558,
+   "role": "worker"
+  }
+ ],
+ "idle_after": [
+  {
+   "pid": 7764,
+   "ws_mb": 3,
+   "private_mb": 0,
+   "role": "service"
+  },
+  {
+   "pid": 24248,
+   "ws_mb": 252,
+   "private_mb": 394,
+   "role": "service"
+  },
+  {
+   "pid": 22088,
+   "ws_mb": 4,
+   "private_mb": 0,
+   "role": "worker"
+  },
+  {
+   "pid": 27356,
+   "ws_mb": 458,
+   "private_mb": 1528,
+   "role": "worker"
+  }
+ ],
+ "peak": {
+  "service_ws_mb": 628,
+  "service_private_mb": 601,
+  "worker_ws_mb": 4520,
+  "worker_private_mb": 4323,
+  "total_private_mb": 4426,
+  "gpu_vram_mib": 515
+ },
+ "samples": 367
+}

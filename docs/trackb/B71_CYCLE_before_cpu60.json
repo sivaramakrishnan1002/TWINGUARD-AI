@@ -1,0 +1,56 @@
+{
+ "label": "before_cpu60",
+ "cycle_started": "2026-11-18T02:24:19Z",
+ "cycle_ended": "2026-11-18T02:36:42Z",
+ "cell_size_m": 60,
+ "latest_run": "sim-20261118T021735Z-b3b54e00",
+ "device": "cpu",
+ "idle_before": [
+  {
+   "pid": 23040,
+   "ws_mb": 4,
+   "private_mb": 0,
+   "role": "service"
+  },
+  {
+   "pid": 15816,
+   "ws_mb": 2951,
+   "private_mb": 3906,
+   "role": "service"
+  },
+  {
+   "pid": 9324,
+   "ws_mb": 4,
+   "private_mb": 0,
+   "role": "worker"
+  },
+  {
+   "pid": 3516,
+   "ws_mb": 992,
+   "private_mb": 1940,
+   "role": "worker"
+  }
+ ],
+ "idle_after": [
+  {
+   "pid": 23040,
+   "ws_mb": 3,
+   "private_mb": 0,
+   "role": "service"
+  },
+  {
+   "pid": 15816,
+   "ws_mb": 3297,
+   "private_mb": 4686,
+   "role": "service"
+  }
+ ],
+ "peak": {
+  "service_ws_mb": 2955,
+  "service_private_mb": 3907,
+  "worker_ws_mb": 1136,
+  "worker_private_mb": 2095,
+  "total_private_mb": 6002
+ },
+ "samples": 239
+}

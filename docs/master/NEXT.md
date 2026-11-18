@@ -8,7 +8,7 @@
 
 ## Ready tasks by lane A
 
-- None.
+- **A35 — Measure then reduce the engine worker's 30 m peak private memory (about 4.3 GB)** (ready)
 
 ## Ready tasks by lane B
 
@@ -25,7 +25,6 @@
 - **A34 — v1.1 performance note in the final report and paper (after B70/B71)** (blocked_prerequisite)
 - **B72 — 9-tab UI redesign to the owner's reference - ui session** (blocked_prerequisite)
 - **B73 — Handbook update for the 9-tab UI (v1.1)** (blocked_prerequisite)
-- **A35 — Measure then reduce the engine worker's 30 m peak private memory (about 4.3 GB)** (blocked_prerequisite)
 
 ## Running tasks
 

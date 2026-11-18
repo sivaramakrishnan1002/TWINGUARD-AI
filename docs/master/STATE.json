@@ -7776,6 +7776,7 @@
       "depends_on": [
         "A33",
         "A34",
+        "A35",
         "B69",
         "B70",
         "B71",
@@ -7810,7 +7811,8 @@
       "notes": [
         "2026-11-17 Registered by Integrator under OD-2026-11-17b (Round 5 close-out, v1.1).",
         "2026-11-17 HELD under OD-2026-11-17d until B70 and B71 land. Interim checks already passed (2026-11-17, before the hold): A33 and B69 verified; verify_state clean; gate_check G1-G6 READY (G0 only flagged the running I29); pip check clean; migrations unique; contracts 41 paths / 43 operations; backend 30 passed; full-history secret scan of main (290 commits) clean: no Mapbox pk./sk., Google AIza, Cesium JWT, GitHub token or private key; the only env match is a \"replace_...\" placeholder in .env.example; no data/, backups, .env or .env.local, or raster/array file ever committed. The secret scan, full suite, raw audit and final e2e are repeated at tag time over the new commits.",
-        "2026-11-17 Interim results that finished after the hold (repeat at tag time): full Python suite 528 passed, 1 skipped (12 m 46 s, machine busy); raw audit 157/157. Final e2e (tests/e2e/ui_7tabs_e2e.mjs on the Vite dev server :5174, committed frontend at 74873d9, no uncommitted frontend changes): 78/79. FAIL \"overview Max depth = /v3 depth max_value (frame 51)\": UI 0 m vs API 2.32 m. A real defect in committed UI, reported to the ui session for B70. Interim screenshots were discarded and the results JSON kept outside the repo."
+        "2026-11-17 Interim results that finished after the hold (repeat at tag time): full Python suite 528 passed, 1 skipped (12 m 46 s, machine busy); raw audit 157/157. Final e2e (tests/e2e/ui_7tabs_e2e.mjs on the Vite dev server :5174, committed frontend at 74873d9, no uncommitted frontend changes): 78/79. FAIL \"overview Max depth = /v3 depth max_value (frame 51)\": UI 0 m vs API 2.32 m. A real defect in committed UI, reported to the ui session for B70. Interim screenshots were discarded and the results JSON kept outside the repo.",
+        "2026-11-18 I29 also waits on A35: d5d8593 changes engine code on main, so v1.1 ships it and needs its end-to-end evidence."
       ]
     },
     {
@@ -8072,11 +8074,10 @@
       "lane": "A",
       "title": "Measure then reduce the engine worker's 30 m peak private memory (about 4.3 GB)",
       "phase": "A",
-      "status": "blocked_prerequisite",
+      "status": "ready",
       "depends_on": [
         "A30",
-        "B71",
-        "I29"
+        "B71"
       ],
       "prerequisites": [],
       "inputs": [
@@ -8104,7 +8105,8 @@
       "target_day": null,
       "notes": [
         "2026-11-18 Registered by Integrator at Lane A's request. Does not block I29 (v1.1). If v1.1 is tagged first, its Limitations carry: 'a 30 m live cycle peaks at ~4.3 GB private host memory in the engine worker (B71 evidence); frame stacks are already on disk; a breakdown is pending'.",
-        "2026-11-18 Per the coordinator (via Lane A): A35 runs AFTER I29 (v1.1); depends_on now includes I29. Baseline-plus-increase measurement added."
+        "2026-11-18 Per the coordinator (via Lane A): A35 runs AFTER I29 (v1.1); depends_on now includes I29. Baseline-plus-increase measurement added.",
+        "2026-11-18 Part 1 committed (d5d8593, Lane A paths only; engine tests pass). Cause: scenario.build_forcing built a float64 96 h x 2.41 M-cell field per model plus copies; forcing.grid_fields now builds only the chosen field, float32, chunked. Forcing sha256 and stats are bit-identical. Measured: 1 model +4,424 -> +872 MB, 3 models +7,963 -> +1,021 MB (pipelines/a25_hires/A35_FORCING_MEMORY.json). Coordinator decision: no dedicated GPU window; end-to-end evidence comes from Lane B's B71-style sampling of the first live cycle after the next :8000 restart (loads B74 and A35); then Lane A finishes A35. The I29 dependency is removed, since this landed before the tag."
       ]
     }
   ],

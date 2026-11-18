@@ -11,7 +11,7 @@ Build an auditable flood digital twin for the Chennai Metropolitan Area. Current
 - G0: `ready`; C1-C8: frozen at v0.
 - Gate status: G0 `ready` ([report](GATE_G0_REPORT.md)); G1 `ready` ([report](GATE_G1_REPORT.md)); G2 `ready` ([report](GATE_G2_REPORT.md)); G3 `ready` ([report](GATE_G3_REPORT.md)); G4 `ready` ([report](GATE_G4_REPORT.md)); G5 `ready` ([report](GATE_G5_REPORT.md)); G6 `ready` ([report](GATE_G6_REPORT.md)).
 - Running tasks: B70.
-- Selector-ready tasks: A: none; B: none; I: none.
+- Selector-ready tasks: A: A35; B: none; I: none.
 
 <!-- CURRENT STATE END -->
 
@@ -230,13 +230,13 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | B68 | CR-023 extra 60 m forecast-model members on live runs | B | B65 | done |
 | A33 | v1.1: final report and paper update since v1.0 | A | A32, B68, B67 | done |
 | B69 | v1.1: handbook and sources update since v1.0 | B | B68, B67 | done |
-| I29 | v1.1 release review and local tag | I | A33, A34, B69, B70, B71, B72, B73, B74 | blocked_prerequisite |
+| I29 | v1.1 release review and local tag | I | A33, A34, A35, B69, B70, B71, B72, B73, B74 | blocked_prerequisite |
 | B70 | Low-end GPU and memory optimisation of the UI - ui session | B | B67, B68 | running |
 | B71 | AI-service memory reduction (idle and live-cycle peak) | B | B67, B68 | done |
 | A34 | v1.1 performance note in the final report and paper (after B70/B71) | A | A33, B70, B71, B72 | blocked_prerequisite |
 | B72 | 9-tab UI redesign to the owner's reference - ui session | B | B70 | blocked_prerequisite |
 | B73 | Handbook update for the 9-tab UI (v1.1) | B | B72, B71 | blocked_prerequisite |
 | B74 | API additions for the 9-tab UI data gaps (contract-first) | B | B66, B68 | done_with_caveats |
-| A35 | Measure then reduce the engine worker's 30 m peak private memory (about 4.3 GB) | A | A30, B71, I29 | blocked_prerequisite |
+| A35 | Measure then reduce the engine worker's 30 m peak private memory (about 4.3 GB) | A | A30, B71 | ready |
 
 <!-- TASK TABLE END -->

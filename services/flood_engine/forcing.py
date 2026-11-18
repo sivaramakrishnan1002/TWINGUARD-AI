@@ -14,6 +14,7 @@ import json
 import math
 import urllib.parse
 import urllib.request
+import warnings
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
@@ -188,8 +189,8 @@ def fetch_snapshot(bounds_lonlat: list[float], models=MODELS, timeout: float = 6
     return snapshot
 
 
-def map_to_grid(forcing: ModelForcing, cell_lat: np.ndarray, cell_lon: np.ndarray, mask: np.ndarray) -> np.ndarray:
-    """Return [hours, rows, cols] mm. Cells outside ``mask`` are NaN (not dry)."""
+def nearest_points(forcing: ModelForcing, cell_lat: np.ndarray, cell_lon: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """Index of the nearest model lattice point for every ``mask`` cell (row-major order)."""
     lat0 = math.radians(float(np.nanmean(cell_lat[mask])))
     px = forcing.point_lon * math.cos(lat0)
     py = forcing.point_lat
@@ -199,10 +200,64 @@ def map_to_grid(forcing: ModelForcing, cell_lat: np.ndarray, cell_lon: np.ndarra
     for i in range(0, len(cx), 20000):  # chunked: bounded memory on 30-120 m grids
         sl = slice(i, i + 20000)
         nearest[sl] = np.argmin((cx[sl, None] - px[None, :]) ** 2 + (cy[sl, None] - py[None, :]) ** 2, axis=1)
+    return nearest
+
+
+def map_to_grid(forcing: ModelForcing, cell_lat: np.ndarray, cell_lon: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """Return [hours, rows, cols] mm. Cells outside ``mask`` are NaN (not dry)."""
+    nearest = nearest_points(forcing, cell_lat, cell_lon, mask)
     hours = forcing.values_mm.shape[1]
     field_mm = np.full((hours,) + mask.shape, np.nan)
     field_mm[:, mask] = forcing.values_mm[nearest].T
     return field_mm
+
+
+GRID_CHUNK_CELLS = 100_000
+
+
+def grid_fields(models: list[ModelForcing], cell_lat: np.ndarray, cell_lon: np.ndarray, mask: np.ndarray,
+                active: np.ndarray, start_hour: int, choice: int | str):
+    """Low-memory equivalent of map_to_grid per model + the scenario's selection (A35).
+
+    Builds only the chosen forcing (model index, or "ensemble_mean"), as float32 [hours, rows, cols] with NaN -> 0,
+    streaming over chunks of ``mask`` cells instead of holding one float64 field per model. Per-model statistics use
+    the same float64 reductions in the same order as the full-field code, so results are bit-identical.
+    Returns (field_f32, [(active_cell_coverage, domain_mean_forecast_total_mm) per model], chosen_finite_on_active).
+    """
+    ny, nx = mask.shape
+    hours = models[0].values_mm.shape[1] - start_hour
+    cells = np.flatnonzero(mask.ravel())
+    act_in_mask = active.ravel()[cells]
+    nearest = [nearest_points(m, cell_lat, cell_lon, mask) for m in models]
+    fin_all = [np.empty(len(cells), bool) for _ in models]
+    totals = [np.empty(len(cells), np.float64) for _ in models]
+    out = np.zeros((hours, ny * nx), np.float32)
+    chosen_ok = True
+    for i in range(0, len(cells), GRID_CHUNK_CELLS):
+        sl = slice(i, i + GRID_CHUNK_CELLS)
+        chunks = []
+        for j, m in enumerate(models):
+            c = np.ascontiguousarray(m.values_mm[nearest[j][sl], start_hour:].T, dtype=np.float64)  # [hours, cells]
+            fin_all[j][sl] = np.isfinite(c).all(axis=0)
+            totals[j][sl] = np.nansum(c, axis=0)
+            chunks.append(c)
+        if choice == "ensemble_mean":
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)  # all-NaN cells -> NaN, as np.nanmean on the full stack
+                sel = np.nanmean(np.stack(chunks), axis=0)
+        else:
+            sel = chunks[int(choice)]
+        fin = np.isfinite(sel)
+        if not fin[:, act_in_mask[sl]].all():
+            chosen_ok = False
+        out[:, cells[sl]] = np.where(fin, sel, 0.0).astype(np.float32)
+    stats = []
+    for j in range(len(models)):
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            mean_total = float(np.nanmean(totals[j][act_in_mask]))
+        stats.append((float(fin_all[j][act_in_mask].mean()), mean_total))
+    return out.reshape(hours, ny, nx), stats, chosen_ok
 
 
 def manifest(snapshot: ForcingSnapshot) -> dict:

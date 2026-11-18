@@ -149,27 +149,25 @@ def build_forcing(request: dict, static_root: Path, bundle: StaticBundle, runs_r
         horizon = len(usable[0].times_utc) - fm.PAST_HOURS
         if int(request.get("duration_hours", 24)) > horizon:
             raise ScenarioError(f"duration_hours exceeds the forecast horizon ({horizon} h)")
-        fields, models = [], []
-        for m in usable:
-            fld = fm.map_to_grid(m, a["cell_lat"].astype(float), a["cell_lon"].astype(float), mask)[fm.PAST_HOURS:]
-            cover = float(np.isfinite(fld[:, a["active"]]).all(axis=0).mean())
-            models.append({"model": m.model, "label": m.label, "distinct_native_cells": m.native_cells, "active_cell_coverage": round(cover, 4),
-                           "domain_mean_forecast_total_mm": round(float(np.nanmean(np.nansum(fld, axis=0)[a["active"]])), 2),
-                           "response_sha256": m.response_sha256})
-            fields.append(fld)
         choice = request.get("forecast_model") or usable[0].model
+        names = [m.model for m in usable]
         if choice == "ensemble_mean":
-            field = np.nanmean(np.stack(fields), axis=0)
-            src = "open-meteo:ensemble_mean(" + ",".join(m.model for m in usable) + ")"
+            pick = "ensemble_mean"
+            src = "open-meteo:ensemble_mean(" + ",".join(names) + ")"
         else:
-            names = [m.model for m in usable]
             if choice not in names:
                 raise ScenarioError(f"forecast_model {choice!r} unavailable; usable: {names} or ensemble_mean")
-            field = fields[names.index(choice)]
+            pick = names.index(choice)
             src = f"open-meteo:{choice}"
-        if not np.isfinite(field[:, a["active"]]).all():
+        # A35: streamed float32 build of the chosen field only (was one float64 [96 h x grid] field per model:
+        # ~1.85 GB each on the 30 m grid); per-model statistics are bit-identical to the full-field reductions.
+        field, stats, chosen_ok = fm.grid_fields(usable, a["cell_lat"].astype(float), a["cell_lon"].astype(float), mask,
+                                                 a["active"], fm.PAST_HOURS, pick)
+        models = [{"model": m.model, "label": m.label, "distinct_native_cells": m.native_cells, "active_cell_coverage": round(cover, 4),
+                   "domain_mean_forecast_total_mm": round(mean_total, 2), "response_sha256": m.response_sha256}
+                  for m, (cover, mean_total) in zip(usable, stats)]
+        if not chosen_ok:
             raise ScenarioError("forecast forcing has missing values over active cells")
-        field = np.where(np.isfinite(field), field, 0.0)  # NaN only outside the computed domain
         times = usable[0].times_utc[fm.PAST_HOURS:]
         start = _parse(times[0] + ":00Z") - timedelta(hours=1)  # hourly value at T covers (T-1h, T]
         check = {"valid_times_utc": [times[0] + ":00Z", times[-1] + ":00Z"], "interval_end_labels": True,
@@ -179,7 +177,7 @@ def build_forcing(request: dict, static_root: Path, bundle: StaticBundle, runs_r
                  "forcing_used": src, "combined_forcing_sha256": snap.combined_sha256()}
         inputs.append({"name": "rainfall", "source": src, "source_mode": "MODEL_FORECAST", "fetched_at": snap.fetched_at,
                        "sha256": snap.combined_sha256() if choice == "ensemble_mean" else usable[[m.model for m in usable].index(choice)].response_sha256})
-        return {"start": start, "interval_s": 3600.0, "rain_mm": field.astype(np.float32), "inputs": inputs, "stage_m": 0.0, "releases": {},
+        return {"start": start, "interval_s": 3600.0, "rain_mm": field, "inputs": inputs, "stage_m": 0.0, "releases": {},
                 "forecast_check": check}
     raise ScenarioError("mode must be event, custom, forecast or what_if")
 
@@ -512,8 +510,9 @@ def run_scenario(static_root, runs_root, *, mode: str, event_key: str | None = N
     frame_s = frame_interval_minutes * 60.0
     rain = forcing["rain_mm"]
     n_in = int(np.ceil(duration_s / forcing["interval_s"]))  # forcing intervals inside the run
-    forcing_sha = hashlib.sha256(np.ascontiguousarray(rain, np.float32).tobytes() + json.dumps(
-        {"stage": forcing["stage_m"], "rel": forcing["releases"]}, sort_keys=True).encode()).hexdigest()
+    sha = hashlib.sha256(memoryview(np.ascontiguousarray(rain, np.float32)).cast("B"))  # no bytes copy (A35); same digest
+    sha.update(json.dumps({"stage": forcing["stage_m"], "rel": forcing["releases"]}, sort_keys=True).encode())
+    forcing_sha = sha.hexdigest()
     prefix = {"event": "evt", "what_if": "whatif"}.get(mode, "sim")  # C4 v3 run_id pattern
     run_id = f"{prefix}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}-{key[:8]}"
     if coupling is not None:

@@ -1,0 +1,173 @@
+{
+  "task": "A35",
+  "phase": "forecast forcing build (scenario.build_forcing, mode=forecast)",
+  "grid": "citywide_30m_v2",
+  "forcing": "cached Open-Meteo snapshot data/features/v3/runs/_weather/forecast_snapshot.npz (fetched_at 2026-11-08T09:28:40Z); 1 model = the live cycle (its saved snapshot holds the headline model); 3 = replicated, as a 3-model request",
+  "method": "Windows GetProcessMemoryInfo peaks, one subprocess per variant; CPU only, no network, no science output",
+  "cases": {
+    "1_model": {
+      "old": {
+        "variant": "old",
+        "seconds": 4.7,
+        "grid_shape": [
+          1760,
+          1370
+        ],
+        "hours": 72,
+        "models": 1,
+        "before": {
+          "private_mb": 642.8,
+          "peak_private_mb": 642.8,
+          "ws_mb": 172.1,
+          "peak_ws_mb": 172.1
+        },
+        "after": {
+          "private_mb": 4403.0,
+          "peak_private_mb": 5066.5,
+          "ws_mb": 3925.2,
+          "peak_ws_mb": 4587.4
+        },
+        "phase_peak_private_increase_mb": 4423.7,
+        "rain_field_mb": 662.3,
+        "rain_sha256": "5758a9a0a4c59545c74405b6bfca35a92afc55b0f86dabd942a5b1f24dc0f9aa",
+        "stats": [
+          [
+            1.0,
+            1.981749825629859
+          ]
+        ]
+      },
+      "new": {
+        "variant": "new",
+        "seconds": 3.2,
+        "grid_shape": [
+          1760,
+          1370
+        ],
+        "hours": 72,
+        "models": 1,
+        "before": {
+          "private_mb": 643.5,
+          "peak_private_mb": 643.6,
+          "ws_mb": 172.4,
+          "peak_ws_mb": 172.4
+        },
+        "after": {
+          "private_mb": 1306.9,
+          "peak_private_mb": 1515.1,
+          "ws_mb": 835.1,
+          "peak_ws_mb": 900.7
+        },
+        "phase_peak_private_increase_mb": 871.6,
+        "rain_field_mb": 662.3,
+        "rain_sha256": "5758a9a0a4c59545c74405b6bfca35a92afc55b0f86dabd942a5b1f24dc0f9aa",
+        "stats": [
+          [
+            1.0,
+            1.981749825629859
+          ]
+        ]
+      },
+      "identical_rain_field": true,
+      "identical_model_stats": true,
+      "phase_peak_private_increase_mb": {
+        "old": 4423.7,
+        "new": 871.6
+      },
+      "seconds": {
+        "old": 4.7,
+        "new": 3.2
+      }
+    },
+    "3_model": {
+      "old": {
+        "variant": "old",
+        "seconds": 21.9,
+        "grid_shape": [
+          1760,
+          1370
+        ],
+        "hours": 72,
+        "models": 3,
+        "before": {
+          "private_mb": 642.9,
+          "peak_private_mb": 642.9,
+          "ws_mb": 172.4,
+          "peak_ws_mb": 172.4
+        },
+        "after": {
+          "private_mb": 7942.1,
+          "peak_private_mb": 8605.6,
+          "ws_mb": 3419.1,
+          "peak_ws_mb": 5966.8
+        },
+        "phase_peak_private_increase_mb": 7962.7,
+        "rain_field_mb": 662.3,
+        "rain_sha256": "5758a9a0a4c59545c74405b6bfca35a92afc55b0f86dabd942a5b1f24dc0f9aa",
+        "stats": [
+          [
+            1.0,
+            1.981749825629859
+          ],
+          [
+            1.0,
+            2.1799248081928453
+          ],
+          [
+            1.0,
+            2.3780997907558312
+          ]
+        ]
+      },
+      "new": {
+        "variant": "new",
+        "seconds": 9.2,
+        "grid_shape": [
+          1760,
+          1370
+        ],
+        "hours": 72,
+        "models": 3,
+        "before": {
+          "private_mb": 643.0,
+          "peak_private_mb": 643.1,
+          "ws_mb": 172.3,
+          "peak_ws_mb": 172.3
+        },
+        "after": {
+          "private_mb": 1307.0,
+          "peak_private_mb": 1663.5,
+          "ws_mb": 835.2,
+          "peak_ws_mb": 1024.2
+        },
+        "phase_peak_private_increase_mb": 1020.5,
+        "rain_field_mb": 662.3,
+        "rain_sha256": "5758a9a0a4c59545c74405b6bfca35a92afc55b0f86dabd942a5b1f24dc0f9aa",
+        "stats": [
+          [
+            1.0,
+            1.981749825629859
+          ],
+          [
+            1.0,
+            2.1799248081928453
+          ],
+          [
+            1.0,
+            2.3780997907558312
+          ]
+        ]
+      },
+      "identical_rain_field": true,
+      "identical_model_stats": true,
+      "phase_peak_private_increase_mb": {
+        "old": 7962.7,
+        "new": 1020.5
+      },
+      "seconds": {
+        "old": 21.9,
+        "new": 9.2
+      }
+    }
+  }
+}

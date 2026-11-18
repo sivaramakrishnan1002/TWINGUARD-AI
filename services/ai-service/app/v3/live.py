@@ -184,10 +184,15 @@ class LiveScheduler:
         return path
 
     def load(self) -> dict:
-        try:
-            return json.loads((self._dir() / "state.json").read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            return {"runs": [], "calls": {}, "sources": {"open_meteo": {}, "cfm_dss": {}}}
+        path = self._dir() / "state.json"
+        for attempt in range(10):  # a concurrent save() may be replacing the file (Windows: sharing violation)
+            try:
+                return json.loads(path.read_text(encoding="utf-8"))
+            except FileNotFoundError:
+                break  # no state yet
+            except (OSError, ValueError):
+                time.sleep(0.02 * (attempt + 1))
+        return {"runs": [], "calls": {}, "sources": {"open_meteo": {}, "cfm_dss": {}}}
 
     def save(self, st: dict) -> None:
         tmp = self._dir() / "state.tmp"

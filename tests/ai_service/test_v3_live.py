@@ -315,3 +315,23 @@ def test_lifespan_starts_no_real_scheduler_in_tests():
     with TestClient(main.app) as client:
         assert client.get("/health").status_code == 200
         assert not [t for t in threading.enumerate() if t.name == "v3-live-scheduler" and t.is_alive()]
+
+
+def test_state_read_survives_a_concurrent_save(env, monkeypatch):
+    """B71 soak finding: a read during save()'s file replace (Windows sharing violation) must not look like 'no state'
+    (status briefly had no latest run while a manual refresh was saving)."""
+    sched = env["sched"]
+    run_id = sched.run_cycle("catch_up")
+    real = Path.read_text
+    fails = {"n": 2}
+
+    def flaky(self, *args, **kwargs):
+        if self.name == "state.json" and fails["n"] > 0:
+            fails["n"] -= 1
+            raise PermissionError(13, "The process cannot access the file because it is being used by another process")
+        return real(self, *args, **kwargs)
+    monkeypatch.setattr(Path, "read_text", flaky)
+    assert sched.load()["last_good_run_id"] == run_id and fails["n"] == 0
+    monkeypatch.setattr(Path, "read_text", real)
+    (sched._dir() / "state.json").unlink()
+    assert sched.load()["runs"] == []  # no state yet: immediate default, no retries

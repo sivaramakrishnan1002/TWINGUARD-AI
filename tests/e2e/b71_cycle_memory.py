@@ -41,6 +41,15 @@ def sample() -> list[dict]:
     return rows
 
 
+def vram_mib() -> int | None:
+    try:
+        out = subprocess.run(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
+                             capture_output=True, text=True, timeout=20).stdout
+        return int(out.strip().splitlines()[0])
+    except (OSError, ValueError, IndexError, subprocess.SubprocessError):
+        return None
+
+
 def now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -54,7 +63,7 @@ def main() -> int:
     started, samples = now(), []
     while True:
         rows = sample()
-        samples.append({"at": now(), "rows": rows})
+        samples.append({"at": now(), "rows": rows, "vram_mib": vram_mib()})
         st = status()
         if st.get("state") != "running":
             break
@@ -72,7 +81,8 @@ def main() -> int:
            "idle_before": idle_before, "idle_after": idle_after,
            "peak": {"service_ws_mb": peak("service", "ws_mb"), "service_private_mb": peak("service", "private_mb"),
                     "worker_ws_mb": peak("worker", "ws_mb"), "worker_private_mb": peak("worker", "private_mb"),
-                    "total_private_mb": max(totals) if totals else None},
+                    "total_private_mb": max(totals) if totals else None,
+                    "gpu_vram_mib": max((s["vram_mib"] for s in samples if s["vram_mib"] is not None), default=None)},
            "samples": len(samples)}
     (ROOT / f"docs/trackb/B71_CYCLE_{label}.json").write_text(json.dumps(doc, indent=1), encoding="utf-8")
     print(json.dumps({k: doc[k] for k in ("cycle_started", "cycle_ended", "cell_size_m", "device", "peak", "idle_after")}, indent=1))

@@ -955,3 +955,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-18 15:36:59 Finished B74: done_with_caveats
 
 - 2026-11-18 15:37:50 A35 registered (measure-then-reduce engine worker 30 m peak private memory; does not block I29); B71 note corrected.
+
+- 2026-11-18 15:38:15 A35 now after I29 (coordinator), with idle-baseline measurement; B71 correction noted.

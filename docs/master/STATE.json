@@ -7898,7 +7898,8 @@
         "B71 (05de814, e07bf39): OpenBLAS one thread (numpy+scipy each committed ~500 MB on the 16-thread laptop, in service and worker); ROUTERS/DERIVED byte-bounded; partial peaks uint16, <= 3 per run; 4 runs' stacks; <= 3 grids; worker gc after each job. Live-state read retry (soak finding). Venv python.exe pairs are launcher stubs (~0 MB), not duplicates.",
         "Measured on :8000: service peak 2,955 -> 628 MB WS; service idle after a cycle 3,297 -> 252 MB WS (4,686 -> 394 MB private); worker idle 458 MB WS; whole stack idle ~0.7 GB WS. In-process profile: private 1,977 -> 747 MB; 65 responses byte-identical. Worker peak during a 30 m GPU cycle ~4.5 GB is engine-held frames (Lane A). Soak: 9/10 twice (race fixed; standby exclusion with Kernel-Power evidence). Gate suite 267 pass.",
         "2026-11-18 Integrator verification: 05de814, e07bf39 and 02279c2 are in Lane B paths (plus handbook notes). Measured on :8000: service peak 2,955 -> 628 MB WS; idle after a cycle 3,297 -> 252 MB WS; 65 responses byte-identical. The soak standby failure is recorded as an environment exclusion (Kernel-Power 506/507). Open: the GPU worker peak during a 30 m cycle (about 4.5 GB, engine-held frames) is flagged to Lane A and not reduced by B71.",
-        "2026-11-18 Correction to the Integrator note above: the about 4.5 GB worker peak is NOT engine-held frames. The frames are file-backed memmaps since A30; about 4.3 GB is private heap of unmeasured origin (Lane A). Follow-up: A35."
+        "2026-11-18 Correction to the Integrator note above: the about 4.5 GB worker peak is NOT engine-held frames. The frames are file-backed memmaps since A30; about 4.3 GB is private heap of unmeasured origin (Lane A). Follow-up: A35.",
+        "2026-11-18 Lane B corrected its B71 report and the 02279c2 handbook note: the worker WS is partly file-backed memmaps; the ~4.3 GB private part is unmeasured per phase (A35). Service numbers unaffected."
       ]
     },
     {
@@ -8071,10 +8072,11 @@
       "lane": "A",
       "title": "Measure then reduce the engine worker's 30 m peak private memory (about 4.3 GB)",
       "phase": "A",
-      "status": "ready",
+      "status": "blocked_prerequisite",
       "depends_on": [
         "A30",
-        "B71"
+        "B71",
+        "I29"
       ],
       "prerequisites": [],
       "inputs": [
@@ -8087,7 +8089,7 @@
         "data/features/"
       ],
       "acceptance": [
-        "Measure first: record private bytes and working set per phase (forcing, device init, solve, write, post-processing) on one 30 m GPU 72 h run outside a live cycle, saved as an evidence JSON. Frame stacks are already file-backed memmaps since A30; the about 4.3 GB is private heap (B71: worker_private_mb 4,323 vs worker_ws_mb 4,520). Candidates to attribute: torch/CUDA context and pinned staging, the 72 h rain field and any float64 or intermediate copies, solver state and grid copies, peak/buildings/wards post-processing.",
+        "Measure first: record private bytes and working set per phase (forcing, device init, solve, write, post-processing) on one 30 m GPU 72 h run outside a live cycle, saved as an evidence JSON. Frame stacks are already file-backed memmaps since A30; the about 4.3 GB is private heap (B71: worker_private_mb 4,323 vs worker_ws_mb 4,520). Candidates to attribute: torch/CUDA context and pinned staging, the 72 h rain field and any float64 or intermediate copies, solver state and grid copies, peak/buildings/wards post-processing. Measure both the idle baseline (B71: worker idle 458 MB WS / 1,528 MB private, probably the torch/CUDA context) and the per-phase increase over it during the run (about 2.8 GB added).",
         "Reduce the largest items without changing results: a fixed replay's depth and flow outputs bit-identical, or within <= 1 cm with the difference explained. Target: worker peak private <= 2 GB if the measurements allow it. No science change.",
         "Re-measure with the same harness; Lane A tests and raw audit pass. Run only when the GPU is free (no :8000 live cycle or UI GPU testing): coordinate the timing with the coordinator, e.g. TWINGUARD_V3_LIVE=0 or between cycles."
       ],
@@ -8101,7 +8103,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-18 Registered by Integrator at Lane A's request. Does not block I29 (v1.1). If v1.1 is tagged first, its Limitations carry: 'a 30 m live cycle peaks at ~4.3 GB private host memory in the engine worker (B71 evidence); frame stacks are already on disk; a breakdown is pending'."
+        "2026-11-18 Registered by Integrator at Lane A's request. Does not block I29 (v1.1). If v1.1 is tagged first, its Limitations carry: 'a 30 m live cycle peaks at ~4.3 GB private host memory in the engine worker (B71 evidence); frame stacks are already on disk; a breakdown is pending'.",
+        "2026-11-18 Per the coordinator (via Lane A): A35 runs AFTER I29 (v1.1); depends_on now includes I29. Baseline-plus-increase measurement added."
       ]
     }
   ],

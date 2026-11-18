@@ -1,7 +1,7 @@
 """A35: host-memory measurement of the forecast-forcing phase on the citywide 30 m v2 grid (CPU only, no network).
 
 Compares the pre-A35 path (one float64 [hours x grid] field per model, then select) with forcing.grid_fields
-(streamed float32 build of the chosen field). Each variant runs in its own subprocess; peak private commit and
+(lazy LatticeRain: [hours x lattice points] table + per-cell index). Each variant runs in its own subprocess; peak private commit and
 peak working set come from Windows GetProcessMemoryInfo (exact peaks, no sampling). The forcing is the cached
 Open-Meteo snapshot replicated into three models, as in a live cycle (ECMWF, UKMO, ICON); only memory and output
 identity are measured, no science output is produced.
@@ -89,7 +89,10 @@ def child(variant: str, n_models: int) -> dict:
         digest = hashlib.sha256(np.ascontiguousarray(rain, np.float32).tobytes()).hexdigest()
     else:
         rain, stats, _ = fm.grid_fields(models, lat, lon, mask, a["active"], fm.PAST_HOURS, 0)
-        digest = hashlib.sha256(memoryview(np.ascontiguousarray(rain, np.float32)).cast("B")).hexdigest()
+        h = hashlib.sha256()  # frame by frame: same bytes as the dense field, never materialised
+        for fr in rain.iter_frames():
+            h.update(memoryview(fr).cast("B"))
+        digest = h.hexdigest()
     after = mem_mb()
     return {"variant": variant, "seconds": round(time.perf_counter() - t, 1), "grid_shape": list(mask.shape),
             "hours": int(rain.shape[0]), "models": len(models), "before": before, "after": after,

@@ -78,7 +78,8 @@ def run(grid: HiresGrid, rain_mm, rain_interval_s: float, duration_s: float, fra
     okx = T((wet_ok[:, :-1] & wet_ok[:, 1:]).astype(np.float32))
     oky = T((wet_ok[:-1, :] & wet_ok[1:, :]).astype(np.float32))
     infil = T((np.where(act_np, np.asarray(grid.infiltration_mm_h, np.float64), 0.0) / 1000.0 / 3600.0).astype(np.float32))
-    rain_np = np.asarray(rain_mm, dtype=np.float64 if np.ndim(rain_mm) == 1 else np.float32)
+    rain_np = rain_mm if getattr(rain_mm, "lazy_frames", False) else (  # A35: LatticeRain stays lazy
+        np.asarray(rain_mm, dtype=np.float64 if np.ndim(rain_mm) == 1 else np.float32))
     spatial = rain_np.ndim == 3
     src_np = np.zeros_like(z_np)
     inflow_m3s = 0.0

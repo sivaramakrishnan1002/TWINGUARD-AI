@@ -123,8 +123,10 @@ def run(grid: HiresGrid, rain_mm, rain_interval_s: float, duration_s: float, fra
     okx = (wet_ok[:, :-1] & wet_ok[:, 1:]).astype(F32)
     oky = (wet_ok[:-1, :] & wet_ok[1:, :]).astype(F32)
     infil = (np.where(act, np.asarray(grid.infiltration_mm_h, np.float64), 0.0) / 1000.0 / 3600.0).astype(F32)
-    rain_mm = np.asarray(rain_mm, dtype=np.float64 if np.ndim(rain_mm) == 1 else F32)
+    if not getattr(rain_mm, "lazy_frames", False):  # A35: a LatticeRain stays lazy (frames built per interval)
+        rain_mm = np.asarray(rain_mm, dtype=np.float64 if np.ndim(rain_mm) == 1 else F32)
     spatial = rain_mm.ndim == 3
+    rate_cache = [-1, None]
     src = np.zeros_like(z)
     inflow_m3s = 0.0
     for r, c, q in inflows or []:
@@ -284,7 +286,9 @@ def run(grid: HiresGrid, rain_mm, rain_interval_s: float, duration_s: float, fra
             rate_field, rate_scalar = None, 0.0
             if k < len(rain_mm):
                 if spatial:
-                    rate_field = rain_mm[k] * F32(1.0 / 1000.0 / rain_interval_s)
+                    if rate_cache[0] != k:  # A35: one rate field per forcing interval (same values as per step)
+                        rate_cache[0], rate_cache[1] = k, rain_mm[k] * F32(1.0 / 1000.0 / rain_interval_s)
+                    rate_field = rate_cache[1]
                 else:
                     rate_scalar = float(rain_mm[k]) / 1000.0 / rain_interval_s
             parts = pmap(lambda a, b: phase_update(a, b, dt, rate_field, rate_scalar), strips)

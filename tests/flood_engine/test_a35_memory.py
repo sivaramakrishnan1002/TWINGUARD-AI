@@ -5,10 +5,21 @@ import hashlib
 import json
 import warnings
 
+import sys
+from pathlib import Path
+
 import numpy as np
 import pytest
 
-from services.flood_engine import forcing as fm
+ROOT = Path(__file__).resolve().parents[2]
+for _p in (ROOT, Path(__file__).resolve().parent):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+from services.flood_engine import forcing as fm, hires, hires_torch  # noqa: E402
+from test_a25 import _grid  # noqa: E402
+
+CUDA, _ = hires_torch.available()
 
 
 def _model(rng, name, n_pts, hours, nan_pts=()):
@@ -54,16 +65,58 @@ def case():
 
 
 @pytest.mark.parametrize("choice", [0, 1, 2, "ensemble_mean"])
-@pytest.mark.parametrize("chunk", [7, 500, 10**6])
-def test_grid_fields_bit_identical(case, choice, chunk, monkeypatch):
+def test_grid_fields_bit_identical(case, choice):
     models, lat, lon, mask, active = case
-    monkeypatch.setattr(fm, "GRID_CHUNK_CELLS", chunk)
     f_old, s_old, ok_old = _old(models, lat, lon, mask, active, 6, choice)
     f_new, s_new, ok_new = fm.grid_fields(models, lat, lon, mask, active, 6, choice)
-    assert f_new.dtype == np.float32 and f_new.shape == f_old.shape
-    assert f_new.tobytes() == f_old.tobytes()
+    assert isinstance(f_new, fm.LatticeRain) and f_new.dtype == np.float32 and f_new.shape == f_old.shape
+    assert len(f_new) == len(f_old) and f_new.ndim == 3
+    dense = np.asarray(f_new)
+    assert dense.dtype == np.float32 and dense.tobytes() == f_old.tobytes()
+    for k in (0, 5, len(f_old) - 1, -1):
+        assert f_new[k].tobytes() == f_old[k].tobytes()
+    assert np.asarray(f_new[3:11]).tobytes() == f_old[3:11].tobytes()
+    assert f_new[:9].sum(axis=0).tobytes() == f_old[:9].sum(axis=0).tobytes()  # scenario summary reduction
+    for scale in (0.5, 1.37, 2.0):  # what-if rainfall scaling
+        assert np.asarray(f_new * scale).tobytes() == (f_old * scale).tobytes()
+    h = hashlib.sha256()
+    for fr in f_new.iter_frames():
+        h.update(memoryview(fr).cast("B"))
+    assert h.hexdigest() == hashlib.sha256(f_old.tobytes()).hexdigest()
+    assert f_new.nbytes < f_old.nbytes / 2
     assert s_new == s_old  # exact float equality, not approx
     assert ok_new == ok_old
+
+
+def _lattice_for(grid, hours, seed=7):
+    rng = np.random.default_rng(seed)
+    mask = np.asarray(grid.active, bool) | np.asarray(grid.boundary, bool)
+    cells = np.flatnonzero(mask.ravel())
+    n_pts = 9
+    table = (rng.gamma(0.8, 6.0, (hours, n_pts)) * (rng.random((hours, n_pts)) < 0.7)).astype(np.float32)
+    inv = rng.integers(0, n_pts, len(cells)).astype(np.int32)
+    return fm.LatticeRain(table, inv, cells, mask.shape)
+
+
+def test_cpu_solver_lazy_rain_identical():
+    g = _grid()
+    lazy = _lattice_for(g, 3)
+    dense = hires.run(g, np.asarray(lazy), 3600, 3 * 3600, 1800)
+    lz = hires.run(g, lazy, 3600, 3 * 3600, 1800)
+    np.testing.assert_array_equal(dense.frames_cm, lz.frames_cm)
+    np.testing.assert_array_equal(dense.flow_wse, lz.flow_wse)
+    np.testing.assert_array_equal(dense.peak_m, lz.peak_m)
+    assert dense.diagnostics["mass_balance_relative_error"] == lz.diagnostics["mass_balance_relative_error"]
+
+
+@pytest.mark.skipif(not CUDA, reason="CUDA unavailable")
+def test_gpu_solver_lazy_rain_identical():
+    g = _grid()
+    lazy = _lattice_for(g, 3)
+    dense = hires_torch.run(g, np.asarray(lazy), 3600, 3 * 3600, 1800)
+    lz = hires_torch.run(g, lazy, 3600, 3 * 3600, 1800)
+    np.testing.assert_array_equal(dense.frames_cm, lz.frames_cm)
+    np.testing.assert_array_equal(dense.peak_m, lz.peak_m)
 
 
 def test_missing_values_flagged(case):

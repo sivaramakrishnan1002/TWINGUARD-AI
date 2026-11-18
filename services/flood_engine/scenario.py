@@ -510,7 +510,12 @@ def run_scenario(static_root, runs_root, *, mode: str, event_key: str | None = N
     frame_s = frame_interval_minutes * 60.0
     rain = forcing["rain_mm"]
     n_in = int(np.ceil(duration_s / forcing["interval_s"]))  # forcing intervals inside the run
-    sha = hashlib.sha256(memoryview(np.ascontiguousarray(rain, np.float32)).cast("B"))  # no bytes copy (A35); same digest
+    if getattr(rain, "lazy_frames", False):  # A35: hash frame by frame; same bytes, same digest as the dense array
+        sha = hashlib.sha256()
+        for fr in rain.iter_frames():
+            sha.update(memoryview(fr).cast("B"))
+    else:
+        sha = hashlib.sha256(memoryview(np.ascontiguousarray(rain, np.float32)).cast("B"))  # no bytes copy (A35); same digest
     sha.update(json.dumps({"stage": forcing["stage_m"], "rel": forcing["releases"]}, sort_keys=True).encode())
     forcing_sha = sha.hexdigest()
     prefix = {"event": "evt", "what_if": "whatif"}.get(mode, "sim")  # C4 v3 run_id pattern

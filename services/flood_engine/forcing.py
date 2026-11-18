@@ -212,52 +212,109 @@ def map_to_grid(forcing: ModelForcing, cell_lat: np.ndarray, cell_lon: np.ndarra
     return field_mm
 
 
-GRID_CHUNK_CELLS = 100_000
+class LatticeRain:
+    """Lazy [hours, rows, cols] float32 rain field (A35): a per-lattice-point (or per model-combination) table plus one
+    index per domain cell. Frames are built on demand and equal, byte for byte, the dense field the pre-A35 code held
+    (NaN -> 0, zero outside the domain). Supports what the engine uses: len(), ndim/shape/dtype, [k], [a:b],
+    * scalar, .sum(axis=0), iter_frames(); np.asarray() materialises the dense array (fallback only)."""
+
+    ndim = 3
+    dtype = np.dtype(np.float32)
+    lazy_frames = True
+
+    def __init__(self, table: np.ndarray, inv: np.ndarray, cells: np.ndarray, grid_shape: tuple[int, int]):
+        self.table = np.ascontiguousarray(table, np.float32)  # [hours, n_points]
+        self.inv = inv  # [n_cells] -> table column
+        self.cells = cells  # [n_cells] flat grid index (row-major domain cells)
+        self.grid_shape = tuple(grid_shape)
+
+    @property
+    def shape(self) -> tuple[int, int, int]:
+        return (self.table.shape[0],) + self.grid_shape
+
+    @property
+    def nbytes(self) -> int:
+        return self.table.nbytes + self.inv.nbytes + self.cells.nbytes
+
+    def __len__(self) -> int:
+        return self.table.shape[0]
+
+    def frame(self, k: int) -> np.ndarray:
+        out = np.zeros(self.grid_shape[0] * self.grid_shape[1], np.float32)
+        out[self.cells] = self.table[k][self.inv]
+        return out.reshape(self.grid_shape)
+
+    def iter_frames(self):
+        for k in range(len(self)):
+            yield self.frame(k)
+
+    def __getitem__(self, key):
+        if isinstance(key, (int, np.integer)):
+            return self.frame(int(key) + len(self) if key < 0 else int(key))
+        if isinstance(key, slice) and key.step in (None, 1):
+            return LatticeRain(self.table[key], self.inv, self.cells, self.grid_shape)
+        return np.asarray(self)[key]
+
+    def __mul__(self, scale):
+        if np.ndim(scale) != 0:
+            return np.asarray(self) * scale
+        return LatticeRain(self.table * scale, self.inv, self.cells, self.grid_shape)  # same dtype rule as dense * scale
+
+    __rmul__ = __mul__
+
+    def sum(self, axis=None):
+        if axis != 0:
+            return np.asarray(self).sum(axis=axis)
+        if len(self) == 0:
+            return np.zeros(self.grid_shape, np.float32)
+        acc = self.frame(0)
+        for k in range(1, len(self)):
+            acc += self.frame(k)  # sequential float32, as numpy's axis-0 reduction of the dense array
+        return acc
+
+    def __array__(self, dtype=None, copy=None):
+        dense = np.stack(list(self.iter_frames())) if len(self) else np.zeros(self.shape, np.float32)
+        return dense if dtype is None else dense.astype(dtype)
 
 
 def grid_fields(models: list[ModelForcing], cell_lat: np.ndarray, cell_lon: np.ndarray, mask: np.ndarray,
                 active: np.ndarray, start_hour: int, choice: int | str):
     """Low-memory equivalent of map_to_grid per model + the scenario's selection (A35).
 
-    Builds only the chosen forcing (model index, or "ensemble_mean"), as float32 [hours, rows, cols] with NaN -> 0,
-    streaming over chunks of ``mask`` cells instead of holding one float64 field per model. Per-model statistics use
-    the same float64 reductions in the same order as the full-field code, so results are bit-identical.
-    Returns (field_f32, [(active_cell_coverage, domain_mean_forecast_total_mm) per model], chosen_finite_on_active).
+    The chosen forcing (model index, or "ensemble_mean") is returned as a lazy LatticeRain: every domain cell takes the
+    value of its nearest lattice point, so the field is a [hours, points] table plus a per-cell index. For the ensemble
+    mean the table is over the distinct (nearest point per model) combinations. Per-model statistics use the same
+    float64 reductions, in the same order, as the full-field code, so all results are bit-identical.
+    Returns (LatticeRain, [(active_cell_coverage, domain_mean_forecast_total_mm) per model], chosen_finite_on_active).
     """
     ny, nx = mask.shape
-    hours = models[0].values_mm.shape[1] - start_hour
     cells = np.flatnonzero(mask.ravel())
     act_in_mask = active.ravel()[cells]
     nearest = [nearest_points(m, cell_lat, cell_lon, mask) for m in models]
-    fin_all = [np.empty(len(cells), bool) for _ in models]
-    totals = [np.empty(len(cells), np.float64) for _ in models]
-    out = np.zeros((hours, ny * nx), np.float32)
-    chosen_ok = True
-    for i in range(0, len(cells), GRID_CHUNK_CELLS):
-        sl = slice(i, i + GRID_CHUNK_CELLS)
-        chunks = []
-        for j, m in enumerate(models):
-            c = np.ascontiguousarray(m.values_mm[nearest[j][sl], start_hour:].T, dtype=np.float64)  # [hours, cells]
-            fin_all[j][sl] = np.isfinite(c).all(axis=0)
-            totals[j][sl] = np.nansum(c, axis=0)
-            chunks.append(c)
-        if choice == "ensemble_mean":
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore", RuntimeWarning)  # all-NaN cells -> NaN, as np.nanmean on the full stack
-                sel = np.nanmean(np.stack(chunks), axis=0)
-        else:
-            sel = chunks[int(choice)]
-        fin = np.isfinite(sel)
-        if not fin[:, act_in_mask[sl]].all():
-            chosen_ok = False
-        out[:, cells[sl]] = np.where(fin, sel, 0.0).astype(np.float32)
     stats = []
-    for j in range(len(models)):
+    for j, m in enumerate(models):
+        v = np.ascontiguousarray(m.values_mm[:, start_hour:].T, dtype=np.float64)  # [hours, points]
+        fin_all = np.isfinite(v).all(axis=0)[nearest[j]]
+        totals = np.nansum(v, axis=0)[nearest[j]]
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", RuntimeWarning)
-            mean_total = float(np.nanmean(totals[j][act_in_mask]))
-        stats.append((float(fin_all[j][act_in_mask].mean()), mean_total))
-    return out.reshape(hours, ny, nx), stats, chosen_ok
+            mean_total = float(np.nanmean(totals[act_in_mask]))
+        stats.append((float(fin_all[act_in_mask].mean()), mean_total))
+    if choice == "ensemble_mean":
+        combos, inv = np.unique(np.stack(nearest, axis=1), axis=0, return_inverse=True)
+        cols = [np.ascontiguousarray(m.values_mm[combos[:, j], start_hour:].T, dtype=np.float64) for j, m in enumerate(models)]
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)  # all-NaN -> NaN, as np.nanmean on the full stack
+            sel = np.nanmean(np.stack(cols), axis=0)
+        inv = np.asarray(inv).ravel()
+    else:
+        m = models[int(choice)]
+        sel = np.ascontiguousarray(m.values_mm[:, start_hour:].T, dtype=np.float64)
+        inv = nearest[int(choice)]
+    fin = np.isfinite(sel)
+    chosen_ok = bool(fin.all(axis=0)[inv[act_in_mask]].all())
+    table = np.where(fin, sel, 0.0).astype(np.float32)
+    return LatticeRain(table, inv.astype(np.int32), cells, (ny, nx)), stats, chosen_ok
 
 
 def manifest(snapshot: ForcingSnapshot) -> dict:

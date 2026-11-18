@@ -1,0 +1,96 @@
+{
+  "task": "A35",
+  "what": "short end-to-end GPU run, pre-A35 engine (d5d8593^) vs current tree: output identity and process memory",
+  "run": "scenario.run_scenario mode=forecast, citywide_30m_v2, 6 h, cuda, members=1, cached Open-Meteo snapshot (data/features/v3/runs/_weather/forecast_snapshot.npz); scratch runs root, deleted",
+  "script": "pipelines/a25_hires/a35_short_run.py <code_root> <runs_root> (old code extracted with git archive d5d8593^ services/flood_engine)",
+  "old": {
+    "wall_s": 71.2,
+    "device": {
+      "requested": "cuda",
+      "used": "cuda:0",
+      "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "fallback_reason": null,
+      "peak_vram_mb": 294.3
+    },
+    "forcing_sha256": "444de99a96405abea0d515116c927aed93935c2f3e9daa365cb6c5bf114044fc",
+    "summary": {
+      "max_depth_m": 3.49,
+      "flooded_area_km2": 0.014,
+      "buildings_affected": 0,
+      "population_exposed": 8,
+      "roads_blocked_km": 0.18,
+      "wards_affected": 0,
+      "peak_time_utc": "2026-11-08T14:00:00Z"
+    },
+    "digests": {
+      "frames.npz": "26ffd717114723e36ead5cd659ac614d585be8364b8145f78cba5847ab799330",
+      "flow.npz": "f3bfdc15ded4c5af8c8a1e5e1ac0196abb074a71467cb07ddff238d7a04df5fb",
+      "peak.npz": "2efa93a53c4b19823800bf54aed445e391f4a5ebc1f125b665f00fc2118cfe8a"
+    },
+    "mem": {
+      "private_mb": 2730.2,
+      "peak_private_mb": 4366.3,
+      "ws_mb": 1003.9,
+      "peak_ws_mb": 3885.9
+    }
+  },
+  "new": {
+    "wall_s": 68.1,
+    "device": {
+      "requested": "cuda",
+      "used": "cuda:0",
+      "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "fallback_reason": null,
+      "peak_vram_mb": 294.3
+    },
+    "forcing_sha256": "444de99a96405abea0d515116c927aed93935c2f3e9daa365cb6c5bf114044fc",
+    "summary": {
+      "max_depth_m": 3.49,
+      "flooded_area_km2": 0.014,
+      "buildings_affected": 0,
+      "population_exposed": 8,
+      "roads_blocked_km": 0.18,
+      "wards_affected": 0,
+      "peak_time_utc": "2026-11-08T14:00:00Z"
+    },
+    "digests": {
+      "frames.npz": "26ffd717114723e36ead5cd659ac614d585be8364b8145f78cba5847ab799330",
+      "flow.npz": "f3bfdc15ded4c5af8c8a1e5e1ac0196abb074a71467cb07ddff238d7a04df5fb",
+      "peak.npz": "2efa93a53c4b19823800bf54aed445e391f4a5ebc1f125b665f00fc2118cfe8a"
+    },
+    "mem": {
+      "private_mb": 2726.6,
+      "peak_private_mb": 3239.9,
+      "ws_mb": 1002.4,
+      "peak_ws_mb": 1513.8
+    }
+  },
+  "identical_outputs": true,
+  "new_per_phase_max_private_mb": {
+    "setup": 604.3,
+    "forcing": 725.8,
+    "pre_solve": 1354.7,
+    "device_init": 1523.2,
+    "solve": 2700.9,
+    "write": 2658.8,
+    "post_processing": 3172.4,
+    "wards": 3239.8
+  },
+  "baseline_private_mb": {
+    "python_numpy": 499.9,
+    "import_torch": 1221.0,
+    "import_engine": 1225.7,
+    "cuda_warmup": 1455.7,
+    "static_bundle_30m_v2": 1555.3
+  },
+  "repeat_solves_same_process": {
+    "note": "2 h 30 m GPU solves in one process: the first solve commits ~770 MB host private once (CUDA kernels/driver); later solves do not grow it",
+    "after_warmup_bundle": 1574.3,
+    "after_solve_0": 2341.2,
+    "after_solve_1": 2308.3,
+    "after_solve_2": 2341.7,
+    "after_torch_empty_cache": 2139.6,
+    "working_set_after_solves_mb": 1096.6
+  },
+  "conclusion": "Outputs bit-identical. Peak private 4,366 -> 3,240 MB and peak working set 3,886 -> 1,514 MB on this run. Remaining private floor for an in-process torch-CUDA worker is ~2.3 GB (1.55 GB baseline + ~0.77 GB one-time CUDA), so the <= 2 GB private target is not reachable without moving off in-process CUDA; physical memory (working set) is ~1.1-1.5 GB."
+}

@@ -1890,9 +1890,11 @@
                 "wards",
                 "buildings",
                 "shelters",
-                "focus_areas"
+                "focus_areas",
+                "rivers"
               ]
-            }
+            },
+            "description": "rivers (B74): Adyar, Cooum, Kosasthalaiyar and Buckingham Canal from the local OSM extract, clipped to the CMA, simplified to about 10 m; STATIC_REFERENCE, (c) OpenStreetMap contributors (ODbL). Accepted once B74 mounts it; 503 until the file is built."
           },
           {
             "name": "bbox",
@@ -6571,6 +6573,12 @@
         "/v3/simulations/{run_id}/tiles",
         "/v3/static/display-mask.bin",
         "/v3/static/display-mask-tiles/{level}/{ty}/{tx}"
+      ],
+      "9tab_data_gaps_b74": [
+        "/v3/simulations/{run_id}/wards/{ward_id}/series",
+        "/v3/reservoirs",
+        "/v3/simulations/{run_id}/evacuation",
+        "/v3/system"
       ]
     },
     "paths": {
@@ -7767,9 +7775,11 @@
                   "wards",
                   "buildings",
                   "shelters",
-                  "focus_areas"
+                  "focus_areas",
+                  "rivers"
                 ]
-              }
+              },
+              "description": "rivers (B74): Adyar, Cooum, Kosasthalaiyar and Buckingham Canal from the local OSM extract, clipped to the CMA, simplified to about 10 m; STATIC_REFERENCE, (c) OpenStreetMap contributors (ODbL). Accepted once B74 mounts it; 503 until the file is built."
             },
             {
               "name": "bbox",
@@ -9072,6 +9082,45 @@
                 "used": "cpu",
                 "name": null,
                 "fallback_reason": "CUDA out of memory (4 GB); rerun on cpu"
+              }
+            },
+            "stats": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "description": "Measured run statistics, computed on read (B74).",
+              "properties": {
+                "active_cells": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "wet_cells_peak": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Cells whose peak depth is >= 0.01 m (the engine's wet threshold)."
+                },
+                "flooded_cells_peak": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Cells whose peak depth is >= FLOOD_THRESHOLD_M (same rule as summary.flooded_area_km2)."
+                },
+                "compute_s": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "description": "Engine solve plus post-processing from diagnostics; null for the A06 pilot and older runs."
+                },
+                "wall_s": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "description": "created_at -> completed_at."
+                }
               }
             }
           },
@@ -12570,6 +12619,26 @@
                   },
                   "used_by_run": {
                     "type": "boolean"
+                  },
+                  "hourly_mm": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "maxItems": 72,
+                    "description": "Domain-mean mm per hour over citywide_120m active cells (same map_to_grid pass as domain_mean_total_mm). Value i covers (window_utc[0] + i h, + (i+1) h]. null when the model is excluded or for live runs before B74."
+                  },
+                  "next24_mm": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "Sum of the first 24 hourly_mm values."
                   }
                 }
               }
@@ -12777,12 +12846,727 @@
             },
             "device": "cuda"
           }
+        },
+        "WardSeries": {
+          "type": "object",
+          "required": [
+            "run_id",
+            "ward_id",
+            "valid_time_utc",
+            "max_depth_m",
+            "flooded_area_km2",
+            "source_mode"
+          ],
+          "properties": {
+            "run_id": {
+              "type": "string"
+            },
+            "ward_id": {
+              "type": "integer"
+            },
+            "ward_name": {
+              "type": "string"
+            },
+            "cell_size_m": {
+              "type": "number"
+            },
+            "flood_threshold_m": {
+              "type": "number"
+            },
+            "valid_time_utc": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "max_depth_m": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "mean_flooded_depth_m": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "description": "Mean over cells >= threshold; null when there are none."
+            },
+            "flooded_area_km2": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "source_mode": {
+              "const": "SIMULATED"
+            }
+          },
+          "example": {
+            "run_id": "evt-20261116T122337Z-8844d4fa",
+            "ward_id": 177,
+            "ward_name": "Velachery",
+            "cell_size_m": 30,
+            "flood_threshold_m": 0.15,
+            "valid_time_utc": [
+              "2015-12-01T00:00:00Z",
+              "2015-12-01T00:30:00Z"
+            ],
+            "max_depth_m": [
+              0.0,
+              0.12
+            ],
+            "mean_flooded_depth_m": [
+              null,
+              null
+            ],
+            "flooded_area_km2": [
+              0.0,
+              0.0
+            ],
+            "source_mode": "SIMULATED"
+          }
+        },
+        "Reservoir": {
+          "type": "object",
+          "required": [
+            "reservoir_id",
+            "name",
+            "source_date"
+          ],
+          "properties": {
+            "reservoir_id": {
+              "type": "string",
+              "enum": [
+                "CHEMBARAMBAKKAM",
+                "POONDI",
+                "PUZHAL",
+                "CHOLAVARAM"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "source_date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date",
+              "description": "CFM-DSS calendar label (date-only, C3 semantics)."
+            },
+            "water_level_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "storage_mcm": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "Million cubic metres (MCM), as published by CFM-DSS."
+            },
+            "storage_pct": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "100 * storage_mcm / capacity_mcm, both in MCM."
+            },
+            "capacity_mcm": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "Nominal capacity in MILLION CUBIC METRES. Converted from the nominal mcft figures (1 mcft = 0.0283168 MCM): e.g. Chembarambakkam 3,645 mcft = 103.2 MCM. Never mcft in this field."
+            },
+            "capacity_mcft": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "The same nominal capacity in million cubic feet, as quoted."
+            },
+            "capacity_basis": {
+              "type": "string",
+              "enum": [
+                "published",
+                "assumption"
+              ],
+              "description": "'assumption' unless an authoritative published table (WRD/CMWSSB) is cited."
+            },
+            "capacity_source": {
+              "type": "string"
+            },
+            "frl_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "frl_note": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "e.g. not published by the snapshot source; public FRL figures conflict between gauge and MSL datums."
+            },
+            "assumed_release_m3s": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "release_basis": {
+              "const": "ASSUMPTION"
+            },
+            "rule_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "projected_72h": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "description": "Only if the engine models a storage trajectory; null today (A28 applies a constant storage-threshold release)."
+            },
+            "projected_note": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "example": {
+            "reservoir_id": "CHEMBARAMBAKKAM",
+            "name": "Chembarambakkam",
+            "source_date": "2026-11-17",
+            "water_level_m": 20.1,
+            "storage_mcm": 61.2,
+            "storage_pct": 59.3,
+            "capacity_mcm": 103.2,
+            "capacity_mcft": 3645,
+            "capacity_basis": "assumption",
+            "capacity_source": "A28 nominal capacity (3,645 mcft), matching press-quoted WRD/CMWSSB figures; not an authoritative table",
+            "frl_m": null,
+            "frl_note": "not published by the snapshot source; public FRL figures conflict between gauge and MSL datums",
+            "assumed_release_m3s": 0.0,
+            "release_basis": "ASSUMPTION",
+            "rule_id": "A28-RES-STORAGE-v1",
+            "projected_72h": null,
+            "projected_note": "A28 applies a constant storage-threshold release; no storage trajectory is modelled"
+          }
+        },
+        "ReservoirList": {
+          "type": "object",
+          "required": [
+            "reservoirs",
+            "source_mode",
+            "disclaimer"
+          ],
+          "properties": {
+            "reservoirs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/x-c4-v3-product-api/components/schemas/Reservoir"
+              }
+            },
+            "source_mode": {
+              "const": "PUBLISHED_SNAPSHOT"
+            },
+            "fetched_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "disclaimer": {
+              "const": "Model forecast \u2014 not an official warning"
+            }
+          }
+        },
+        "EvacuationPlan": {
+          "type": "object",
+          "required": [
+            "run_id",
+            "wards",
+            "totals",
+            "source_mode",
+            "basis"
+          ],
+          "properties": {
+            "run_id": {
+              "type": "string"
+            },
+            "frame_index": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "threshold_m": {
+              "type": "number",
+              "minimum": 0.15,
+              "maximum": 2.0
+            },
+            "capacity_factor": {
+              "type": "number",
+              "enum": [
+                0.5,
+                1,
+                2
+              ]
+            },
+            "wards": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "ward_id": {
+                    "type": "integer"
+                  },
+                  "ward_name": {
+                    "type": "string"
+                  },
+                  "people_to_move": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "targets": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "shelter_id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "people": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "travel_min": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "conditional": {
+                          "type": "boolean",
+                          "description": "Route crosses UNKNOWN-state roads."
+                        }
+                      }
+                    }
+                  },
+                  "unplaced_people": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            },
+            "totals": {
+              "type": "object",
+              "properties": {
+                "people_to_move": {
+                  "type": "integer"
+                },
+                "placed": {
+                  "type": "integer"
+                },
+                "unplaced": {
+                  "type": "integer"
+                }
+              }
+            },
+            "source_mode": {
+              "const": "SIMULATED"
+            },
+            "basis": {
+              "type": "string",
+              "description": "ASSUMPTION: evacuation threshold, shelter capacities and walking speed are assumptions; decision support, not an evacuation order."
+            }
+          }
+        },
+        "SystemInfo": {
+          "type": "object",
+          "required": [
+            "weather_budget",
+            "sources",
+            "licences",
+            "facts"
+          ],
+          "properties": {
+            "weather_budget": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "const": "open_meteo"
+                },
+                "calls_today": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "daily_cap": {
+                  "type": "integer",
+                  "const": 5000
+                }
+              }
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string"
+                  },
+                  "last_success_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time"
+                  },
+                  "data_time": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "stale",
+                      "error",
+                      "disabled",
+                      "unknown"
+                    ]
+                  },
+                  "version": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
+            "licences": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string"
+                  },
+                  "use": {
+                    "type": "string"
+                  },
+                  "licence": {
+                    "type": "string"
+                  },
+                  "attribution": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "facts": {
+              "type": "object",
+              "properties": {
+                "live_grid_version": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "live_cell_size_m": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "forecast_agreement": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "agree",
+                    "disagree",
+                    null
+                  ]
+                },
+                "validation_status": {
+                  "const": "not validated against observed depths"
+                }
+              }
+            }
+          },
+          "description": "No confidence score is reported anywhere (OD-2026-11-18b)."
         }
       }
     },
     "proposed_paths": {},
     "proposed_paths_rule": "Stages. (0) `draft_paths`: approved, recorded contract that is not mounted yet; no test reads it. (1) `planned_paths` and (2) `proposed_paths`: B47's tests read both and require the operations to be mounted, so only mounted operations may sit there. (3) `paths` plus top-level `paths`: promoted by the Integrator after the parity tests pass. When a lane mounts a draft operation, it tells the Integrator, who moves it from `draft_paths` straight to `paths` after a runtime-parity check.",
     "planned_paths": {},
-    "draft_paths": {}
+    "draft_paths": {
+      "/v3/simulations/{run_id}/wards/{ward_id}/series": {
+        "get": {
+          "operationId": "v3GetWardSeries",
+          "summary": "Per-ward depth and flooded-area time series for one run",
+          "tags": [
+            "c4-v3"
+          ],
+          "x-current-runtime-status": "unimplemented",
+          "x-owner": "Lane B (B74)",
+          "responses": {
+            "200": {
+              "description": "OK",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/WardSeries"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Unknown run or ward.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Frames removed by retention or unreadable; no partial body.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            }
+          },
+          "parameters": [
+            {
+              "name": "run_id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "pattern": "^(sim|evt|whatif)-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}$"
+              }
+            },
+            {
+              "name": "ward_id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200
+              }
+            }
+          ]
+        }
+      },
+      "/v3/reservoirs": {
+        "get": {
+          "operationId": "v3GetReservoirs",
+          "summary": "Reservoir status: live snapshot plus nominal capacity and assumed release",
+          "tags": [
+            "c4-v3"
+          ],
+          "x-current-runtime-status": "unimplemented",
+          "x-owner": "Lane B (B74)",
+          "responses": {
+            "200": {
+              "description": "OK",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ReservoirList"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "No snapshot available.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v3/simulations/{run_id}/evacuation": {
+        "get": {
+          "operationId": "v3GetEvacuationPlan",
+          "summary": "Derived evacuation plan per ward (SIMULATED/ASSUMPTION; decision support, not an order)",
+          "tags": [
+            "c4-v3"
+          ],
+          "x-current-runtime-status": "unimplemented",
+          "x-owner": "Lane B (B74)",
+          "responses": {
+            "200": {
+              "description": "OK",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/EvacuationPlan"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Unknown run or ward.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            },
+            "422": {
+              "description": "Invalid frame, threshold or capacity factor.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Run results unavailable.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            }
+          },
+          "parameters": [
+            {
+              "name": "run_id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "pattern": "^(sim|evt|whatif)-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}$"
+              }
+            },
+            {
+              "name": "frame_index",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            {
+              "name": "ward_id",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer"
+              }
+            },
+            {
+              "name": "threshold_m",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "number",
+                "minimum": 0.15,
+                "maximum": 2.0,
+                "default": 0.5
+              },
+              "description": "ASSUMPTION: 0.5 m person-safety rule of thumb (the 0.30 m road-block threshold is a vehicle rule)."
+            },
+            {
+              "name": "capacity_factor",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "number",
+                "enum": [
+                  0.5,
+                  1,
+                  2
+                ],
+                "default": 1
+              }
+            }
+          ]
+        }
+      },
+      "/v3/system": {
+        "get": {
+          "operationId": "v3GetSystemInfo",
+          "summary": "System info: weather-call budget, source freshness, licences and facts (no confidence score)",
+          "tags": [
+            "c4-v3"
+          ],
+          "x-current-runtime-status": "unimplemented",
+          "x-owner": "Lane B (B74)",
+          "responses": {
+            "200": {
+              "description": "OK",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/SystemInfo"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
   }
 }

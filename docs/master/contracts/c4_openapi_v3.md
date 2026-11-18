@@ -139,3 +139,11 @@ B47 moves an operation from `x-c4-v3-product-api.paths` into the top-level `path
   - **New schema** `LiveMember`: role (driest or median), model and label, 60 m grid, state, `run_id` (null when skipped), `skipped_reason`, the B66 total, summary and device.
   - **Where it appears:** `SimulationRun.live.members[]` on the headline, `LiveLatest.members[]` (copied from the headline), and `SimulationRun.live.member_of` on each member run.
   - **Unchanged:** `/v3/live/latest` and `last_good_run_id` still point to the ECMWF 30 m headline. Members are reachable through the existing `/v3/simulations/{run_id}` operations.
+- **2026-11-18 9-tab data additions (B74), additive; drafted before mounting:**
+  - **Schemas:** `LiveForecastSpread.models[].hourly_mm` and `next24_mm`; `Provenance.stats`; new `WardSeries`, `Reservoir`/`ReservoirList`, `EvacuationPlan` and `SystemInfo`; a `rivers` value for `/v3/static/{layer}`.
+  - **New operations** under `draft_paths`: `v3GetWardSeries`, `v3GetReservoirs`, `v3GetEvacuationPlan` and `v3GetSystemInfo`.
+  - **Integrator corrections and rules:**
+    - `Reservoir.capacity_mcm` is in **million cubic metres**. The draft quoted mcft figures (3,645 mcft = 103.2 MCM), so `capacity_mcft` and `capacity_basis` (assumption unless an authoritative table is cited) were added.
+    - FRL and projected storage stay null with notes.
+    - Evacuation uses a 0.5 m default threshold, labelled ASSUMPTION (a person rule; the 0.30 m road rule is for vehicles).
+    - No confidence score anywhere.

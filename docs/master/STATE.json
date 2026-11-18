@@ -8044,7 +8044,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-18 Registered by Integrator at the coordinator's request (B72 data gaps found by the ui session). B72 shows '\u2014' for these panels until B74 lands. Lane B is also running B71 and owns B73."
+        "2026-11-18 Registered by Integrator at the coordinator's request (B72 data gaps found by the ui session). B72 shows '\u2014' for these panels until B74 lands. Lane B is also running B71 and owns B73.",
+        "2026-11-18 Integrator: draft recorded under draft_paths with schemas. Correction: capacity_mcm must be in MCM (the draft quoted mcft: 3,645 mcft = 103.2 MCM); capacity_mcft and capacity_basis added. Evacuation default threshold 0.5 m (ASSUMPTION) confirmed."
       ]
     }
   ],

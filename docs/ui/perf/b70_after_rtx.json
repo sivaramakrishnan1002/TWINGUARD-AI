@@ -1,0 +1,116 @@
+{
+ "base": "http://localhost:5173/",
+ "tier": "auto",
+ "run": "evt-20261116T122337Z-8844d4fa",
+ "at": "2026-11-18T15:28:27.682Z",
+ "firstLoadToInteractiveMs": 9037,
+ "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025A2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "tierAtStart": {
+  "mode": "auto",
+  "tier": "high",
+  "base": "high",
+  "onBattery": false,
+  "history": []
+ },
+ "idle": {
+  "secs": 5.01,
+  "fps": 143.9,
+  "p50ms": 6.9,
+  "p95ms": 7.1,
+  "maxms": 8.9,
+  "janky": 0,
+  "sceneRenders": null,
+  "sceneFps": null
+ },
+ "pan": {
+  "secs": 8.45,
+  "fps": 287.9,
+  "p50ms": 0,
+  "p95ms": 7,
+  "maxms": 11.6,
+  "janky": 0,
+  "sceneRenders": null,
+  "sceneFps": null
+ },
+ "playback": {
+  "secs": 10.03,
+  "fps": 142.8,
+  "p50ms": 6.9,
+  "p95ms": 7.1,
+  "maxms": 20.9,
+  "janky": 0,
+  "sceneRenders": null,
+  "sceneFps": null,
+  "framesAdvanced": 5
+ },
+ "street30": {
+  "secs": 8.08,
+  "fps": 58,
+  "p50ms": 14,
+  "p95ms": 27.8,
+  "maxms": 117.8,
+  "janky": 3,
+  "sceneRenders": null,
+  "sceneFps": null,
+  "framesAdvanced": 5
+ },
+ "tabSwitch": {
+  "secs": 21.7,
+  "fps": 122.3,
+  "p50ms": 6.9,
+  "p95ms": 13.8,
+  "maxms": 451.2,
+  "janky": 11,
+  "sceneRenders": null,
+  "sceneFps": null,
+  "switches": [
+   {
+    "tab": "Flood Simulation",
+    "ms": 95
+   },
+   {
+    "tab": "Emergency Support",
+    "ms": 149
+   },
+   {
+    "tab": "Road Routing",
+    "ms": 81
+   },
+   {
+    "tab": "What-if Simulation",
+    "ms": 74
+   },
+   {
+    "tab": "Reservoir Monitoring",
+    "ms": 74
+   },
+   {
+    "tab": "Digital Twin (3D City)",
+    "ms": 79
+   },
+   {
+    "tab": "Situation Overview",
+    "ms": 90
+   }
+  ],
+  "medianMs": 81
+ },
+ "jsHeapMB": 223,
+ "chromeRamMB": {
+  "browser": 167,
+  "crashpad-handler": 10,
+  "gpu-process": 543,
+  "utility": 61,
+  "renderer": 1035,
+  "total": 1816
+ },
+ "tierAtEnd": {
+  "mode": "auto",
+  "tier": "high",
+  "base": "high",
+  "onBattery": false,
+  "history": []
+ },
+ "consoleErrors": 0,
+ "consoleErrorSamples": []
+}

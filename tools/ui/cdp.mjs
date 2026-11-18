@@ -1,6 +1,6 @@
 // Minimal Chrome DevTools Protocol driver shared by the UI probes and the end-to-end test (no Playwright dependency).
 // launch({ gpu: true }) uses the real GPU (ANGLE/D3D11 on Windows); gpu: false uses SwiftShader (CI-like, slow).
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -10,7 +10,19 @@ const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Pro
 
 /** Extra Chrome switches, e.g. ['--use-adapter-luid=0,61337'] to pin a GPU adapter by LUID (high,low in decimal; LUIDs
  *  are listed under HKLM\SOFTWARE\Microsoft\DirectX). Also read from TG_CHROME_ARGS (space separated). */
-export async function launch({ port = 9391, width = 1600, height = 1000, gpu = true, args = (process.env.TG_CHROME_ARGS ?? '').split(' ').filter(Boolean) } = {}) {
+/** TG_GPU=intel|nvidia: the adapter LUID changes between boots, so look it up (Windows DirectX registry) at launch. */
+export function gpuArgsFor() { return gpuArgs(); }
+function gpuArgs() {
+  const want = (process.env.TG_GPU ?? '').toLowerCase();
+  if (!want || process.platform !== 'win32') return [];
+  try {
+    const out = execFileSync('powershell', ['-NoProfile', '-Command', "Get-ChildItem 'HKLM:/SOFTWARE/Microsoft/DirectX' | ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object { $_.Description } | ForEach-Object { '{0}|{1}' -f $_.Description, ($_.AdapterLuid -band 0xFFFFFFFF) }"], { encoding: 'utf8' });
+    const line = out.split(String.fromCharCode(10)).map((x) => x.trim()).find((x) => x.toLowerCase().includes(want));
+    return line ? [`--use-adapter-luid=0,${line.split('|')[1]}`] : [];
+  } catch { return []; }
+}
+
+export async function launch({ port = 9391, width = 1600, height = 1000, gpu = true, args = [...(process.env.TG_CHROME_ARGS ?? '').split(' ').filter(Boolean), ...gpuArgs()] } = {}) {
   if (!CHROME) throw new Error('Chrome or Edge not found');
   const gfx = gpu ? ['--use-angle=d3d11', '--enable-gpu-rasterization', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
   const proc = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'tg-cdp-'))}`, ...gfx,
@@ -52,7 +64,7 @@ export async function launch({ port = 9391, width = 1600, height = 1000, gpu = t
     return r.result?.result?.value;
   };
   return {
-    send, evaluate, errors, requests,
+    pid: proc.pid, send, evaluate, errors, requests,
     on: (fn) => listeners.add(fn),
     goto: async (url) => { await send('Page.navigate', { url }); },
     screenshot: async () => Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).result.data, 'base64'),

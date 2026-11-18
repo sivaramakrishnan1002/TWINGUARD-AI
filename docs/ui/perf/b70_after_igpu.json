@@ -1,0 +1,116 @@
+{
+ "base": "http://localhost:5173/",
+ "tier": "auto",
+ "run": "evt-20261116T122337Z-8844d4fa",
+ "at": "2026-11-18T15:32:37.905Z",
+ "firstLoadToInteractiveMs": 4289,
+ "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "tierAtStart": {
+  "mode": "auto",
+  "tier": "medium",
+  "base": "medium",
+  "onBattery": false,
+  "history": []
+ },
+ "idle": {
+  "secs": 5.01,
+  "fps": 143.7,
+  "p50ms": 6.9,
+  "p95ms": 7.1,
+  "maxms": 11.2,
+  "janky": 0,
+  "sceneRenders": null,
+  "sceneFps": null
+ },
+ "pan": {
+  "secs": 8.45,
+  "fps": 143.9,
+  "p50ms": 6.9,
+  "p95ms": 7.1,
+  "maxms": 7.2,
+  "janky": 0,
+  "sceneRenders": null,
+  "sceneFps": null
+ },
+ "playback": {
+  "secs": 10.03,
+  "fps": 142.9,
+  "p50ms": 6.9,
+  "p95ms": 7.1,
+  "maxms": 20.9,
+  "janky": 0,
+  "sceneRenders": null,
+  "sceneFps": null,
+  "framesAdvanced": 5
+ },
+ "street30": {
+  "secs": 8.06,
+  "fps": 62.9,
+  "p50ms": 13.9,
+  "p95ms": 27.7,
+  "maxms": 131.9,
+  "janky": 1,
+  "sceneRenders": null,
+  "sceneFps": null,
+  "framesAdvanced": 5
+ },
+ "tabSwitch": {
+  "secs": 21.95,
+  "fps": 114,
+  "p50ms": 7,
+  "p95ms": 13.9,
+  "maxms": 319.2,
+  "janky": 21,
+  "sceneRenders": null,
+  "sceneFps": null,
+  "switches": [
+   {
+    "tab": "Flood Simulation",
+    "ms": 119
+   },
+   {
+    "tab": "Emergency Support",
+    "ms": 139
+   },
+   {
+    "tab": "Road Routing",
+    "ms": 127
+   },
+   {
+    "tab": "What-if Simulation",
+    "ms": 82
+   },
+   {
+    "tab": "Reservoir Monitoring",
+    "ms": 122
+   },
+   {
+    "tab": "Digital Twin (3D City)",
+    "ms": 156
+   },
+   {
+    "tab": "Situation Overview",
+    "ms": 149
+   }
+  ],
+  "medianMs": 127
+ },
+ "jsHeapMB": 190,
+ "chromeRamMB": {
+  "browser": 168,
+  "crashpad-handler": 10,
+  "gpu-process": 906,
+  "utility": 61,
+  "renderer": 752,
+  "total": 1897
+ },
+ "tierAtEnd": {
+  "mode": "auto",
+  "tier": "medium",
+  "base": "medium",
+  "onBattery": false,
+  "history": []
+ },
+ "consoleErrors": 0,
+ "consoleErrorSamples": []
+}

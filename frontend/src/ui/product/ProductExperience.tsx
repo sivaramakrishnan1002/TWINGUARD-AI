@@ -8,6 +8,7 @@ import { frameArea, useTwinData, type TwinData } from './state';
 import { badgeFor, focusAreaLabel, gridVersion, isFocusRun, istTime, LIVE_DISCLAIMER, runKindOf, runTitle } from './runs';
 import { EmergencyTab, OverviewTab, ReservoirTab, RoutingTab, SimulationTab, TwinTab, WhatIfTab } from './tabs';
 import { ForecastSpreadBanner, ForecastSpreadChip } from './ForecastSpread';
+import { perfController, type PerfMode, type Quality } from '../twin/mapbox/quality';
 import './product.css';
 
 const Twin3D = lazy(() => import('../twin/Twin3D').then((m) => ({ default: m.Twin3D })));
@@ -199,6 +200,8 @@ export function MapStage({ data, title, layersInit, layers: controlled, onLayers
   flyKey?: string;
 }) {
   const [mode, setMode] = useState<ViewMode>('3d');
+  // the Cesium views draw the focus-area buildings from the focus file
+  useEffect(() => { if (!MAPBOX_TWIN || mode === 'satellite') data.requireFocus(); }, [mode, data.requireFocus]);
   const [own, setOwn] = useState<TwinLayers>({ ...DEFAULT_LAYERS, ...layersInit });
   const layers = controlled ?? own;
   const setLayers = (l: TwinLayers) => (onLayers ? onLayers(l) : setOwn(l));
@@ -258,6 +261,7 @@ export function MapStage({ data, title, layersInit, layers: controlled, onLayers
           <button type="button" className="tg-btn tg-btn--ghost" aria-expanded={menu} onClick={() => setMenu(!menu)}><Icon name="layers" />Layers ▾</button>
           {menu && <div className="tg-menu__panel" role="group" aria-label="Map layers">
             {(Object.keys(LAYER_LABELS) as (keyof TwinLayers)[]).map((k) => <label key={k} className="tg-check"><input type="checkbox" checked={layers[k]} onChange={(e) => setLayers({ ...layers, [k]: e.target.checked })} />{LAYER_LABELS[k]}</label>)}
+            <PerformanceControl />
           </div>}
         </div>
         <AreaSearch onPick={goTo} />
@@ -309,6 +313,22 @@ function NoFloodHint({ data }: { data: TwinData }) {
     <div className="tg-hint" role="status">
       <strong>No flooding at {when}.</strong> Press play ▶ to watch the water rise.{detail}
     </div>
+  );
+}
+
+/** B70: Performance: Auto / Low / Medium / High (Auto steps down on slow frames or battery and back up when smooth). */
+function PerformanceControl() {
+  const perf = typeof window !== 'undefined' ? perfController() : null;
+  const [mode, setMode] = useState<PerfMode>(perf?.mode ?? 'auto');
+  const [tier, setTier] = useState<Quality>(perf?.tier ?? 'medium');
+  useEffect(() => perf?.subscribe(setTier), [perf]);
+  if (!perf) return null;
+  return (
+    <label className="tg-field tg-perf"><span>Performance <small>{mode === 'auto' ? `auto: ${tier}${perf.onBattery ? ', on battery' : ''}` : 'manual'}</small></span>
+      <select aria-label="Performance" value={mode} onChange={(e) => { const m = e.target.value as PerfMode; setMode(m); perf.setMode(m); }}>
+        <option value="auto">Auto (adapts to this device)</option><option value="low">Low (integrated graphics, battery)</option><option value="medium">Medium</option><option value="high">High (discrete GPU)</option>
+      </select>
+    </label>
   );
 }
 

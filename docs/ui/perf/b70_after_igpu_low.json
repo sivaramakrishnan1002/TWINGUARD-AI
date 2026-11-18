@@ -1,0 +1,125 @@
+{
+ "base": "http://localhost:5173/",
+ "tier": "low",
+ "run": "evt-20261116T122337Z-8844d4fa",
+ "at": "2026-11-18T15:36:38.633Z",
+ "firstLoadToInteractiveMs": 27740,
+ "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "tierAtStart": {
+  "mode": "low",
+  "tier": "low",
+  "base": "medium",
+  "onBattery": false,
+  "history": []
+ },
+ "idle": {
+  "secs": 5,
+  "fps": 137.5,
+  "p50ms": 6.9,
+  "p95ms": 7.4,
+  "maxms": 20.9,
+  "janky": 0,
+  "sceneRenders": null,
+  "sceneFps": null
+ },
+ "pan": {
+  "secs": 8.58,
+  "fps": 285.6,
+  "p50ms": 0,
+  "p95ms": 7.1,
+  "maxms": 20.7,
+  "janky": 0,
+  "sceneRenders": null,
+  "sceneFps": null
+ },
+ "playback": {
+  "secs": 10.08,
+  "fps": 138.4,
+  "p50ms": 6.9,
+  "p95ms": 7.1,
+  "maxms": 34.8,
+  "janky": 0,
+  "sceneRenders": null,
+  "sceneFps": null,
+  "framesAdvanced": 6
+ },
+ "street30": {
+  "secs": 8.03,
+  "fps": 124.2,
+  "p50ms": 7,
+  "p95ms": 20.7,
+  "maxms": 48.6,
+  "janky": 0,
+  "sceneRenders": null,
+  "sceneFps": null,
+  "framesAdvanced": 5
+ },
+ "tabSwitch": {
+  "secs": 21.91,
+  "fps": 113.4,
+  "p50ms": 7,
+  "p95ms": 14.1,
+  "maxms": 180.4,
+  "janky": 19,
+  "sceneRenders": null,
+  "sceneFps": null,
+  "switches": [
+   {
+    "tab": "Flood Simulation",
+    "ms": 108
+   },
+   {
+    "tab": "Emergency Support",
+    "ms": 206
+   },
+   {
+    "tab": "Road Routing",
+    "ms": 109
+   },
+   {
+    "tab": "What-if Simulation",
+    "ms": 97
+   },
+   {
+    "tab": "Reservoir Monitoring",
+    "ms": 101
+   },
+   {
+    "tab": "Digital Twin (3D City)",
+    "ms": 74
+   },
+   {
+    "tab": "Situation Overview",
+    "ms": 143
+   }
+  ],
+  "medianMs": 108
+ },
+ "jsHeapMB": 189,
+ "chromeRamMB": {
+  "browser": 168,
+  "crashpad-handler": 10,
+  "gpu-process": 734,
+  "utility": 64,
+  "renderer": 856,
+  "total": 1832
+ },
+ "tierAtEnd": {
+  "mode": "low",
+  "tier": "low",
+  "base": "medium",
+  "onBattery": false,
+  "history": []
+ },
+ "consoleErrors": 16,
+ "consoleErrorSamples": [
+  "LOG Failed to load resource: net::ERR_NETWORK_CHANGED http://localhost:5173/api/ai/v3/simulations/evt-20261116T122337Z-8844d4fa/shelters?frame_index=52&capacity_factor=1",
+  "LOG Failed to load resource: net::ERR_NETWORK_CHANGED http://localhost:5173/api/ai/v3/simulations/evt-20261116T122337Z-8844d4fa/incidents?frame_index=52&min_severity=warning",
+  "LOG Failed to load resource: net::ERR_NETWORK_CHANGED http://localhost:5173/api/ai/v3/simulations/evt-20261116T122337Z-8844d4fa/roads?frame_index=52&bbox=80.19792%2C12.95883%2C80.24388%2C13.00417&bloc",
+  "LOG Failed to load resource: net::ERR_NETWORK_CHANGED http://localhost:5173/api/ai/v3/simulations/evt-20261116T122337Z-8844d4fa/tiles?frame_index=53",
+  "LOG Failed to load resource: net::ERR_NETWORK_CHANGED http://localhost:5173/api/ai/v3/simulations/evt-20261116T122337Z-8844d4fa/shelters?frame_index=53&capacity_factor=1",
+  "LOG Failed to load resource: net::ERR_NETWORK_CHANGED http://localhost:5173/api/ai/v3/simulations/evt-20261116T122337Z-8844d4fa/incidents?frame_index=53&min_severity=warning",
+  "LOG Failed to load resource: net::ERR_NETWORK_CHANGED http://localhost:5173/api/ai/v3/simulations/evt-20261116T122337Z-8844d4fa/roads?frame_index=53&bbox=80.19792%2C12.95883%2C80.24388%2C13.00417&bloc",
+  "LOG Failed to load resource: net::ERR_NETWORK_CHANGED http://localhost:5173/api/ai/v3/simulations/evt-20261116T122337Z-8844d4fa/tiles?frame_index=54"
+ ]
+}

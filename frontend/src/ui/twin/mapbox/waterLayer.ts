@@ -48,7 +48,6 @@ export class FloodWaterLayer implements mapboxgl.CustomLayerInterface {
   private mask: DisplayMask | null = null;
   private seq = 0;
   private visible = true;
-  private animate: boolean;
   private quality: Quality;
   private api: string;
   /* flow particles */
@@ -63,9 +62,41 @@ export class FloodWaterLayer implements mapboxgl.CustomLayerInterface {
   constructor(opts: { api?: string; quality?: Quality } = {}) {
     this.api = opts.api ?? '/api/ai/v3';
     this.quality = opts.quality ?? 'high';
-    this.animate = LOD[this.quality].animate;
-    const n = LOD[this.quality].particles;
-    if (n > 0) {
+    this.material = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      uniforms: { t: { value: 0 }, cap: { value: COLOUR_CAP_M }, hq: { value: 1 } },
+      vertexShader: `attribute float depth; attribute float kind; uniform float t; uniform float hq; varying float vD; varying float vK; varying vec2 vP;
+        void main() { vD = depth; vK = kind; vP = position.xy; vec3 p = position;
+          float wave = hq > 0.5 ? 0.05 * sin(p.x * 0.08 + t * 1.7) * sin(p.y * 0.07 - t * 1.3) : 0.0;
+          p.z = depth > ${WET_M.toFixed(2)} ? depth + wave + 0.3 : -0.5;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
+      fragmentShader: `uniform float t; uniform float cap; uniform float hq; varying float vD; varying float vK; varying vec2 vP;
+        void main() { if (vD < ${WET_M.toFixed(2)}) discard;
+          float k = clamp(vD / cap, 0.0, 1.0);
+          vec3 shallow = vec3(0.38, 0.88, 1.00), deep = vec3(0.06, 0.32, 0.86);
+          vec3 col = mix(shallow, deep, sqrt(k));
+          // A31: river / tank water (level above normal) in a muted teal; DEM pits hatched
+          if (vK > 0.5 && vK < 1.5) col = mix(vec3(0.20, 0.42, 0.46), vec3(0.10, 0.28, 0.34), k);
+          if (vK > 1.5) col = mix(col, vec3(0.95, 0.75, 0.30), 0.55 * step(0.5, fract((vP.x + vP.y) * 0.035)));
+          if (hq > 0.5) {
+          float r1 = sin(vP.x * 0.21 + t * 2.1) * sin(vP.y * 0.19 - t * 1.6);
+          float r2 = sin((vP.x + vP.y) * 0.11 - t * 1.1);
+          col += vec3(0.55, 0.75, 0.85) * smoothstep(0.75, 1.0, r1 * 0.6 + r2 * 0.5) * 0.3;
+          }
+          float edge = smoothstep(${WET_M.toFixed(2)}, 0.18, vD);
+          gl_FragColor = vec4(col * 1.08, edge * (0.8 + 0.18 * k)); }`,
+    });
+  }
+
+  /** B70: apply a performance tier live (animation rate, ripples, particles, level of detail, cache sizes). */
+  setQuality(q: Quality) {
+    this.quality = q;
+    const L = LOD[q];
+    this.animateFps = L.animateFps;
+    this.material.uniforms.hq.value = L.ripples ? 1 : 0;
+    if (this.particles && this.particles.n !== L.particles) { this.scene.remove(this.particles.lines); this.particles.geo.dispose(); this.particles.mat.dispose(); this.particles = null; }
+    if (!this.particles && L.particles > 0) {
+      const n = L.particles;
       const pos = new Float32Array(n * 6);
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -76,33 +107,21 @@ export class FloodWaterLayer implements mapboxgl.CustomLayerInterface {
       this.scene.add(lines);
       this.particles = { n, tile: new Int32Array(n).fill(-1), fr: new Float32Array(n), fc: new Float32Array(n), age: new Uint16Array(n), pos, geo, lines, mat };
     }
-    this.material = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, side: THREE.DoubleSide,
-      uniforms: { t: { value: 0 }, cap: { value: COLOUR_CAP_M } },
-      vertexShader: `attribute float depth; attribute float kind; uniform float t; varying float vD; varying float vK; varying vec2 vP;
-        void main() { vD = depth; vK = kind; vP = position.xy; vec3 p = position;
-          float wave = 0.05 * sin(p.x * 0.08 + t * 1.7) * sin(p.y * 0.07 - t * 1.3);
-          p.z = depth > ${WET_M.toFixed(2)} ? depth + wave + 0.3 : -0.5;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
-      fragmentShader: `uniform float t; uniform float cap; varying float vD; varying float vK; varying vec2 vP;
-        void main() { if (vD < ${WET_M.toFixed(2)}) discard;
-          float k = clamp(vD / cap, 0.0, 1.0);
-          vec3 shallow = vec3(0.38, 0.88, 1.00), deep = vec3(0.06, 0.32, 0.86);
-          vec3 col = mix(shallow, deep, sqrt(k));
-          // A31: river / tank water (level above normal) in a muted teal; DEM pits hatched
-          if (vK > 0.5 && vK < 1.5) col = mix(vec3(0.20, 0.42, 0.46), vec3(0.10, 0.28, 0.34), k);
-          if (vK > 1.5) col = mix(col, vec3(0.95, 0.75, 0.30), 0.55 * step(0.5, fract((vP.x + vP.y) * 0.035)));
-          float r1 = sin(vP.x * 0.21 + t * 2.1) * sin(vP.y * 0.19 - t * 1.6);
-          float r2 = sin((vP.x + vP.y) * 0.11 - t * 1.1);
-          col += vec3(0.55, 0.75, 0.85) * smoothstep(0.75, 1.0, r1 * 0.6 + r2 * 0.5) * 0.3;
-          float edge = smoothstep(${WET_M.toFixed(2)}, 0.18, vD);
-          gl_FragColor = vec4(col * 1.08, edge * (0.8 + 0.18 * k)); }`,
-    });
+    this.evict(new Set([...this.meshes.values()].filter((t) => t.mesh.visible).map((t) => t.key)));
+    this.refresh();
+  }
+  private animateFps = 60;
+  private repaintTimer = 0;
+  /** Throttled animation: next repaint after 1/fps s (no continuous 144 Hz repaint; none on the Low tier or when hidden). */
+  private scheduleRepaint() {
+    if (!this.animateFps || this.repaintTimer || !this.map || document.visibilityState !== 'visible') return;
+    this.repaintTimer = window.setTimeout(() => { this.repaintTimer = 0; this.map?.triggerRepaint(); }, 1000 / this.animateFps);
   }
 
   /* ---------- Mapbox custom layer ---------- */
   onAdd(map: mapboxgl.Map, gl: WebGL2RenderingContext) {
     this.map = map;
+    this.setQuality(this.quality);
     this.renderer = new THREE.WebGLRenderer({ canvas: map.getCanvas(), context: gl, antialias: true });
     this.renderer.autoClear = false;
     map.on('moveend', this.refresh);
@@ -123,7 +142,7 @@ export class FloodWaterLayer implements mapboxgl.CustomLayerInterface {
     this.camera.projectionMatrix = new THREE.Matrix4().fromArray(matrix).multiply(this.modelT);
     this.renderer.resetState();
     this.renderer.render(this.scene, this.camera);
-    if (this.animate) this.map.triggerRepaint();
+    this.scheduleRepaint();
   }
 
   /* ---------- state ---------- */
@@ -206,11 +225,11 @@ export class FloodWaterLayer implements mapboxgl.CustomLayerInterface {
     const key = `${level}/${ty}/${tx}@${i}`;
     let p = this.tiles.get(key);
     if (!p) {
-      p = fetch(`${this.api}/simulations/${this.run}/depth-tiles/${level}/${ty}/${tx}?frame_index=${i}`)
-        .then(async (r) => { if (r.status === 204 || (!r.ok && r.status < 500)) return null; if (!r.ok) throw new Error(String(r.status)); const f = parseTgv3(await r.arrayBuffer()); this.ensureMesh(level, ty, tx, f.header.grid); return tgvDepthMetres(f); })
+      p = decodeTile(`${this.api}/simulations/${this.run}/depth-tiles/${level}/${ty}/${tx}?frame_index=${i}`, 'depth')
+        .then((r) => { if (r.status === 204 || (r.status !== 200 && r.status > 0 && r.status < 500)) return null; if (r.status !== 200 || !r.depth || !r.grid) throw new Error(String(r.status)); this.ensureMesh(level, ty, tx, r.grid); return r.depth; })
         .catch(() => { this.tiles.delete(key); return null; });
       this.tiles.set(key, p);
-      if (this.tiles.size > 220) this.tiles.delete(this.tiles.keys().next().value as string);
+      if (this.tiles.size > LOD[this.quality].cacheTiles) this.tiles.delete(this.tiles.keys().next().value as string);
     }
     return p;
   }
@@ -218,11 +237,11 @@ export class FloodWaterLayer implements mapboxgl.CustomLayerInterface {
     const key = `${level}/${ty}/${tx}@${i}`;
     let p = this.flows.get(key);
     if (!p) {
-      p = fetch(`${this.api}/simulations/${this.run}/flow-tiles/${level}/${ty}/${tx}?frame_index=${i}`)
-        .then(async (r) => { if (r.status === 204 || (!r.ok && r.status < 500)) return null; if (!r.ok) throw new Error(String(r.status)); return tgvFlow(parseTgv3(await r.arrayBuffer())); })
+      p = decodeTile(`${this.api}/simulations/${this.run}/flow-tiles/${level}/${ty}/${tx}?frame_index=${i}`, 'flow')
+        .then((r) => { if (r.status === 204 || (r.status !== 200 && r.status > 0 && r.status < 500)) return null; if (r.status !== 200 || !r.u || !r.v) throw new Error(String(r.status)); return { u: r.u, v: r.v }; })
         .catch(() => { this.flows.delete(key); return null; });
       this.flows.set(key, p);
-      if (this.flows.size > 48) this.flows.delete(this.flows.keys().next().value as string);
+      if (this.flows.size > Math.max(12, LOD[this.quality].cacheTiles / 4)) this.flows.delete(this.flows.keys().next().value as string);
     }
     return p;
   }
@@ -235,7 +254,7 @@ export class FloodWaterLayer implements mapboxgl.CustomLayerInterface {
     const g = idx.grid;
     const lat = map.getCenter().lat;
     const mpp = (78271.517 * Math.cos((lat * Math.PI) / 180)) / 2 ** map.getZoom();
-    const target = mpp * (this.quality === 'high' ? 2 : this.quality === 'standard' ? 3 : 4);
+    const target = mpp * LOD[this.quality].waterCellPx;
     const maxL = Math.max(...idx.levels.map((l) => l.level));
     let level = Math.min(maxL, Math.max(0, Math.ceil(Math.log2(Math.max(1, target / g.cell_size_m)))));
     const b = map.getBounds();
@@ -297,9 +316,10 @@ export class FloodWaterLayer implements mapboxgl.CustomLayerInterface {
     });
   };
   private evict(keep: Set<string>) {
-    if (this.meshes.size <= 40) return;
+    const max = LOD[this.quality].cacheMeshes;
+    if (this.meshes.size <= max) return;
     const old = [...this.meshes.values()].filter((t) => !keep.has(t.key)).sort((a, b) => a.used - b.used);
-    for (const t of old.slice(0, this.meshes.size - 40)) { this.scene.remove(t.mesh); t.geo.dispose(); this.meshes.delete(t.key); }
+    for (const t of old.slice(0, this.meshes.size - max)) { this.scene.remove(t.mesh); t.geo.dispose(); this.meshes.delete(t.key); }
   }
 
   /* ---------- flow particles ---------- */
@@ -428,6 +448,36 @@ export class FloodWaterLayer implements mapboxgl.CustomLayerInterface {
     t.geo.setIndex(new THREE.BufferAttribute(new Uint16Array(idx), 1));
     (t.geo.attributes.depth as THREE.BufferAttribute).needsUpdate = true;
   }
+}
+
+/** B70: tile fetch + TGV3 decode in a Web Worker (transferable buffers); main-thread fallback without workers. */
+type Decoded = { status: number; grid?: TgvGrid; depth?: Float32Array; u?: Float32Array; v?: Float32Array };
+let worker: Worker | null | undefined;
+let workerSeq = 0;
+const pending = new Map<number, (r: Decoded) => void>();
+function decodeTile(url: string, kind: 'depth' | 'flow'): Promise<Decoded> {
+  if (worker === undefined) {
+    try {
+      worker = new Worker(new URL('./tileWorker.ts', import.meta.url), { type: 'module' });
+      worker.onmessage = (e: MessageEvent<Decoded & { id: number }>) => { const f = pending.get(e.data.id); pending.delete(e.data.id); f?.(e.data); };
+      worker.onerror = () => { worker = null; for (const f of pending.values()) f({ status: 0 }); pending.clear(); };
+    } catch { worker = null; }
+  }
+  const abs = new URL(url, location.href).href;
+  if (worker) {
+    const id = ++workerSeq;
+    return new Promise((resolve) => {
+      // a hung request must not stall the frame: give up after 15 s (status 0 = retry later)
+      const timer = window.setTimeout(() => { if (pending.delete(id)) resolve({ status: 0 }); }, 15000);
+      pending.set(id, (d) => { window.clearTimeout(timer); resolve(d); });
+      worker!.postMessage({ id, url: abs, kind });
+    });
+  }
+  return fetch(abs).then(async (r) => {
+    if (!r.ok || r.status === 204) return { status: r.status };
+    const f = parseTgv3(await r.arrayBuffer());
+    return kind === 'depth' ? { status: 200, grid: f.header.grid, depth: tgvDepthMetres(f) } : { status: 200, grid: f.header.grid, ...tgvFlow(f) };
+  }).catch(() => ({ status: 0 }));
 }
 
 /**

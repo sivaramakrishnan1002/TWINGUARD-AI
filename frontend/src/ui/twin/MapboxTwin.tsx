@@ -18,7 +18,7 @@ import type { FocusFile } from '../api/fixtures';
 import type { CameraInfo, PickInfo, TwinCommand, TwinLayers, ViewMode } from './Twin3D';
 import { EDGE_STYLE } from './constants';
 import { FloodWaterLayer, loadDisplayMask } from './mapbox/waterLayer';
-import { detectQuality, LOD, type Quality } from './mapbox/quality';
+import { LOD, perfController, type Quality } from './mapbox/quality';
 
 const TOKEN = ((import.meta.env.VITE_MAPBOX_TOKEN as string | undefined) ?? '').trim();
 export const mapboxConfigured = () => TOKEN.length > 0;
@@ -41,19 +41,24 @@ function createShared(): Shared {
   const el = document.createElement('div');
   el.className = 'tg-mapbox';
   el.style.cssText = 'position:absolute;inset:0';
-  const quality = detectQuality().tier;
+  // B70: the starting tier fixes the map-creation settings (pixel ratio, antialias, tile cache); the rest follows the tier live
+  const perf = perfController();
+  const quality = perf.tier;
+  const L = LOD[quality];
   const map = new mapboxgl.Map({
-    container: el, style: 'mapbox://styles/mapbox/standard', ...HOME, antialias: quality === 'high',
+    container: el, style: 'mapbox://styles/mapbox/standard', ...HOME, antialias: L.antialias,
+    pixelRatio: Math.min(window.devicePixelRatio || 1, L.pixelRatioCap), ...(L.maxTileCacheSize ? { maxTileCacheSize: L.maxTileCacheSize } : {}),
     maxBounds: [[CMA_BOUNDS[0] - CAMERA_MARGIN, CMA_BOUNDS[1] - CAMERA_MARGIN], [CMA_BOUNDS[2] + CAMERA_MARGIN, CMA_BOUNDS[3] + CAMERA_MARGIN]],
     attributionControl: false, config: { basemap: { lightPreset: 'dusk', show3dObjects: false, showPointOfInterestLabels: false, showTransitLabels: false, showPlaceLabels: false, showRoadLabels: false } },
   } as mapboxgl.MapOptions);
   // B64: attribution visible by default (Mapbox, OpenStreetMap, Google Open Buildings), not only behind the (i) toggle
   map.addControl(new mapboxgl.AttributionControl({ compact: false, customAttribution: 'Buildings © Google Open Buildings 2.5D (CC BY 4.0) · Flood: TwinGuard simulation (SIMULATED)' }), 'bottom-right');
   const water = new FloodWaterLayer({ quality });
-  const ready = new Promise<void>((resolve) => map.on('style.load', () => { addLayers(map, water, quality); addBoundary(map); fitLimits(map); resolve(); }));
+  const ready = new Promise<void>((resolve) => map.on('style.load', () => { addLayers(map, water, quality); addBoundary(map); fitLimits(map); applyTier(map, water, perf.tier); resolve(); }));
   map.on('resize', () => fitLimits(map));
   const shared: Shared = { map, el, water, quality, ready };
   const colour = floodedBuildingColourer(shared);
+  perf.subscribe((t) => { shared.quality = t; if (map.isStyleLoaded()) applyTier(map, water, t); colour(); });
   water.onDrawn = (info) => {
     if (import.meta.env.DEV) (window as unknown as { __tgWater?: unknown }).__tgWater = { ...info, at: Date.now() };
     colour();
@@ -73,39 +78,82 @@ function createShared(): Shared {
  * Runs in small batches after each drawn frame / camera move so playback never stalls.
  */
 function floodedBuildingColourer(s: Shared) {
-  let flooded = new Set<number>();
+  let flooded = new Map<number, number>();
   let timer = 0;
   let job = 0;
-  const clearAll = () => { for (const id of flooded) s.map.removeFeatureState({ source: 'tg-buildings', sourceLayer: 'buildings', id }, 'd'); flooded = new Set(); };
+  let lastRun = 0;
+  // B70: the visible buildings (id, centroid) are queried once per camera position / building-tile load and reused for
+  // every playback frame; queryRenderedFeatures was the main street-level playback cost
+  let seen: { key: string; ids: Float64Array; cx: Float64Array; cy: Float64Array } | null = null;
+  let tilesRev = 0;
+  s.map.on('sourcedata', (e: mapboxgl.MapSourceDataEvent) => { if (e.sourceId === 'tg-buildings' && e.isSourceLoaded) tilesRev += 1; });
+  const visible = (m: mapboxgl.Map) => {
+    const c = m.getCenter();
+    const key = `${c.lng.toFixed(6)},${c.lat.toFixed(6)},${m.getZoom().toFixed(3)},${m.getBearing().toFixed(1)},${m.getPitch().toFixed(1)},${tilesRev},${s.quality}`;
+    if (seen?.key === key) return seen;
+    const feats = m.queryRenderedFeatures({ layers: ['tg-buildings'] });
+    const ids: number[] = []; const xs: number[] = []; const ys: number[] = []; const dup = new Set<number>();
+    for (const f of feats) {
+      const id = typeof f.id === 'number' ? f.id : Number(f.id);
+      const p = f.properties as { cx?: number; cy?: number } | null;
+      if (!id || p?.cx == null || p.cy == null || dup.has(id)) continue;
+      dup.add(id); ids.push(id); xs.push(p.cx); ys.push(p.cy);
+    }
+    seen = { key, ids: Float64Array.from(ids), cx: Float64Array.from(xs), cy: Float64Array.from(ys) };
+    return seen;
+  };
+  const clearAll = () => { for (const id of flooded.keys()) s.map.removeFeatureState({ source: 'tg-buildings', sourceLayer: 'buildings', id }, 'd'); flooded = new Map(); };
   const run = () => {
     timer = 0;
+    lastRun = performance.now();
     const my = ++job;
     const m = s.map;
     if (!m.getLayer('tg-buildings') || m.getZoom() < 14 || m.getLayoutProperty('tg-buildings', 'visibility') === 'none') { clearAll(); publish(0); return; }
-    const feats = m.queryRenderedFeatures({ layers: ['tg-buildings'] });
+    const v = visible(m);
+    const n = v.ids.length;
     const next = new Map<number, number>();
     let i = 0;
     const step = () => {
       if (my !== job) return;
-      const end = Math.min(feats.length, i + 3000);
+      const end = Math.min(n, i + 3000);
       for (; i < end; i += 1) {
-        const f = feats[i];
-        const id = typeof f.id === 'number' ? f.id : Number(f.id);
-        const p = f.properties as { cx?: number; cy?: number } | null;
-        if (!id || p?.cx == null || p.cy == null || next.has(id)) continue;
-        const d = s.water.depthAt(p.cx, p.cy);
-        if (d != null && d >= 0.15) next.set(id, Math.round(d * 100) / 100);
+        const id = v.ids[i];
+        const d = s.water.depthAt(v.cx[i], v.cy[i]);
+        // B70: store the depth class (one representative value per class), so playback only touches buildings whose class changed
+        if (d != null && d >= 0.15) next.set(id, d > 1 ? 1.5 : d > 0.5 ? 0.75 : 0.3);
       }
-      if (i < feats.length) { window.setTimeout(step, 0); return; }
-      for (const id of flooded) if (!next.has(id)) m.removeFeatureState({ source: 'tg-buildings', sourceLayer: 'buildings', id }, 'd');
-      for (const [id, d] of next) m.setFeatureState({ source: 'tg-buildings', sourceLayer: 'buildings', id }, { d });
-      flooded = new Set(next.keys());
+      if (i < n) { window.setTimeout(step, 0); return; }
+      for (const id of flooded.keys()) if (!next.has(id)) m.removeFeatureState({ source: 'tg-buildings', sourceLayer: 'buildings', id }, 'd');
+      for (const [id, d] of next) if (flooded.get(id) !== d) m.setFeatureState({ source: 'tg-buildings', sourceLayer: 'buildings', id }, { d });
+      flooded = next;
       publish(flooded.size);
     };
     step();
   };
   const publish = (n: number) => { if (import.meta.env.DEV) (window as unknown as { __tgFlooded?: number }).__tgFlooded = n; };
-  return () => { if (!timer) timer = window.setTimeout(run, 250); };
+  // throttled per tier (Low: at most every 4 s), never more often than every 250 ms
+  return () => {
+    if (timer) return;
+    const every = LOD[s.quality].floodColourEveryMs || 4000;
+    timer = window.setTimeout(run, Math.max(250, every - (performance.now() - lastRun)));
+  };
+}
+
+/** Label filter with the tier's zoom shift (fewer gazetteer labels on lower tiers). */
+const labelFilter = (shift: number) => ['<=', ['get', 'rank'], ['step', ['zoom'], 0, 10.6 + shift, 1, 11.8 + shift, 2, 13.4 + shift, 3, 14.6 + shift, 4]];
+
+/** B70: apply a tier live (buildings level of detail and effects, labels, water / particles / animation). */
+function applyTier(map: mapboxgl.Map, water: FloodWaterLayer, t: Quality) {
+  const L = LOD[t];
+  if (map.getLayer('tg-buildings')) {
+    map.setLayerZoomRange('tg-buildings', L.buildingsMinZoom, 24);
+    map.setFilter('tg-buildings', L.buildingsMinHeight > 0 ? ['>=', ['get', 'h'], L.buildingsMinHeight] : null);
+    map.setPaintProperty('tg-buildings', 'fill-extrusion-ambient-occlusion-intensity', L.ambientOcclusion ? 0.5 : 0);
+    map.setPaintProperty('tg-buildings', 'fill-extrusion-vertical-gradient', L.verticalGradient);
+  }
+  if (map.getLayer('tg-labels')) map.setFilter('tg-labels', labelFilter(L.labelZoomShift) as mapboxgl.FilterSpecification);
+  water.setQuality(t);
+  map.triggerRepaint();
 }
 
 /**
@@ -123,7 +171,7 @@ function addBoundary(map: mapboxgl.Map) {
   map.addSource('tg-labels', { type: 'geojson', data: fc([]) });
   map.addLayer({
     id: 'tg-labels', type: 'symbol', source: 'tg-labels', slot: 'top',
-    filter: ['<=', ['get', 'rank'], ['step', ['zoom'], 0, 10.6, 1, 11.8, 2, 13.4, 3, 14.6, 4]],
+    filter: labelFilter(0),
     layout: { 'text-field': ['get', 'name'], 'text-font': ['DIN Pro Medium', 'Arial Unicode MS Regular'], 'text-size': ['match', ['get', 'rank'], 0, 15, 1, 13.5, 2, 12.5, 11.5], 'text-letter-spacing': 0.04, 'text-max-width': 9, 'symbol-sort-key': ['get', 'rank'], 'text-padding': 3 },
     paint: { 'text-color': ['match', ['get', 'rank'], 0, '#f4fbff', 1, '#e3f1fb', '#c9dceb'], 'text-halo-color': '#04101c', 'text-halo-width': 1.6, 'text-emissive-strength': 1 },
   } as mapboxgl.AnyLayer);

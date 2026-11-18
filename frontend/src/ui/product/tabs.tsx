@@ -8,7 +8,7 @@ import { TRACKB_BACKTEST, TRACKB_REPLAY } from '../evidence/reports';
 import { DEPTH_CLASS_STYLE, EDGE_STYLE, WATER_EXAGGERATION, googleTilesConfigured, imagerySourceLabel, ionConfigured } from '../twin/constants';
 import type { GpuInfo, PickInfo, TwinLayers } from '../twin/Twin3D';
 import { BarList, Columns, Donut, LineChart } from './Charts';
-import { detectQuality, LOD } from '../twin/mapbox/quality';
+import { detectQuality, LOD, perfController, type Quality } from '../twin/mapbox/quality';
 import { DEFAULT_LAYERS, Icon, LAYER_LABELS, MAPBOX_TWIN, MapStage, Timeline, sampleFrames, useGazetteer, type ProductSection } from './ProductExperience';
 import { depthHistogram, frameArea, type TwinData } from './state';
 import { gridVersion, gridVersionLabel, isAssumptionInput, isFocusRun, runTitle } from './runs';
@@ -16,6 +16,19 @@ import { gridVersion, gridVersionLabel, isAssumptionInput, isFocusRun, runTitle 
 interface TabProps { data: TwinData; go: (s: ProductSection) => void }
 
 /* ───────── shared bits ───────── */
+
+/** B70: the lower panel rows mount when the browser is idle after a tab switch (the map and side panels first), so the
+ *  switch itself stays smooth on integrated graphics. Server rendering (tests) renders them immediately. */
+function DeferredRow({ className, children }: { className: string; children: ReactNode }) {
+  const [ready, setReady] = useState(typeof window === 'undefined');
+  useEffect(() => {
+    if (ready) return;
+    const w = window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (h: number) => void };
+    const h = w.requestIdleCallback ? w.requestIdleCallback(() => setReady(true), { timeout: 700 }) : window.setTimeout(() => setReady(true), 150);
+    return () => { if (w.cancelIdleCallback) w.cancelIdleCallback(h); else window.clearTimeout(h); };
+  }, [ready]);
+  return ready ? <div className={className}>{children}</div> : <div className={`${className} tg-deferred`} aria-busy="true" />;
+}
 
 function Panel({ title, icon, sub, actions, children, className = '' }: { title: string; icon?: string; sub?: string; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
@@ -40,7 +53,15 @@ const RISK_TONE: Record<T.RiskLevel, 'red' | 'amber' | 'cyan' | 'green'> = { sev
 const topRisk = (wards: T.WardSummary[]): T.RiskLevel => (['severe', 'high', 'moderate', 'low'] as T.RiskLevel[]).find((r) => wards.some((w) => w.risk_level === r)) ?? 'low';
 const errText = (e: unknown) => (e instanceof ApiRequestError ? `${e.body?.detail ?? e.message}${e.body?.retry_after_s ? ` (retry in ${e.body.retry_after_s} s)` : ''}` : e instanceof Error ? e.message : String(e));
 
+const SHARES = new WeakMap<T.RoadFeatureCollection, Record<T.EdgeState, number>>();
+/** km of road per state, cached per roads response (panels re-render every frame during playback). */
 function roadShares(roads: T.RoadFeatureCollection | null) {
+  if (roads && SHARES.has(roads)) return SHARES.get(roads)!;
+  const out = roadSharesRaw(roads);
+  if (roads) SHARES.set(roads, out);
+  return out;
+}
+function roadSharesRaw(roads: T.RoadFeatureCollection | null) {
   const km: Record<T.EdgeState, number> = { ASSESSED_PASSABLE: 0, ASSESSED_BLOCKED: 0, UNKNOWN: 0 };
   for (const f of roads?.features ?? []) {
     let m = 0;
@@ -147,10 +168,17 @@ export interface AlertGroup { type: T.Incident['type']; severity: T.Severity; co
 export function localityFinder(places: { name: string; lon: number; lat: number; rank: number }[]) {
   const anchors = places.filter((p) => p.rank <= 2);
   const kx = Math.cos((13 * Math.PI) / 180);
+  const memo = new Map<string, string>();
   return (lon: number, lat: number) => {
+    const key = `${Math.round(lon * 1000)},${Math.round(lat * 1000)}`;
+    const m = memo.get(key);
+    if (m !== undefined) return m;
     let best = ''; let bd = Infinity;
     for (const p of anchors) { const dx = (p.lon - lon) * kx; const dy = p.lat - lat; const d = dx * dx + dy * dy; if (d < bd) { bd = d; best = p.name; } }
-    return bd < 0.03 * 0.03 ? best : '';
+    const out = bd < 0.03 * 0.03 ? best : '';
+    if (memo.size > 20000) memo.clear();
+    memo.set(key, out);
+    return out;
   };
 }
 export function groupAlerts(incidents: T.Incident[], places: { name: string; lon: number; lat: number; rank: number }[]): AlertGroup[] {
@@ -379,7 +407,7 @@ export function SimulationTab({ data }: TabProps) {
           </ul>
         </Panel>
       </div>
-      <div className="tg-row4 tg-row4--3">
+      <DeferredRow className="tg-row4 tg-row4--3">
         <Panel title="Depth Distribution" icon="layers" sub="(model cells)">
           <Donut title="Depth distribution" centre={`${fmtN(frameArea(data.depth, 0.01), 0)}`} sub="km² wet" slices={[
             { label: '< 0.15 m', value: hist.bins[0], color: '#7fe3ff' }, { label: '0.15 – 0.3 m', value: hist.bins[1], color: '#2fa8ff' }, { label: '0.3 – 0.5 m', value: hist.bins[2], color: '#1f5cff' }, { label: '0.5 – 1.0 m', value: hist.bins[3], color: '#9b5cff' }, { label: '> 1.0 m', value: hist.bins[4], color: '#ff3b8a' }]} />
@@ -390,7 +418,7 @@ export function SimulationTab({ data }: TabProps) {
         <Panel title="Rainfall Forcing" icon="cloud">
           <ul className="tg-fresh">{(data.run?.provenance.inputs ?? []).map((i, k) => <li key={`${i.name}-${k}`}><span>{i.name.replace(/_/g, ' ')}</span><b>{i.source_mode}{isAssumptionInput(i) && /inflow|release/i.test(i.name) && <em className="tg-assume"> · ASSUMPTION</em>}</b><small>{i.source}</small></li>)}</ul>
         </Panel>
-      </div>
+      </DeferredRow>
     </div>
   );
 }
@@ -453,7 +481,7 @@ export function EmergencyTab({ data }: TabProps) {
         </Panel>
         <Panel title="Map Inspector" icon="search"><PickCard pick={pick} /></Panel>
       </div>
-      <div className="tg-row4">
+      <DeferredRow className="tg-row4">
         <Panel title="Relief Shelter Capacity & Reachability" icon="shelter" className="tg-span-2">
           <div className="tg-table-wrap tg-table-wrap--scroll"><table className="tg-table"><thead><tr><th>Shelter</th><th>Ward</th><th>Capacity</th><th>Site depth</th><th>Status</th></tr></thead>
             <tbody>{[...shelters].sort((a, b) => (b.site_max_depth_m ?? -1) - (a.site_max_depth_m ?? -1)).slice(0, 40).map((s) => <tr key={s.shelter_id}><th>{s.name}</th><td>{s.ward_id ?? '—'}</td><td>{s.capacity_people} <small>{s.capacity_source}</small></td><td>{s.site_max_depth_m == null ? 'Unknown' : `${s.site_max_depth_m.toFixed(2)} m`}</td><td><span className={`tg-pill ${s.reachable ? 'is-ok' : 'is-bad'}`}>{s.reachable ? 'Reachable' : 'Not reachable'}</span></td></tr>)}</tbody></table></div>
@@ -468,7 +496,7 @@ export function EmergencyTab({ data }: TabProps) {
           <BarList title="Flooded fraction by ward" unit="%" max={100} rows={exposure.map((w) => ({ label: w.ward_name, value: +((w.flooded_fraction ?? 0) * 100).toFixed(1), color: w.risk_level === 'severe' ? '#ff3b5c' : '#ff9f43' }))} />
           <p className="tg-source">Population exposure needs the engine API (WorldPop at run time).</p>
         </Panel>
-      </div>
+      </DeferredRow>
     </div>
   );
 }
@@ -545,12 +573,12 @@ export function RoutingTab({ data }: TabProps) {
         </Panel>
         <Panel title="Map Inspector" icon="search"><PickCard pick={pick} /></Panel>
       </div>
-      <div className="tg-row4">
+      <DeferredRow className="tg-row4">
         <Panel title="Road Segment Status" icon="route" sub={`(${area.label})`}><RoadDonut roads={data.roads} /></Panel>
         <Panel title="Road Length by State" icon="layers"><BarList title="Road km by state" unit="km" rows={(Object.keys(roadKm) as T.EdgeState[]).map((k) => ({ label: EDGE_STYLE[k].label, value: +roadKm[k].toFixed(1), color: EDGE_STYLE[k].color }))} /></Panel>
         <Panel title="Route Comparison" icon="clock">{result ? <BarList title="Travel time" unit="min" rows={[...result.routes.map((r, i) => ({ label: `R${i + 1}`, value: r.travel_time_s != null ? Math.round(r.travel_time_s / 60) : null, color: i === 0 ? '#3ddc84' : '#b36bff' })), ...(result.dry_baseline ? [{ label: 'Dry', value: result.dry_baseline.travel_time_s != null ? Math.round(result.dry_baseline.travel_time_s / 60) : null, color: '#5b6b7a' }] : [])]} /> : <p className="tg-muted">Run a route search to compare.</p>}</Panel>
         <Panel title="Shelters in Area" icon="shelter"><ul className="tg-resources">{shelters.slice(0, 6).map((s) => <li key={s.shelter_id}><Icon name="shelter" /><span>{s.name}<small>{s.category} · cap. {s.capacity_people}</small></span><b className={s.reachable ? 'is-ok' : 'is-bad'}>{s.reachable ? 'Dry' : 'Wet'}</b></li>)}</ul></Panel>
-      </div>
+      </DeferredRow>
     </div>
   );
 }
@@ -623,7 +651,7 @@ export function WhatIfTab({ data }: TabProps) {
           </> : <p className="tg-muted">Run a what-if to compare against the baseline.</p>}
         </Panel>
       </div>
-      <div className="tg-row4">
+      <DeferredRow className="tg-row4">
         <Panel title="Inundation Growth (Area)" icon="waves" className="tg-span-2">
           <LineChart title="Inundation area baseline vs scenario" unit="km²" xLabels={baseAreas.labels} series={[{ name: 'Baseline', values: baseAreas.areas.map((a) => a ?? 0), color: '#7fe3ff' }, ...(scen && scenAreas.areas.length === baseAreas.areas.length ? [{ name: 'Scenario', values: scenAreas.areas.map((a) => a ?? 0), color: '#ff6b8a' }] : [])]} height={170} />
         </Panel>
@@ -631,7 +659,7 @@ export function WhatIfTab({ data }: TabProps) {
         <Panel title="Ward Risk Shift" icon="building">
           {cmp ? <BarList title="Ward max depth change" unit="m" rows={(cmp.ward_changes ?? []).slice(0, 6).map((w) => ({ label: `Ward ${w.ward_id}`, value: Math.abs(w.max_depth_change_m ?? 0), color: (w.max_depth_change_m ?? 0) > 0 ? '#ff6b8a' : '#3ddc84' }))} /> : <p className="tg-muted">No comparison yet.</p>}
         </Panel>
-      </div>
+      </DeferredRow>
     </div>
   );
 }
@@ -679,7 +707,7 @@ export function ReservoirTab({ data }: TabProps) {
           <p className="tg-source"><b className="tg-assume">ASSUMPTION</b> Live forecast runs derive reservoir outlet inflows from the published storage (A28 method); they are model assumptions, not observed releases.</p>
         </Panel>
       </div>
-      <div className="tg-row4">
+      <DeferredRow className="tg-row4">
         <Panel title="Historical Alert Replay (2015)" icon="clock" sub="(Track B rule, REPLAY)" className="tg-span-3">
           <div className="tg-replay" role="table" aria-label="2015 replay alert level by reservoir and date">
             <div className="tg-replay__row tg-replay__head" role="row"><span role="columnheader">Reservoir</span>{days.map((d) => <span role="columnheader" key={d}>{d.slice(8)}<small>{d.slice(5, 7) === '11' ? 'Nov' : 'Dec'}</small></span>)}</div>
@@ -691,7 +719,7 @@ export function ReservoirTab({ data }: TabProps) {
           <BarList title="Rule CSI" unit="" max={1} rows={TRACKB_BACKTEST.rows.filter((r) => r.entity !== 'Combined').map((r) => ({ label: r.entity, value: Number(r.rule.split(' / ')[2]), color: '#9b8cff' }))} />
           <p className="tg-source">Held-out storage-target CSI (docs/trackb/BACKTEST_REPORT.md).</p>
         </Panel>
-      </div>
+      </DeferredRow>
     </div>
   );
 }
@@ -700,10 +728,14 @@ export function ReservoirTab({ data }: TabProps) {
 
 export function TwinTab({ data }: TabProps) {
   const [gpu, setGpu] = useState<GpuInfo | null>(null);
-  const mbq = useMemo(() => (typeof document !== 'undefined' ? detectQuality() : { tier: 'standard' as const, renderer: '' }), []);
+  const gpuq = useMemo(() => (typeof document !== 'undefined' ? detectQuality() : { tier: 'medium' as Quality, renderer: '' }), []);
+  const [tier, setTier] = useState<Quality>(() => (typeof window !== 'undefined' ? perfController().tier : 'medium'));
+  useEffect(() => (typeof window !== 'undefined' ? perfController().subscribe(setTier) : undefined), []);
+  const mbq = { tier, renderer: gpuq.renderer, mode: typeof window !== 'undefined' ? perfController().mode : 'auto' };
   useEffect(() => { let off: (() => void) | undefined; import('../twin/Twin3D').then((m) => { off = m.onGpuInfo(setGpu); }); return () => off?.(); }, []);
   const [layers, setLayers] = useState<TwinLayers>({ ...DEFAULT_LAYERS, wards: true });
   const [pick, setPick] = useState<PickInfo | null>(null);
+  useEffect(() => { data.requireFocus(); }, [data.requireFocus]);
   const stats = focusStats(data.focus, data.depth);
   const area = FOCUS_AREAS.find((a) => a.id === data.focusArea)!;
   const roadKm = roadShares(data.roads);
@@ -762,7 +794,7 @@ export function TwinTab({ data }: TabProps) {
         <Panel title="3D Rendering" icon="cube">
           {MAPBOX_TWIN ? <ul className="tg-fresh">
             <li><span>Renderer</span><b>Mapbox GL JS 3.8</b><small>3D City / 2D Map; Satellite 3D uses CesiumJS</small></li>
-            <li><span>GPU</span><b>{mbq.tier === 'high' ? 'High quality' : mbq.tier === 'standard' ? 'Standard' : 'Reduced'}</b><small>{mbq.renderer || 'unknown renderer'}</small></li>
+            <li><span>GPU</span><b>{`${mbq.tier === 'high' ? 'High' : mbq.tier === 'medium' ? 'Medium' : 'Low'} (${mbq.mode === 'auto' ? 'auto' : 'manual'})`}</b><small>{mbq.renderer || 'unknown renderer'}</small></li>
             <li><span>Level of detail</span><b>{`${LOD[mbq.tier].waterTiles} water tiles`}</b><small>{`water tiles by zoom (30 m cells at street level); buildings from zoom ${LOD[mbq.tier].buildingsMinZoom}; ${LOD[mbq.tier].particles ? `${LOD[mbq.tier].particles.toLocaleString('en-IN')} flow particles from zoom 12.5` : 'no flow particles'}`}</small></li>
             <li><span>Water surface</span><b>true depth</b><small>3D surface at depth + 0.3 m, no exaggeration; colour capped at 3 m (A31)</small></li>
             <li><span>Buildings</span><b>Open Buildings 2.5D</b><small>real heights; flooded buildings coloured by the depth at the building (street zoom)</small></li>
@@ -771,7 +803,7 @@ export function TwinTab({ data }: TabProps) {
           <ul className="tg-fresh"><li><span>GPU</span><b>{gpu ? (gpu.tier === 'high' ? 'High quality' : gpu.tier === 'standard' ? 'Standard' : 'Reduced') : '—'}</b><small>{gpu ? gpu.renderer : 'detecting…'}</small></li><li><span>Water surface</span><b>×{WATER_EXAGGERATION}</b><small>vertical exaggeration of depth</small></li><li><span>Building height</span><b>{3} m/level</b><small>OSM levels or area estimate</small></li><li><span>Imagery</span><b>{imagerySourceLabel()}</b><small>dark-tinted in 3D mode</small></li></ul>}
         </Panel>
       </div>
-      <div className="tg-row4">
+      <DeferredRow className="tg-row4">
         <Panel title="Simulation Timeline" icon="clock" className="tg-span-2"><Timeline data={data} /></Panel>
         <Panel title="3D Building Impact" icon="building" sub={`(${area.label})`}>
           <Donut title="Buildings by depth class" centre={stats.affected.toLocaleString('en-IN')} sub="≥ 0.15 m" slices={(['gt_1_0', '0_5_to_1_0', '0_15_to_0_5', 'lt_0_15', 'dry', 'unknown'] as T.DepthClass[]).map((k) => ({ label: DEPTH_CLASS_STYLE[k].label, value: stats.counts[k], color: DEPTH_CLASS_STYLE[k].color }))} />
@@ -786,7 +818,7 @@ export function TwinTab({ data }: TabProps) {
           </ul>
           <p className="tg-source">Depth per building is sampled from its {data.depth?.grid.cell_size_m ?? data.run?.grid?.cell_size_m ?? '—'} m model cell.</p>
         </Panel>
-      </div>
+      </DeferredRow>
     </div>
   );
 }

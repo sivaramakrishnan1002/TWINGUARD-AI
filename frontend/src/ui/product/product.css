@@ -629,3 +629,6 @@
 .tg-spread-chip i { width: 8px; height: 8px; border-radius: 50%; background: #3ddc84; }
 .tg-spread-chip.is-disagree { border-color: #ff9f43; color: #ffd9a6; background: #2a1606; font-weight: 700; }
 .tg-spread-chip.is-disagree i { background: #ff9f43; box-shadow: 0 0 6px #ff9f43; }
+.tg-perf { margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--tg-line); }
+.tg-perf small { color: var(--tg-soft); font-weight: 500; }
+.tg-deferred { min-height: 220px; }

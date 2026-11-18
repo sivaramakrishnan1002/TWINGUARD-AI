@@ -1,0 +1,104 @@
+{
+ "base": "http://localhost:5174/",
+ "tier": "auto",
+ "run": "evt-20261116T122337Z-8844d4fa",
+ "at": "2026-11-18T15:26:46.424Z",
+ "firstLoadToInteractiveMs": 9182,
+ "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025A2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "tierAtStart": null,
+ "idle": {
+  "secs": 5.01,
+  "fps": 143.8,
+  "p50ms": 6.9,
+  "p95ms": 7.1,
+  "maxms": 7.4,
+  "janky": 0,
+  "sceneRenders": null,
+  "sceneFps": null
+ },
+ "pan": {
+  "secs": 8.42,
+  "fps": 288.1,
+  "p50ms": 0,
+  "p95ms": 7,
+  "maxms": 8.1,
+  "janky": 0,
+  "sceneRenders": null,
+  "sceneFps": null
+ },
+ "playback": {
+  "secs": 10.05,
+  "fps": 140.7,
+  "p50ms": 6.9,
+  "p95ms": 7.1,
+  "maxms": 34.6,
+  "janky": 0,
+  "sceneRenders": null,
+  "sceneFps": null,
+  "framesAdvanced": 5
+ },
+ "street30": {
+  "secs": 8.11,
+  "fps": 40,
+  "p50ms": 20.8,
+  "p95ms": 48.6,
+  "maxms": 402.7,
+  "janky": 13,
+  "sceneRenders": null,
+  "sceneFps": null,
+  "framesAdvanced": 4
+ },
+ "tabSwitch": {
+  "secs": 21.91,
+  "fps": 122.6,
+  "p50ms": 6.9,
+  "p95ms": 7.1,
+  "maxms": 458.1,
+  "janky": 15,
+  "sceneRenders": null,
+  "sceneFps": null,
+  "switches": [
+   {
+    "tab": "Flood Simulation",
+    "ms": 188
+   },
+   {
+    "tab": "Emergency Support",
+    "ms": 136
+   },
+   {
+    "tab": "Road Routing",
+    "ms": 118
+   },
+   {
+    "tab": "What-if Simulation",
+    "ms": 138
+   },
+   {
+    "tab": "Reservoir Monitoring",
+    "ms": 97
+   },
+   {
+    "tab": "Digital Twin (3D City)",
+    "ms": 83
+   },
+   {
+    "tab": "Situation Overview",
+    "ms": 81
+   }
+  ],
+  "medianMs": 118
+ },
+ "jsHeapMB": 206,
+ "chromeRamMB": {
+  "browser": 157,
+  "crashpad-handler": 9,
+  "gpu-process": 510,
+  "utility": 59,
+  "renderer": 944,
+  "total": 1679
+ },
+ "tierAtEnd": null,
+ "consoleErrors": 0,
+ "consoleErrorSamples": []
+}

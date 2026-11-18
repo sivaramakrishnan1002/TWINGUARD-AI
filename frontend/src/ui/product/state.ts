@@ -27,6 +27,8 @@ export interface TwinData {
   focusArea: T.FocusArea;
   setFocusArea: (a: T.FocusArea) => void;
   focus: FocusFile | null;
+  /** B70: ask for the focus-area building file (loaded on demand). */
+  requireFocus: () => void;
   roads: T.RoadFeatureCollection | null;
   /** Ask for three-state road colours in this WGS84 view (null = the default focus/run box). */
   setRoadView: (bbox: [number, number, number, number] | null) => void;
@@ -261,7 +263,8 @@ export function useTwinData(): TwinData {
     ]).then(([d, f]) => {
       depthCache.current.set(key, d); flowCache.current.set(key, f);
       // keep the caches bounded (a 97-frame citywide run is ~1 MB per frame of JSON)
-      for (const m of [depthCache.current, flowCache.current] as Map<string, unknown>[]) while (m.size > 48) m.delete(m.keys().next().value as string);
+      // B70: 16 frames (each a full JSON or strided frame) is enough for playback prefetch and scrubbing
+      for (const m of [depthCache.current, flowCache.current] as Map<string, unknown>[]) while (m.size > 16) m.delete(m.keys().next().value as string);
       return [d, f] as [T.DepthFrame, T.FlowFrame | null];
     }).finally(() => frameLoads.current.delete(key));
     frameLoads.current.set(key, p);
@@ -272,6 +275,8 @@ export function useTwinData(): TwinData {
     if (!api || !runKnown) return;
     let live = true;
     // depth and flow land together, so the water texture is built once per frame (not once without and once with flow)
+    // never show another run's depth while this one loads (a stale dry frame read as "Max depth 0 m")
+    setDepth((d) => (d && d.run_id !== runId ? null : d));
     loadFrame(runId, frameIndex).then(([d, f]) => { if (!live) return; setDepth(d); setFlow(f); }).catch((e) => {
       if (!live) return;
       setDepth(null);
@@ -286,11 +291,16 @@ export function useTwinData(): TwinData {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, runId, frameIndex, runKnown]);
 
+  // B70: the focus-area building file (several MB) is loaded only when a view needs it (Digital Twin statistics,
+  // Cesium Satellite 3D); the Mapbox city has its own building tiles
+  const [focusNeeded, setFocusNeeded] = useState(false);
+  const requireFocus = useCallback(() => setFocusNeeded(true), []);
   useEffect(() => {
+    if (!focusNeeded) return;
     let live = true;
     loadFocus(focusArea).then((f) => live && setFocus(f));
     return () => { live = false; };
-  }, [focusArea]);
+  }, [focusArea, focusNeeded]);
 
   useEffect(() => {
     if (!api || !runKnown) return;
@@ -340,20 +350,36 @@ export function useTwinData(): TwinData {
 
   return {
     api, apiKind: api ? api.kind : 'connecting', runs, run, runId, setRunId: selectRun, frameIndex, setFrameIndex, playing, setPlaying,
-    depth, flow, contextRun, contextDepth, setRoadView, wards, wardShapes, incidents, shelters, focusArea, setFocusArea, focus, roads, terrain, weather, weatherError, refreshWeather,
+    depth, flow, contextRun, contextDepth, setRoadView, wards, wardShapes, incidents, shelters, focusArea, setFocusArea, focus, requireFocus, roads, terrain, weather, weatherError, refreshWeather,
     error, reload: () => setNonce((n) => n + 1), refreshRuns, live, liveRunId, pinned, followLive, refreshLive,
   };
 }
 
 /** Area (km²) of cells at or above a depth threshold in a depth frame. */
+const AREA_CACHE = new WeakMap<T.DepthFrame, Map<number, number>>();
 export function frameArea(d: T.DepthFrame | null, threshold = 0.1): number | null {
   if (!d) return null;
+  const hit = AREA_CACHE.get(d)?.get(threshold);
+  if (hit != null) return hit;
+  const out = frameAreaRaw(d, threshold);
+  const m = AREA_CACHE.get(d) ?? new Map<number, number>(); m.set(threshold, out); AREA_CACHE.set(d, m);
+  return out;
+}
+function frameAreaRaw(d: T.DepthFrame, threshold: number): number {
   let n = 0;
   for (const row of d.values) for (const v of row) if (v !== null && v >= threshold) n += 1;
   return +((n * d.grid.cell_size_m * d.grid.cell_size_m) / 1e6).toFixed(2);
 }
 
+const HIST_CACHE = new WeakMap<T.DepthFrame, { bins: number[]; nodata: number }>();
 export function depthHistogram(d: T.DepthFrame | null) {
+  const hit = d ? HIST_CACHE.get(d) : undefined;
+  if (hit) return hit;
+  const out = depthHistogramRaw(d);
+  if (d) HIST_CACHE.set(d, out);
+  return out;
+}
+function depthHistogramRaw(d: T.DepthFrame | null) {
   const bins = [0, 0, 0, 0, 0];
   let nodata = 0;
   if (d) for (const row of d.values) for (const v of row) {

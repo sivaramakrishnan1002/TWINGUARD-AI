@@ -27,7 +27,8 @@ mkdirSync(OUT, { recursive: true });
 const results = { base: BASE, started: new Date().toISOString(), checks: [], fps: {}, screenshots: [], note: 'FPS depends on the power state: laptops on battery / power-saving plans throttle the GPU' };
 const check = (name, ok, detail = '') => { results.checks.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`); };
 
-const b = await launch({ port: 9395, width: 1600, height: 1000, gpu: true });
+const TIER = process.env.TG_E2E_TIER ?? '';
+const b = await launch({ port: 9395, width: 1600, height: 1000, gpu: true, args: [...(process.env.TG_CHROME_ARGS ?? '').split(' ').filter(Boolean), ...(await import('../../tools/ui/cdp.mjs')).gpuArgsFor(), '--enable-precise-memory-info'] });
 const q = (sel) => `document.querySelector(${JSON.stringify(sel)})`;
 const text = () => b.evaluate('document.body.innerText');
 const frameNo = async () => Number((await text()).match(/Frame (\d+)\//)?.[1] ?? 0);
@@ -64,7 +65,8 @@ const ist = (iso) => new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit'
 const mapReady = () => b.waitFor(`${CANVAS} && /Frame \\d+\\//.test(document.body.innerText)`, 90000);
 
 try {
-  /* 1. live-first load */
+  /* 1. live-first load (B70: optional manual performance tier via TG_E2E_TIER=low|medium|high) */
+  if (TIER) { await b.goto(`${BASE}?tab=overview`); await b.evaluate(`(() => { try { localStorage.setItem('tg-perf', ${JSON.stringify(TIER)}); } catch {} return 1; })()`); }
   await b.goto(`${BASE}?tab=overview`);
   await mapReady();
   await sleep(12000);
@@ -122,6 +124,8 @@ try {
   await sleep(5000);
   if (replayId) {
     const [depth, wards, run] = await Promise.all([api(`/simulations/${replayId}/depth?frame_index=50&layer=depth_mean`), api(`/simulations/${replayId}/wards?frame_index=50`), api(`/simulations/${replayId}`)]);
+    // the frame's depth may still be loading (slow API during a live cycle): wait for the panel to show it
+    await b.waitFor(`(() => { const s = [...document.querySelectorAll('.tg-stat')].find((x) => x.querySelector('.tg-stat__label')?.textContent.trim().startsWith('Max depth')); const v = parseFloat(s?.querySelector('.tg-stat__value')?.textContent ?? ''); return Number.isFinite(v) && Math.abs(v - ${depth?.max_value ?? -99}) < 0.006; })()`, 30000).catch(() => null);
     const shownMax = parseFloat(await statValue('Max depth'));
     check('overview Max depth = /v3 depth max_value (frame 51)', depth && Math.abs(shownMax - depth.max_value) < 0.006, `UI ${shownMax} m, API ${depth?.max_value}`);
     const affected = (wards?.wards ?? []).filter((w) => (w.max_depth_m ?? 0) >= 0.1).length;
@@ -191,8 +195,14 @@ try {
     const v2 = /30 m v2/.test(await b.evaluate(`${q('select[aria-label="Run on map"] option:checked')}?.textContent ?? ''`));
     if (v2) check('v2 run requests its own display mask (grid_version=v2)', b.requests.some((r) => r.url.includes('/static/display-mask.bin') && r.url.includes('grid_version=v2')), b.requests.filter((r) => r.url.includes('display-mask')).map((r) => r.url.replace(/^https?:\/\/[^/]+/, '')).join(' | '));
     check('depth colours capped at 3 m (shader and legend)', await b.evaluate(`window.__tgWaterProbe.cap() === 3 && /3 m\+/.test(document.querySelector('.tg-stage .tg-legend__ticks')?.textContent ?? '')`), await b.evaluate(`'cap ' + window.__tgWaterProbe.cap() + ' m, legend ' + (document.querySelector('.tg-stage .tg-legend__ticks')?.textContent ?? '')`));
-    const parts = await b.waitFor(`window.__tgWaterProbe.particles() > 100 && window.__tgWaterProbe.particles()`, 25000).catch(() => 0);
-    check('flow particles on the water at street level', parts > 100, `${parts} particles from the run's flow tiles`);
+    // B70: the Low performance tier turns particles off by design; Medium / High must show them
+    const tierNow = await b.evaluate('window.__tgPerf ? window.__tgPerf.state().tier : "high"');
+    if (tierNow === 'low') {
+      check('flow particles off on the Low performance tier', await b.evaluate('window.__tgWaterProbe.particles() === 0'), 'Low tier: 0 particles by design');
+    } else {
+      const parts = await b.waitFor(`window.__tgWaterProbe.particles() > 100 && window.__tgWaterProbe.particles()`, 25000).catch(() => 0);
+      check('flow particles on the water at street level', parts > 100, `${parts} particles from the run's flow tiles (tier ${tierNow})`);
+    }
     const fl = await b.waitFor(`(window.__tgFlooded ?? 0) > 0 && window.__tgFlooded`, 25000).catch(() => 0);
     check('flooded buildings coloured by depth (feature-state)', fl > 0, `${fl} flooded buildings in view`);
     await shot('30m_velachery_street_level');
@@ -227,6 +237,12 @@ try {
     for (const [, label] of [...TABS.slice(1), TABS[0]]) { await b.click(`[...document.querySelectorAll('.tg-nav button')].find((x) => x.getAttribute('aria-label') === ${JSON.stringify(label)})`); await sleep(3000); }
   });
   check('tab switching ≥ 30 fps', results.fps.tabSwitch.fps >= 30, `${results.fps.tabSwitch.fps} fps, p95 ${results.fps.tabSwitch.p95ms} ms, ${results.fps.tabSwitch.janky} frames > 50 ms`);
+  /* B70: memory after the 7-tab tour, and the performance tier in use */
+  await b.send('HeapProfiler.collectGarbage').catch(() => null);
+  await sleep(1500);
+  results.jsHeapMB = await b.evaluate(`performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null`);
+  results.perfTier = await b.evaluate('window.__tgPerf ? window.__tgPerf.state() : null');
+  check('JS heap under 400 MB after the 7-tab tour', results.jsHeapMB == null || results.jsHeapMB < 400, `${results.jsHeapMB} MB, tier ${JSON.stringify(results.perfTier)}`);
 
   /* 8. tabs: 0 console errors and a screenshot each (Dec 2015 replay, frame 51, home view) */
   await clickText('.tg-tools button', 'Whole city view');

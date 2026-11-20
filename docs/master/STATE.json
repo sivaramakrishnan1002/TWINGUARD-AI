@@ -7782,7 +7782,9 @@
         "B71",
         "B72",
         "B73",
-        "B74"
+        "B74",
+        "B75",
+        "B76"
       ],
       "prerequisites": [],
       "inputs": [
@@ -8120,6 +8122,80 @@
         "2026-11-18 Per the coordinator (via Lane A): A35 runs AFTER I29 (v1.1); depends_on now includes I29. Baseline-plus-increase measurement added.",
         "2026-11-18 Part 1 committed (d5d8593, Lane A paths only; engine tests pass). Cause: scenario.build_forcing built a float64 96 h x 2.41 M-cell field per model plus copies; forcing.grid_fields now builds only the chosen field, float32, chunked. Forcing sha256 and stats are bit-identical. Measured: 1 model +4,424 -> +872 MB, 3 models +7,963 -> +1,021 MB (pipelines/a25_hires/A35_FORCING_MEMORY.json). Coordinator decision: no dedicated GPU window; end-to-end evidence comes from Lane B's B71-style sampling of the first live cycle after the next :8000 restart (loads B74 and A35); then Lane A finishes A35. The I29 dependency is removed, since this landed before the tag.",
         "2026-11-18 Step 2 committed (844e6a0, lazy LatticeRain; Lane A paths only). Forcing phase +83 MB private (pre-A35 +4,424; step 1 +872). End-to-end short 30 m v2 CUDA run, pre-A35 vs current: identical frames, flow, peak digests, forcing sha256 and summary (pipelines/a25_hires/A35_E2E_SHORT.json, identical_outputs true). Peak private 4,366 -> 3,240 MB; peak working set 3,886 -> 1,514 MB. ACCEPTANCE CAVEAT: the <= 2 GB private target is not met. The floor is about 2.3 GB private for an in-process torch-CUDA worker (1.55 GB baseline + ~0.77 GB one-time CUDA commit; A35_MEMORY.md). The coordinator accepts this under the owner's delegation and does not move CUDA out of process. Pending: Lane B's sample of the first live cycle after the :8000 restart (planned before 23:40 IST, cycle 18:11Z), then Lane A finish.py."
+      ]
+    },
+    {
+      "id": "B75",
+      "lane": "B",
+      "title": "Canonical event replays (2015/2021/2023) and a /v3 run catalogue view",
+      "phase": "B",
+      "status": "ready",
+      "depends_on": [
+        "B74"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "docs/master/FINAL_YEAR_OWNER_DECISIONS.md",
+        "docs/api/ai-service.yaml"
+      ],
+      "outputs": [
+        "services/ai-service/",
+        "tests/ai_service/",
+        "tests/packaging/",
+        "docs/trackb/"
+      ],
+      "acceptance": [
+        "Canonical 30 m v2 replays exist for Dec 2015 (evt-20261116T122337Z-8844d4fa), Nov 2021 and Dec 2023, produced through /v3 from the existing event catalogue (record run_ids, inputs and timings). If an event is missing from the catalogue, report it; do not invent forcing.",
+        "Send the Integrator an additive C4 v3 draft first: a catalogue view of GET /v3/simulations (e.g. a ?view=catalogue query or a run flag such as catalogue_role canonical_event | latest_live | user) listing only the canonical event replays, the latest live run and recent user runs (state the 'recent' window). Existing default listing unchanged. Then implement with schema and parity tests.",
+        "Storage: keep CR-022 newest-4 live retention. NO hard deletes. Produce an inventory of non-canonical runs (run_id, mode, created_at, size on disk) as an evidence file and send it to the coordinator, who records a pruning rule before anything is deleted."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-20 Registered by Integrator under OD-2026-11-20 (only historical events and today's live forecast). Split along file ownership: B75 Lane B (API/runs), B76 UI (pickers)."
+      ]
+    },
+    {
+      "id": "B76",
+      "lane": "B",
+      "title": "UI run pickers and baselines limited to the catalogue view - ui session",
+      "phase": "B",
+      "status": "blocked_prerequisite",
+      "depends_on": [
+        "B75"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "docs/api/ai-service.yaml"
+      ],
+      "outputs": [
+        "frontend/",
+        "tests/ui/",
+        "docs/ui/",
+        "tests/e2e/"
+      ],
+      "acceptance": [
+        "Run pickers, timelines and what-if baselines show only the B75 catalogue: the 2015, 2021 and 2023 event timelines, today's latest live run and recent user runs. No older live or simulation runs are offered.",
+        "e2e checks that the pickers list exactly the catalogue entries and that each event timeline loads. Can be combined with B72 work if that is simpler, but record it under B76."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-20 Registered by Integrator under OD-2026-11-20 (only historical events and today's live forecast). Split along file ownership: B75 Lane B (API/runs), B76 UI (pickers)."
       ]
     }
   ],

@@ -212,3 +212,11 @@ See [CR-014](CR-014_OPEN_METEO_WEATHER_CONTEXT.md) for endpoint fields, timestam
 - **"Uncertain" legend:** means display-mask class 4 (DEM artefact).
 - **No model-confidence number** anywhere.
 - **API gaps:** handled contract-first by Lane B as **B74**. Until it lands, B72 shows "—" for those panels. v1.1 also waits on B74.
+
+## OD-2026-11-20 — Show only historical events and today's live forecast (recorded 2026-11-20)
+
+**Decision-maker:** project owner, relayed by the coordinator. Owner's words: "show only the previous incidents like 2015, 2021 and 2023 different time lines and only todays live forecast not our previous simulations forecast why we have to store that".
+- **Canonical runs:** 30 m v2 replays for the **Dec 2015** (exists: `evt-20261116T122337Z-8844d4fa`), **Nov 2021** and **Dec 2023** events.
+- **Catalogue:** a catalogue view in `/v3/simulations` containing only the canonical event replays, the latest live run and recent user runs. UI run pickers and baselines are limited to that view.
+- **Storage:** newest-4 live retention (CR-022) stays. **No hard deletes** until a pruning rule is recorded: Lane B first lists the old non-canonical runs with their sizes, then the coordinator records a rule.
+- **Process:** contract first. v1.1 waits on B75 (Lane B) and B76 (UI).

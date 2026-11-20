@@ -13,6 +13,7 @@
 ## Ready tasks by lane B
 
 - **B72 — 9-tab UI redesign to the owner's reference - ui session** (ready)
+- **B75 — Canonical event replays (2015/2021/2023) and a /v3 run catalogue view** (ready)
 
 ## Ready tasks by lane I
 
@@ -24,6 +25,7 @@
 - **I29 — v1.1 release review and local tag** (blocked_prerequisite)
 - **A34 — v1.1 performance note in the final report and paper (after B70/B71)** (blocked_prerequisite)
 - **B73 — Handbook update for the 9-tab UI (v1.1)** (blocked_prerequisite)
+- **B76 — UI run pickers and baselines limited to the catalogue view - ui session** (blocked_prerequisite)
 
 ## Running tasks
 

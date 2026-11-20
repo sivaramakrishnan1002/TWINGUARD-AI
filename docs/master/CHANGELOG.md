@@ -967,3 +967,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-18 21:25:20 B70 verified (8208cd8): RTX 80/80, Iris Low 79/80 (external Mapbox error); on-battery evidence missing and carried to B72; B72 set ready.
 
 - 2026-11-20 12:43:44 OD-2026-11-20 recorded; B75 (canonical event replays plus /v3 catalogue view, no hard deletes before a recorded pruning rule) and B76 (UI pickers) registered; v1.1 waits on both.
+
+- 2026-11-20 12:46:12 C4 v3 B75 catalogue view recorded; compaction of two old runs approved with hash proof; A35 restart clarified (full A35 loaded).

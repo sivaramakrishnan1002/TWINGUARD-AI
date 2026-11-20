@@ -148,3 +148,9 @@ B47 moves an operation from `x-c4-v3-product-api.paths` into the top-level `path
     - Evacuation uses a 0.5 m default threshold, labelled ASSUMPTION (a person rule; the 0.30 m road rule is for vehicles).
     - No confidence score anywhere.
 - **2026-11-18 B74 promoted:** ward series, reservoirs, evacuation and system are mounted by B74 (eef203c) and promoted from `draft_paths` to `paths` (status 200) after a runtime-parity check; the `rivers` layer is mounted. The contract now has 45 paths and 47 operations; 267 tests pass.
+- **2026-11-20 run catalogue (B75, OD-2026-11-20), additive; drafted before mounting:**
+  - **Query:** `GET /v3/simulations` gains `view` (all | catalogue, default all, which is unchanged and byte-identical).
+  - **SimulationRun:** gains `catalogue_role` and `featured_label`. Both are present ONLY in catalogue responses and omitted elsewhere.
+  - **SimulationList:** gains `canonical` {event_key: run_id} and `default_baseline_run_id`.
+  - **Catalogue contents:** 3 canonical 30 m v2 event replays, the latest live headline and its completed members, and up to 5 of the user's completed runs from the last 24 h.
+  - **What-if baseline:** stays required. The UI picks defaults from `canonical` and `default_baseline_run_id`.

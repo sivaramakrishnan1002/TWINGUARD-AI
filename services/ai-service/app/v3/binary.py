@@ -156,24 +156,36 @@ class FlowPlanes:
         if all(p.exists() for p in legacy.values()) and not all(p.exists() for p in names.values()):
             names = legacy  # converted before B63; frames.compact() turns these into TGZS
         elif not all(p.exists() for p in names.values()):
+            # B71 follow-up: stream each plane frame by frame (decompressed from the npz as it is read) instead of
+            # loading [F, R, C] arrays: a 30 m 72 h run needed ~5 GB transiently, now about one frame. Same per-frame
+            # conversion, so the TGZS files are byte-identical.
             with np.load(engine_flow, allow_pickle=False) as z:
                 nodata = int(z["nodata"])
-                for key in ("u", "v"):  # one plane at a time keeps peak memory to one array
-                    arr = z[key].astype(np.int16)
-                    arr[arr == nodata] = FLOW_NODATA
-                    frames_mod.write_zstack(names[key], arr, np.int16)
-                    del arr
-                wse = z["wse"].astype(np.int32)
-                if "wse_offset_cm" in z.files:
-                    offset = z["wse_offset_cm"].astype(np.int32)
-                    missing = wse == nodata
-                    wse = np.clip(wse + offset[None], -32767, 32767)
-                    wse[missing] = FLOW_NODATA
-                else:
-                    wse[wse == nodata] = FLOW_NODATA
-                frames_mod.write_zstack(names["wse"], wse.astype(np.int16), np.int16)
-                del wse
+                offset = z["wse_offset_cm"].astype(np.int32) if "wse_offset_cm" in z.files else None
                 meta = {"scale": round(float(z["scale"]), 6), "wet_threshold_m": round(float(z["wet_threshold_m"]), 6)}  # float32 noise
+
+            def plane(key):
+                n, shape, _dtype, stream = frames_mod.npz_member_frames(engine_flow, key)
+                if key in ("u", "v"):
+                    def convert(frame):
+                        arr = frame.astype(np.int16)
+                        arr[arr == nodata] = FLOW_NODATA
+                        return arr
+                else:
+                    def convert(frame):
+                        w = frame.astype(np.int32)
+                        if offset is None:
+                            w[w == nodata] = FLOW_NODATA
+                            return w.astype(np.int16)
+                        missing = w == nodata
+                        w = np.clip(w + offset, -32767, 32767)
+                        w[missing] = FLOW_NODATA
+                        return w.astype(np.int16)
+                return n, shape, (convert(f) for f in stream)
+
+            for key in ("u", "v", "wse"):
+                n, shape, stream = plane(key)
+                frames_mod.write_zstack_stream(names[key], stream, n, shape, np.int16)
             (run_dir / "flow_meta.json").write_text(json.dumps(meta), encoding="utf-8")
         self.meta = json.loads((run_dir / "flow_meta.json").read_text(encoding="utf-8"))
         self.planes = {k: (frames_mod.ZStack(p) if p.suffix == ".tgzs" else np.load(p, mmap_mode="r")) for k, p in names.items()}

@@ -94,3 +94,40 @@ def test_grid_cache_keeps_at_most_max_grids(monkeypatch):
     grids = [k for k in static._CACHE if k[0] == "grid"]
     assert len(grids) == static.MAX_GRIDS and grids[-1] == ("grid", "g2", 0.0) and "again" not in made
     static.clear_cache()
+
+
+def test_streamed_zstack_and_npz_reader_are_byte_identical(tmp_path):
+    """B71 follow-up: flow caches are built by streaming frames out of the engine's deflated flow.npz; the files must
+    equal the whole-array build byte for byte."""
+    rng = np.random.default_rng(3)
+    u = rng.integers(-32768, 32767, size=(11, 17, 13)).astype(np.int16)
+    np.savez_compressed(tmp_path / "flow.npz", u=u, small=np.int16(5))
+    n, shape, dtype, stream = frames.npz_member_frames(tmp_path / "flow.npz", "u")
+    assert (n, shape, dtype) == (11, (17, 13), np.dtype(np.int16))
+    frames.write_zstack_stream(tmp_path / "s.tgzs", stream, n, shape, np.int16)
+    frames.write_zstack(tmp_path / "w.tgzs", u, np.int16)
+    assert (tmp_path / "s.tgzs").read_bytes() == (tmp_path / "w.tgzs").read_bytes()
+    with pytest.raises(ValueError):
+        frames.npz_member_frames(tmp_path / "flow.npz", "small")  # not a [F, ...] array
+
+
+def test_flow_planes_streamed_build_matches_whole_array_conversion(tmp_path):
+    from app.v3 import binary
+    rng = np.random.default_rng(4)
+    nodata = -32768
+    u = rng.integers(-500, 500, size=(6, 9, 8)).astype(np.int16)
+    v = rng.integers(-500, 500, size=(6, 9, 8)).astype(np.int16)
+    wse = rng.integers(-300, 300, size=(6, 9, 8)).astype(np.int16)
+    offset = rng.integers(-32000, 32000, size=(9, 8)).astype(np.int16)  # forces clipping
+    for arr in (u, v, wse):
+        arr[:, 0, :] = nodata
+    np.savez_compressed(tmp_path / "flow.npz", u=u, v=v, wse=wse, wse_offset_cm=offset, scale=np.float32(0.01),
+                        nodata=np.int16(nodata), wet_threshold_m=np.float32(0.01))
+    run = tmp_path / "run"
+    run.mkdir()
+    planes = binary.FlowPlanes(run, tmp_path / "flow.npz")
+    expect_wse = np.clip(wse.astype(np.int32) + offset.astype(np.int32)[None], -32767, 32767)
+    expect_wse[wse == nodata] = binary.FLOW_NODATA
+    for key, expect in (("u", u), ("v", v), ("wse", expect_wse.astype(np.int16))):
+        stack = planes.planes[key]
+        assert all(np.array_equal(stack[i], expect[i]) for i in range(len(stack))), key

@@ -109,6 +109,76 @@ def write_zstack(path: Path, frames, dtype, level: int = ZLEVEL, workers: int = 
     return path.stat().st_size
 
 
+def write_zstack_stream(path: Path, frames, n: int, frame_shape: tuple, dtype, level: int = ZLEVEL) -> int:
+    """Like write_zstack, but ``frames`` is an iterator yielding the n frames in order (B71 follow-up): only one
+    decoded frame is held at a time. Blocks are byte-identical to write_zstack's (same per-frame zlib call)."""
+    path = Path(path)
+    dtype = np.dtype(dtype).newbyteorder("<")
+    blocks: list[bytes] = []
+
+    def pack(frame) -> bytes:
+        return zlib.compress(np.ascontiguousarray(frame).astype(dtype, copy=False).tobytes(), level)
+
+    batch: list = []
+    with ThreadPoolExecutor(max_workers=4) as pool:  # compress 8 frames at a time in parallel (zlib releases the GIL)
+        for frame in frames:
+            batch.append(frame)
+            if len(batch) == 8:
+                blocks.extend(pool.map(pack, batch))
+                batch = []
+        if batch:
+            blocks.extend(pool.map(pack, batch))
+    if len(blocks) != n:
+        raise ValueError(f"expected {n} frames, got {len(blocks)}")
+    offsets, pos = [], 0
+    for block in blocks:
+        offsets.append(pos)
+        pos += len(block)
+    header = json.dumps({"format": "TGZS", "version": 1, "dtype": dtype.str, "shape": [n, *frame_shape], "level": level,
+                         "offsets": offsets, "lengths": [len(b) for b in blocks]}).encode("utf-8")
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "wb") as f:
+        f.write(ZMAGIC + struct.pack("<I", len(header)) + header)
+        for block in blocks:
+            f.write(block)
+    tmp.replace(path)
+    return path.stat().st_size
+
+
+def npz_member_frames(npz_path: Path, name: str):
+    """(n, frame_shape, dtype, iterator) over the frames of a [F, ...] array stored in an .npz (deflated or stored),
+    decompressed as a stream: one frame in memory at a time instead of the whole array."""
+    import zipfile
+    zf = zipfile.ZipFile(npz_path)
+    fp = zf.open(name + ".npy")
+    version = np.lib.format.read_magic(fp)
+    shape, fortran, dtype = (np.lib.format.read_array_header_1_0(fp) if version == (1, 0)
+                             else np.lib.format.read_array_header_2_0(fp))
+    if fortran or len(shape) < 2:
+        fp.close()
+        zf.close()
+        raise ValueError(f"{name}: expected a C-ordered [F, ...] array")
+    frame_shape = tuple(int(v) for v in shape[1:])
+    nbytes = int(np.prod(frame_shape)) * dtype.itemsize
+
+    def frames():
+        try:
+            for _ in range(int(shape[0])):
+                buf = bytearray(nbytes)
+                view = memoryview(buf)
+                got = 0
+                while got < nbytes:
+                    k = fp.readinto(view[got:])
+                    if not k:
+                        raise ValueError(f"{name}: truncated array")
+                    got += k
+                yield np.frombuffer(buf, dtype=dtype).reshape(frame_shape)
+        finally:
+            fp.close()
+            zf.close()
+    return int(shape[0]), frame_shape, dtype, frames()
+
+
 def open_stack(run_dir: Path, z_name: str, npy_name: str):
     """The compressed stack when present, else the legacy memory-mapped .npy (runs written before B63)."""
     run_dir = Path(run_dir)

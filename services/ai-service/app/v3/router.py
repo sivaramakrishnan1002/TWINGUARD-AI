@@ -499,8 +499,22 @@ def _cached_forecast(request: dict, forcing_sha: str | None) -> dict | None:
 
 @router.get("/simulations", operation_id="v3ListSimulations", responses=errors(400, 422))
 def list_simulations(response: Response, cursor: str | None = Query(default=None),
-                     limit: int = Query(default=12, ge=1, le=50)) -> dict:
+                     limit: int = Query(default=12, ge=1, le=50),
+                     view: Literal["all", "catalogue"] = Query(default="all")) -> dict:
     _no_store(response)
+    if view == "catalogue":  # B75: canonical events, today's live forecast, recent user runs
+        from . import catalogue
+        docs = {d["run_id"]: d for d in MANAGER.list()}
+        latest_live = live.SCHEDULER.load().get("last_good_run_id") if live.enabled() else None
+        try:
+            event_list = static.events()
+        except Exception:  # noqa: BLE001 - labels fall back to the event key
+            event_list = []
+        rows = [{**public(doc), "catalogue_role": role, "featured_label": label}
+                for doc, role, label in catalogue.entries(docs, event_list, latest_live)]
+        canonical = {k: v for k, v in catalogue.load()["canonical"].items() if v in docs}
+        baseline = next((r["run_id"] for r in rows if r["catalogue_role"] == "live_latest"), None)
+        return {"runs": rows, "next_cursor": None, "canonical": canonical, "default_baseline_run_id": baseline}
     start = _cursor(cursor)
     runs = MANAGER.list()
     page = runs[start:start + limit]

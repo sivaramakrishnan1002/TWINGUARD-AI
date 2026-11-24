@@ -56,6 +56,13 @@ def now() -> str:
 
 def main() -> int:
     label = sys.argv[1]
+    skip_pid = int(sys.argv[2]) if len(sys.argv) > 2 else None  # wait for a service other than this PID (a restart)
+
+    def service_pid():
+        pids = [r["pid"] for r in sample() if r["role"] == "service" and r["ws_mb"] > 10]
+        return pids[0] if pids else None
+    while skip_pid is not None and service_pid() in (skip_pid, None):
+        time.sleep(15)
     idle_before = sample()
     while status().get("state") != "running":
         time.sleep(10)
@@ -63,8 +70,8 @@ def main() -> int:
     started, samples = now(), []
     while True:
         rows = sample()
-        samples.append({"at": now(), "rows": rows, "vram_mib": vram_mib()})
         st = status()
+        samples.append({"at": now(), "rows": rows, "vram_mib": vram_mib(), "running_run_id": st.get("running_run_id")})
         if st.get("state") != "running":
             break
         time.sleep(2)
@@ -76,6 +83,20 @@ def main() -> int:
         return max(vals) if vals else None
 
     totals = [sum(r["private_mb"] for r in s["rows"]) for s in samples]
+    phases: dict = {}  # per run executing (headline, then members): first/last sample, peaks per role, VRAM
+    for s in samples:
+        rid = s.get("running_run_id") or "between runs"
+        ph = phases.setdefault(rid, {"first": s["at"], "last": s["at"], "samples": 0, "peak": {}})
+        ph["last"], ph["samples"] = s["at"], ph["samples"] + 1
+        for role in ("service", "worker"):
+            for key in ("ws_mb", "private_mb"):
+                v = sum(r[key] for r in s["rows"] if r["role"] == role)
+                ph["peak"][f"{role}_{key}"] = max(ph["peak"].get(f"{role}_{key}", 0), v)
+        if s.get("vram_mib") is not None:
+            ph["peak"]["gpu_vram_mib"] = max(ph["peak"].get("gpu_vram_mib", 0), s["vram_mib"])
+    series = [{"at": s["at"], "run": s.get("running_run_id"), "vram_mib": s.get("vram_mib"),
+               **{f"{role}_{key}": sum(r[key] for r in s["rows"] if r["role"] == role)
+                  for role in ("service", "worker") for key in ("ws_mb", "private_mb")}} for s in samples]
     doc = {"label": label, "cycle_started": started, "cycle_ended": now(), "cell_size_m": st.get("cell_size_m"),
            "latest_run": (st.get("latest") or {}).get("run_id"), "device": (st.get("latest") or {}).get("device"),
            "idle_before": idle_before, "idle_after": idle_after,
@@ -83,7 +104,8 @@ def main() -> int:
                     "worker_ws_mb": peak("worker", "ws_mb"), "worker_private_mb": peak("worker", "private_mb"),
                     "total_private_mb": max(totals) if totals else None,
                     "gpu_vram_mib": max((s["vram_mib"] for s in samples if s["vram_mib"] is not None), default=None)},
-           "samples": len(samples)}
+           "samples": len(samples), "phases": phases, "series": series,
+           "service_pids": sorted({r["pid"] for s in samples for r in s["rows"] if r["role"] == "service" and r["ws_mb"] > 10})}
     (ROOT / f"docs/trackb/B71_CYCLE_{label}.json").write_text(json.dumps(doc, indent=1), encoding="utf-8")
     print(json.dumps({k: doc[k] for k in ("cycle_started", "cycle_ended", "cell_size_m", "device", "peak", "idle_after")}, indent=1))
     return 0

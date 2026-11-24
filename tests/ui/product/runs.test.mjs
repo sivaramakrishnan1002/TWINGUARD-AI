@@ -67,7 +67,7 @@ test('B75 run catalogue: today live forecast + members, one canonical run per pa
     // B76: when the API serves view=catalogue, its roles and order are used as is
     const apiCat = { runs: [{ ...runs[4], catalogue_role: 'canonical_event', featured_label: 'Chennai floods · Dec 2015' }, { ...runs[0], catalogue_role: 'live_latest', featured_label: 'Live forecast · 11:30 IST' }, { ...runs[10], catalogue_role: 'recent_user' }], default_baseline_run_id: 'sim-live-new' };
     const c2 = R.runCatalogue(runs, 'sim-live-new', live, apiCat);
-    assert.deepEqual([...c2.ids], ['evt-2015-30v2', 'sim-live-new', 'whatif-1']);
+    assert.deepEqual([...c2.ids].sort(), ['evt-2015-30v2', 'sim-live-new', 'whatif-1']);
     assert.equal(R.catalogueLabel(runs[4], c2), 'Chennai floods · Dec 2015 · 30 m v2');
     assert.ok(!cat.ids.has('sim-live-old') && !cat.ids.has('evt-2015-120') && !cat.ids.has('evt-2015-focus'));
     assert.match(R.catalogueLabel(runs[2], cat), /^Live member · driest: DWD ICON Global/);

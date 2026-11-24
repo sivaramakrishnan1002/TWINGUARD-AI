@@ -8169,7 +8169,8 @@
       "notes": [
         "2026-11-20 Registered by Integrator under OD-2026-11-20 (only historical events and today's live forecast). Split along file ownership: B75 Lane B (API/runs), B76 UI (pickers).",
         "2026-11-20 Integrator: contract draft recorded (view=catalogue; catalogue_role and featured_label omitted outside the catalogue view; canonical and default_baseline_run_id; baseline default kept UI-side). Compacting the two pre-B63 30 m Dec 2015 runs with frames.compact() is approved (lossless, not a deletion) on condition of before/after response-hash proof for those runs. No deletes; inventory docs/trackb/B75_STORE_INVENTORY.json to the coordinator.",
-        "2026-11-24 Catalogue view mounted (4a93d65); the contract is marked mounted. Still pending in B75: the 2021 and 2023 canonical replays, the old-runs inventory, compaction proof, finish.py."
+        "2026-11-24 Catalogue view mounted (4a93d65); the contract is marked mounted. Still pending in B75: the 2021 and 2023 canonical replays, the old-runs inventory, compaction proof, finish.py.",
+        "2026-11-24 Integrator: catalogue.load() reads _catalogue.json per request, so set-canonical takes effect without a restart (test_v3_catalogue.py::test_set_canonical_takes_effect_without_restart). The UI's empty canonical map preceded set-canonical at 18:17 IST. Canonical: 2015-12-01 evt-20261116T122337Z-8844d4fa, 2021-11-11 evt-20261124T040247Z-1cdb5d3e; 2023-12-03 replay queued. Compaction proof b1c66f3 (docs/trackb/B75_COMPACT_*.json): 54 requests each byte-identical, no mismatches; caches 596 -> 185 MB per run (Lane B quotes about 1,796 -> 176 MB for the run directory). Caveat: warm reads of the v1 run 8b50c455 slowed 23.1 -> 37.3 s (v2 run faster 48.9 -> 20.5 s). Remaining: the 2023 replay, the inventory to the coordinator, finish.py."
       ]
     },
     {

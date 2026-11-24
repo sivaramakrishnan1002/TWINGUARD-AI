@@ -964,7 +964,7 @@
               ],
               "default": "all"
             },
-            "description": "all (default, unchanged and byte-identical to before) or catalogue: the 3 canonical event replays by event date, then the latest live headline and its completed members, then the user's own completed custom/forecast/what_if runs from the last 24 h (newest first, at most 5). Excludes older live forecasts, non-canonical event replays and failed/queued/running runs; next_cursor null. (B75, OD-2026-11-20; accepted once B75 mounts it.)"
+            "description": "all (default, unchanged and byte-identical to before) or catalogue: the 3 canonical event replays by event date, then the latest live headline and its completed members, then the user's own completed custom/forecast/what_if runs from the last 24 h (newest first, at most 5). Excludes older live forecasts, non-canonical event replays and failed/queued/running runs; next_cursor null. (B75, OD-2026-11-20; mounted 4a93d65.)"
           }
         ],
         "responses": {
@@ -7090,7 +7090,7 @@
                 ],
                 "default": "all"
               },
-              "description": "all (default, unchanged and byte-identical to before) or catalogue: the 3 canonical event replays by event date, then the latest live headline and its completed members, then the user's own completed custom/forecast/what_if runs from the last 24 h (newest first, at most 5). Excludes older live forecasts, non-canonical event replays and failed/queued/running runs; next_cursor null. (B75, OD-2026-11-20; accepted once B75 mounts it.)"
+              "description": "all (default, unchanged and byte-identical to before) or catalogue: the 3 canonical event replays by event date, then the latest live headline and its completed members, then the user's own completed custom/forecast/what_if runs from the last 24 h (newest first, at most 5). Excludes older live forecasts, non-canonical event replays and failed/queued/running runs; next_cursor null. (B75, OD-2026-11-20; mounted 4a93d65.)"
             }
           ],
           "responses": {
@@ -10199,14 +10199,14 @@
                 "recent_user",
                 null
               ],
-              "description": "Only present in GET /v3/simulations?view=catalogue responses; OMITTED in every other response so the default responses stay byte-identical. (B75, OD-2026-11-20; accepted once B75 mounts it.)"
+              "description": "Only present in GET /v3/simulations?view=catalogue responses; OMITTED in every other response so the default responses stay byte-identical. (B75, OD-2026-11-20; mounted 4a93d65.)"
             },
             "featured_label": {
               "type": [
                 "string",
                 "null"
               ],
-              "description": "Display label in the catalogue view, e.g. 'Chennai floods \u00b7 Dec 2015', 'Live forecast \u00b7 <issued HH:MM IST>'. Omitted outside the catalogue view. (B75, OD-2026-11-20; accepted once B75 mounts it.)"
+              "description": "Display label in the catalogue view, e.g. 'Chennai floods \u00b7 Dec 2015', 'Live forecast \u00b7 <issued HH:MM IST>'. Omitted outside the catalogue view. (B75, OD-2026-11-20; mounted 4a93d65.)"
             }
           },
           "example": {
@@ -10288,14 +10288,14 @@
               "additionalProperties": {
                 "type": "string"
               },
-              "description": "{event_key: run_id} of the canonical 30 m v2 event replays (2015-12-01, 2021-11-11, 2023-12-03). Catalogue view only. (B75, OD-2026-11-20; accepted once B75 mounts it.)"
+              "description": "{event_key: run_id} of the canonical 30 m v2 event replays (2015-12-01, 2021-11-11, 2023-12-03). Catalogue view only. (B75, OD-2026-11-20; mounted 4a93d65.)"
             },
             "default_baseline_run_id": {
               "type": [
                 "string",
                 "null"
               ],
-              "description": "Latest live headline run, or null. Catalogue view only. The UI defaults what-if baselines from canonical / this value; what_if.base_run_id stays required. (B75, OD-2026-11-20; accepted once B75 mounts it.)"
+              "description": "Latest live headline run, or null. Catalogue view only. The UI defaults what-if baselines from canonical / this value; what_if.base_run_id stays required. (B75, OD-2026-11-20; mounted 4a93d65.)"
             }
           }
         },

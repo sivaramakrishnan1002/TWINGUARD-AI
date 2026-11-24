@@ -969,3 +969,7 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-20 12:43:44 OD-2026-11-20 recorded; B75 (canonical event replays plus /v3 catalogue view, no hard deletes before a recorded pruning rule) and B76 (UI pickers) registered; v1.1 waits on both.
 
 - 2026-11-20 12:46:12 C4 v3 B75 catalogue view recorded; compaction of two old runs approved with hash proof; A35 restart clarified (full A35 loaded).
+
+- 2026-11-24 09:30:49 Finished A35: done
+
+- 2026-11-24 09:45:13 A35 verified with caveats; 0fdfae5 flow-cache fix verified (service ~5 GB transient -> 114 MB); B72 code checked (54/54 unit) but e2e/screenshots pending; B75 catalogue view mounted; I29 adds a post-fix live re-sample.

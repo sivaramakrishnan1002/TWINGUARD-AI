@@ -7799,7 +7799,8 @@
       "acceptance": [
         "After A33 and B69: verify both and run the G6-style protocol (verify_state, gate_check G0-G6, requirements, migrations, the full Python suite, backend Maven, the API contract validator, raw audit), plus a final e2e pass (tests/e2e/ui_7tabs_e2e.mjs on the running stack, recorded).",
         "Secret scan of the full history that will be pushed (Mapbox pk./sk., Google AIza, Cesium ion JWT, .env*): the remote is PUBLIC. Confirm data/, .env*, images and run stores are not tracked.",
-        "Write docs/master/RELEASE_V1_1_REVIEW.md, then create the local annotated tag v1.1 on the final docs/master commit. Do not push; the coordinator pushes to twinguard-ai-demo after the scan."
+        "Write docs/master/RELEASE_V1_1_REVIEW.md, then create the local annotated tag v1.1 on the final docs/master commit. Do not push; the coordinator pushes to twinguard-ai-demo after the scan.",
+        "Re-sample one live cycle after a restart that includes 0fdfae5, confirming the service no longer holds ~5 GB after the first 30 m flow request (A35 sample showed 5,713 MB private)."
       ],
       "evidence": [],
       "session": null,
@@ -7913,7 +7914,8 @@
         "Measured on :8000: service peak 2,955 -> 628 MB WS; service idle after a cycle 3,297 -> 252 MB WS (4,686 -> 394 MB private); worker idle 458 MB WS; whole stack idle ~0.7 GB WS. In-process profile: private 1,977 -> 747 MB; 65 responses byte-identical. Worker peak during a 30 m GPU cycle ~4.5 GB is engine-held frames (Lane A). Soak: 9/10 twice (race fixed; standby exclusion with Kernel-Power evidence). Gate suite 267 pass.",
         "2026-11-18 Integrator verification: 05de814, e07bf39 and 02279c2 are in Lane B paths (plus handbook notes). Measured on :8000: service peak 2,955 -> 628 MB WS; idle after a cycle 3,297 -> 252 MB WS; 65 responses byte-identical. The soak standby failure is recorded as an environment exclusion (Kernel-Power 506/507). Open: the GPU worker peak during a 30 m cycle (about 4.5 GB, engine-held frames) is flagged to Lane A and not reduced by B71.",
         "2026-11-18 Correction to the Integrator note above: the about 4.5 GB worker peak is NOT engine-held frames. The frames are file-backed memmaps since A30; about 4.3 GB is private heap of unmeasured origin (Lane A). Follow-up: A35.",
-        "2026-11-18 Lane B corrected its B71 report and the 02279c2 handbook note: the worker WS is partly file-backed memmaps; the ~4.3 GB private part is unmeasured per phase (A35). Service numbers unaffected."
+        "2026-11-18 Lane B corrected its B71 report and the 02279c2 handbook note: the worker WS is partly file-backed memmaps; the ~4.3 GB private part is unmeasured per phase (A35). Service numbers unaffected.",
+        "2026-11-24 Follow-up fix 0fdfae5 (Lane B paths; test_v3_memory.py added): the flow-cache build streams frames, peak WS 5,002 -> 114 MB on sim-20261120T123950Z-386e8c99, caches byte-identical (commit message; no separate evidence file). The B71 \"idle 252 MB\" figure did not hold once a 30 m flow request was served (A35 sample: service 5.7 GB private) until 0fdfae5. Gate suite 273 passed (Integrator)."
       ]
     },
     {
@@ -7996,7 +7998,8 @@
       "notes": [
         "2026-11-18 Registered by Integrator under OD-2026-11-18 (9-tab redesign).",
         "2026-11-18 Panels whose data is missing from the API show \"\u2014\" until B74 lands (OD-2026-11-18b); B72 does not wait on B74 to finish. City Risk is derived from ward counts and labelled; \"Uncertain\" means mask class 4; no confidence number.",
-        "2026-11-18 Integrator: B70 done (8208cd8); B72 is ready (the ui session has started). B72 inherits B70's code-splitting of tabs."
+        "2026-11-18 Integrator: B70 done (8208cd8); B72 is ready (the ui session has started). B72 inherits B70's code-splitting of tabs.",
+        "2026-11-24 Integrator partial check of 1ae79eb (B72 code plus B76 UI part): UI paths only; no token; UI unit tests 54/54 (node --test tests/ui). NOT finished: the 9-tab e2e on RTX and Iris (including on battery), the per-tab WebP screenshots and code-splitting evidence are still pending, so A34 stays blocked."
       ]
     },
     {
@@ -8088,7 +8091,7 @@
       "lane": "A",
       "title": "Measure then reduce the engine worker's 30 m peak private memory (about 4.3 GB)",
       "phase": "A",
-      "status": "ready",
+      "status": "done",
       "depends_on": [
         "A30",
         "B71"
@@ -8108,11 +8111,13 @@
         "Reduce the largest items without changing results: a fixed replay's depth and flow outputs bit-identical, or within <= 1 cm with the difference explained. Target: worker peak private <= 2 GB if the measurements allow it. No science change.",
         "Re-measure with the same harness; Lane A tests and raw audit pass. Run only when the GPU is free (no :8000 live cycle or UI GPU testing): coordinate the timing with the coordinator, e.g. TWINGUARD_V3_LIVE=0 or between cycles."
       ],
-      "evidence": [],
+      "evidence": [
+        "pipelines/a25_hires/A35_MEMORY.md"
+      ],
       "session": null,
       "claimed_at": null,
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-24T09:30:49+0530",
+      "commit": "f4946b0",
       "heavy": true,
       "manual": false,
       "estimate_days": null,
@@ -8122,7 +8127,9 @@
         "2026-11-18 Per the coordinator (via Lane A): A35 runs AFTER I29 (v1.1); depends_on now includes I29. Baseline-plus-increase measurement added.",
         "2026-11-18 Part 1 committed (d5d8593, Lane A paths only; engine tests pass). Cause: scenario.build_forcing built a float64 96 h x 2.41 M-cell field per model plus copies; forcing.grid_fields now builds only the chosen field, float32, chunked. Forcing sha256 and stats are bit-identical. Measured: 1 model +4,424 -> +872 MB, 3 models +7,963 -> +1,021 MB (pipelines/a25_hires/A35_FORCING_MEMORY.json). Coordinator decision: no dedicated GPU window; end-to-end evidence comes from Lane B's B71-style sampling of the first live cycle after the next :8000 restart (loads B74 and A35); then Lane A finishes A35. The I29 dependency is removed, since this landed before the tag.",
         "2026-11-18 Step 2 committed (844e6a0, lazy LatticeRain; Lane A paths only). Forcing phase +83 MB private (pre-A35 +4,424; step 1 +872). End-to-end short 30 m v2 CUDA run, pre-A35 vs current: identical frames, flow, peak digests, forcing sha256 and summary (pipelines/a25_hires/A35_E2E_SHORT.json, identical_outputs true). Peak private 4,366 -> 3,240 MB; peak working set 3,886 -> 1,514 MB. ACCEPTANCE CAVEAT: the <= 2 GB private target is not met. The floor is about 2.3 GB private for an in-process torch-CUDA worker (1.55 GB baseline + ~0.77 GB one-time CUDA commit; A35_MEMORY.md). The coordinator accepts this under the owner's delegation and does not move CUDA out of process. Pending: Lane B's sample of the first live cycle after the :8000 restart (planned before 23:40 IST, cycle 18:11Z), then Lane A finish.py.",
-        "2026-11-20 Coordinator: the 21:21 IST restart loaded 844e6a0 (committed 21:09 IST), and :8000 was restarted again at 11:16 IST from HEAD; it runs the full A35. Lane B samples the next live cycle for the end-to-end evidence; no further restart needed."
+        "2026-11-20 Coordinator: the 21:21 IST restart loaded 844e6a0 (committed 21:09 IST), and :8000 was restarted again at 11:16 IST from HEAD; it runs the full A35. Lane B samples the next live cycle for the end-to-end evidence; no further restart needed.",
+        "Root cause: forecast forcing build (float64 per-model fields + copies), not frames. d5d8593 streamed float32 build; 844e6a0 lazy LatticeRain. Forcing phase +4,424 -> +83 MB; outputs bit-identical (short 30 m CUDA run A35_E2E_SHORT.json; tests). Live 72 h cycle (Lane B, B71_CYCLE_b74_a35_gpu30.json): worker peak private 4,323 -> 2,635 MB, WS 4,520 -> 3,440 MB (memmap pages). <=2 GB private not reachable with in-process torch/CUDA (floor ~1.5 GB idle, ~2.3 GB after first solve). Tests 52/52, raw audit 157/157. Not pushed.",
+        "2026-11-24 Integrator verification: done (code d5d8593 and 844e6a0; evidence f4946b0, A35_MEMORY.md; live-cycle sample docs/trackb/B71_CYCLE_b74_a35_gpu30.json @ 4a93d65, CUDA). Worker peak private 4,323 -> 2,635 MB; worker peak WS 3,440 MB (mostly reclaimable memmap); outputs bit-identical. Caveats: (1) the <= 2 GB private target is not met (torch/CUDA floor, accepted by the coordinator); (2) worker idle private rose 958 -> 1,521 MB across the cycle (one-time CUDA commit); (3) the same sample shows the SERVICE at 5,713 MB private / 4,704 MB WS after the cycle, caused by the first flow request building the flow cache. That is fixed by Lane B 0fdfae5 but not yet re-sampled on a live cycle."
       ]
     },
     {
@@ -8161,7 +8168,8 @@
       "target_day": null,
       "notes": [
         "2026-11-20 Registered by Integrator under OD-2026-11-20 (only historical events and today's live forecast). Split along file ownership: B75 Lane B (API/runs), B76 UI (pickers).",
-        "2026-11-20 Integrator: contract draft recorded (view=catalogue; catalogue_role and featured_label omitted outside the catalogue view; canonical and default_baseline_run_id; baseline default kept UI-side). Compacting the two pre-B63 30 m Dec 2015 runs with frames.compact() is approved (lossless, not a deletion) on condition of before/after response-hash proof for those runs. No deletes; inventory docs/trackb/B75_STORE_INVENTORY.json to the coordinator."
+        "2026-11-20 Integrator: contract draft recorded (view=catalogue; catalogue_role and featured_label omitted outside the catalogue view; canonical and default_baseline_run_id; baseline default kept UI-side). Compacting the two pre-B63 30 m Dec 2015 runs with frames.compact() is approved (lossless, not a deletion) on condition of before/after response-hash proof for those runs. No deletes; inventory docs/trackb/B75_STORE_INVENTORY.json to the coordinator.",
+        "2026-11-24 Catalogue view mounted (4a93d65); the contract is marked mounted. Still pending in B75: the 2021 and 2023 canonical replays, the old-runs inventory, compaction proof, finish.py."
       ]
     },
     {

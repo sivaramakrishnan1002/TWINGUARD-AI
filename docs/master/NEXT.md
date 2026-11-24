@@ -8,7 +8,7 @@
 
 ## Ready tasks by lane A
 
-- **A35 — Measure then reduce the engine worker's 30 m peak private memory (about 4.3 GB)** (ready)
+- None.
 
 ## Ready tasks by lane B
 

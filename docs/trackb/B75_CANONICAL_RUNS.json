@@ -1,0 +1,11 @@
+{
+ "task": "B75",
+ "decision": "OD-2026-11-20 (owner: show only the 2015, 2021 and 2023 events and today's live forecast)",
+ "canonical": [
+  {"event_key": "2015-12-01", "run_id": "evt-20261116T122337Z-8844d4fa", "featured_label": "Chennai floods · Dec 2015", "grid": "citywide_30m_v2", "duration_hours": 48, "frames": 97, "device": "cuda", "note": "existing run (B61); compacted in place under B75 (1,796 -> 176 MB, byte-identical, B75_COMPACT_evt-20261116T122337Z-8844d4fa.json)"},
+  {"event_key": "2021-11-11", "run_id": "evt-20261124T040247Z-1cdb5d3e", "featured_label": "Chennai heavy rain · Nov 2021", "grid": "citywide_30m_v2", "duration_hours": 48, "frames": 97, "device": "cuda", "created_at": "2026-11-24T04:02:47Z", "completed_at": "2026-11-24T04:24:45Z", "wall_s": 1318, "compute_s": 1290.01, "summary": {"max_depth_m": 9.91, "flooded_area_km2": 258.41, "buildings_affected": 69256, "population_exposed": 1384914, "wards_affected": 200, "peak_time_utc": "2021-11-11T01:00:00Z"}},
+  {"event_key": "2023-12-03", "run_id": "evt-20261124T125827Z-2ea578e2", "featured_label": "Cyclone Michaung · Dec 2023", "grid": "citywide_30m_v2", "duration_hours": 48, "frames": 97, "device": "cuda", "created_at": "2026-11-24T12:58:27Z", "completed_at": "2026-11-24T13:06:13Z", "wall_s": 481, "summary": {"max_depth_m": 7.07, "flooded_area_km2": 252.39, "buildings_affected": 70846, "population_exposed": 1404590, "wards_affected": 200, "peak_time_utc": "2023-12-04T00:00:00Z"}}
+ ],
+ "how_set": "python -m app.v3.catalogue set-canonical <run_id> (checks: completed event replay, citywide 30 m, grid v2); served by GET /v3/simulations?view=catalogue without a restart",
+ "timing_note": "The 2021 run's wall time includes running alongside a live cycle's tail and the compaction proofs on CPU; the 2023 run ran alone (481 s)."
+}

@@ -467,3 +467,20 @@ def test_grid_version_per_run(env, monkeypatch):
     assert router._grid_doc(legacy).directory.name == "citywide_30m"
     assert router._grid_doc(doc).directory.name == "citywide_30m_v2"
     static.clear_cache()
+
+
+def test_json_flow_frame_equals_engine_and_keeps_no_sidecar(env):
+    """B71 follow-up: GET .../flow is built from the per-frame flow planes and equals products.flow_frame byte for
+    byte, without filling the engine's whole-sidecar lru_cache (~2 GB per 30 m 72 h run)."""
+    import json as _json
+    from app.v3 import router
+    from services.flood_engine import products
+    run_id = run_and_wait_a25(env["client"], custom_request([7.5, 7.5]))
+    doc = MANAGER.get(run_id)
+    products._load_flow.cache_clear()
+    for frame, stride in ((0, 1), (1, 2), (3, 3)):
+        new = router._flow_frame_json(doc, doc["_engine_run_id"], frame, stride)
+        assert products._load_flow.cache_info().currsize == 0  # the new path never loads the whole sidecar
+        old = products.flow_frame(config.runs_dir() / "_a25", doc["_engine_run_id"], frame, stride)
+        products._load_flow.cache_clear()
+        assert _json.dumps(new, allow_nan=False) == _json.dumps(old, allow_nan=False)

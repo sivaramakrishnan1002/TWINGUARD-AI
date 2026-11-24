@@ -606,7 +606,7 @@ def get_flow(run_id: str, request: Request, frame_index: int = Query(ge=0),
         raise V3Error(503, "This run has no flow output (A06 pilot engine); run a new A25 simulation.")
     from services.flood_engine import products
     try:
-        body = products.flow_frame(config.runs_dir() / "_a25", engine_run, frame_index, stride)
+        body = _flow_frame_json(doc, engine_run, frame_index, stride)
     except products.FlowUnavailable:
         raise V3Error(503, "This run has no flow output (computed before engine 2.1.0 / A27); run a new simulation.") from None
     except products.NotFound:
@@ -616,6 +616,40 @@ def get_flow(run_id: str, request: Request, frame_index: int = Query(ge=0),
     body["run_id"] = run_id
     body["wet_threshold_m"] = round(float(body["wet_threshold_m"]), 6)  # float32 sidecar value (0.0099999998 -> 0.01)
     return _json_maybe_gzip(request, body)
+
+
+def _flow_frame_json(doc: dict, engine_run: str, frame_index: int, stride: int) -> dict:
+    """FlowFrame for one frame, built from this run's per-frame flow planes (B63 TGZS) with the engine's own decode
+    and grid helpers, so the body equals products.flow_frame byte for byte. products.flow_frame decompresses and
+    keeps the whole sidecar (lru_cache of 2 runs, ~2 GB each at 30 m 72 h); this reads one frame."""
+    from services.flood_engine import products
+    if not 1 <= stride <= 8:
+        raise ValueError("stride must be 1..8")
+    edoc = products._run(config.runs_dir() / "_a25", engine_run)  # NotFound (404) first, as products.flow_frame
+    source = config.runs_dir() / "_a25" / str(engine_run) / "flow.npz"
+    if not source.exists():
+        raise products.FlowUnavailable(f"{engine_run} has no flow output")
+    with np.load(source, allow_pickle=False) as z:  # scalars only (members are read lazily)
+        scale, nodata, wet = float(z["scale"]), int(z["nodata"]), float(z["wet_threshold_m"])
+    planes = _flow_planes(doc)
+    rows, cols = len(planes.planes["u"][0]), len(planes.planes["u"][0][0])
+    uvw = planes.window(frame_index, 0, rows, 0, cols, 1)
+    u, v, w = (np.where(a == binfmt.FLOW_NODATA, nodata, a) for a in uvw)  # planes use FLOW_NODATA; the sidecar its own
+    ua, ul = products._decode(u, scale, nodata, stride)
+    va, vl = products._decode(v, scale, nodata, stride)
+    _, wl = products._decode(w.astype(np.int32), scale, nodata, stride)
+    sp = np.hypot(ua, va)
+    fin = sp[np.isfinite(sp)]
+    n_rows, n_cols = len(ul), (len(ul[0]) if ul else 0)
+    datum = (edoc.get("flow") or {}).get("wse_vertical_datum")
+    if datum is None:
+        from services.flood_engine import hires
+        datum = hires.WSE_VERTICAL_DATUM
+    return {"run_id": engine_run, "frame_index": frame_index, "valid_time_utc": edoc["frames"][frame_index]["valid_time_utc"],
+            "source_mode": "SIMULATED", "grid": products._stride_grid(edoc["grid"], stride, n_rows, n_cols), "stride": stride,
+            "rows": n_rows, "cols": n_cols, "units": {"u": "m/s", "v": "m/s", "wse": "m"}, "wse_vertical_datum": datum,
+            "wet_threshold_m": wet, "u": ul, "v": vl, "wse": wl,
+            "speed_max_mps": round(float(fin.max()), 2) if fin.size else None}
 
 
 def _json_maybe_gzip(request: Request, body: dict) -> Response:

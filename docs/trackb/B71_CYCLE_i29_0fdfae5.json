@@ -1,0 +1,2335 @@
+{
+ "label": "i29_0fdfae5",
+ "cycle_started": "2026-11-24T12:47:22Z",
+ "cycle_ended": "2026-11-24T12:58:38Z",
+ "cell_size_m": 30,
+ "latest_run": "sim-20261124T124605Z-5f3d1c7e",
+ "device": "cuda",
+ "idle_before": [
+  {
+   "pid": 27200,
+   "ws_mb": 4,
+   "private_mb": 0,
+   "role": "service"
+  },
+  {
+   "pid": 16060,
+   "ws_mb": 270,
+   "private_mb": 225,
+   "role": "service"
+  },
+  {
+   "pid": 4776,
+   "ws_mb": 4,
+   "private_mb": 0,
+   "role": "worker"
+  },
+  {
+   "pid": 15064,
+   "ws_mb": 3822,
+   "private_mb": 1900,
+   "role": "worker"
+  }
+ ],
+ "idle_after": [
+  {
+   "pid": 27200,
+   "ws_mb": 4,
+   "private_mb": 0,
+   "role": "service"
+  },
+  {
+   "pid": 16060,
+   "ws_mb": 3030,
+   "private_mb": 4621,
+   "role": "service"
+  },
+  {
+   "pid": 4776,
+   "ws_mb": 4,
+   "private_mb": 0,
+   "role": "worker"
+  },
+  {
+   "pid": 15064,
+   "ws_mb": 2400,
+   "private_mb": 2117,
+   "role": "worker"
+  }
+ ],
+ "peak": {
+  "service_ws_mb": 2277,
+  "service_private_mb": 2886,
+  "worker_ws_mb": 3882,
+  "worker_private_mb": 2619,
+  "total_private_mb": 5369,
+  "gpu_vram_mib": 1042
+ },
+ "samples": 247,
+ "phases": {
+  "sim-20261124T124605Z-5f3d1c7e": {
+   "first": "2026-11-24T12:47:23Z",
+   "last": "2026-11-24T12:56:44Z",
+   "samples": 211,
+   "peak": {
+    "service_ws_mb": 2277,
+    "service_private_mb": 2886,
+    "worker_ws_mb": 3882,
+    "worker_private_mb": 2619,
+    "gpu_vram_mib": 1042
+   }
+  },
+  "sim-20261124T125644Z-aebe3d4a": {
+   "first": "2026-11-24T12:56:47Z",
+   "last": "2026-11-24T12:58:15Z",
+   "samples": 35,
+   "peak": {
+    "service_ws_mb": 2246,
+    "service_private_mb": 2750,
+    "worker_ws_mb": 1544,
+    "worker_private_mb": 2469,
+    "gpu_vram_mib": 209
+   }
+  },
+  "between runs": {
+   "first": "2026-11-24T12:58:17Z",
+   "last": "2026-11-24T12:58:17Z",
+   "samples": 1,
+   "peak": {
+    "service_ws_mb": 2246,
+    "service_private_mb": 2750,
+    "worker_ws_mb": 732,
+    "worker_private_mb": 1655,
+    "gpu_vram_mib": 85
+   }
+  }
+ },
+ "series": [
+  {
+   "at": "2026-11-24T12:47:23Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 274,
+   "service_private_mb": 225,
+   "worker_ws_mb": 3826,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:47:25Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 274,
+   "service_private_mb": 225,
+   "worker_ws_mb": 3826,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:47:28Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 274,
+   "service_private_mb": 225,
+   "worker_ws_mb": 3882,
+   "worker_private_mb": 1963
+  },
+  {
+   "at": "2026-11-24T12:47:31Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 274,
+   "service_private_mb": 225,
+   "worker_ws_mb": 3826,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:47:33Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 276,
+   "service_private_mb": 226,
+   "worker_ws_mb": 3826,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:47:36Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 276,
+   "service_private_mb": 226,
+   "worker_ws_mb": 3826,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:47:39Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 276,
+   "service_private_mb": 226,
+   "worker_ws_mb": 3826,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:47:41Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 273,
+   "service_private_mb": 224,
+   "worker_ws_mb": 3826,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:47:44Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 273,
+   "service_private_mb": 224,
+   "worker_ws_mb": 3826,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:47:47Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 273,
+   "service_private_mb": 224,
+   "worker_ws_mb": 3826,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:47:49Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 273,
+   "service_private_mb": 224,
+   "worker_ws_mb": 3826,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:47:52Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 605,
+   "service_ws_mb": 273,
+   "service_private_mb": 224,
+   "worker_ws_mb": 3826,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:47:56Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 761,
+   "service_ws_mb": 1255,
+   "service_private_mb": 1777,
+   "worker_ws_mb": 3874,
+   "worker_private_mb": 1949
+  },
+  {
+   "at": "2026-11-24T12:47:59Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 813,
+   "service_ws_mb": 1547,
+   "service_private_mb": 2445,
+   "worker_ws_mb": 3826,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:48:03Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 756,
+   "service_ws_mb": 1735,
+   "service_private_mb": 2455,
+   "worker_ws_mb": 2969,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:48:06Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 789,
+   "service_ws_mb": 1735,
+   "service_private_mb": 2455,
+   "worker_ws_mb": 2975,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:48:09Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 960,
+   "service_ws_mb": 2277,
+   "service_private_mb": 2886,
+   "worker_ws_mb": 3028,
+   "worker_private_mb": 1953
+  },
+  {
+   "at": "2026-11-24T12:48:12Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 814,
+   "service_ws_mb": 2103,
+   "service_private_mb": 2592,
+   "worker_ws_mb": 2980,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:48:14Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 814,
+   "service_ws_mb": 2103,
+   "service_private_mb": 2592,
+   "worker_ws_mb": 2984,
+   "worker_private_mb": 1899
+  },
+  {
+   "at": "2026-11-24T12:48:17Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 645,
+   "service_ws_mb": 2103,
+   "service_private_mb": 2592,
+   "worker_ws_mb": 2984,
+   "worker_private_mb": 1899
+  },
+  {
+   "at": "2026-11-24T12:48:20Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 802,
+   "service_ws_mb": 2200,
+   "service_private_mb": 2693,
+   "worker_ws_mb": 2989,
+   "worker_private_mb": 1899
+  },
+  {
+   "at": "2026-11-24T12:48:23Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 802,
+   "service_ws_mb": 2110,
+   "service_private_mb": 2598,
+   "worker_ws_mb": 2993,
+   "worker_private_mb": 1899
+  },
+  {
+   "at": "2026-11-24T12:48:25Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 801,
+   "service_ws_mb": 2110,
+   "service_private_mb": 2598,
+   "worker_ws_mb": 2993,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:48:28Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 801,
+   "service_ws_mb": 2110,
+   "service_private_mb": 2598,
+   "worker_ws_mb": 2998,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:48:31Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 801,
+   "service_ws_mb": 2110,
+   "service_private_mb": 2598,
+   "worker_ws_mb": 3003,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:48:33Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 801,
+   "service_ws_mb": 2110,
+   "service_private_mb": 2598,
+   "worker_ws_mb": 3007,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:48:36Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 862,
+   "service_ws_mb": 2114,
+   "service_private_mb": 2601,
+   "worker_ws_mb": 3007,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:48:39Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 862,
+   "service_ws_mb": 2114,
+   "service_private_mb": 2601,
+   "worker_ws_mb": 3012,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:48:41Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 862,
+   "service_ws_mb": 2114,
+   "service_private_mb": 2601,
+   "worker_ws_mb": 3066,
+   "worker_private_mb": 1953
+  },
+  {
+   "at": "2026-11-24T12:48:44Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 862,
+   "service_ws_mb": 2114,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 3019,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:48:47Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 862,
+   "service_ws_mb": 2114,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 3026,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:48:49Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2114,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 3033,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:48:52Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2114,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 3033,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:48:55Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2114,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 3040,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:48:57Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2114,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 3047,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:49:00Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 589,
+   "service_ws_mb": 2114,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 3047,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:49:03Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 780,
+   "service_ws_mb": 2114,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 3053,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:49:06Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 798,
+   "service_ws_mb": 2114,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2721,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:49:09Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 751,
+   "service_ws_mb": 2114,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2721,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:49:12Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 748,
+   "service_ws_mb": 2114,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2557,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:49:15Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 1042,
+   "service_ws_mb": 2098,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2532,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:49:18Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 1034,
+   "service_ws_mb": 2098,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2532,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:49:21Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 726,
+   "service_ws_mb": 2098,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2545,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:49:23Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 726,
+   "service_ws_mb": 2099,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2603,
+   "worker_private_mb": 1953
+  },
+  {
+   "at": "2026-11-24T12:49:26Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 726,
+   "service_ws_mb": 2099,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2606,
+   "worker_private_mb": 1953
+  },
+  {
+   "at": "2026-11-24T12:49:29Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 719,
+   "service_ws_mb": 2099,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2556,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:49:32Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 776,
+   "service_ws_mb": 2099,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2556,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:49:34Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 775,
+   "service_ws_mb": 2099,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2567,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:49:38Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 775,
+   "service_ws_mb": 2099,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2576,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:49:41Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 771,
+   "service_ws_mb": 2099,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2574,
+   "worker_private_mb": 1894
+  },
+  {
+   "at": "2026-11-24T12:49:44Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 840,
+   "service_ws_mb": 2099,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2590,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:49:46Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 831,
+   "service_ws_mb": 2099,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2603,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:49:49Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 831,
+   "service_ws_mb": 2099,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2616,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:49:52Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 831,
+   "service_ws_mb": 2099,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2616,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:49:54Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 831,
+   "service_ws_mb": 2099,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2630,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:49:57Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2099,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2630,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:50:00Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2099,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2644,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:50:02Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2099,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2657,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:50:05Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2099,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2657,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:50:07Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2099,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2669,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:50:10Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2099,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2683,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:50:13Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2099,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2683,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:50:15Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2099,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2697,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:50:18Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2099,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2708,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:50:20Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2099,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2708,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:50:23Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2099,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2719,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:50:26Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2099,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2729,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:50:28Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2099,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2729,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:50:31Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2100,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2708,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:50:34Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2100,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2722,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:50:36Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2100,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2734,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:50:39Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2100,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2734,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:50:42Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2100,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2743,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:50:44Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2100,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2753,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:50:47Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2100,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2753,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:50:50Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2100,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2760,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:50:52Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2100,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2769,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:50:55Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2100,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2769,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:50:58Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2100,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2779,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:51:00Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2100,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2788,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:51:04Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2100,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2795,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:51:06Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2100,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2795,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:51:09Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2100,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2800,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:51:12Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2100,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2805,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:51:14Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2100,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2805,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:51:17Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2100,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2810,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:51:20Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2100,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2816,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:51:23Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2100,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2816,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:51:26Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2100,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2821,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:51:28Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2100,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2825,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:51:31Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2100,
+   "service_private_mb": 2602,
+   "worker_ws_mb": 2825,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:51:33Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2235,
+   "service_private_mb": 2741,
+   "worker_ws_mb": 2830,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:51:36Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2751,
+   "worker_ws_mb": 2835,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:51:39Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2751,
+   "worker_ws_mb": 2835,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:51:41Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2751,
+   "worker_ws_mb": 2840,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:51:44Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2751,
+   "worker_ws_mb": 2847,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:51:46Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2751,
+   "worker_ws_mb": 2847,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:51:49Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2751,
+   "worker_ws_mb": 2854,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:51:51Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2860,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:51:54Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2860,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:51:57Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2864,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:51:59Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2869,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:52:02Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2869,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:52:04Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2874,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:52:07Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2882,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:52:10Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2937,
+   "worker_private_mb": 1956
+  },
+  {
+   "at": "2026-11-24T12:52:12Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2888,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:52:15Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2894,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:52:17Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2901,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:52:20Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2901,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:52:23Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2911,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:52:25Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2920,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:52:28Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2920,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:52:30Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2929,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:52:33Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2938,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:52:36Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2938,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:52:38Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2948,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:52:41Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2957,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:52:43Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2957,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:52:46Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2966,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:52:49Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2973,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:52:51Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2973,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:52:54Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2981,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:52:56Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2988,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:52:59Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2988,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:53:01Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2996,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:53:04Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 2996,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:53:07Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3004,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:53:09Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3012,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:53:12Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3012,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:53:14Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3022,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:53:17Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3022,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:53:20Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3031,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:53:22Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3038,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:53:25Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3038,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:53:27Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3045,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:53:30Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3045,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:53:33Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3052,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:53:35Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3058,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:53:38Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3058,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:53:40Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3065,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:53:43Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3065,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:53:45Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3072,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:53:48Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3079,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:53:51Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3079,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:53:53Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3086,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:53:56Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3086,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:53:58Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3094,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:54:01Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3100,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:54:04Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3100,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:54:06Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3108,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:54:09Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3108,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:54:11Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3115,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:54:14Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3122,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:54:17Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3122,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:54:19Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3129,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:54:22Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 516,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3129,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:54:24Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3136,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:54:27Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3144,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:54:30Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3144,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:54:32Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3151,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:54:35Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3151,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:54:37Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3160,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:54:40Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2752,
+   "worker_ws_mb": 3165,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:54:43Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3165,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:54:45Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3169,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:54:48Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3169,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:54:50Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3175,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:54:53Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3181,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:54:56Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3181,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:54:58Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3187,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:55:01Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3187,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:55:04Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3195,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:55:06Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3203,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:55:09Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3203,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:55:11Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3211,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:55:14Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3211,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:55:17Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3220,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:55:19Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3220,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:55:22Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3227,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:55:25Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3236,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:55:27Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3236,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:55:30Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3243,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:55:33Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3243,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:55:35Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3252,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:55:38Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3262,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:55:41Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3262,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:55:43Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3269,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:55:46Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3269,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:55:48Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3277,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:55:51Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3285,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:55:54Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3285,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:55:56Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3293,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:55:59Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3351,
+   "worker_private_mb": 1954
+  },
+  {
+   "at": "2026-11-24T12:56:01Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3303,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:56:04Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3182,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:56:07Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3182,
+   "worker_private_mb": 1900
+  },
+  {
+   "at": "2026-11-24T12:56:09Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3240,
+   "worker_private_mb": 1941
+  },
+  {
+   "at": "2026-11-24T12:56:12Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3328,
+   "worker_private_mb": 1945
+  },
+  {
+   "at": "2026-11-24T12:56:15Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3352,
+   "worker_private_mb": 1947
+  },
+  {
+   "at": "2026-11-24T12:56:17Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3392,
+   "worker_private_mb": 1947
+  },
+  {
+   "at": "2026-11-24T12:56:20Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3387,
+   "worker_private_mb": 1943
+  },
+  {
+   "at": "2026-11-24T12:56:23Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3538,
+   "worker_private_mb": 2094
+  },
+  {
+   "at": "2026-11-24T12:56:25Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3505,
+   "worker_private_mb": 2056
+  },
+  {
+   "at": "2026-11-24T12:56:28Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3388,
+   "worker_private_mb": 2050
+  },
+  {
+   "at": "2026-11-24T12:56:31Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 3519,
+   "worker_private_mb": 2171
+  },
+  {
+   "at": "2026-11-24T12:56:33Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2244,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 766,
+   "worker_private_mb": 2023
+  },
+  {
+   "at": "2026-11-24T12:56:36Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1342,
+   "worker_private_mb": 2573
+  },
+  {
+   "at": "2026-11-24T12:56:39Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1396,
+   "worker_private_mb": 2619
+  },
+  {
+   "at": "2026-11-24T12:56:41Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 509,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1388,
+   "worker_private_mb": 2615
+  },
+  {
+   "at": "2026-11-24T12:56:44Z",
+   "run": "sim-20261124T124605Z-5f3d1c7e",
+   "vram_mib": 85,
+   "service_ws_mb": 2245,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 695,
+   "worker_private_mb": 1743
+  },
+  {
+   "at": "2026-11-24T12:56:47Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2434
+  },
+  {
+   "at": "2026-11-24T12:56:49Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:56:52Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:56:54Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:56:57Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:57:00Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:57:02Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:57:05Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:57:07Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:57:10Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:57:13Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:57:15Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:57:18Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:57:20Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:57:23Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:57:26Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:57:28Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:57:31Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:57:33Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:57:36Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:57:38Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:57:41Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:57:44Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:57:46Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:57:49Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:57:51Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:57:54Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1415,
+   "worker_private_mb": 2341
+  },
+  {
+   "at": "2026-11-24T12:57:57Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1424,
+   "worker_private_mb": 2351
+  },
+  {
+   "at": "2026-11-24T12:57:59Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1428,
+   "worker_private_mb": 2355
+  },
+  {
+   "at": "2026-11-24T12:58:02Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1437,
+   "worker_private_mb": 2363
+  },
+  {
+   "at": "2026-11-24T12:58:04Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1455,
+   "worker_private_mb": 2438
+  },
+  {
+   "at": "2026-11-24T12:58:07Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1544,
+   "worker_private_mb": 2469
+  },
+  {
+   "at": "2026-11-24T12:58:10Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1531,
+   "worker_private_mb": 2458
+  },
+  {
+   "at": "2026-11-24T12:58:12Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 209,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 1111,
+   "worker_private_mb": 2095
+  },
+  {
+   "at": "2026-11-24T12:58:15Z",
+   "run": "sim-20261124T125644Z-aebe3d4a",
+   "vram_mib": 85,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 732,
+   "worker_private_mb": 1655
+  },
+  {
+   "at": "2026-11-24T12:58:17Z",
+   "run": null,
+   "vram_mib": 85,
+   "service_ws_mb": 2246,
+   "service_private_mb": 2750,
+   "worker_ws_mb": 732,
+   "worker_private_mb": 1655
+  }
+ ],
+ "service_pids": [
+  16060
+ ]
+}

@@ -1,0 +1,1110 @@
+{
+  "task": "B63",
+  "before": {
+    "run_id": "evt-20261115T062921Z-8b50c455",
+    "engine_run_id": "evt-20261115T062922Z-9ddd951d",
+    "frames": 97,
+    "grid": {
+      "crs": "EPSG:32644",
+      "origin_x_m": 390000.0,
+      "origin_y_m": 1471620.0,
+      "cell_size_m": 30,
+      "rows": 1760,
+      "cols": 1370,
+      "bbox_wgs84": [
+        79.9844002376269,
+        12.832420655392587,
+        80.3650657083367,
+        13.311031439743264
+      ]
+    },
+    "compact_s": null,
+    "sizes": {
+      "total_bytes": 596337821,
+      "files": {
+        "depth_cm.npy": 467772928,
+        "flow_meta.json": 40,
+        "flow_u.tgzs": 29484370,
+        "flow_v.tgzs": 31960680,
+        "flow_wse.tgzs": 54551673,
+        "frames.npz": 2902837,
+        "job.json": 209,
+        "peak_cm.npy": 4822528,
+        "peak_frame.npy": 4822528,
+        "progress.json": 23,
+        "result.json": 9667,
+        "run.json": 10338
+      }
+    },
+    "requests": [
+      {
+        "path": "{run}",
+        "params": {},
+        "status": 200,
+        "sha256": "8824d17d979f9ca086065c45e7957c2e1ce79e32b509cbcbac38a6a7af1df26c",
+        "cold_s": 0.0231,
+        "warm_s": 0.023
+      },
+      {
+        "path": "{run}/tiles",
+        "params": {},
+        "status": 200,
+        "sha256": "c0c1ee9239260b25265a1e385bef93d966fb39ba0b0fcde9196fa02832a479c2",
+        "cold_s": 0.043,
+        "warm_s": 0.046
+      },
+      {
+        "path": "{run}/tiles",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "1dbccbcf48730569b75ec1d1c594c266ad1d87294d9ecad90931c796df5e2656",
+        "cold_s": 0.0474,
+        "warm_s": 0.0682
+      },
+      {
+        "path": "{run}/depth",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "720da44ece4cdcbb7ebfb8ab3bc55ddef77b9b03714de0202667df89ccce7efc",
+        "cold_s": 6.1531,
+        "warm_s": 4.4092
+      },
+      {
+        "path": "{run}/depth",
+        "params": {},
+        "status": 200,
+        "sha256": "d0e31f2a464cf6c5b0ed5253fd935668bdd5969fae1bf38469845bbefb305511",
+        "cold_s": 5.8449,
+        "warm_s": 5.5603
+      },
+      {
+        "path": "{run}/depth",
+        "params": {
+          "frame_index": 96,
+          "layer": "velocity_mps"
+        },
+        "status": 422,
+        "sha256": "2aa68d0dd685b9178004c3113aefd7c88572d386d59162cb85f7f546093ff213",
+        "cold_s": 0.034,
+        "warm_s": 0.0222
+      },
+      {
+        "path": "{run}/depth.bin",
+        "params": {},
+        "status": 200,
+        "sha256": "f72e0befd2aa0b5c8aaeb49d586f01dcd624ea9578c49dc8d83501f4df390d8e",
+        "cold_s": 2.202,
+        "warm_s": 2.0648
+      },
+      {
+        "path": "{run}/depth.bin",
+        "params": {
+          "frame_index": 0
+        },
+        "status": 200,
+        "sha256": "cfdf898b621fe49001ab66a9f67ff05215c9adb24dd7d129aff619a4258fe5ec",
+        "cold_s": 1.1879,
+        "warm_s": 0.3762
+      },
+      {
+        "path": "{run}/depth.bin",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "0cf31b8ba5392ba5f95e737f31d94087da296264a083dc278d2560e0b452f08e",
+        "cold_s": 0.427,
+        "warm_s": 0.4453
+      },
+      {
+        "path": "{run}/depth.bin",
+        "params": {
+          "frame_index": 96,
+          "stride": 4
+        },
+        "status": 200,
+        "sha256": "22c7d9eea22ce23155e478f82a032d1cee15a151cb6b3b59a771e49e226ff2d1",
+        "cold_s": 0.0713,
+        "warm_s": 0.0705
+      },
+      {
+        "path": "{run}/depth.bin",
+        "params": {
+          "frame_index": 48,
+          "bbox": "80.2,13.0,80.27,13.07"
+        },
+        "status": 200,
+        "sha256": "c64bfb41090a7071541d958ee593dde0a8f25041577ca7a73ee896fa92ab7b79",
+        "cold_s": 0.0396,
+        "warm_s": 0.0405
+      },
+      {
+        "path": "{run}/flow",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "558c2ef24b47860c302a70d5ead3ba9cb1b8452f1f2c9739fd3a42272101d751",
+        "cold_s": 18.3682,
+        "warm_s": 3.0515
+      },
+      {
+        "path": "{run}/flow.bin",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "b8fd1fb067b6e19d945b1df4d9eb486ec6cc6cad885d9b55f314d36142e0a6fc",
+        "cold_s": 41.417,
+        "warm_s": 0.5957
+      },
+      {
+        "path": "{run}/flow.bin",
+        "params": {
+          "frame_index": 96,
+          "stride": 2,
+          "bbox": "80.2,13.0,80.27,13.07"
+        },
+        "status": 200,
+        "sha256": "f61f8d252b21c05b3bbcc0b29669e82b5a10a94db6b92d0c7d47223516008f7a",
+        "cold_s": 0.1216,
+        "warm_s": 0.0271
+      },
+      {
+        "path": "{run}/wards",
+        "params": {},
+        "status": 200,
+        "sha256": "2e173e84c3903f50ea5def45d344fc778d25314ed34fda097c37b5f20cf36d7f",
+        "cold_s": 1.2669,
+        "warm_s": 0.3227
+      },
+      {
+        "path": "{run}/wards",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "b8ef3c40948697ae4055daaee4ee7b5d22c31cd86aa73e3839b90becb8158f7e",
+        "cold_s": 2.0817,
+        "warm_s": 0.8338
+      },
+      {
+        "path": "{run}/roads",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "6a2d04f97d3d28a1b6afed9af66a8fda6c5f4010d8fd87178c2cd49bb1f123b7",
+        "cold_s": 0.916,
+        "warm_s": 1.4933
+      },
+      {
+        "path": "{run}/buildings",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "cce71d13a1810942666d680a448169d3ba0b3aa008d2e308d26b5c828bd25df3",
+        "cold_s": 1.2026,
+        "warm_s": 0.0645
+      },
+      {
+        "path": "{run}/shelters",
+        "params": {},
+        "status": 200,
+        "sha256": "873cb89f75d73b843c3320e1c7c321ed96bcd55406568f3142930652337e0f1c",
+        "cold_s": 9.1795,
+        "warm_s": 0.0234
+      },
+      {
+        "path": "{run}/incidents",
+        "params": {},
+        "status": 200,
+        "sha256": "13c487d08ba3d6f3d3deb3c69c618f01410f3727980522e04f23c4eeaea502d4",
+        "cold_s": 67.6481,
+        "warm_s": 0.2861
+      },
+      {
+        "path": "{run}/emergency-plan",
+        "params": {},
+        "status": 200,
+        "sha256": "744d844597381e8ee89d0c0e64e0b9f50e696108489127179a6025bfcd02224f",
+        "cold_s": 7.9179,
+        "warm_s": 0.1614
+      },
+      {
+        "path": "{run}/depth-tiles/0/0/1",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "bd92b4b5d888d31e3b343f479c0e1f3434692f5fd7218316285e5638abb70df4",
+        "cold_s": 0.0581,
+        "warm_s": 0.0301
+      },
+      {
+        "path": "{run}/depth-tiles/0/0/1",
+        "params": {},
+        "status": 200,
+        "sha256": "d991c1aabfa75d985d831a838d6ce39f3a3ce94e47526026e617b80937b40dd6",
+        "cold_s": 0.0181,
+        "warm_s": 0.0208
+      },
+      {
+        "path": "{run}/flow-tiles/0/0/1",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "93518aca1ff1dd7b631d76660731dc00303059b64aa53ff9a1d2592bf565bad6",
+        "cold_s": 0.0274,
+        "warm_s": 0.0259
+      },
+      {
+        "path": "{run}/depth-tiles/0/0/2",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "fee82056a0ad18eb4b9f1d053d9ebec2c65812e55122617ade8412db55cfdd08",
+        "cold_s": 0.0283,
+        "warm_s": 0.0344
+      },
+      {
+        "path": "{run}/depth-tiles/0/0/2",
+        "params": {},
+        "status": 200,
+        "sha256": "9e4853ff75be43b1e6e252ad51e74a20273b65e46e359e574822815c9008514f",
+        "cold_s": 0.0513,
+        "warm_s": 0.1644
+      },
+      {
+        "path": "{run}/flow-tiles/0/0/2",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "6f0d38a2968a19bed8d25520082ef487f9aeba2060886a7087fc1d9c4b0973f1",
+        "cold_s": 0.0704,
+        "warm_s": 0.1075
+      },
+      {
+        "path": "{run}/depth-tiles/0/0/3",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "5996fc52da7ea04e997069120689fad72768a2e540ac1d11b55315215854954d",
+        "cold_s": 0.0421,
+        "warm_s": 0.0641
+      },
+      {
+        "path": "{run}/depth-tiles/0/0/3",
+        "params": {},
+        "status": 200,
+        "sha256": "bc59ae355a9b983184f848c5c0d9522b0da270d557de120cc6927eae99a26787",
+        "cold_s": 0.0338,
+        "warm_s": 0.0338
+      },
+      {
+        "path": "{run}/flow-tiles/0/0/3",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "035e0aab9497270203bed68cb9130f9c330dbcf6853530367b3b8ec02afa3fe3",
+        "cold_s": 0.0526,
+        "warm_s": 0.0708
+      },
+      {
+        "path": "{run}/depth-tiles/1/0/0",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "256c7c2c25e69a7269da15526b9188c406e4aa49138776356ca0f87abddf4970",
+        "cold_s": 0.2347,
+        "warm_s": 0.0979
+      },
+      {
+        "path": "{run}/depth-tiles/1/0/0",
+        "params": {},
+        "status": 200,
+        "sha256": "742dbfafa2c2a66816eac1e2202aa8c7d37d55e7de070f828e03947f8b8266f4",
+        "cold_s": 0.0349,
+        "warm_s": 0.0267
+      },
+      {
+        "path": "{run}/flow-tiles/1/0/0",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "b563b7824df29c1169b51a3f7dc3f0d78f52cb407da59dac7d119a54e315f3af",
+        "cold_s": 0.0493,
+        "warm_s": 0.0793
+      },
+      {
+        "path": "{run}/depth-tiles/1/0/1",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "79928075a6f1a4ea67accae9562c0a0e9d709420df2e17cc0c87027f2e4949cf",
+        "cold_s": 0.2028,
+        "warm_s": 0.1032
+      },
+      {
+        "path": "{run}/depth-tiles/1/0/1",
+        "params": {},
+        "status": 200,
+        "sha256": "b7727bf02583c934fd130a93346e0ca894a713ab35a538bd649aa6f3c1d68f57",
+        "cold_s": 0.035,
+        "warm_s": 0.0365
+      },
+      {
+        "path": "{run}/flow-tiles/1/0/1",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "4a2056e2bace0545281b2da80e4292a65a6fbd2b109ff82d335b0e1240e9f5da",
+        "cold_s": 0.071,
+        "warm_s": 0.3264
+      },
+      {
+        "path": "{run}/depth-tiles/1/0/2",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "e825727a35915a59e4dd4376d94f2e6692f06e5b01b1f7cef59d46e39e62789d",
+        "cold_s": 0.0423,
+        "warm_s": 0.0331
+      },
+      {
+        "path": "{run}/depth-tiles/1/0/2",
+        "params": {},
+        "status": 200,
+        "sha256": "0c108a2e19c26368e1a84270d6f51c0a21f8a2e2f8b21b5c6cc1fb4791e12cbb",
+        "cold_s": 0.0376,
+        "warm_s": 0.071
+      },
+      {
+        "path": "{run}/flow-tiles/1/0/2",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "20c5d85ffa00dc442dace10539df74162f83592187e8523ec12d5815b6669ea9",
+        "cold_s": 0.2509,
+        "warm_s": 0.1262
+      },
+      {
+        "path": "{run}/depth-tiles/2/0/0",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "0de03daba625609d854f7151f3d33ac7f6a4292264b2b9404a58551bb6345131",
+        "cold_s": 0.2841,
+        "warm_s": 0.1442
+      },
+      {
+        "path": "{run}/depth-tiles/2/0/0",
+        "params": {},
+        "status": 200,
+        "sha256": "16e2d5f584001369dc22a14d97c8ee21d91781e4f70d2dd9d2da6e720ffd6155",
+        "cold_s": 0.062,
+        "warm_s": 0.1743
+      },
+      {
+        "path": "{run}/flow-tiles/2/0/0",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "b6d7245b5b655559427b761878b7202082d5dda227e9381c63d21415f49b430e",
+        "cold_s": 0.1515,
+        "warm_s": 0.1761
+      },
+      {
+        "path": "{run}/depth-tiles/2/0/1",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "3155d1cf9a491f6b4a6dbfff121f6d67ee3076fd021a2146154b5b6928c5bedf",
+        "cold_s": 0.1666,
+        "warm_s": 0.1551
+      },
+      {
+        "path": "{run}/depth-tiles/2/0/1",
+        "params": {},
+        "status": 200,
+        "sha256": "8eb6a784d176b2bfd350db0f53335a766f72aab734fd19d8ae02939bab2509db",
+        "cold_s": 0.1859,
+        "warm_s": 0.0314
+      },
+      {
+        "path": "{run}/flow-tiles/2/0/1",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "2b35261a3e06505a0b02fa05db7dabcf3bf0eea631b8742f6826149593f04aa7",
+        "cold_s": 0.1428,
+        "warm_s": 0.036
+      },
+      {
+        "path": "{run}/depth-tiles/2/1/0",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "94a0b85ddc4e98f2b950709a5551f5bb1f1d9d1161243a48b1664bd9167a371e",
+        "cold_s": 0.1392,
+        "warm_s": 0.041
+      },
+      {
+        "path": "{run}/depth-tiles/2/1/0",
+        "params": {},
+        "status": 200,
+        "sha256": "87abbd7764d67fff9589c355befdff110ab9f9cb292e15c311641f475246dc7f",
+        "cold_s": 0.1614,
+        "warm_s": 0.1701
+      },
+      {
+        "path": "{run}/flow-tiles/2/1/0",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "01e8ed6ff557639cc8f7c171195705aee2cfe6902b4c712768efc10a8eb79cae",
+        "cold_s": 0.1464,
+        "warm_s": 0.0621
+      },
+      {
+        "path": "{run}/depth-tiles/3/0/0",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "a629b0bee54e946c4c176bddb71585eb2fc16ef68d0946e3c99ca7262182efe0",
+        "cold_s": 0.2232,
+        "warm_s": 0.113
+      },
+      {
+        "path": "{run}/depth-tiles/3/0/0",
+        "params": {},
+        "status": 200,
+        "sha256": "499f3b979ec63566dfa5be51f793b0b5ccbefbb6b8c9ae29201543ff671420a7",
+        "cold_s": 0.1228,
+        "warm_s": 0.0572
+      },
+      {
+        "path": "{run}/flow-tiles/3/0/0",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "926b4c9d7e7abe53ed1d3cfcc4e9b790ce036660f01e8e53220c0743546becff",
+        "cold_s": 0.3037,
+        "warm_s": 0.2017
+      },
+      {
+        "path": "{run}/depth-tiles/4/0/0",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "5c22a0ee26d87490249ab59bf00e00d7b18fa96a9cfb10bbb5cd457c5949b6e7",
+        "cold_s": 0.053,
+        "warm_s": 0.1604
+      },
+      {
+        "path": "{run}/depth-tiles/4/0/0",
+        "params": {},
+        "status": 200,
+        "sha256": "34d898ac55237c768fdc8f06677d1b42f40846156c2e78c2b3b55f968edddb16",
+        "cold_s": 0.0243,
+        "warm_s": 0.1206
+      },
+      {
+        "path": "{run}/flow-tiles/4/0/0",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "47f25b45a5bd44792d3cac73b2a187b68e85fa943ddd9cf488c765250aad26b3",
+        "cold_s": 0.1158,
+        "warm_s": 0.0326
+      }
+    ],
+    "cold_total_s": 169.82,
+    "warm_total_s": 23.11
+  },
+  "after": {
+    "run_id": "evt-20261115T062921Z-8b50c455",
+    "engine_run_id": "evt-20261115T062922Z-9ddd951d",
+    "frames": 97,
+    "grid": {
+      "crs": "EPSG:32644",
+      "origin_x_m": 390000.0,
+      "origin_y_m": 1471620.0,
+      "cell_size_m": 30,
+      "rows": 1760,
+      "cols": 1370,
+      "bbox_wgs84": [
+        79.9844002376269,
+        12.832420655392587,
+        80.3650657083367,
+        13.311031439743264
+      ]
+    },
+    "compact_s": 26.9,
+    "sizes": {
+      "total_bytes": 184562518,
+      "files": {
+        "depth_cm.tgzs": 55997625,
+        "flow_meta.json": 40,
+        "flow_u.tgzs": 29484370,
+        "flow_v.tgzs": 31960680,
+        "flow_wse.tgzs": 54551673,
+        "frames.npz": 2902837,
+        "job.json": 209,
+        "peak_cm.npy": 4822528,
+        "peak_frame.npy": 4822528,
+        "progress.json": 23,
+        "result.json": 9667,
+        "run.json": 10338
+      }
+    },
+    "requests": [
+      {
+        "path": "{run}",
+        "params": {},
+        "status": 200,
+        "sha256": "8824d17d979f9ca086065c45e7957c2e1ce79e32b509cbcbac38a6a7af1df26c",
+        "cold_s": 0.0253,
+        "warm_s": 0.017
+      },
+      {
+        "path": "{run}/tiles",
+        "params": {},
+        "status": 200,
+        "sha256": "c0c1ee9239260b25265a1e385bef93d966fb39ba0b0fcde9196fa02832a479c2",
+        "cold_s": 0.0779,
+        "warm_s": 0.1267
+      },
+      {
+        "path": "{run}/tiles",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "1dbccbcf48730569b75ec1d1c594c266ad1d87294d9ecad90931c796df5e2656",
+        "cold_s": 0.1391,
+        "warm_s": 0.1264
+      },
+      {
+        "path": "{run}/depth",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "720da44ece4cdcbb7ebfb8ab3bc55ddef77b9b03714de0202667df89ccce7efc",
+        "cold_s": 5.8089,
+        "warm_s": 16.0584
+      },
+      {
+        "path": "{run}/depth",
+        "params": {},
+        "status": 200,
+        "sha256": "d0e31f2a464cf6c5b0ed5253fd935668bdd5969fae1bf38469845bbefb305511",
+        "cold_s": 18.041,
+        "warm_s": 5.8559
+      },
+      {
+        "path": "{run}/depth",
+        "params": {
+          "frame_index": 96,
+          "layer": "velocity_mps"
+        },
+        "status": 422,
+        "sha256": "2aa68d0dd685b9178004c3113aefd7c88572d386d59162cb85f7f546093ff213",
+        "cold_s": 0.0155,
+        "warm_s": 0.019
+      },
+      {
+        "path": "{run}/depth.bin",
+        "params": {},
+        "status": 200,
+        "sha256": "f72e0befd2aa0b5c8aaeb49d586f01dcd624ea9578c49dc8d83501f4df390d8e",
+        "cold_s": 1.3308,
+        "warm_s": 0.909
+      },
+      {
+        "path": "{run}/depth.bin",
+        "params": {
+          "frame_index": 0
+        },
+        "status": 200,
+        "sha256": "cfdf898b621fe49001ab66a9f67ff05215c9adb24dd7d129aff619a4258fe5ec",
+        "cold_s": 0.48,
+        "warm_s": 0.2116
+      },
+      {
+        "path": "{run}/depth.bin",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "0cf31b8ba5392ba5f95e737f31d94087da296264a083dc278d2560e0b452f08e",
+        "cold_s": 0.6835,
+        "warm_s": 0.6933
+      },
+      {
+        "path": "{run}/depth.bin",
+        "params": {
+          "frame_index": 96,
+          "stride": 4
+        },
+        "status": 200,
+        "sha256": "22c7d9eea22ce23155e478f82a032d1cee15a151cb6b3b59a771e49e226ff2d1",
+        "cold_s": 0.1305,
+        "warm_s": 0.1465
+      },
+      {
+        "path": "{run}/depth.bin",
+        "params": {
+          "frame_index": 48,
+          "bbox": "80.2,13.0,80.27,13.07"
+        },
+        "status": 200,
+        "sha256": "c64bfb41090a7071541d958ee593dde0a8f25041577ca7a73ee896fa92ab7b79",
+        "cold_s": 0.1151,
+        "warm_s": 0.0418
+      },
+      {
+        "path": "{run}/flow",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "558c2ef24b47860c302a70d5ead3ba9cb1b8452f1f2c9739fd3a42272101d751",
+        "cold_s": 32.753,
+        "warm_s": 6.7591
+      },
+      {
+        "path": "{run}/flow.bin",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "b8fd1fb067b6e19d945b1df4d9eb486ec6cc6cad885d9b55f314d36142e0a6fc",
+        "cold_s": 83.5367,
+        "warm_s": 0.9163
+      },
+      {
+        "path": "{run}/flow.bin",
+        "params": {
+          "frame_index": 96,
+          "stride": 2,
+          "bbox": "80.2,13.0,80.27,13.07"
+        },
+        "status": 200,
+        "sha256": "f61f8d252b21c05b3bbcc0b29669e82b5a10a94db6b92d0c7d47223516008f7a",
+        "cold_s": 0.1836,
+        "warm_s": 0.0473
+      },
+      {
+        "path": "{run}/wards",
+        "params": {},
+        "status": 200,
+        "sha256": "2e173e84c3903f50ea5def45d344fc778d25314ed34fda097c37b5f20cf36d7f",
+        "cold_s": 3.2811,
+        "warm_s": 1.5964
+      },
+      {
+        "path": "{run}/wards",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "b8ef3c40948697ae4055daaee4ee7b5d22c31cd86aa73e3839b90becb8158f7e",
+        "cold_s": 9.5061,
+        "warm_s": 0.5164
+      },
+      {
+        "path": "{run}/roads",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "6a2d04f97d3d28a1b6afed9af66a8fda6c5f4010d8fd87178c2cd49bb1f123b7",
+        "cold_s": 1.4697,
+        "warm_s": 1.1972
+      },
+      {
+        "path": "{run}/buildings",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "cce71d13a1810942666d680a448169d3ba0b3aa008d2e308d26b5c828bd25df3",
+        "cold_s": 1.0233,
+        "warm_s": 0.0405
+      },
+      {
+        "path": "{run}/shelters",
+        "params": {},
+        "status": 200,
+        "sha256": "873cb89f75d73b843c3320e1c7c321ed96bcd55406568f3142930652337e0f1c",
+        "cold_s": 8.1362,
+        "warm_s": 0.0202
+      },
+      {
+        "path": "{run}/incidents",
+        "params": {},
+        "status": 200,
+        "sha256": "13c487d08ba3d6f3d3deb3c69c618f01410f3727980522e04f23c4eeaea502d4",
+        "cold_s": 18.9885,
+        "warm_s": 0.1898
+      },
+      {
+        "path": "{run}/emergency-plan",
+        "params": {},
+        "status": 200,
+        "sha256": "744d844597381e8ee89d0c0e64e0b9f50e696108489127179a6025bfcd02224f",
+        "cold_s": 3.9048,
+        "warm_s": 0.0255
+      },
+      {
+        "path": "{run}/depth-tiles/0/0/1",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "bd92b4b5d888d31e3b343f479c0e1f3434692f5fd7218316285e5638abb70df4",
+        "cold_s": 0.0257,
+        "warm_s": 0.0907
+      },
+      {
+        "path": "{run}/depth-tiles/0/0/1",
+        "params": {},
+        "status": 200,
+        "sha256": "d991c1aabfa75d985d831a838d6ce39f3a3ce94e47526026e617b80937b40dd6",
+        "cold_s": 0.0177,
+        "warm_s": 0.0139
+      },
+      {
+        "path": "{run}/flow-tiles/0/0/1",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "93518aca1ff1dd7b631d76660731dc00303059b64aa53ff9a1d2592bf565bad6",
+        "cold_s": 0.0502,
+        "warm_s": 0.0834
+      },
+      {
+        "path": "{run}/depth-tiles/0/0/2",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "fee82056a0ad18eb4b9f1d053d9ebec2c65812e55122617ade8412db55cfdd08",
+        "cold_s": 0.0168,
+        "warm_s": 0.0485
+      },
+      {
+        "path": "{run}/depth-tiles/0/0/2",
+        "params": {},
+        "status": 200,
+        "sha256": "9e4853ff75be43b1e6e252ad51e74a20273b65e46e359e574822815c9008514f",
+        "cold_s": 0.0756,
+        "warm_s": 0.0208
+      },
+      {
+        "path": "{run}/flow-tiles/0/0/2",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "6f0d38a2968a19bed8d25520082ef487f9aeba2060886a7087fc1d9c4b0973f1",
+        "cold_s": 0.0486,
+        "warm_s": 0.0756
+      },
+      {
+        "path": "{run}/depth-tiles/0/0/3",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "5996fc52da7ea04e997069120689fad72768a2e540ac1d11b55315215854954d",
+        "cold_s": 0.0223,
+        "warm_s": 0.0384
+      },
+      {
+        "path": "{run}/depth-tiles/0/0/3",
+        "params": {},
+        "status": 200,
+        "sha256": "bc59ae355a9b983184f848c5c0d9522b0da270d557de120cc6927eae99a26787",
+        "cold_s": 0.0911,
+        "warm_s": 0.0244
+      },
+      {
+        "path": "{run}/flow-tiles/0/0/3",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "035e0aab9497270203bed68cb9130f9c330dbcf6853530367b3b8ec02afa3fe3",
+        "cold_s": 0.0808,
+        "warm_s": 0.0522
+      },
+      {
+        "path": "{run}/depth-tiles/1/0/0",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "256c7c2c25e69a7269da15526b9188c406e4aa49138776356ca0f87abddf4970",
+        "cold_s": 0.0188,
+        "warm_s": 0.0378
+      },
+      {
+        "path": "{run}/depth-tiles/1/0/0",
+        "params": {},
+        "status": 200,
+        "sha256": "742dbfafa2c2a66816eac1e2202aa8c7d37d55e7de070f828e03947f8b8266f4",
+        "cold_s": 0.0945,
+        "warm_s": 0.0254
+      },
+      {
+        "path": "{run}/flow-tiles/1/0/0",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "b563b7824df29c1169b51a3f7dc3f0d78f52cb407da59dac7d119a54e315f3af",
+        "cold_s": 0.0246,
+        "warm_s": 0.0978
+      },
+      {
+        "path": "{run}/depth-tiles/1/0/1",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "79928075a6f1a4ea67accae9562c0a0e9d709420df2e17cc0c87027f2e4949cf",
+        "cold_s": 0.0299,
+        "warm_s": 0.0234
+      },
+      {
+        "path": "{run}/depth-tiles/1/0/1",
+        "params": {},
+        "status": 200,
+        "sha256": "b7727bf02583c934fd130a93346e0ca894a713ab35a538bd649aa6f3c1d68f57",
+        "cold_s": 0.1255,
+        "warm_s": 0.0322
+      },
+      {
+        "path": "{run}/flow-tiles/1/0/1",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "4a2056e2bace0545281b2da80e4292a65a6fbd2b109ff82d335b0e1240e9f5da",
+        "cold_s": 0.1203,
+        "warm_s": 0.0654
+      },
+      {
+        "path": "{run}/depth-tiles/1/0/2",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "e825727a35915a59e4dd4376d94f2e6692f06e5b01b1f7cef59d46e39e62789d",
+        "cold_s": 0.0576,
+        "warm_s": 0.019
+      },
+      {
+        "path": "{run}/depth-tiles/1/0/2",
+        "params": {},
+        "status": 200,
+        "sha256": "0c108a2e19c26368e1a84270d6f51c0a21f8a2e2f8b21b5c6cc1fb4791e12cbb",
+        "cold_s": 0.0304,
+        "warm_s": 0.0953
+      },
+      {
+        "path": "{run}/flow-tiles/1/0/2",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "20c5d85ffa00dc442dace10539df74162f83592187e8523ec12d5815b6669ea9",
+        "cold_s": 0.0264,
+        "warm_s": 0.0504
+      },
+      {
+        "path": "{run}/depth-tiles/2/0/0",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "0de03daba625609d854f7151f3d33ac7f6a4292264b2b9404a58551bb6345131",
+        "cold_s": 0.0709,
+        "warm_s": 0.0255
+      },
+      {
+        "path": "{run}/depth-tiles/2/0/0",
+        "params": {},
+        "status": 200,
+        "sha256": "16e2d5f584001369dc22a14d97c8ee21d91781e4f70d2dd9d2da6e720ffd6155",
+        "cold_s": 0.1119,
+        "warm_s": 0.0409
+      },
+      {
+        "path": "{run}/flow-tiles/2/0/0",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "b6d7245b5b655559427b761878b7202082d5dda227e9381c63d21415f49b430e",
+        "cold_s": 0.126,
+        "warm_s": 0.048
+      },
+      {
+        "path": "{run}/depth-tiles/2/0/1",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "3155d1cf9a491f6b4a6dbfff121f6d67ee3076fd021a2146154b5b6928c5bedf",
+        "cold_s": 0.0824,
+        "warm_s": 0.0192
+      },
+      {
+        "path": "{run}/depth-tiles/2/0/1",
+        "params": {},
+        "status": 200,
+        "sha256": "8eb6a784d176b2bfd350db0f53335a766f72aab734fd19d8ae02939bab2509db",
+        "cold_s": 0.1062,
+        "warm_s": 0.0201
+      },
+      {
+        "path": "{run}/flow-tiles/2/0/1",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "2b35261a3e06505a0b02fa05db7dabcf3bf0eea631b8742f6826149593f04aa7",
+        "cold_s": 0.0227,
+        "warm_s": 0.1129
+      },
+      {
+        "path": "{run}/depth-tiles/2/1/0",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "94a0b85ddc4e98f2b950709a5551f5bb1f1d9d1161243a48b1664bd9167a371e",
+        "cold_s": 0.0265,
+        "warm_s": 0.1298
+      },
+      {
+        "path": "{run}/depth-tiles/2/1/0",
+        "params": {},
+        "status": 200,
+        "sha256": "87abbd7764d67fff9589c355befdff110ab9f9cb292e15c311641f475246dc7f",
+        "cold_s": 0.026,
+        "warm_s": 0.0254
+      },
+      {
+        "path": "{run}/flow-tiles/2/1/0",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "01e8ed6ff557639cc8f7c171195705aee2cfe6902b4c712768efc10a8eb79cae",
+        "cold_s": 0.1054,
+        "warm_s": 0.0311
+      },
+      {
+        "path": "{run}/depth-tiles/3/0/0",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "a629b0bee54e946c4c176bddb71585eb2fc16ef68d0946e3c99ca7262182efe0",
+        "cold_s": 0.0187,
+        "warm_s": 0.114
+      },
+      {
+        "path": "{run}/depth-tiles/3/0/0",
+        "params": {},
+        "status": 200,
+        "sha256": "499f3b979ec63566dfa5be51f793b0b5ccbefbb6b8c9ae29201543ff671420a7",
+        "cold_s": 0.0332,
+        "warm_s": 0.1283
+      },
+      {
+        "path": "{run}/flow-tiles/3/0/0",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "926b4c9d7e7abe53ed1d3cfcc4e9b790ce036660f01e8e53220c0743546becff",
+        "cold_s": 0.0367,
+        "warm_s": 0.091
+      },
+      {
+        "path": "{run}/depth-tiles/4/0/0",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "5c22a0ee26d87490249ab59bf00e00d7b18fa96a9cfb10bbb5cd457c5949b6e7",
+        "cold_s": 0.0339,
+        "warm_s": 0.0189
+      },
+      {
+        "path": "{run}/depth-tiles/4/0/0",
+        "params": {},
+        "status": 200,
+        "sha256": "34d898ac55237c768fdc8f06677d1b42f40846156c2e78c2b3b55f968edddb16",
+        "cold_s": 0.0145,
+        "warm_s": 0.0668
+      },
+      {
+        "path": "{run}/flow-tiles/4/0/0",
+        "params": {
+          "frame_index": 48
+        },
+        "status": 200,
+        "sha256": "47f25b45a5bd44792d3cac73b2a187b68e85fa943ddd9cf488c765250aad26b3",
+        "cold_s": 0.0491,
+        "warm_s": 0.0223
+      }
+    ],
+    "cold_total_s": 191.45,
+    "warm_total_s": 37.3
+  },
+  "comparison": {
+    "requests_compared": 54,
+    "byte_identical": true,
+    "mismatched": [],
+    "size_before_bytes": 596337821,
+    "size_after_bytes": 184562518,
+    "cold_total_before_s": 169.82,
+    "cold_total_after_s": 191.45,
+    "warm_total_before_s": 23.11,
+    "warm_total_after_s": 37.3
+  }
+}

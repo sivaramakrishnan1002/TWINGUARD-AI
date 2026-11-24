@@ -34,6 +34,9 @@ def main() -> int:
     phase = sys.argv[1] if len(sys.argv) > 1 else "after"
     assert phase in ("before", "after")
     run_id = sys.argv[2] if len(sys.argv) > 2 else RUN_ID
+    global OUT
+    if len(sys.argv) > 3:  # B75: write the proof for another run to its own evidence file
+        OUT = ROOT / sys.argv[3]
     store = ROOT / "data/features/v3/runs_b63" / phase
     if store.exists():
         shutil.rmtree(store)

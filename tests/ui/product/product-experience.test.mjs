@@ -31,6 +31,8 @@ test('all nine reference-design tabs render with reachable semantic navigation',
   const vite = await server();
   try {
     const ui = await vite.ssrLoadModule('/src/ui/product/ProductExperience.tsx');
+
+    await ui.preloadTabs();
     for (const [id, label, panel] of TABS) {
       await context.test(`${id} tab`, () => {
         const markup = renderToStaticMarkup(React.createElement(ui.ProductExperience, { initialSection: id }));
@@ -53,6 +55,8 @@ test('generated incidents and scenario resources stay labelled; reservoir snapsh
   const vite = await server();
   try {
     const ui = await vite.ssrLoadModule('/src/ui/product/ProductExperience.tsx');
+
+    await ui.preloadTabs();
     const render = (id) => renderToStaticMarkup(React.createElement(ui.ProductExperience, { initialSection: id }));
     assert.match(render('overview'), /Alerts are generated from the simulation, not issued warnings/);
     assert.match(render('emergency'), /Generated from the simulation \(generated: true\)/);

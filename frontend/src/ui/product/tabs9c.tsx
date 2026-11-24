@@ -13,8 +13,8 @@ import type { PickInfo, TwinLayers } from '../twin/Twin3D';
 import { LOD, perfController, type Quality } from '../twin/mapbox/quality';
 import { LineChart } from './Charts';
 import { CMA_BBOX, FlatLegend, FlatMap, depthRgba, dot, drawRaster, fillGeom, strokeGeom, type BBox } from './flatmap';
-import { DEFAULT_LAYERS, Icon, LAYER_LABELS, MapStage, Timeline } from './ProductExperience';
-import { runKindOf, runTitle } from './runs';
+import { DEFAULT_LAYERS, Icon, LAYER_LABELS, MapStage, RunOptions, Timeline } from './ProductExperience';
+import { runCatalogue, runKindOf, runTitle } from './runs';
 import { Panel, PickCard, RunSelect, errText, fmtN, lakh, waitForRun, type TabProps } from './tabs';
 
 const NA = ({ why }: { why: string }) => <span className="tg-na" title={why}>—</span>;
@@ -48,9 +48,18 @@ function depthAtUtm(f: T.DepthFrame, x: number, y: number): number | null {
 
 export function WhatIfTab({ data }: TabProps) {
   const done = data.runs.filter((r) => r.state === 'completed');
+  // B75: baselines are today's live forecast or a past flood; saved scenarios are the user's recent what-if runs
+  const cat = useMemo(() => runCatalogue(data.runs, data.liveRunId, data.live), [data.runs, data.liveRunId, data.live]);
+  const baseOk = (id: string) => cat.live.some((r) => r.run_id === id) || cat.events.some((e) => e.run.run_id === id);
   const [baseId, setBaseId] = useState(data.runId);
-  useEffect(() => { if (done.length && !done.some((r) => r.run_id === baseId && runKindOf(r) !== 'WHAT_IF')) { const b = done.find((r) => r.run_id === data.runId && runKindOf(r) !== 'WHAT_IF') ?? done.find((r) => runKindOf(r) !== 'WHAT_IF'); if (b) setBaseId(b.run_id); } }, [data.runs, data.runId, baseId]);
-  const saved = useMemo(() => done.filter((r) => runKindOf(r) === 'WHAT_IF').slice(0, 6), [data.runs]);
+  useEffect(() => {
+    if (baseOk(baseId)) return;
+    const cur = done.find((r) => r.run_id === data.runId);
+    const ev = cur && cat.events.find((e) => e.run.request?.event_key === cur.request?.event_key || (cur.label ?? '').startsWith(e.label));
+    const b = (baseOk(data.runId) ? data.runId : null) ?? ev?.run.run_id ?? cat.live[0]?.run_id ?? cat.events[0]?.run.run_id;
+    if (b) setBaseId(b);
+  }, [cat, data.runId, baseId]);
+  const saved = useMemo(() => cat.scenarios.filter((r) => runKindOf(r) === 'WHAT_IF'), [cat]);
   const [scenarioId, setScenarioId] = useState<string | null>(null);
   const [rainPct, setRainPct] = useState(130);
   const [release, setRelease] = useState<Record<T.ReservoirKey, number>>({ CHEMBARAMBAKKAM: 0, POONDI: 0, PUZHAL: 0, CHOLAVARAM: 0 });
@@ -67,7 +76,7 @@ export function WhatIfTab({ data }: TabProps) {
   useEffect(() => {
     if (!data.api || !scen) { setCmp(null); return; }
     const b = scen.request?.what_if?.base_run_id ?? baseId;
-    if (scen.request?.what_if?.base_run_id && scen.request.what_if.base_run_id !== baseId) setBaseId(scen.request.what_if.base_run_id);
+    if (scen.request?.what_if?.base_run_id && scen.request.what_if.base_run_id !== baseId && done.some((r) => r.run_id === scen.request!.what_if!.base_run_id)) setBaseId(scen.request.what_if.base_run_id);
     data.api.comparison(scen.run_id, b).then(setCmp).catch(() => setCmp(null));
   }, [data.api, scen?.run_id]);
   const bd = usePeakDepth(data.api, base);
@@ -104,7 +113,7 @@ export function WhatIfTab({ data }: TabProps) {
     <div className="tg-layout tg-layout--three">
       <div className="tg-col">
         <Panel title="Scenario Builder" icon="branch">
-          <RunSelect data={data} label="Baseline run" value={baseId} onChange={setBaseId} completedOnly />
+          <label className="tg-field"><span>Baseline run</span><select aria-label="Baseline run" value={baseId} onChange={(e) => setBaseId(e.target.value)}><RunOptions data={data} value={baseId} exclude={['scenarios']} /></select></label>
           <label className="tg-field"><span>Rainfall change <b>{rainPct - 100 >= 0 ? '+' : ''}{rainPct - 100}%</b></span><input type="range" min={50} max={200} step={5} value={rainPct} aria-label="Rainfall percent of baseline" onChange={(e) => setRainPct(Number(e.target.value))} />
             <small className="tg-range-ticks"><span>−50%</span><span>+0%</span><span>+50%</span><span>+100%</span></small></label>
           <details className="tg-details"><summary>Reservoir release (extra, m³/s) · assumed scenario input</summary>

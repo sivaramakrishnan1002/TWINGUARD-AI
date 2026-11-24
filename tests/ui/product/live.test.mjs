@@ -36,6 +36,8 @@ test('B52 run-kind badges, assumption inputs and the disclaimer on every tab', a
   try {
     const R = await vite.ssrLoadModule('/src/ui/product/runs.ts');
     const ui = await vite.ssrLoadModule('/src/ui/product/ProductExperience.tsx');
+
+    await ui.preloadTabs();
     const fx = await vite.ssrLoadModule('/src/ui/api/fixtures.ts');
     assert.equal(R.badgeFor('LIVE_FORECAST'), 'LIVE FORECAST');
     assert.equal(R.badgeFor('REPLAY'), 'REPLAY');

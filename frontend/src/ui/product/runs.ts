@@ -91,3 +91,46 @@ export const LIVE_DISCLAIMER = 'Model forecast — not an official warning';
 export const isAssumptionInput = (i: { name: string; source?: string | null; source_mode?: string }) => /inflow|release/i.test(i.name) || /assumption/i.test(i.source ?? '') || i.source_mode === 'SCENARIO_INPUT';
 
 export const istTime = (iso?: string | null) => (iso ? new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }) : '—');
+
+/* ───────── B75 (owner): curated run catalogue for every run picker ───────── */
+
+/** The past floods the product offers (one canonical run each). */
+export const PAST_FLOODS = [
+  { year: '2015', label: 'Chennai floods, Dec 2015' },
+  { year: '2021', label: 'Chennai heavy rain, Nov 2021' },
+  { year: '2023', label: 'Cyclone Michaung, Dec 2023' },
+] as const;
+export interface RunCatalogue { live: T.SimulationRun[]; events: { label: string; run: T.SimulationRun }[]; scenarios: T.SimulationRun[]; ids: Set<string>; members: Map<string, string> }
+const eventYear = (r: T.SimulationRun) => (r.request?.event_key ?? '').slice(0, 4) || (r.label?.match(/(20\d\d)/)?.[1] ?? '');
+/**
+ * Owner rule: only today's live forecast (latest live run and its completed members), the past floods (2015, 2021,
+ * 2023; per event the completed citywide run on the finest grid, v2 preferred, newest), and the user's recent
+ * scenarios (what-if / custom / on-demand forecast, newest 6). No old live forecasts, focus/test runs, duplicates or
+ * failed runs. Until the API's catalogue endpoint lands this is decided client-side from the run list.
+ */
+export function runCatalogue(runs: T.SimulationRun[], liveRunId: string | null, live?: T.LiveStatus | null): RunCatalogue {
+  const done = runs.filter((r) => r.state === 'completed');
+  const lives = done.filter((r) => runKindOf(r) === 'LIVE_FORECAST').sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''));
+  const head = (liveRunId ? done.find((r) => r.run_id === liveRunId) : null) ?? lives.find((r) => !/member/i.test(r.label ?? '')) ?? lives[0] ?? null;
+  const memberIds = new Set((live?.latest?.members ?? []).filter((m) => m.state === 'completed' && m.run_id).map((m) => m.run_id as string));
+  const liveList = head ? [head, ...done.filter((r) => memberIds.has(r.run_id) && r.run_id !== head.run_id)] : [];
+  const events: { label: string; run: T.SimulationRun }[] = [];
+  for (const ev of PAST_FLOODS) {
+    const c = done.filter((r) => runKindOf(r) === 'REPLAY' && !isFocusRun(r) && eventYear(r) === ev.year)
+      .sort((a, b) => (a.grid?.cell_size_m ?? 999) - (b.grid?.cell_size_m ?? 999) || Number(gridVersion(b) === 'v2') - Number(gridVersion(a) === 'v2') || (b.created_at ?? '').localeCompare(a.created_at ?? ''))[0];
+    if (c) events.push({ label: ev.label, run: c });
+  }
+  const scenarios = done.filter((r) => { const k = runKindOf(r); return k === 'WHAT_IF' || k === 'CUSTOM' || k === 'FORECAST'; })
+    .sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? '')).slice(0, 6);
+  const ids = new Set([...liveList, ...events.map((e) => e.run), ...scenarios].map((r) => r.run_id));
+  const members = new Map((live?.latest?.members ?? []).filter((m) => m.run_id).map((m) => [m.run_id as string, `${m.role}: ${m.label ?? m.model}`]));
+  return { live: liveList, events, scenarios, ids, members };
+}
+/** Short option text for a catalogue entry. */
+export function catalogueLabel(r: T.SimulationRun, cat: RunCatalogue): string {
+  const ev = cat.events.find((e) => e.run.run_id === r.run_id);
+  const grid = r.grid ? ` · ${r.grid.cell_size_m} m${gridVersion(r) === 'v2' ? ' v2' : ''}` : '';
+  if (ev) return `${ev.label}${grid}`;
+  if (runKindOf(r) === 'LIVE_FORECAST') return cat.live[0]?.run_id === r.run_id ? `Live forecast (today) · ${istTime(r.created_at)} IST${grid}` : `Live member · ${cat.members.get(r.run_id) ?? r.label ?? r.run_id}${grid}`;
+  return runTitle(r);
+}

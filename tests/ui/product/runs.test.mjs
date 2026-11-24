@@ -37,3 +37,36 @@ test('runs are labelled by resolution, sorted citywide first, and focus runs get
     await vite.close();
   }
 });
+
+test('B75 run catalogue: today live forecast + members, one canonical run per past flood, recent scenarios only', async () => {
+  const vite = await createServer({ configFile: path.join(frontendRoot, 'vite.config.ts'), root: frontendRoot, appType: 'custom', logLevel: 'silent', server: { middlewareMode: true, hmr: false, watch: { ignored: () => true } }, envDir: path.join(frontendRoot, 'node_modules/.tg-test-env') });
+  try {
+    const R = await vite.ssrLoadModule('/src/ui/product/runs.ts');
+    const mk = (id, kind, extra = {}) => ({ run_id: id, state: 'completed', run_kind: kind, mode: 'event', request: { mode: 'event', resolution: 'citywide' }, created_at: '2026-11-10T00:00:00Z', frames: [], ...extra });
+    const g = (cell, v) => ({ grid: { cell_size_m: cell, grid_version: v } });
+    const runs = [
+      mk('sim-live-new', 'LIVE_FORECAST', { created_at: '2026-11-20T06:00:00Z', ...g(30, 'v2') }),
+      mk('sim-live-old', 'LIVE_FORECAST', { created_at: '2026-11-19T06:00:00Z', ...g(30, 'v2') }),
+      mk('sim-member', 'LIVE_FORECAST', { created_at: '2026-11-20T06:05:00Z', ...g(60, null) }),
+      mk('evt-2015-120', 'REPLAY', { request: { mode: 'event', event_key: '2015-12-01', resolution: 'citywide' }, ...g(120, null) }),
+      mk('evt-2015-30v2', 'REPLAY', { request: { mode: 'event', event_key: '2015-12-01', resolution: 'citywide' }, ...g(30, 'v2') }),
+      mk('evt-2015-30v1', 'REPLAY', { request: { mode: 'event', event_key: '2015-12-01', resolution: 'citywide' }, ...g(30, null) }),
+      mk('evt-2015-focus', 'REPLAY', { request: { mode: 'event', event_key: '2015-12-01', resolution: 'focus', focus_area: 'VELACHERY' }, ...g(30, null) }),
+      mk('evt-2021', 'REPLAY', { request: { mode: 'event', event_key: '2021-11-11', resolution: 'citywide' }, ...g(120, null) }),
+      mk('evt-2021-failed', 'REPLAY', { state: 'failed', request: { mode: 'event', event_key: '2021-11-11', resolution: 'citywide' } }),
+      mk('evt-2023', 'REPLAY', { request: { mode: 'event', event_key: '2023-12-03', resolution: 'citywide' }, ...g(120, null) }),
+      mk('whatif-1', 'WHAT_IF', { created_at: '2026-11-11T03:00:00Z', ...g(120, null) }),
+      mk('custom-failed', 'CUSTOM', { state: 'failed' }),
+    ];
+    const live = { latest: { run_id: 'sim-live-new', members: [{ role: 'driest', model: 'icon_global', label: 'DWD ICON Global', cell_size_m: 60, state: 'completed', run_id: 'sim-member' }] } };
+    const cat = R.runCatalogue(runs, 'sim-live-new', live);
+    assert.deepEqual(cat.live.map((r) => r.run_id), ['sim-live-new', 'sim-member'], 'today\'s live run and its member, no old live forecasts');
+    assert.deepEqual(cat.events.map((e) => e.run.run_id), ['evt-2015-30v2', 'evt-2021', 'evt-2023'], 'one canonical run per past flood: finest grid, v2 preferred, no focus or failed runs');
+    assert.deepEqual(cat.scenarios.map((r) => r.run_id), ['whatif-1'], 'completed scenarios only');
+    assert.ok(!cat.ids.has('sim-live-old') && !cat.ids.has('evt-2015-120') && !cat.ids.has('evt-2015-focus'));
+    assert.match(R.catalogueLabel(runs[2], cat), /^Live member · driest: DWD ICON Global/);
+    assert.match(R.catalogueLabel(runs[4], cat), /^Chennai floods, Dec 2015 · 30 m v2$/);
+  } finally {
+    await vite.close();
+  }
+});

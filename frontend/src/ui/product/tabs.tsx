@@ -6,9 +6,9 @@ import type * as T from '../api/v3types';
 import { EDGE_STYLE } from '../twin/constants';
 import type { PickInfo, TwinLayers } from '../twin/Twin3D';
 import { Columns, Donut, LineChart } from './Charts';
-import { DEFAULT_LAYERS, Icon, LAYER_LABELS, MapStage, Timeline, sampleFrames, useGazetteer, type ProductSection } from './ProductExperience';
+import { DEFAULT_LAYERS, Icon, LAYER_LABELS, MapStage, RunOptions, Timeline, sampleFrames, useGazetteer, type ProductSection } from './ProductExperience';
 import { depthHistogram, frameArea, type TwinData } from './state';
-import { badgeFor, gridVersion, gridVersionLabel, isAssumptionInput, isFocusRun, runKindOf, runTitle } from './runs';
+import { badgeFor, catalogueLabel, gridVersion, gridVersionLabel, isAssumptionInput, runCatalogue, runKindOf } from './runs';
 import { modelShort, spreadFor } from './ForecastSpread';
 
 interface TabProps { data: TwinData; go: (s: ProductSection) => void }
@@ -117,14 +117,7 @@ function RunSelect({ data, label = 'Simulation run', value, onChange, completedO
   return (
     <label className="tg-field"><span>{label}</span>
       <select aria-label={label} value={value ?? data.runId} onChange={(e) => (onChange ?? data.setRunId)(e.target.value)}>
-        {(() => {
-          const list = data.runs.filter((r) => !completedOnly || r.state === 'completed');
-          const opt = (r: (typeof list)[number]) => <option key={r.run_id} value={r.run_id}>{runTitle(r)}{r.state !== 'completed' ? ` (${r.state})` : ''}</option>;
-          const city = list.filter((r) => !isFocusRun(r));
-          const focus = list.filter((r) => isFocusRun(r));
-          return focus.length ? <><optgroup label="Citywide runs">{city.map(opt)}</optgroup><optgroup label="Focus-area runs (30 m, one 6 km box)">{focus.map(opt)}</optgroup></> : city.map(opt);
-        })()}
-        {!data.runs.length && <option value={data.runId}>Loading runs…</option>}
+        <RunOptions data={data} value={value ?? data.runId} exclude={completedOnly ? [] : []} />
       </select>
     </label>
   );
@@ -332,24 +325,17 @@ export function SimulationTab({ data }: TabProps) {
   const cur = frames[data.frameIndex];
   const hh = (m?: number) => (m == null ? '—' : `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
   // the run picker: the latest live run, one replay per event, the latest what-if runs
-  const picks = useMemo(() => {
-    const done = data.runs.filter((r) => r.state === 'completed');
-    const live = done.find((r) => runKindOf(r) === 'LIVE_FORECAST');
-    const seen = new Set<string>();
-    const replays = done.filter((r) => runKindOf(r) === 'REPLAY' && !isFocusRun(r)).filter((r) => { const k = runTitle(r); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 4);
-    const whatifs = done.filter((r) => runKindOf(r) === 'WHAT_IF').slice(0, 2);
-    const list = [live, ...replays, ...whatifs].filter(Boolean) as T.SimulationRun[];
-    if (data.run && !list.some((r) => r.run_id === data.run!.run_id)) list.push(data.run);
-    return list;
-  }, [data.runs, data.run]);
+  // B75 (owner): today's live forecast (+ members), the past floods 2015 / 2021 / 2023, the user's recent scenarios
+  const cat = useMemo(() => runCatalogue(data.runs, data.liveRunId, data.live), [data.runs, data.liveRunId, data.live]);
+  const picks = useMemo(() => [...cat.live.slice(0, 1), ...cat.events.map((e) => e.run), ...cat.scenarios.slice(0, 3)], [cat]);
   return (
     <div className="tg-layout tg-layout--three">
       <div className="tg-col">
         <Panel title="Select Run" icon="layers">
           <div className="tg-runpick" role="radiogroup" aria-label="Simulation run">{picks.map((r) => { const k = runKindOf(r); return (
             <label key={r.run_id} className={r.run_id === data.runId ? 'is-active' : ''}><input type="radio" name="sim-run" checked={r.run_id === data.runId} onChange={() => data.setRunId(r.run_id)} />
-              <span><b>{badgeFor(k)}</b> {runTitle(r)}<small>{r.grid ? `${r.grid.cell_size_m} m` : ''}{r.summary?.max_depth_m != null ? ` · ${r.summary.max_depth_m.toFixed(2)} m max` : ''}</small></span></label>); })}</div>
-          <details className="tg-details"><summary>All saved runs ({data.runs.length})</summary><RunSelect data={data} /></details>
+              <span><b>{k === 'LIVE_FORECAST' ? 'LIVE FORECAST (today)' : badgeFor(k)}</b> {catalogueLabel(r, cat)}<small>{r.grid ? `${r.grid.cell_size_m} m` : ''}{r.summary?.max_depth_m != null ? ` · ${r.summary.max_depth_m.toFixed(2)} m max` : ''}</small></span></label>); })}</div>
+          <details className="tg-details"><summary>More (live members, scenarios)</summary><RunSelect data={data} /></details>
         </Panel>
         <Panel title="Simulation Settings" icon="gauge">
           <fieldset className="tg-radio-row"><legend>New run</legend>

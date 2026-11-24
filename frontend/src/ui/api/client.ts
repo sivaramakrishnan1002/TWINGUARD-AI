@@ -66,7 +66,19 @@ export function createHttpApi(fetcher: Fetcher = fetch): TwinGuardApi {
     events: () => get<T.EventList>('/events'),
     weather: (refresh = false) => get<T.Weather>(`/weather${q({ refresh: refresh || undefined })}`),
     createSimulation: (req: SimulationRequest) => call<T.SimulationAccepted>(fetcher, '/simulations', { method: 'POST', body: JSON.stringify(req) }),
-    listSimulations: () => get<T.SimulationList>('/simulations?limit=50').then((l) => { l.runs.forEach(remember); return l; }),
+    listSimulations: async () => {
+      // B75: follow next_cursor (pages of 50; live runs accumulate every 3 h, so past-flood runs can sit beyond page 1)
+      const all: T.SimulationRun[] = [];
+      let cursor: string | null | undefined;
+      for (let page = 0; page < 8; page += 1) {
+        const l = await get<T.SimulationList>(`/simulations${q({ limit: 50, cursor: cursor ?? undefined })}`);
+        all.push(...l.runs);
+        cursor = (l as { next_cursor?: string | null }).next_cursor;
+        if (!cursor || !l.runs.length) break;
+      }
+      all.forEach(remember);
+      return { runs: all } as T.SimulationList;
+    },
     getSimulation: (id) => get<T.SimulationRun>(`/simulations/${encodeURIComponent(id)}`).then(remember),
     depth: async (id, frame, layer: DepthLayer = 'depth_mean') => {
       await known(id);

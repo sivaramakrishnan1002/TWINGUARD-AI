@@ -793,3 +793,5 @@
 .tg-studiobar > button[aria-pressed="true"] { border-color: var(--tg-primary); background: #0c4664; color: #fff; }
 .tg-studiobar select { padding: 4px 8px; border: 1px solid var(--tg-line-strong); border-radius: 7px; background: #071a2b; }
 @media (max-width: 1280px) { .tg-tri { grid-template-columns: minmax(0, 1fr); } }
+
+.tg-tabloading { display: grid; place-items: center; min-height: 60vh; color: var(--tg-muted); }

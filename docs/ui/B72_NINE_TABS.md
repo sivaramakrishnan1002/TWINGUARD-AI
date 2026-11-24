@@ -1,0 +1,60 @@
+# B72: nine tabs, each with its own dominant view
+
+Owner request (2026-11-18): replicate `docs/ui/reference_images/owner_9tab_reference_20261118.webp`. Don't put the digital twin on every tab: each tab must be dominant in its own area. Brief: `docs/ui/CHATGPT_UI_REDESIGN_BRIEF.md` §3–5.
+
+**Rule kept:** the full 3D Mapbox twin mounts only on **1 Command Overview**, **3 Flood Simulation** and **9 Digital Twin Studio & Data**. The other six tabs use purpose-built views:
+- a lightweight canvas 2D map (`frontend/src/ui/product/flatmap.tsx`), which redraws only when its inputs or the view change (no animation loop);
+- SVG charts;
+- tables.
+
+Every value comes from the C4 v3 API. Where the API has no field yet, the UI shows "—" with a tooltip giving the reason. No number is invented.
+
+## Tabs
+
+| # | Tab | Dominant view | Data (C4 v3) |
+|---|---|---|---|
+| 1 | Command Overview | 3D city (Mapbox) | run summary (max depth, flooded area, wards, people exposed), wards (risk counts), incidents (grouped alerts), live forecast spread, frames (timeline). City risk is **derived from the ward risk counts** and labelled so (HIGH if any ward is severe or ≥ 20 % are high; General's decision, no official rule). |
+| 2 | Live Forecast & Weather | Model cards plus an hourly + cumulative rainfall chart (SVG) | `forecast_spread.models[]`: total, peak 1 h, and B74 `hourly_mm` / `next24_mm`; live status (updated, next, refresh); members (driest / median runs); `provenance.stats` (cycle time, active cells); `/status` (GPU); flood preview = the live run's peak frame on a 2D map. |
+| 3 | Flood Simulation | 3D map player | run list (live / replays / what-ifs), new-run form (event / custom / forecast, duration, grid), map layers, per-frame extent / max depth / wards, inundation growth (sampled frames), depth legend with "Normal river / lake" and **"Uncertain (terrain data)"** (A31/A32 class 4, hatched ≥ 1 m; General's decision). |
+| 4 | Ward Impact | 2D 200-ward choropleth | `/static/wards` shapes, `/wards` per frame (risk, depth, people, buildings, roads), zone filter, selected ward with shape and the **B74 ward series** (max and mean flooded depth over time), KPI strip from the run summary. |
+| 5 | Road Network & Routing | 2D three-state road map | bundled OSM major roads (context), `/roads` for the box in view (passable / blocked / unknown), `POST /routes`: safe route (chosen policy, green) vs normal route (the API's dry baseline, amber), blocked roads (top by depth), road share donut. Opens on the Adyar → Anna Nagar quick pick, computed live. |
+| 6 | Emergency & Shelters | 2D shelters / incidents / access map | `/incidents` (generated: true; critical / warning / watch counts), `/shelters` (reachable / cut off, demand / served / unserved / unreachable), `/scenario-resources` (SCENARIO_INPUT, editable) + `/emergency-plan` (assigned), **B74 `/evacuation`** (people to move, placed, **unplaced shown prominently**, targets with travel time and "conditional", and the API's ASSUMPTION basis). |
+| 7 | What-if Scenario Lab | Three 2D extent panels: baseline / what-if / difference (newly flooded in red) | peak frame of each run, `/comparison`, both runs' summaries (Δ %), builder (rain %, release, tide, duration, grid → `POST /simulations` mode what_if), saved what-if runs. The insight sentence is computed from the two summaries. |
+| 8 | Reservoirs & Rivers | 2D schematic: CMA boundary, rivers and the Buckingham Canal, reservoirs with storage % | **B74 `/static/rivers`** (OSM, ODbL), **B74 `/v3/reservoirs`** (level, storage, storage %, assumed capacity). FRL and the 72 h projection are null in the API, so they show "—" with the API's note. Published history trend is on request only (CFM-DSS, no polling). ≥ 90 % alert strip, derived and labelled. Coupling assumption note, 2015 replay. |
+| 9 | Digital Twin Studio & Data | 3D city (Mapbox) | layer list with counts, **lighting presets** (Mapbox Standard day / dusk / night / dawn), water style (realistic animated / analysis), camera tour over the four focus areas, **B74 `/v3/system`** (sources with state and freshness, licences, weather-call budget, facts). Model confidence shows forecast agreement + grid + **"not validated against observed depths"** (no score). Also GPU, engine, quality tier, JS heap, selected object. |
+
+Header on every tab (unchanged, already matched the reference): logo, Chennai, run badge, date/time IST, temperature, RH, wind. Then the 9-tab bar (two-line labels with icons) and the amber disclaimer strip.
+
+## Performance (B70 rules)
+
+- Only the active tab mounts; the 3D twin is created only on tabs 1, 3 and 9. The 2D tabs draw one canvas each, redrawn on change only, so tabs 2 and 4–8 put no load on the GPU when idle.
+- Depth rasters for the 2D views are cached per frame (`WeakMap`) and drawn with one affine `drawImage`.
+- Measured in the e2e (see Tests).
+
+## Tests
+
+- UI unit tests: all nine tabs render with semantic navigation and one `aria-current`; panel names updated. Honesty checks kept: generated incidents, SCENARIO_INPUT resources, PUBLISHED_SNAPSHOT / freshness unknown, REPLAY labels, ASSUMPTION for reservoir coupling, "not validated against observed depths" in the Studio.
+- e2e `tests/e2e/ui_7tabs_e2e.mjs` (filename kept for existing references) now tours **9 tabs**. Per tab:
+  - the dominant view (3D twin only on 1 / 3 / 9; a 2D map or the forecast charts elsewhere);
+  - 0 console errors;
+  - layout share of the dominant view at 1366×768 and 1920×1080.
+
+  New data checks:
+  - overview frame and peak max depth, wards and derived city risk vs /v3;
+  - simulation peak extent and frame wards vs /v3;
+  - forecast card count vs live spread;
+  - ward ranking vs the deepest /v3 ward, and the ward series drawn;
+  - safe vs normal route compared;
+  - what-if panels with km²;
+  - /v3/reservoirs cards, the on-request trend, and the rivers request.
+- `tools/ui/capture_9tabs.mjs`: 1920×1080 capture of all nine tabs. It reports per tab whether the twin is mounted, the number of 2D maps, and the console errors.
+
+## Screenshots
+
+`docs/ui/screenshots/b72_9tabs/`: `NN_<tab>.webp` (1920×1080) and `NN_<tab>_vs_reference.webp` (owner tile beside the build). Captured on the Dec 2015 citywide 30 m v2 replay at frame 51 (real flooding; the live cycle that day is almost dry). Made with `tools/ui/compose_b72_sbs.py`.
+
+## Known gaps (shown as "—", never filled with made-up values)
+
+- Forecast hourly chart and next-24 h totals: B74 fields arrive with the first live cycle after the API restart (older runs have null).
+- Reservoir FRL and the +72 h projection: null in `/v3/reservoirs` (the API notes say why). Kannankottai-Thervoy Kandigai is not in `/v3/reservoirs`.
+- Active cells / compute time: `provenance.stats` exists only for runs after B74.

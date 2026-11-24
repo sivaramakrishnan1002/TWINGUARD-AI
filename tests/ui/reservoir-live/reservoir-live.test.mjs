@@ -17,6 +17,8 @@ async function withModules(callback) {
     const client = await server.ssrLoadModule('/src/ui/reservoir-live/reservoirClient.ts');
     const panel = await server.ssrLoadModule('/src/ui/reservoir-live/ReservoirLivePanel.tsx');
     const product = await server.ssrLoadModule('/src/ui/product/ProductExperience.tsx');
+
+    await product.preloadTabs();
     await callback({ client, panel, product });
   } finally { await server.close(); }
 }

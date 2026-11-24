@@ -5,11 +5,8 @@ import { buildIndex, type SearchHit } from './search';
 import type { FocusArea, LonLat, RouteOption } from '../api/v3types';
 import type { CameraInfo, PickInfo, TwinCommand, TwinLayers, ViewMode } from '../twin/Twin3D';
 import { frameArea, useTwinData, type TwinData } from './state';
-import { badgeFor, focusAreaLabel, gridVersion, isFocusRun, istTime, LIVE_DISCLAIMER, runKindOf, runTitle } from './runs';
-import { OverviewTab, SimulationTab } from './tabs';
-import { ReservoirTab, TwinTab, WhatIfTab } from './tabs9c';
-import { EmergencyTab, RoutingTab } from './tabs9b';
-import { ForecastTab, WardsTab } from './tabs9';
+import { badgeFor, catalogueLabel, focusAreaLabel, gridVersion, isFocusRun, istTime, LIVE_DISCLAIMER, runCatalogue, runKindOf, runTitle } from './runs';
+import type { ComponentType } from 'react';
 import { ForecastSpreadChip } from './ForecastSpread';
 import { perfController, type PerfMode, type Quality } from '../twin/mapbox/quality';
 import './product.css';
@@ -39,6 +36,45 @@ export type ProductSection = typeof sections[number]['id'];
 export type GateStatus = 'ready' | 'not_ready' | 'unknown';
 export function normalizeGateStatus(value: unknown): GateStatus { return value === 'ready' || value === 'not_ready' ? value : 'unknown'; }
 export function gateText(value: GateStatus): string { return value === 'ready' ? 'READY' : value === 'not_ready' ? 'NOT READY' : 'STATUS UNKNOWN'; }
+
+/* ───────── B72: tabs are code-split; only the active tab's module is needed to show it ───────── */
+
+type TabComponent = ComponentType<{ data: TwinData; go: (s: ProductSection) => void }>;
+const TAB_LOADERS: Record<ProductSection, () => Promise<TabComponent>> = {
+  overview: () => import('./tabs').then((m) => m.OverviewTab),
+  simulation: () => import('./tabs').then((m) => m.SimulationTab),
+  forecast: () => import('./tabs9').then((m) => m.ForecastTab),
+  wards: () => import('./tabs9').then((m) => m.WardsTab),
+  routing: () => import('./tabs9b').then((m) => m.RoutingTab),
+  emergency: () => import('./tabs9b').then((m) => m.EmergencyTab),
+  'what-if': () => import('./tabs9c').then((m) => m.WhatIfTab),
+  reservoirs: () => import('./tabs9c').then((m) => m.ReservoirTab),
+  twin: () => import('./tabs9c').then((m) => m.TwinTab),
+};
+const TAB_CACHE: Partial<Record<ProductSection, TabComponent>> = {};
+const loadTab = (id: ProductSection) => (TAB_CACHE[id] ? Promise.resolve(TAB_CACHE[id]!) : TAB_LOADERS[id]().then((c) => (TAB_CACHE[id] = c)));
+/** Load every tab module (server rendering / tests render synchronously after this; the app prefetches on idle). */
+export function preloadTabs(): Promise<void> {
+  return Promise.all((Object.keys(TAB_LOADERS) as ProductSection[]).map(loadTab)).then(() => undefined);
+}
+function TabView({ id, props }: { id: ProductSection; props: { data: TwinData; go: (s: ProductSection) => void } }) {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    if (TAB_CACHE[id]) return;
+    let on = true;
+    void loadTab(id).then(() => on && setTick((t) => t + 1));
+    return () => { on = false; };
+  }, [id]);
+  // after the first tab is on screen, fetch the other tab modules while the browser is idle (instant switches later)
+  useEffect(() => {
+    const w = window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number };
+    const go = () => { void preloadTabs(); };
+    const h = w.requestIdleCallback ? w.requestIdleCallback(go, { timeout: 4000 }) : window.setTimeout(go, 2500);
+    return () => { if (!w.requestIdleCallback) window.clearTimeout(h); };
+  }, []);
+  const C = TAB_CACHE[id];
+  return C ? <C {...props} /> : <div className="tg-tabloading" role="status" aria-busy="true">Loading {sections.find((s) => s.id === id)?.label ?? 'tab'}…</div>;
+}
 
 export function ProductExperience({ initialSection = 'overview' }: { initialSection?: ProductSection }) {
   const [section, setSectionState] = useState<ProductSection>(() => {
@@ -91,15 +127,7 @@ export function ProductExperience({ initialSection = 'overview' }: { initialSect
           {data.error && data.apiKind !== 'connecting' && <p className="tg-toast" role="status">{data.error}</p>}
         </div>
         <div className="tg-tabhost" ref={hostRef}>
-          {section === 'overview' && <OverviewTab {...tabProps} />}
-          {section === 'forecast' && <ForecastTab {...tabProps} />}
-          {section === 'simulation' && <SimulationTab {...tabProps} />}
-          {section === 'wards' && <WardsTab {...tabProps} />}
-          {section === 'emergency' && <EmergencyTab {...tabProps} />}
-          {section === 'routing' && <RoutingTab {...tabProps} />}
-          {section === 'what-if' && <WhatIfTab {...tabProps} />}
-          {section === 'reservoirs' && <ReservoirTab {...tabProps} />}
-          {section === 'twin' && <TwinTab {...tabProps} />}
+          <TabView id={section} props={tabProps} />
         </div>
       </main>
       <footer className="tg-foot">
@@ -342,19 +370,24 @@ function PerformanceControl() {
 }
 
 /** Compact run picker in the map toolbar (citywide / focus groups), like the reference's city dropdown. */
+/** B75: the curated run list as <option> groups (live today, past floods, my scenarios); keeps the current run listed. */
+export function RunOptions({ data, value, exclude = [] }: { data: TwinData; value: string; exclude?: ('live' | 'events' | 'scenarios')[] }) {
+  const cat = runCatalogue(data.runs, data.liveRunId, data.live);
+  const opt = (r: { run_id: string } & Parameters<typeof catalogueLabel>[0]) => <option key={r.run_id} value={r.run_id}>{catalogueLabel(r, cat)}</option>;
+  const cur = data.runs.find((r) => r.run_id === value);
+  return <>
+    {!exclude.includes('live') && cat.live.length > 0 && <optgroup label="Live forecast (today)">{cat.live.map(opt)}</optgroup>}
+    {!exclude.includes('events') && cat.events.length > 0 && <optgroup label="Past floods">{cat.events.map((e) => opt(e.run))}</optgroup>}
+    {!exclude.includes('scenarios') && cat.scenarios.length > 0 && <optgroup label="My scenarios">{cat.scenarios.map(opt)}</optgroup>}
+    {!cat.ids.has(value) && <option value={value}>{cur ? runTitle(cur) : data.runs.length ? 'Selected run' : 'Loading runs…'}</option>}
+  </>;
+}
 function RunPicker({ data }: { data: TwinData }) {
-  const list = data.runs.filter((r) => r.state === 'completed');
-  if (!list.length) return null;
-  const city = list.filter((r) => !isFocusRun(r));
-  const focus = list.filter((r) => isFocusRun(r));
-  const opt = (r: (typeof list)[number]) => <option key={r.run_id} value={r.run_id}>{runTitle(r)}</option>;
+  if (!data.runs.length) return null;
   return (
     <label className="tg-runpick" title="Simulation run shown on the map">
       <span className="tg-visually-hidden">Run on map</span>
-      <select aria-label="Run on map" value={data.runId} onChange={(e) => data.setRunId(e.target.value)}>
-        {focus.length ? <><optgroup label="Citywide runs">{city.map(opt)}</optgroup><optgroup label="Focus-area runs (30 m)">{focus.map(opt)}</optgroup></> : city.map(opt)}
-        {!list.some((r) => r.run_id === data.runId) && <option value={data.runId}>{data.run ? runTitle(data.run) : 'Loading run…'}</option>}
-      </select>
+      <select aria-label="Run on map" value={data.runId} onChange={(e) => data.setRunId(e.target.value)}><RunOptions data={data} value={data.runId} /></select>
     </label>
   );
 }

@@ -107,6 +107,8 @@ test('current product shows data freshness and never presents unfetched or saved
   const server = await createServer({ configFile: path.join(frontendRoot, 'vite.config.ts'), root: frontendRoot, appType: 'custom', server: { middlewareMode: true, hmr: false, watch: { ignored: () => true } }, envDir: path.join(frontendRoot, 'node_modules/.tg-test-env') });
   try {
     const ui = await server.ssrLoadModule('/src/ui/product/ProductExperience.tsx');
+
+    await ui.preloadTabs();
     const markup = renderToStaticMarkup(React.createElement(ui.ProductExperience, { initialSection: 'overview' }));
     assert.match(markup, /DATA: CONNECTING|DATA: SAVED RESULTS|DATA: C4 v3 API/);
     assert.doesNotMatch(markup, /LIVE · current/);

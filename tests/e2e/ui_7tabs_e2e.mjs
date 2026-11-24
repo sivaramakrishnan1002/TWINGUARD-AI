@@ -1,10 +1,11 @@
-// B56 / B58 / B60 end-to-end UI test against the running stack (start_twinguard.ps1: API :8000, Vite :5173), real GPU Chrome.
+// B56 / B58 / B60 / B72 end-to-end UI test against the running stack (start_twinguard.ps1: API :8000, Vite :5173), real GPU Chrome.
 // Usage: node tests/e2e/ui_7tabs_e2e.mjs [baseUrl] [outDir]
 //   default baseUrl http://localhost:5173/, outDir docs/ui/screenshots/e2e_b56
 // Opens on the live run, switches to the Dec 2015 replay and back, asserts on-screen values against /v3 (depth,
 // wards, run summary, live status), plays and scrubs the timeline, toggles 3D / 2D / Satellite, searches an area
 // (Royapuram), runs a what-if to completion, requests a route, fetches the reservoir snapshot, measures FPS (idle,
-// pan, playback, tab switching), visits all 7 tabs with 0 console errors, and saves screenshots at 1600x1000
+// pan, playback, tab switching), visits all 9 tabs (B72: each with its own dominant view; the 3D twin only on
+// Command Overview, Flood Simulation and Digital Twin Studio) with 0 console errors, and saves screenshots at 1600x1000
 // plus layout passes at 1366x768 and 1920x1080. B60: with a Mapbox token the centre map is the Mapbox 3D city (3D City /
 // 2D Map; Cesium = Satellite 3D); the test checks the map is painted, buildings render, the 30 m run's water streams
 // (A30 / B59 tiles) and follows the timeline. Exit code 1 when any check fails. Writes <outDir>/e2e_results.json.
@@ -20,9 +21,17 @@ const CANVAS = `(document.querySelector('.tg-stage .mapboxgl-canvas') || documen
 /** True while the Mapbox 3D city is the visible centre map. */
 const MAPBOX_ON = `(!!window.__tgMap && !!document.querySelector('.tg-stage .tg-mapbox'))`;
 const TABS = [
-  ['overview', 'Situation Overview'], ['simulation', 'Flood Simulation'], ['emergency', 'Emergency Support'], ['routing', 'Road Routing'],
-  ['what-if', 'What-if Simulation'], ['reservoirs', 'Reservoir Monitoring'], ['twin', 'Digital Twin (3D City)'],
+  ['overview', 'Command Overview'], ['forecast', 'Live Forecast & Weather'], ['simulation', 'Flood Simulation'], ['wards', 'Ward Impact'],
+  ['routing', 'Road Network & Routing'], ['emergency', 'Emergency & Shelters'], ['what-if', 'What-if Scenario Lab'], ['reservoirs', 'Reservoirs & Rivers'],
+  ['twin', 'Digital Twin Studio & Data'],
 ];
+/** B72: the tabs whose dominant view is the 3D twin; every other tab must not mount it. */
+const TWIN_TABS = ['overview', 'simulation', 'twin'];
+/** The dominant view of the active tab: the 3D twin canvas, the largest 2D flat map, or the forecast panels. */
+const DOMINANT = `(() => { const tw = document.querySelector('.tg-stage .mapboxgl-canvas, .tg-stage .cesium-widget canvas'); if (tw) return { kind: 'twin', el: tw };
+  const tri = document.querySelector('.tg-tri'); if (tri) return { kind: 'flat', el: tri };
+  const flats = [...document.querySelectorAll('.tg-flatmap')].sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight); if (flats[0] && flats[0].clientWidth > 300) return { kind: 'flat', el: flats[0] };
+  const fc = document.querySelector('.tg-fc-main'); return fc ? { kind: 'forecast', el: fc } : null; })()`;
 mkdirSync(OUT, { recursive: true });
 const results = { base: BASE, started: new Date().toISOString(), checks: [], fps: {}, screenshots: [], note: 'FPS depends on the power state: laptops on battery / power-saving plans throttle the GPU' };
 const check = (name, ok, detail = '') => { results.checks.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`); };
@@ -60,7 +69,7 @@ const water = () => b.evaluate('window.__tgWater ?? null');
 const measure = async (fn) => { await b.evaluate('window.__tgMeter.start(); true'); await fn(); return b.evaluate('window.__tgMeter.stop()'); };
 const shot = async (name) => { await b.evaluate('window.scrollTo(0, 0); true'); await sleep(600); const p = join(OUT, `${name}.png`); writeFileSync(p, await b.screenshot()); results.screenshots.push(p); };
 const api = (path) => b.evaluate(`fetch(${JSON.stringify('/api/ai/v3' + path)}).then((r) => r.ok ? r.json() : null)`);
-const statValue = (label) => b.evaluate(`(() => { const s = [...document.querySelectorAll('.tg-stat')].find((x) => x.querySelector('.tg-stat__label')?.textContent.trim().startsWith(${JSON.stringify(label)})); return s ? s.querySelector('.tg-stat__value').textContent.replace(/[\\s,]/g, '') : null; })()`);
+const statValue = (label) => b.evaluate(`(() => { const s = [...document.querySelectorAll('.tg-stat')].find((x) => x.querySelector('.tg-stat__label')?.textContent.trim().toLowerCase().startsWith(${JSON.stringify(label.toLowerCase())})); return s ? s.querySelector('.tg-stat__value').textContent.replace(/[\\s,]/g, '') : null; })()`);
 const ist = (iso) => new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' });
 const mapReady = () => b.waitFor(`${CANVAS} && /Frame \\d+\\//.test(document.body.innerText)`, 90000);
 
@@ -103,6 +112,12 @@ try {
   /* 2. switch run: Dec 2015 replay (citywide), then back to the latest live run */
   const replayId = await b.evaluate(`(() => { const s = ${q('select[aria-label="Run on map"]')}; const o = s && [...s.options].find((x) => x.textContent.startsWith(${JSON.stringify(REPLAY_LABEL)}) && /citywide 120 m/i.test(x.textContent) && /48 h/.test(x.textContent)) || s && [...s.options].find((x) => x.textContent.startsWith(${JSON.stringify(REPLAY_LABEL)})); return o ? o.value : null; })()`);
   check('Dec 2015 replay run listed', !!replayId, replayId ?? 'none');
+  /* B75 (owner): every run picker lists only today's live forecast (+ members), the past floods 2015 / 2021 / 2023 and my scenarios */
+  const picker = await b.evaluate(`(() => { const s = ${q('select[aria-label="Run on map"]')}; if (!s) return null; return { groups: [...s.querySelectorAll('optgroup')].map((g) => ({ label: g.label, options: [...g.querySelectorAll('option')].map((o) => o.textContent) })), loose: [...s.children].filter((x) => x.tagName === 'OPTION').map((o) => o.textContent) }; })()`);
+  const grp = (l) => picker?.groups.find((g) => g.label === l)?.options ?? [];
+  check('run picker: only Live forecast (today) / Past floods / My scenarios groups', !!picker && picker.groups.every((g) => ['Live forecast (today)', 'Past floods', 'My scenarios'].includes(g.label)) && picker.loose.length <= 1, JSON.stringify(picker?.groups.map((g) => `${g.label}: ${g.options.length}`)));
+  check('run picker: one live forecast for today (no older live runs)', grp('Live forecast (today)').filter((o) => o.startsWith('Live forecast (today)')).length <= 1 && grp('Live forecast (today)').every((o) => /^Live (forecast \(today\)|member)/.test(o)), grp('Live forecast (today)').join(' | '));
+  check('run picker: past floods are 2015 / 2021 / 2023, one each', grp('Past floods').length >= 1 && grp('Past floods').length <= 3 && new Set(grp('Past floods').map((o) => o.match(/20\d\d/)?.[0])).size === grp('Past floods').length, grp('Past floods').join(' | '));
   if (replayId) {
     await setValue('select[aria-label="Run on map"]', replayId);
     await b.waitFor(`${q('.tg-top .tg-badge')}?.textContent.startsWith('REPLAY')`, 30000).catch(() => null);
@@ -125,12 +140,19 @@ try {
   if (replayId) {
     const [depth, wards, run] = await Promise.all([api(`/simulations/${replayId}/depth?frame_index=50&layer=depth_mean`), api(`/simulations/${replayId}/wards?frame_index=50`), api(`/simulations/${replayId}`)]);
     // the frame's depth may still be loading (slow API during a live cycle): wait for the panel to show it
-    await b.waitFor(`(() => { const s = [...document.querySelectorAll('.tg-stat')].find((x) => x.querySelector('.tg-stat__label')?.textContent.trim().startsWith('Max depth')); const v = parseFloat(s?.querySelector('.tg-stat__value')?.textContent ?? ''); return Number.isFinite(v) && Math.abs(v - ${depth?.max_value ?? -99}) < 0.006; })()`, 30000).catch(() => null);
-    const shownMax = parseFloat(await statValue('Max depth'));
-    check('overview Max depth = /v3 depth max_value (frame 51)', depth && Math.abs(shownMax - depth.max_value) < 0.006, `UI ${shownMax} m, API ${depth?.max_value}`);
-    const affected = (wards?.wards ?? []).filter((w) => (w.max_depth_m ?? 0) >= 0.1).length;
-    const shownWards = await statValue('Wards affected');
-    check('overview Wards affected = /v3 wards (≥ 0.10 m)', shownWards === `${affected}/${wards?.wards.length}`, `UI ${shownWards}, API ${affected}/${wards?.wards.length}`);
+    const frameMax = `(() => { const s = [...document.querySelectorAll('.tg-stat')].find((x) => x.querySelector('.tg-stat__label')?.textContent.trim() === 'Max Depth'); const m = (s?.querySelector('.tg-stat__note')?.textContent ?? '').match(/this frame ([\\d.]+) m/); return m ? parseFloat(m[1]) : NaN; })()`;
+    await b.waitFor(`(() => { const v = ${frameMax}; return Number.isFinite(v) && Math.abs(v - ${depth?.max_value ?? -99}) < 0.006; })()`, 30000).catch(() => null);
+    const shownMax = await b.evaluate(frameMax);
+    check('overview Max depth (this frame) = /v3 depth max_value (frame 51)', depth && Math.abs(shownMax - depth.max_value) < 0.006, `UI ${shownMax} m, API ${depth?.max_value}`);
+    const shownPeak = parseFloat(await statValue('Max Depth'));
+    check('overview Max depth (peak) = /v3 summary.max_depth_m', run?.summary && Math.abs(shownPeak - run.summary.max_depth_m) < 0.006, `UI ${shownPeak} m, API ${run?.summary?.max_depth_m}`);
+    const shownWards = await statValue('Wards Affected');
+    check('overview Wards affected = /v3 summary.wards_affected', run?.summary && shownWards === `${run.summary.wards_affected}/${wards?.wards.length}`, `UI ${shownWards}, API ${run?.summary?.wards_affected}/${wards?.wards.length}`);
+    const risk = { severe: 0, high: 0 }; for (const w of wards?.wards ?? []) if (w.risk_level in risk) risk[w.risk_level] += 1;
+    const wantRisk = !(wards?.wards ?? []).length ? '—' : risk.severe > 0 || risk.high >= 0.2 * wards.wards.length ? 'HIGH' : null;
+    const shownRisk = await b.evaluate(`document.querySelector('.tg-risk--big > strong')?.textContent ?? ''`);
+    check('overview city risk derived from the /v3 ward risk counts (and labelled as derived)', (!wantRisk || shownRisk === wantRisk) && /derived from ward risk/.test(await text()), `UI ${shownRisk}, ${risk.severe} severe / ${risk.high} high wards`);
+    results.frameWards = (wards?.wards ?? []).filter((w) => (w.max_depth_m ?? 0) >= 0.1).length;
     results.replay = { run_id: replayId, summary: run?.summary ?? null };
   }
   const f0 = await frameNo();
@@ -176,7 +198,7 @@ try {
   check('camera flies to Royapuram', !camPos || (Math.abs(camPos[1] - 13.11) < 0.08 && Math.abs(camPos[0] - 80.29) < 0.08 && camPos[2] < 15000), camPos ? camPos.map((x) => x.toFixed(3)).join(', ') : 'viewer not exposed (production build)');
 
   /* 6b. B60: the citywide 30 m run (A30) in the Mapbox 3D city: water streamed from B59 tiles, buildings, timeline */
-  const run30 = await b.evaluate(`(() => { const s = ${q('select[aria-label="Run on map"]')}; const ok = (x) => /citywide 30 m/i.test(x.textContent) && x.textContent.startsWith(${JSON.stringify(REPLAY_LABEL)}); const o = s && ([...s.options].find((x) => ok(x) && /30 m v2/.test(x.textContent)) || [...s.options].find(ok)); return o ? o.value : null; })()`);
+  const run30 = await b.evaluate(`(() => { const s = ${q('select[aria-label="Run on map"]')}; const ok = (x) => /30 m/i.test(x.textContent) && x.textContent.startsWith(${JSON.stringify(REPLAY_LABEL)}); const o = s && ([...s.options].find((x) => ok(x) && /30 m v2/.test(x.textContent)) || [...s.options].find(ok)); return o ? o.value : null; })()`);
   if (run30 && await b.evaluate(MAPBOX_ON)) {
     await b.evaluate(`document.querySelectorAll('.tg-stage .tg-seg button')[0].click(), 1`);
     await setValue('select[aria-label="Run on map"]', run30);
@@ -232,17 +254,17 @@ try {
     await sleep(3000);
   } else check('30 m run available in the Mapbox 3D city', false, run30 ? 'Mapbox map not active (no VITE_MAPBOX_TOKEN?)' : 'no citywide 30 m Dec 2015 run listed');
 
-  /* 7. tab switching FPS: tour all 7 tabs, 3 s each */
+  /* 7. tab switching FPS: tour all 9 tabs, 3 s each */
   results.fps.tabSwitch = await measure(async () => {
     for (const [, label] of [...TABS.slice(1), TABS[0]]) { await b.click(`[...document.querySelectorAll('.tg-nav button')].find((x) => x.getAttribute('aria-label') === ${JSON.stringify(label)})`); await sleep(3000); }
   });
   check('tab switching ≥ 30 fps', results.fps.tabSwitch.fps >= 30, `${results.fps.tabSwitch.fps} fps, p95 ${results.fps.tabSwitch.p95ms} ms, ${results.fps.tabSwitch.janky} frames > 50 ms`);
-  /* B70: memory after the 7-tab tour, and the performance tier in use */
+  /* B70: memory after the tab tour, and the performance tier in use */
   await b.send('HeapProfiler.collectGarbage').catch(() => null);
   await sleep(1500);
   results.jsHeapMB = await b.evaluate(`performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null`);
   results.perfTier = await b.evaluate('window.__tgPerf ? window.__tgPerf.state() : null');
-  check('JS heap under 400 MB after the 7-tab tour', results.jsHeapMB == null || results.jsHeapMB < 400, `${results.jsHeapMB} MB, tier ${JSON.stringify(results.perfTier)}`);
+  check('JS heap under 400 MB after the 9-tab tour', results.jsHeapMB == null || results.jsHeapMB < 400, `${results.jsHeapMB} MB, tier ${JSON.stringify(results.perfTier)}`);
 
   /* 8. tabs: 0 console errors and a screenshot each (Dec 2015 replay, frame 51, home view) */
   await clickText('.tg-tools button', 'Whole city view');
@@ -253,44 +275,70 @@ try {
     await sleep(id === 'overview' ? 4000 : 9000);
     if (id === 'simulation' && results.replay?.summary) {
       const sm = results.replay.summary;
-      const peak = await statValue('Peak extent');
-      check('simulation Peak extent = /v3 summary.flooded_area_km2', peak && Math.abs(parseFloat(peak) - sm.flooded_area_km2) < 0.06, `UI ${peak}, API ${sm.flooded_area_km2}`);
-      const roads = await statValue('Roads screened');
-      check('simulation Roads screened = /v3 summary.roads_blocked_km', roads && Math.abs(parseFloat(roads) - sm.roads_blocked_km) < 0.6, `UI ${roads}, API ${sm.roads_blocked_km}`);
-      check('simulation run details show the run_id', (await text()).includes(results.replay.run_id));
+      const peak = await b.evaluate(`(document.body.innerText.match(/peak ([\\d.]+) km²/) || [])[1] ?? null`);
+      check('simulation flood extent peak = /v3 summary.flooded_area_km2', peak && Math.abs(parseFloat(peak) - sm.flooded_area_km2) < 0.06, `UI ${peak}, API ${sm.flooded_area_km2}`);
+      const fw = await b.evaluate(`(() => { const li = [...document.querySelectorAll('.tg-fresh li')].find((x) => x.querySelector('span')?.textContent === 'Wards affected'); return li?.querySelector('b')?.textContent.replace(/\\s/g, '') ?? null; })()`);
+      check('simulation wards affected (this frame) = /v3 wards ≥ 0.10 m', fw && fw.startsWith(`${results.frameWards}/`), `UI ${fw}, API ${results.frameWards}`);
+      check('simulation run details show the run_id', (await b.evaluate('document.body.textContent')).includes(results.replay.run_id));
+    }
+    if (id === 'forecast') {
+      const cards = await b.evaluate(`document.querySelectorAll('.tg-modelcard').length`);
+      const lv = await api('/live/status');
+      check('forecast: one card per forecast model of the live cycle', !lv?.latest?.forecast_spread || cards === lv.latest.forecast_spread.models.length, `${cards} cards, API ${lv?.latest?.forecast_spread?.models.length ?? 'no spread'}`);
+    }
+    if (id === 'wards') {
+      const rows = await b.evaluate(`document.querySelectorAll('.tg-table--rank tbody tr').length`);
+      const top = await b.evaluate(`document.querySelector('.tg-table--rank tbody tr th')?.textContent ?? ''`);
+      const wl = await api(`/simulations/${results.replay?.run_id}/wards?frame_index=50`);
+      const best = [...(wl?.wards ?? [])].sort((a, c) => (c.max_depth_m ?? -1) - (a.max_depth_m ?? -1))[0];
+      check('wards: ranking led by the deepest /v3 ward', rows > 0 && (!best || top === best.ward_name), `${rows} rows, UI top ${top}, API ${best?.ward_name} ${best?.max_depth_m} m`);
+      const series = await b.waitFor(`document.querySelector('.tg-wardsel__chart svg') ? 1 : 0`, 60000).then(() => true).catch(() => false);
+      check('wards: selected ward depth-over-time series (B74) drawn', series, series ? '' : await b.evaluate(`document.querySelector('.tg-wardsel__chart')?.textContent ?? ''`));
     }
     if (id === 'emergency') {
       const items = await b.evaluate(`document.querySelectorAll('.tg-alerts--scroll .tg-alert').length`);
       check('emergency: incident queue populated', items > 0, `${items} rows`);
     }
     if (id === 'routing') {
-      await b.click(`[...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Find Routes')`);
-      const routed = await b.waitFor(`!!document.querySelector('.tg-table tbody tr') || /no route|not found|unavailable/i.test(document.querySelector('.tg-status')?.textContent ?? '')`, 60000).then(() => true).catch(() => false);
-      const rows = await b.evaluate(`[...document.querySelectorAll('.tg-table tbody tr')].map((r) => r.innerText.replace(/\\s+/g, ' ')).slice(0, 4)`);
-      check('routing: route request answered', routed && rows.length > 0, rows.join(' / ') || (await b.evaluate(`document.querySelector('.tg-status')?.textContent ?? ''`)));
+      await b.click(`[...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Find Route')`);
+      const routed = await b.waitFor(`!!document.querySelector('.tg-routecmp__card') || /no route|not found|unavailable/i.test(document.querySelector('.tg-status')?.textContent ?? '')`, 60000).then(() => true).catch(() => false);
+      const rows = await b.evaluate(`[...document.querySelectorAll('.tg-routecmp__card')].map((r) => r.innerText.replace(/\\s+/g, ' '))`);
+      check('routing: safe and normal routes compared', routed && rows.length === 2, rows.join(' / ') || (await b.evaluate(`document.querySelector('.tg-status')?.textContent ?? ''`)));
       await sleep(3000);
     }
     if (id === 'what-if') {
-      await b.click(`[...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Run What-if Simulation')`);
+      const base = await b.evaluate(`(() => { const s = document.querySelector('select[aria-label="Baseline run"]'); return s ? { value: s.value, text: s.selectedOptions[0]?.textContent ?? '', groups: [...s.querySelectorAll('optgroup')].map((g) => g.label) } : null; })()`);
+      check('what-if: baseline is the live forecast or a past flood (no scenarios offered as baseline)', !!base && /^(Live forecast \(today\)|Live member|Chennai floods|Chennai heavy rain|Cyclone Michaung)/.test(base.text) && !base.groups.includes('My scenarios'), JSON.stringify(base));
+      await b.click(`[...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Run What-if')`);
       const t0 = Date.now();
       const done = await b.waitFor(`/^(Completed:|Saved-results mode)/.test(document.querySelector('.tg-status')?.textContent ?? '') || /fail|error|unavailable|rate/i.test(document.querySelector('.tg-status')?.textContent ?? '')`, 600000, 2000).then(() => true).catch(() => false);
       const status = await b.evaluate(`document.querySelector('.tg-status')?.textContent ?? ''`);
       check('what-if: run completes', done && /^Completed:/.test(status), `${status} (${Math.round((Date.now() - t0) / 1000)} s)`);
       const cmp = await b.evaluate(`[...document.querySelectorAll('.tg-table tbody tr')].map((r) => r.innerText.replace(/\\s+/g, ' ')).slice(0, 3)`);
-      check('what-if: comparison table filled', cmp.some((x) => /▲|▼|\d/.test(x.split(' ').slice(-1)[0] ?? '')), cmp.join(' / '));
+      check('what-if: comparison table filled', cmp.some((x) => /[+-]\d+%/.test(x)), cmp.join(' / '));
+      const panels = await b.evaluate(`[...document.querySelectorAll('.tg-tri figure strong')].map((x) => x.textContent)`);
+      check('what-if: baseline / what-if / difference panels with km²', panels.length === 3 && panels.slice(0, 2).every((x) => /km²/.test(x)), panels.join(' · '));
       await sleep(6000);
     }
     if (id === 'reservoirs') {
+      const cards = await b.evaluate(`[...document.querySelectorAll('.tg-rescards button')].map((x) => x.innerText.replace(/\\s+/g, ' '))`);
+      const rs = await api('/reservoirs');
+      check('reservoirs: /v3/reservoirs status cards shown', cards.length > 0 && cards.length === (rs?.reservoirs?.length ?? -1), cards.join(' / ') || 'no cards');
       await b.click(`[...document.querySelectorAll('button')].find((x) => /Fetch (published )?snapshot/.test(x.textContent.trim()))`);
-      const ok = await b.waitFor(`document.querySelectorAll('.tg-res-cards button').length > 0 || /Unavailable/.test(document.querySelector('.tg-status')?.textContent ?? '')`, 60000).then(() => true).catch(() => false);
-      const cards = await b.evaluate(`[...document.querySelectorAll('.tg-res-cards button')].map((x) => x.innerText.replace(/\\s+/g, ' '))`);
-      check('reservoirs: published snapshot shown', ok && cards.length > 0, cards.join(' / ') || (await b.evaluate(`document.querySelector('.tg-status')?.textContent ?? ''`)));
+      const ok = await b.waitFor(`document.querySelectorAll('.tg-chart').length > 0 || /Unavailable/.test(document.querySelector('.tg-status')?.textContent ?? '')`, 60000).then(() => true).catch(() => false);
+      check('reservoirs: published history trend shown on request', ok && await b.evaluate(`document.querySelectorAll('.tg-chart').length > 0`), await b.evaluate(`document.querySelector('.tg-status')?.textContent ?? ''`));
+      check('reservoirs: rivers and canal drawn (B74 /static/rivers)', b.requests.some((r) => r.url.includes('/static/rivers')));
       await sleep(3000);
     }
     const errs = errorsSince(n);
     check(`tab ${id}: 0 console errors`, errs.length === 0, errs.join(' | '));
-    const paint = await mapPainted();
-    check(`tab ${id}: map rendered, not black`, paint.ok && await b.evaluate(`!!${CANVAS} && ${CANVAS}.width > 300`), paint.detail);
+    const dom = await b.evaluate(`(() => { const d = ${DOMINANT}; if (!d) return null; const r = d.el.getBoundingClientRect(); return { kind: d.kind, w: Math.round(r.width), h: Math.round(r.height) }; })()`);
+    const wantTwin = TWIN_TABS.includes(id);
+    check(`tab ${id}: dominant view is ${wantTwin ? 'the 3D twin' : id === 'forecast' ? 'the forecast charts' : 'its own 2D map'} (twin mounted only on tabs 1, 3, 9)`, !!dom && (wantTwin ? dom.kind === 'twin' : dom.kind !== 'twin'), JSON.stringify(dom));
+    if (wantTwin) {
+      const paint = await mapPainted();
+      check(`tab ${id}: map rendered, not black`, paint.ok && await b.evaluate(`!!${CANVAS} && ${CANVAS}.width > 300`), paint.detail);
+    }
     await shot(`${String(TABS.findIndex((t) => t[0] === id) + 1).padStart(2, '0')}_${id.replace('-', '_')}`);
   }
   /* 9. layout passes: every tab at 1366x768 and 1920x1080 (map share of the window, no horizontal scroll) */
@@ -302,9 +350,9 @@ try {
       const n = b.errors.length;
       await b.click(`[...document.querySelectorAll('.tg-nav button')].find((x) => x.getAttribute('aria-label') === ${JSON.stringify(label)})`);
       await sleep(6000);
-      const m = await b.evaluate(`(() => { const c = ${CANVAS}?.getBoundingClientRect(); return { map: c ? [Math.round(c.width), Math.round(c.height)] : null, share: c ? +((c.width * c.height) / (innerWidth * innerHeight)).toFixed(2) : 0, overflowX: document.documentElement.scrollWidth > innerWidth }; })()`);
+      const m = await b.evaluate(`(() => { const d = ${DOMINANT}; const c = d?.el.getBoundingClientRect(); const vis = c ? Math.max(0, Math.min(c.bottom, innerHeight) - Math.max(c.top, 0)) : 0; return { kind: d?.kind ?? null, map: c ? [Math.round(c.width), Math.round(c.height)] : null, share: c ? +((c.width * vis) / (innerWidth * innerHeight)).toFixed(2) : 0, overflowX: document.documentElement.scrollWidth > innerWidth }; })()`);
       (results.layout[`${w}x${h}`] ??= {})[id] = m;
-      check(`layout ${w}x${h} ${id}: map ≥ 25% of window, no horizontal scroll, 0 errors`, m.share >= 0.25 && !m.overflowX && errorsSince(n).length === 0, `map ${m.map?.join('x')} (${Math.round(m.share * 100)}%)${errorsSince(n).length ? ` errors: ${errorsSince(n).join(' | ')}` : ''}`);
+      check(`layout ${w}x${h} ${id}: dominant view (${m.kind}) ≥ 25% of window, no horizontal scroll, 0 errors`, m.share >= 0.25 && !m.overflowX && errorsSince(n).length === 0, `map ${m.map?.join('x')} (${Math.round(m.share * 100)}%)${errorsSince(n).length ? ` errors: ${errorsSince(n).join(' | ')}` : ''}`);
       await shot(`layout_${w}x${h}_${String(TABS.findIndex((t) => t[0] === id) + 1).padStart(2, '0')}_${id.replace('-', '_')}`);
     }
   }

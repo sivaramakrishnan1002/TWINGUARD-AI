@@ -7800,7 +7800,7 @@
         "After A33 and B69: verify both and run the G6-style protocol (verify_state, gate_check G0-G6, requirements, migrations, the full Python suite, backend Maven, the API contract validator, raw audit), plus a final e2e pass (tests/e2e/ui_7tabs_e2e.mjs on the running stack, recorded).",
         "Secret scan of the full history that will be pushed (Mapbox pk./sk., Google AIza, Cesium ion JWT, .env*): the remote is PUBLIC. Confirm data/, .env*, images and run stores are not tracked.",
         "Write docs/master/RELEASE_V1_1_REVIEW.md, then create the local annotated tag v1.1 on the final docs/master commit. Do not push; the coordinator pushes to twinguard-ai-demo after the scan.",
-        "Re-sample one live cycle after a restart that includes 0fdfae5, confirming the service no longer holds ~5 GB after the first 30 m flow request (A35 sample showed 5,713 MB private)."
+        "Re-sample one live cycle after a restart that includes 0fdfae5 AND 937a079, confirming the AI service stays flat after the UI's first 30 m flow requests (re-samples so far: 5,713 MB private before 0fdfae5; 4,621 MB after 0fdfae5, which led to 937a079)."
       ],
       "evidence": [],
       "session": null,
@@ -7915,7 +7915,8 @@
         "2026-11-18 Integrator verification: 05de814, e07bf39 and 02279c2 are in Lane B paths (plus handbook notes). Measured on :8000: service peak 2,955 -> 628 MB WS; idle after a cycle 3,297 -> 252 MB WS; 65 responses byte-identical. The soak standby failure is recorded as an environment exclusion (Kernel-Power 506/507). Open: the GPU worker peak during a 30 m cycle (about 4.5 GB, engine-held frames) is flagged to Lane A and not reduced by B71.",
         "2026-11-18 Correction to the Integrator note above: the about 4.5 GB worker peak is NOT engine-held frames. The frames are file-backed memmaps since A30; about 4.3 GB is private heap of unmeasured origin (Lane A). Follow-up: A35.",
         "2026-11-18 Lane B corrected its B71 report and the 02279c2 handbook note: the worker WS is partly file-backed memmaps; the ~4.3 GB private part is unmeasured per phase (A35). Service numbers unaffected.",
-        "2026-11-24 Follow-up fix 0fdfae5 (Lane B paths; test_v3_memory.py added): the flow-cache build streams frames, peak WS 5,002 -> 114 MB on sim-20261120T123950Z-386e8c99, caches byte-identical (commit message; no separate evidence file). The B71 \"idle 252 MB\" figure did not hold once a 30 m flow request was served (A35 sample: service 5.7 GB private) until 0fdfae5. Gate suite 273 passed (Integrator)."
+        "2026-11-24 Follow-up fix 0fdfae5 (Lane B paths; test_v3_memory.py added): the flow-cache build streams frames, peak WS 5,002 -> 114 MB on sim-20261120T123950Z-386e8c99, caches byte-identical (commit message; no separate evidence file). The B71 \"idle 252 MB\" figure did not hold once a 30 m flow request was served (A35 sample: service 5.7 GB private) until 0fdfae5. Gate suite 273 passed (Integrator).",
+        "2026-11-24 I29 re-sample after 0fdfae5 (docs/trackb/B71_CYCLE_i29_0fdfae5.json; cycle 12:47-12:58Z): worker peak 2,619 MB private (consistent with A35), GPU 1,042 MiB; but the SERVICE was still 2,886 MB private during and 4,621 MB after. Cause: the JSON GET /flow delegated to Lane A products.flow_frame, whose _load_flow keeps whole decompressed sidecars in lru_cache(maxsize=2) (~2 GB per 30 m 72 h run). Fix 937a079 (Lane B paths): the router builds the FlowFrame from the B63 per-frame planes, byte-identical to products.flow_frame on a 30 m live run (frames 0/37/72/100/144, strides 1/2/4/8), with a test asserting the engine cache stays empty. ai_service suite 232 passed (Integrator). Needs a :8000 restart and a third re-sample."
       ]
     },
     {

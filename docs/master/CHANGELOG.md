@@ -975,3 +975,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-24 09:45:13 A35 verified with caveats; 0fdfae5 flow-cache fix verified (service ~5 GB transient -> 114 MB); B72 code checked (54/54 unit) but e2e/screenshots pending; B75 catalogue view mounted; I29 adds a post-fix live re-sample.
 
 - 2026-11-24 18:19:57 B75 progress: canonical 2015/2021 served without a restart; compaction of 2 old runs proven byte-identical (b1c66f3); 2023 replay queued.
+
+- 2026-11-24 18:36:42 I29 re-sample: service still 4.6 GB after 0fdfae5; JSON /flow cache cause fixed by Lane B 937a079 (byte-identical); third re-sample after a restart required for I29.

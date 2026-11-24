@@ -120,3 +120,26 @@ def test_catalogue_view(env, monkeypatch):
 def test_featured_label():
     assert catalogue.featured_label("Chennai heavy rain, Nov 2021") == "Chennai heavy rain · Nov 2021"
     assert catalogue.featured_label("Plain") == "Plain"
+
+
+def test_set_canonical_takes_effect_without_restart(env):
+    """The running service reads _catalogue.json on every catalogue request: the CLI needs no restart."""
+    _fine_grids()
+    static.clear_cache()
+    client = env["client"]
+    run_id = _event(client, "2015-12-01", hours=6)
+    path = catalogue._path()
+    saved = path.read_bytes() if path.exists() else None
+    if path.exists():
+        path.unlink()
+    try:
+        assert client.get(LIST, params={"view": "catalogue"}).json()["canonical"] == {}
+        assert catalogue.main(["set-canonical", run_id]) == 0
+        body = client.get(LIST, params={"view": "catalogue"}).json()
+        assert body["canonical"] == {"2015-12-01": run_id}
+        assert body["runs"][0]["run_id"] == run_id and body["runs"][0]["catalogue_role"] == "canonical_event"
+    finally:
+        if path.exists():
+            path.unlink()
+        if saved is not None:
+            path.write_bytes(saved)

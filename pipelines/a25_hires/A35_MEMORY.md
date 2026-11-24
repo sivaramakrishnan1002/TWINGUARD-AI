@@ -78,6 +78,23 @@ The run: 30 m v2, 6 h, CUDA, pre-A35 engine vs current.
 - the dense field, frames, slices, the axis-0 sum, scaling, the frame-by-frame hash and the stats, all equal to the pre-A35 code, for each model choice and the ensemble mean, with NaN cells;
 - CPU and GPU solver outputs identical with lazy and dense rain.
 
-## Still to do
+### End to end, live 72 h cycle (Lane B, B71-style sampler)
 
-The first live cycle after the :8000 restart, sampled B71-style by Lane B, is the end-to-end 72 h evidence.
+Evidence: `docs/trackb/B71_CYCLE_b74_a35_gpu30.json` (commit 4a93d65).
+
+The cycle ran on :8000 from 2026-11-20 07:05:21 to 07:19:19Z, with the worker on 844e6a0 (Lane B's report), CUDA, 30 m v2.
+
+| Worker | B71, pre-A35 (`B71_CYCLE_after_gpu30.json`) | A35 |
+|---|---:|---:|
+| Peak private, headline run `sim-20261120T070531Z-05cce994` | 4,323 MB | **2,635 MB** |
+| Peak private, ICON 60 m member `sim-20261120T071709Z-ddf4b864` | — | 2,555 MB |
+| Idle private before / after the cycle | 1,528 MB (after) | 958 / 1,521 MB |
+| Peak working set, headline run | 4,520 MB | 3,440 MB |
+
+- **Private memory:** the peak is inside the expected 2.6–3.2 GB, and about 1.1 GB above the 1.52 GB idle-after floor (torch + CUDA).
+- **Working set:** above the ~1.5 GB I expected from the 6 h short run. A 72 h run touches about 2.8 GB of file-backed memmap frame pages (depth, u, v, wse), and those count in the working set but are not private. The OS can reclaim them, and they were released after the run (604 MB idle working set).
+- **Model forecasts:** that day's forecasts were dry (≈ 0 mm, models agree). The forcing work doesn't depend on the rain amount.
+
+## Result
+
+The live 30 m worker's peak private memory is down 39% (4,323 → 2,635 MB), with bit-identical outputs. The remaining floor is in-process torch/CUDA, about 1.5 GB idle and 2.3 GB once a solve has run. Getting below 2 GB private would need CUDA moved out of process. That is not done here; if the owner wants it, it would be a separate task.

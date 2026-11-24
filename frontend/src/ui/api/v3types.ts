@@ -123,6 +123,10 @@ export interface SimulationRun {
   live?: { cycle?: 'scheduled' | 'manual' | 'catch_up'; issued_at?: string; forecast_valid_from?: string; forecast_valid_to?: string; forecast_spread?: LiveForecastSpread | null; members?: LiveMember[] | null } | null;
 }
 export interface SimulationList { runs: SimulationRun[]; next_cursor?: string | null }
+/** B76 (contract a71b2b3): GET /v3/simulations?view=catalogue */
+export type CatalogueRole = 'canonical_event' | 'live_latest' | 'live_member' | 'recent_user';
+export interface CatalogueRun extends SimulationRun { catalogue_role: CatalogueRole; featured_label?: string | null }
+export interface CatalogueList { runs: CatalogueRun[]; canonical?: Record<string, string | null>; default_baseline_run_id?: string | null; next_cursor?: null }
 
 export type DepthLayer = 'depth_mean' | 'depth_p05' | 'depth_p95' | 'velocity_mps';
 export interface DepthFrame {
@@ -328,6 +332,8 @@ export interface TwinGuardApi {
   weather(refresh?: boolean): Promise<Weather>;
   createSimulation(req: SimulationRequest): Promise<SimulationAccepted>;
   listSimulations(): Promise<SimulationList>;
+  /** B76: the curated catalogue; null when the API does not serve the catalogue view yet. */
+  catalogue(): Promise<CatalogueList | null>;
   getSimulation(runId: string): Promise<SimulationRun>;
   depth(runId: string, frameIndex: number | null, layer?: DepthLayer): Promise<DepthFrame>;
   liveStatus(): Promise<LiveStatus>;

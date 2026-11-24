@@ -100,7 +100,7 @@ export const PAST_FLOODS = [
   { year: '2021', label: 'Chennai heavy rain, Nov 2021' },
   { year: '2023', label: 'Cyclone Michaung, Dec 2023' },
 ] as const;
-export interface RunCatalogue { live: T.SimulationRun[]; events: { label: string; run: T.SimulationRun }[]; scenarios: T.SimulationRun[]; ids: Set<string>; members: Map<string, string> }
+export interface RunCatalogue { live: T.SimulationRun[]; events: { label: string; run: T.SimulationRun }[]; scenarios: T.SimulationRun[]; ids: Set<string>; members: Map<string, string>; featured: Map<string, string> }
 const eventYear = (r: T.SimulationRun) => (r.request?.event_key ?? '').slice(0, 4) || (r.label?.match(/(20\d\d)/)?.[1] ?? '');
 /**
  * Owner rule: only today's live forecast (latest live run and its completed members), the past floods (2015, 2021,
@@ -108,7 +108,16 @@ const eventYear = (r: T.SimulationRun) => (r.request?.event_key ?? '').slice(0, 
  * scenarios (what-if / custom / on-demand forecast, newest 6). No old live forecasts, focus/test runs, duplicates or
  * failed runs. Until the API's catalogue endpoint lands this is decided client-side from the run list.
  */
-export function runCatalogue(runs: T.SimulationRun[], liveRunId: string | null, live?: T.LiveStatus | null): RunCatalogue {
+export function runCatalogue(runs: T.SimulationRun[], liveRunId: string | null, live?: T.LiveStatus | null, api?: T.CatalogueList | null, now = Date.now()): RunCatalogue {
+  const members = new Map((live?.latest?.members ?? []).filter((m) => m.run_id).map((m) => [m.run_id as string, `${m.role}: ${m.label ?? m.model}`]));
+  if (api && api.runs.length) {
+    // B76: the API decides (order: canonical events by date, live headline + members, recent user runs)
+    const by = (role: T.CatalogueRole) => api.runs.filter((r) => r.catalogue_role === role);
+    const events = by('canonical_event').map((r) => ({ label: r.featured_label ?? PAST_FLOODS.find((e) => eventYear(r) === e.year)?.label ?? runTitle(r), run: r as T.SimulationRun }));
+    const liveList = [...by('live_latest'), ...by('live_member')] as T.SimulationRun[];
+    const scenarios = by('recent_user') as T.SimulationRun[];
+    return { live: liveList, events, scenarios, ids: new Set(api.runs.map((r) => r.run_id)), members, featured: new Map(api.runs.filter((r) => r.featured_label).map((r) => [r.run_id, r.featured_label as string])) };
+  }
   const done = runs.filter((r) => r.state === 'completed');
   const lives = done.filter((r) => runKindOf(r) === 'LIVE_FORECAST').sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''));
   const head = (liveRunId ? done.find((r) => r.run_id === liveRunId) : null) ?? lives.find((r) => !/member/i.test(r.label ?? '')) ?? lives[0] ?? null;
@@ -120,14 +129,16 @@ export function runCatalogue(runs: T.SimulationRun[], liveRunId: string | null, 
       .sort((a, b) => (a.grid?.cell_size_m ?? 999) - (b.grid?.cell_size_m ?? 999) || Number(gridVersion(b) === 'v2') - Number(gridVersion(a) === 'v2') || (b.created_at ?? '').localeCompare(a.created_at ?? ''))[0];
     if (c) events.push({ label: ev.label, run: c });
   }
-  const scenarios = done.filter((r) => { const k = runKindOf(r); return k === 'WHAT_IF' || k === 'CUSTOM' || k === 'FORECAST'; })
-    .sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? '')).slice(0, 6);
+  // contract recent_user: at most 5 completed custom / forecast / what-if runs from the last 24 h, newest first
+  const scenarios = done.filter((r) => { const k = runKindOf(r); return (k === 'WHAT_IF' || k === 'CUSTOM' || k === 'FORECAST') && now - Date.parse(r.created_at ?? '') <= 24 * 3600_000; })
+    .sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? '')).slice(0, 5);
   const ids = new Set([...liveList, ...events.map((e) => e.run), ...scenarios].map((r) => r.run_id));
-  const members = new Map((live?.latest?.members ?? []).filter((m) => m.run_id).map((m) => [m.run_id as string, `${m.role}: ${m.label ?? m.model}`]));
-  return { live: liveList, events, scenarios, ids, members };
+  return { live: liveList, events, scenarios, ids, members, featured: new Map() };
 }
 /** Short option text for a catalogue entry. */
 export function catalogueLabel(r: T.SimulationRun, cat: RunCatalogue): string {
+  const grid0 = r.grid ? ` · ${r.grid.cell_size_m} m${gridVersion(r) === 'v2' ? ' v2' : ''}` : '';
+  if (cat.featured.has(r.run_id)) return `${cat.featured.get(r.run_id)}${grid0}`;
   const ev = cat.events.find((e) => e.run.run_id === r.run_id);
   const grid = r.grid ? ` · ${r.grid.cell_size_m} m${gridVersion(r) === 'v2' ? ' v2' : ''}` : '';
   if (ev) return `${ev.label}${grid}`;

@@ -42,6 +42,8 @@ export interface TwinData {
   error: string | null;
   reload: () => void;
   refreshRuns: () => Promise<T.SimulationRun[]>;
+  /** B76: the API's curated catalogue (null: not served yet, the client rule in runs.ts applies). */
+  catalogue: T.CatalogueList | null;
   /** Live forecast cycle (GET /v3/live/status, polled every 60 s); null in saved-results mode or before the first poll. */
   live: T.LiveStatus | null;
   /** The run the live cycle currently serves: the latest live run, or the last good one after a failed cycle. */
@@ -108,6 +110,7 @@ export function useTwinData(): TwinData {
   const [wardShapes, setWardShapes] = useState<T.StaticFeatureCollection | null>(null);
   const [incidents, setIncidents] = useState<T.Incident[]>([]);
   const [shelters, setShelters] = useState<T.ShelterReport | null>(null);
+  const [catalogue, setCatalogue] = useState<T.CatalogueList | null>(null);
   const [focusArea, setFocusArea] = useState<T.FocusArea>('VELACHERY');
   const [focus, setFocus] = useState<FocusFile | null>(null);
   const [roads, setRoads] = useState<T.RoadFeatureCollection | null>(null);
@@ -134,7 +137,12 @@ export function useTwinData(): TwinData {
 
   const refreshRuns = useCallback(async () => {
     if (!api) return [];
-    const list = sortRuns((await api.listSimulations()).runs);
+    const [all, cat] = await Promise.all([api.listSimulations(), api.catalogue().catch(() => null)]);
+    // catalogue runs are added to the list (a run may sit beyond the pages read)
+    const byId = new Map(all.runs.map((r) => [r.run_id, r]));
+    for (const r of cat?.runs ?? []) if (!byId.has(r.run_id)) byId.set(r.run_id, r);
+    const list = sortRuns([...byId.values()]);
+    setCatalogue(cat);
     setRuns(list);
     return list;
   }, [api]);
@@ -351,7 +359,7 @@ export function useTwinData(): TwinData {
   return {
     api, apiKind: api ? api.kind : 'connecting', runs, run, runId, setRunId: selectRun, frameIndex, setFrameIndex, playing, setPlaying,
     depth, flow, contextRun, contextDepth, setRoadView, wards, wardShapes, incidents, shelters, focusArea, setFocusArea, focus, requireFocus, roads, terrain, weather, weatherError, refreshWeather,
-    error, reload: () => setNonce((n) => n + 1), refreshRuns, live, liveRunId, pinned, followLive, refreshLive,
+    error, reload: () => setNonce((n) => n + 1), refreshRuns, catalogue, live, liveRunId, pinned, followLive, refreshLive,
   };
 }
 

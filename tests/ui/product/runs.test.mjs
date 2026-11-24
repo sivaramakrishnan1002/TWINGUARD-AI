@@ -59,10 +59,16 @@ test('B75 run catalogue: today live forecast + members, one canonical run per pa
       mk('custom-failed', 'CUSTOM', { state: 'failed' }),
     ];
     const live = { latest: { run_id: 'sim-live-new', members: [{ role: 'driest', model: 'icon_global', label: 'DWD ICON Global', cell_size_m: 60, state: 'completed', run_id: 'sim-member' }] } };
-    const cat = R.runCatalogue(runs, 'sim-live-new', live);
+    const cat = R.runCatalogue(runs, 'sim-live-new', live, null, Date.parse('2026-11-11T12:00:00Z'));
     assert.deepEqual(cat.live.map((r) => r.run_id), ['sim-live-new', 'sim-member'], 'today\'s live run and its member, no old live forecasts');
     assert.deepEqual(cat.events.map((e) => e.run.run_id), ['evt-2015-30v2', 'evt-2021', 'evt-2023'], 'one canonical run per past flood: finest grid, v2 preferred, no focus or failed runs');
     assert.deepEqual(cat.scenarios.map((r) => r.run_id), ['whatif-1'], 'completed scenarios only');
+    assert.equal(R.runCatalogue(runs, 'sim-live-new', live, null, Date.parse('2026-11-13T00:00:00Z')).scenarios.length, 0, 'recent_user: last 24 h only (contract)');
+    // B76: when the API serves view=catalogue, its roles and order are used as is
+    const apiCat = { runs: [{ ...runs[4], catalogue_role: 'canonical_event', featured_label: 'Chennai floods · Dec 2015' }, { ...runs[0], catalogue_role: 'live_latest', featured_label: 'Live forecast · 11:30 IST' }, { ...runs[10], catalogue_role: 'recent_user' }], default_baseline_run_id: 'sim-live-new' };
+    const c2 = R.runCatalogue(runs, 'sim-live-new', live, apiCat);
+    assert.deepEqual([...c2.ids], ['evt-2015-30v2', 'sim-live-new', 'whatif-1']);
+    assert.equal(R.catalogueLabel(runs[4], c2), 'Chennai floods · Dec 2015 · 30 m v2');
     assert.ok(!cat.ids.has('sim-live-old') && !cat.ids.has('evt-2015-120') && !cat.ids.has('evt-2015-focus'));
     assert.match(R.catalogueLabel(runs[2], cat), /^Live member · driest: DWD ICON Global/);
     assert.match(R.catalogueLabel(runs[4], cat), /^Chennai floods, Dec 2015 · 30 m v2$/);

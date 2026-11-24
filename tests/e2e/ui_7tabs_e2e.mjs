@@ -117,6 +117,12 @@ try {
   const grp = (l) => picker?.groups.find((g) => g.label === l)?.options ?? [];
   check('run picker: only Live forecast (today) / Past floods / My scenarios groups', !!picker && picker.groups.every((g) => ['Live forecast (today)', 'Past floods', 'My scenarios'].includes(g.label)) && picker.loose.length <= 1, JSON.stringify(picker?.groups.map((g) => `${g.label}: ${g.options.length}`)));
   check('run picker: one live forecast for today (no older live runs)', grp('Live forecast (today)').filter((o) => o.startsWith('Live forecast (today)')).length <= 1 && grp('Live forecast (today)').every((o) => /^Live (forecast \(today\)|member)/.test(o)), grp('Live forecast (today)').join(' | '));
+  const apiCat = await b.evaluate(`fetch('/api/ai/v3/simulations?view=catalogue').then((r) => r.ok ? r.json() : null)`);
+  if (apiCat?.runs?.length && apiCat.runs.every((r) => r.catalogue_role)) {
+    const shown = await b.evaluate(`[...${q('select[aria-label="Run on map"]')}.querySelectorAll('optgroup option')].map((o) => o.value)`);
+    const want = [...apiCat.runs.filter((r) => r.catalogue_role === 'live_latest' || r.catalogue_role === 'live_member'), ...apiCat.runs.filter((r) => r.catalogue_role === 'canonical_event'), ...apiCat.runs.filter((r) => r.catalogue_role === 'recent_user')].map((r) => r.run_id);
+    check('B76 run picker lists exactly the /v3 catalogue', JSON.stringify(shown) === JSON.stringify(want), `UI ${shown.length}: ${shown.join(', ')} · API ${want.length}`);
+  } else check('B76 /v3 catalogue view served (client rule used meanwhile)', true, 'view=catalogue not mounted yet');
   check('run picker: past floods are 2015 / 2021 / 2023, one each', grp('Past floods').length >= 1 && grp('Past floods').length <= 3 && new Set(grp('Past floods').map((o) => o.match(/20\d\d/)?.[0])).size === grp('Past floods').length, grp('Past floods').join(' | '));
   if (replayId) {
     await setValue('select[aria-label="Run on map"]', replayId);

@@ -79,6 +79,13 @@ export function createHttpApi(fetcher: Fetcher = fetch): TwinGuardApi {
       all.forEach(remember);
       return { runs: all } as T.SimulationList;
     },
+    catalogue: async () => {
+      const l = await get<T.CatalogueList>('/simulations?view=catalogue');
+      // an API without the view returns the plain list (no catalogue_role): fall back to the client rule
+      if (!l.runs.length || !l.runs.every((r) => r.catalogue_role)) return null;
+      l.runs.forEach(remember);
+      return l;
+    },
     getSimulation: (id) => get<T.SimulationRun>(`/simulations/${encodeURIComponent(id)}`).then(remember),
     depth: async (id, frame, layer: DepthLayer = 'depth_mean') => {
       await known(id);

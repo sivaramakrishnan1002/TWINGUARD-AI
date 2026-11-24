@@ -441,6 +441,7 @@ export async function createFixtureApi(): Promise<T.TwinGuardApi> {
       if (layer === 'focus_areas') return { type: 'FeatureCollection', layer, source: 'UI display boxes (approximate, 5 km)', source_mode: 'STATIC_REFERENCE', features: FOCUS_AREAS.map((a) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [a.centre.lon, a.centre.lat] }, properties: { focus_area: a.id, label: a.label } })), next_cursor: null };
       throw new T.ApiRequestError(404, { detail: `Static layer ${layer} not bundled in fixtures.`, code: 'not_found' });
     },
+    async catalogue() { return null; },
     /* B74 endpoints need the live API: saved-results mode shows "—" */
     async wardSeries() { throw unavailable('Ward depth series needs the C4 v3 API (B74).'); },
     async reservoirs() { throw unavailable('Reservoir snapshot needs the C4 v3 API (B74).'); },

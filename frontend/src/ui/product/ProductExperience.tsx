@@ -372,7 +372,7 @@ function PerformanceControl() {
 /** Compact run picker in the map toolbar (citywide / focus groups), like the reference's city dropdown. */
 /** B75: the curated run list as <option> groups (live today, past floods, my scenarios); keeps the current run listed. */
 export function RunOptions({ data, value, exclude = [] }: { data: TwinData; value: string; exclude?: ('live' | 'events' | 'scenarios')[] }) {
-  const cat = runCatalogue(data.runs, data.liveRunId, data.live);
+  const cat = runCatalogue(data.runs, data.liveRunId, data.live, data.catalogue);
   const opt = (r: { run_id: string } & Parameters<typeof catalogueLabel>[0]) => <option key={r.run_id} value={r.run_id}>{catalogueLabel(r, cat)}</option>;
   const cur = data.runs.find((r) => r.run_id === value);
   return <>

@@ -49,14 +49,14 @@ function depthAtUtm(f: T.DepthFrame, x: number, y: number): number | null {
 export function WhatIfTab({ data }: TabProps) {
   const done = data.runs.filter((r) => r.state === 'completed');
   // B75: baselines are today's live forecast or a past flood; saved scenarios are the user's recent what-if runs
-  const cat = useMemo(() => runCatalogue(data.runs, data.liveRunId, data.live), [data.runs, data.liveRunId, data.live]);
+  const cat = useMemo(() => runCatalogue(data.runs, data.liveRunId, data.live, data.catalogue), [data.runs, data.liveRunId, data.live, data.catalogue]);
   const baseOk = (id: string) => cat.live.some((r) => r.run_id === id) || cat.events.some((e) => e.run.run_id === id);
   const [baseId, setBaseId] = useState(data.runId);
   useEffect(() => {
     if (baseOk(baseId)) return;
     const cur = done.find((r) => r.run_id === data.runId);
     const ev = cur && cat.events.find((e) => e.run.request?.event_key === cur.request?.event_key || (cur.label ?? '').startsWith(e.label));
-    const b = (baseOk(data.runId) ? data.runId : null) ?? ev?.run.run_id ?? cat.live[0]?.run_id ?? cat.events[0]?.run.run_id;
+    const b = (baseOk(data.runId) ? data.runId : null) ?? ev?.run.run_id ?? data.catalogue?.default_baseline_run_id ?? cat.live[0]?.run_id ?? cat.events[0]?.run.run_id;
     if (b) setBaseId(b);
   }, [cat, data.runId, baseId]);
   const saved = useMemo(() => cat.scenarios.filter((r) => runKindOf(r) === 'WHAT_IF'), [cat]);

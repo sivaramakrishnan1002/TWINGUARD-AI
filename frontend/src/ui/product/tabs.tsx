@@ -326,7 +326,7 @@ export function SimulationTab({ data }: TabProps) {
   const hh = (m?: number) => (m == null ? '—' : `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
   // the run picker: the latest live run, one replay per event, the latest what-if runs
   // B75 (owner): today's live forecast (+ members), the past floods 2015 / 2021 / 2023, the user's recent scenarios
-  const cat = useMemo(() => runCatalogue(data.runs, data.liveRunId, data.live), [data.runs, data.liveRunId, data.live]);
+  const cat = useMemo(() => runCatalogue(data.runs, data.liveRunId, data.live, data.catalogue), [data.runs, data.liveRunId, data.live, data.catalogue]);
   const picks = useMemo(() => [...cat.live.slice(0, 1), ...cat.events.map((e) => e.run), ...cat.scenarios.slice(0, 3)], [cat]);
   return (
     <div className="tg-layout tg-layout--three">

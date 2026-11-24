@@ -8138,7 +8138,7 @@
       "lane": "B",
       "title": "Canonical event replays (2015/2021/2023) and a /v3 run catalogue view",
       "phase": "B",
-      "status": "ready",
+      "status": "done",
       "depends_on": [
         "B74"
       ],
@@ -8158,11 +8158,17 @@
         "Send the Integrator an additive C4 v3 draft first: a catalogue view of GET /v3/simulations (e.g. a ?view=catalogue query or a run flag such as catalogue_role canonical_event | latest_live | user) listing only the canonical event replays, the latest live run and recent user runs (state the 'recent' window). Existing default listing unchanged. Then implement with schema and parity tests.",
         "Storage: keep CR-022 newest-4 live retention. NO hard deletes. Produce an inventory of non-canonical runs (run_id, mode, created_at, size on disk) as an evidence file and send it to the coordinator, who records a pruning rule before anything is deleted."
       ],
-      "evidence": [],
-      "session": null,
-      "claimed_at": null,
-      "finished_at": null,
-      "commit": null,
+      "evidence": [
+        "docs/trackb/B75_CANONICAL_RUNS.json",
+        "docs/trackb/B75_STORE_INVENTORY.json",
+        "docs/trackb/B75_COMPACT_evt-20261115T062921Z-8b50c455.json",
+        "docs/trackb/B75_COMPACT_evt-20261116T122337Z-8844d4fa.json",
+        "tests/ai_service/test_v3_catalogue.py"
+      ],
+      "session": "Lane B",
+      "claimed_at": "2026-11-24T18:37:26+0530",
+      "finished_at": "2026-11-24T18:37:26+0530",
+      "commit": "4a93d65",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
@@ -8171,7 +8177,10 @@
         "2026-11-20 Registered by Integrator under OD-2026-11-20 (only historical events and today's live forecast). Split along file ownership: B75 Lane B (API/runs), B76 UI (pickers).",
         "2026-11-20 Integrator: contract draft recorded (view=catalogue; catalogue_role and featured_label omitted outside the catalogue view; canonical and default_baseline_run_id; baseline default kept UI-side). Compacting the two pre-B63 30 m Dec 2015 runs with frames.compact() is approved (lossless, not a deletion) on condition of before/after response-hash proof for those runs. No deletes; inventory docs/trackb/B75_STORE_INVENTORY.json to the coordinator.",
         "2026-11-24 Catalogue view mounted (4a93d65); the contract is marked mounted. Still pending in B75: the 2021 and 2023 canonical replays, the old-runs inventory, compaction proof, finish.py.",
-        "2026-11-24 Integrator: catalogue.load() reads _catalogue.json per request, so set-canonical takes effect without a restart (test_v3_catalogue.py::test_set_canonical_takes_effect_without_restart). The UI's empty canonical map preceded set-canonical at 18:17 IST. Canonical: 2015-12-01 evt-20261116T122337Z-8844d4fa, 2021-11-11 evt-20261124T040247Z-1cdb5d3e; 2023-12-03 replay queued. Compaction proof b1c66f3 (docs/trackb/B75_COMPACT_*.json): 54 requests each byte-identical, no mismatches; caches 596 -> 185 MB per run (Lane B quotes about 1,796 -> 176 MB for the run directory). Caveat: warm reads of the v1 run 8b50c455 slowed 23.1 -> 37.3 s (v2 run faster 48.9 -> 20.5 s). Remaining: the 2023 replay, the inventory to the coordinator, finish.py."
+        "2026-11-24 Integrator: catalogue.load() reads _catalogue.json per request, so set-canonical takes effect without a restart (test_v3_catalogue.py::test_set_canonical_takes_effect_without_restart). The UI's empty canonical map preceded set-canonical at 18:17 IST. Canonical: 2015-12-01 evt-20261116T122337Z-8844d4fa, 2021-11-11 evt-20261124T040247Z-1cdb5d3e; 2023-12-03 replay queued. Compaction proof b1c66f3 (docs/trackb/B75_COMPACT_*.json): 54 requests each byte-identical, no mismatches; caches 596 -> 185 MB per run (Lane B quotes about 1,796 -> 176 MB for the run directory). Caveat: warm reads of the v1 run 8b50c455 slowed 23.1 -> 37.3 s (v2 run faster 48.9 -> 20.5 s). Remaining: the 2023 replay, the inventory to the coordinator, finish.py.",
+        "B75 (4a93d65, 49803e4, b1c66f3, this evidence): view=catalogue (canonical events, latest live + members, user runs of the last 24 h, max 5; default listing and run responses byte-identical by hash test); canonical CLI read per request (no restart). Canonical 30 m v2 replays: 2015 evt-20261116T122337Z-8844d4fa, 2021 evt-20261124T040247Z-1cdb5d3e, 2023 evt-20261124T125827Z-2ea578e2.",
+        "Approved compaction of the two pre-B63 30 m Dec 2015 runs: 54 responses each byte-identical; 1,796 -> 176 MB each. Store 5.24 -> 2.56 GB, no deletions; inventory B75_STORE_INVENTORY.json sent to the coordinator for a pruning rule.",
+        "2026-11-24 Integrator: finished. Canonical 2015 8844d4fa, 2021 1cdb5d3e, 2023 2ea578e2 (_catalogue.json checked); inventory 67 runs, 2.56 GB. The pruning rule is recorded as OD-2026-11-24 and implemented by B77."
       ]
     },
     {
@@ -8179,7 +8188,7 @@
       "lane": "B",
       "title": "UI run pickers and baselines limited to the catalogue view - ui session",
       "phase": "B",
-      "status": "blocked_prerequisite",
+      "status": "ready",
       "depends_on": [
         "B75"
       ],
@@ -8207,7 +8216,47 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-20 Registered by Integrator under OD-2026-11-20 (only historical events and today's live forecast). Split along file ownership: B75 Lane B (API/runs), B76 UI (pickers)."
+        "2026-11-20 Registered by Integrator under OD-2026-11-20 (only historical events and today's live forecast). Split along file ownership: B75 Lane B (API/runs), B76 UI (pickers).",
+        "2026-11-24 Integrator: B75 done, so B76 is ready; its UI part is already in 1ae79eb. Finish with B72 after the final e2e checks pickers = catalogue per group (now including 2023)."
+      ]
+    },
+    {
+      "id": "B77",
+      "lane": "B",
+      "title": "Run-store archive per OD-2026-11-24 (reversible; no deletes)",
+      "phase": "B",
+      "status": "ready",
+      "depends_on": [
+        "B75"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "docs/trackb/B75_STORE_INVENTORY.json",
+        "docs/master/FINAL_YEAR_OWNER_DECISIONS.md"
+      ],
+      "outputs": [
+        "services/ai-service/",
+        "tests/ai_service/",
+        "docs/trackb/",
+        "docs/handbook/19_Runbook.md"
+      ],
+      "acceptance": [
+        "An archive script that MOVES runs (never deletes) from the run store to data/features/v3/runs_archive/ per OD-2026-11-24. Keep: the 3 canonical event runs (from _catalogue.json), live runs within CR-022 retention and their members, and user runs younger than 7 days. Archive: non-canonical event replays, failed or interrupted runs, user runs older than 7 days, and live runs outside retention. Dry-run mode prints the plan with sizes first.",
+        "A restore script that moves a run (or all runs) back byte-identically, with a test of the archive -> restore round trip (hashes identical). It refuses to touch canonical runs, the current live headline, or a running or queued run.",
+        "An optional daily job (off by default; an environment switch) that archives user runs older than 7 days. No hard deletion anywhere: deleting the archive stays the owner's manual call.",
+        "Run it once on the :8000 store between live cycles. Record before and after inventories (runs and bytes) as evidence, and confirm the catalogue view and live endpoints still answer. Document archive, restore and the daily job in docs/handbook/19_Runbook.md (Lane B owns the handbook)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-24 Registered by Integrator under OD-2026-11-24 (coordinator pruning rule)."
       ]
     }
   ],

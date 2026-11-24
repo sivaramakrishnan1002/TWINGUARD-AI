@@ -220,3 +220,20 @@ See [CR-014](CR-014_OPEN_METEO_WEATHER_CONTEXT.md) for endpoint fields, timestam
 - **Catalogue:** a catalogue view in `/v3/simulations` containing only the canonical event replays, the latest live run and recent user runs. UI run pickers and baselines are limited to that view.
 - **Storage:** newest-4 live retention (CR-022) stays. **No hard deletes** until a pruning rule is recorded: Lane B first lists the old non-canonical runs with their sizes, then the coordinator records a rule.
 - **Process:** contract first. v1.1 waits on B75 (Lane B) and B76 (UI).
+
+## OD-2026-11-24 — Run-store pruning rule (recorded 2026-11-24)
+
+**Decision-maker:** the coordinator, under the owner's delegation. The rule follows the owner's request to show only the 3 past floods plus today's live run, and the owner's question about keeping old forecasts (OD-2026-11-20). Input: `docs/trackb/B75_STORE_INVENTORY.json` (67 runs, 2.56 GB after the byte-identical compaction freed 2.7 GB).
+
+**KEEP** in the run store:
+- the 3 canonical event runs: 2015-12-01 `evt-20261116T122337Z-8844d4fa`, 2021-11-11 `evt-20261124T040247Z-1cdb5d3e`, 2023-12-03 `evt-20261124T125827Z-2ea578e2`;
+- live runs under CR-022 retention (the newest 4 in full) and their members;
+- user runs (what-if and custom) younger than 7 days.
+
+**ARCHIVE** (move, never delete) to `data/features/v3/runs_archive/` (git-ignored):
+- non-canonical event replays (13 runs, about 625 MB);
+- failed or interrupted runs (8);
+- user runs older than 7 days;
+- the stray live run outside retention.
+
+**Hard deletion** of the archive is only ever the owner's manual call and is never automated. Implementation: B77 (Lane B), reversible, with a restore script, and listed in the runbook.

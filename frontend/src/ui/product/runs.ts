@@ -113,10 +113,15 @@ export function runCatalogue(runs: T.SimulationRun[], liveRunId: string | null, 
   if (api && api.runs.length) {
     // B76: the API decides (order: canonical events by date, live headline + members, recent user runs)
     const by = (role: T.CatalogueRole) => api.runs.filter((r) => r.catalogue_role === role);
-    const events = by('canonical_event').map((r) => ({ label: r.featured_label ?? PAST_FLOODS.find((e) => eventYear(r) === e.year)?.label ?? runTitle(r), run: r as T.SimulationRun }));
-    const liveList = [...by('live_latest'), ...by('live_member')] as T.SimulationRun[];
+    // a role group the API leaves empty (e.g. canonical map not populated yet) falls back to the client rule
+    const local = runCatalogue(runs, liveRunId, live, null, now);
+    let events = by('canonical_event').map((r) => ({ label: r.featured_label ?? PAST_FLOODS.find((e) => eventYear(r) === e.year)?.label ?? runTitle(r), run: r as T.SimulationRun }));
+    if (!events.length) events = local.events;
+    let liveList = [...by('live_latest'), ...by('live_member')] as T.SimulationRun[];
+    if (!liveList.length) liveList = local.live;
     const scenarios = by('recent_user') as T.SimulationRun[];
-    return { live: liveList, events, scenarios, ids: new Set(api.runs.map((r) => r.run_id)), members, featured: new Map(api.runs.filter((r) => r.featured_label).map((r) => [r.run_id, r.featured_label as string])) };
+    const ids = new Set([...liveList, ...events.map((e) => e.run), ...scenarios].map((r) => r.run_id));
+    return { live: liveList, events, scenarios, ids, members, featured: new Map(api.runs.filter((r) => r.featured_label).map((r) => [r.run_id, r.featured_label as string])) };
   }
   const done = runs.filter((r) => r.state === 'completed');
   const lives = done.filter((r) => runKindOf(r) === 'LIVE_FORECAST').sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''));

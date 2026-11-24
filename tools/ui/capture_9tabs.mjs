@@ -14,14 +14,31 @@ export const TABS9 = [
   ['twin', 'Digital Twin Studio & Data'],
 ];
 mkdirSync(OUT, { recursive: true });
+// B72: capture only against the live API (never a saved-results / connecting state)
+const st = await fetch(`${BASE}api/ai/v3/live/status`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+if (!st?.latest) { console.error('capture: /v3/live/status has no latest live run (API down?): not capturing'); process.exit(2); }
+/** Per tab, what must be on screen before the shot (besides the live API chip and a rendered tab). */
+const READY = {
+  overview: `!!document.querySelector('.tg-risk--big') && !!document.querySelector('.tg-stage .mapboxgl-canvas, .tg-stage .cesium-widget canvas')`,
+  forecast: `!!document.querySelector('.tg-modelcard, .tg-fc-main .tg-empty')`,
+  simulation: `!!document.querySelector('.tg-stage .mapboxgl-canvas, .tg-stage .cesium-widget canvas') && /Frame \\d+\\//.test(document.body.innerText)`,
+  wards: `document.querySelectorAll('.tg-table--rank tbody tr').length > 0`,
+  routing: `!!document.querySelector('.tg-routecmp__card') || /no route|unreachable|unavailable/i.test(document.querySelector('.tg-status')?.textContent ?? '')`,
+  emergency: `document.querySelectorAll('.tg-alerts--scroll .tg-alert').length > 0 || /No generated incidents/.test(document.body.innerText)`,
+  'what-if': `document.querySelectorAll('.tg-tri figure').length === 3`,
+  reservoirs: `document.querySelectorAll('.tg-rescards button').length > 0 || /Reservoir snapshot needs|Unavailable/.test(document.body.innerText)`,
+  twin: `!!document.querySelector('.tg-stage .mapboxgl-canvas, .tg-stage .cesium-widget canvas')`,
+};
 const b = await launch({ port: 9401, width: 1920, height: 1080, gpu: true });
 const out = [];
 try {
   for (const [i, [id, label]] of TABS9.entries()) {
     const e0 = b.errors.length;
     await b.goto(`${BASE}?tab=${id}${QUERY ? `&${QUERY}` : ''}`);
-    await sleep(id === 'overview' || id === 'simulation' || id === 'twin' ? 14000 : 8000);
-    const info = await b.evaluate(`(() => ({ twin: !!document.querySelector('.tg-stage .mapboxgl-canvas, .tg-stage .cesium-widget canvas'), flat: document.querySelectorAll('.tg-flatmap').length, active: document.querySelector('.tg-nav button[aria-current="page"]')?.getAttribute('aria-label') }))()`);
+    const ok = await b.waitFor(`/DATA: C4 v3 API/.test(document.body.innerText) && !document.querySelector('.tg-tabloading') && (document.querySelector('.tg-tabhost')?.innerText.length ?? 0) > 300 && (${READY[id]})`, 90000).then(() => true).catch(() => false);
+    if (!ok) console.error(`capture: ${id} did not finish rendering in 90 s`);
+    await sleep(id === 'overview' || id === 'simulation' || id === 'twin' ? 9000 : 3000);
+    const info = await b.evaluate(`(() => ({ badge: document.querySelector('.tg-top .tg-badge')?.textContent, twin: !!document.querySelector('.tg-stage .mapboxgl-canvas, .tg-stage .cesium-widget canvas'), flat: document.querySelectorAll('.tg-flatmap').length, active: document.querySelector('.tg-nav button[aria-current="page"]')?.getAttribute('aria-label') }))()`);
     const name = `${String(i + 1).padStart(2, '0')}_${id}`;
     writeFileSync(join(OUT, `${name}.png`), await b.screenshot());
     out.push({ tab: id, label, ...info, consoleErrors: b.errors.slice(e0).map((x) => x.replace(/access_token=[^&\s]+/g, 'access_token=REDACTED').slice(0, 300)) });

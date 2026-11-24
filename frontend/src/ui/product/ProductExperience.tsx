@@ -59,12 +59,19 @@ export function preloadTabs(): Promise<void> {
 }
 function TabView({ id, props }: { id: ProductSection; props: { data: TwinData; go: (s: ProductSection) => void } }) {
   const [, setTick] = useState(0);
+  const [failed, setFailed] = useState<string | null>(null);
+  const [slow, setSlow] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (TAB_CACHE[id]) return;
     let on = true;
-    void loadTab(id).then(() => on && setTick((t) => t + 1));
-    return () => { on = false; };
-  }, [id]);
+    setFailed(null); setSlow(false);
+    const t = window.setTimeout(() => on && setSlow(true), 12000);
+    // a chunk can fail to load (dev server restarting, network blip): retry once, then show the error with a Retry button
+    const load = () => loadTab(id).catch(() => new Promise((r) => window.setTimeout(r, 1500)).then(() => loadTab(id)));
+    void load().then(() => on && setTick((x) => x + 1)).catch((e) => on && setFailed(e instanceof Error ? e.message : String(e))).finally(() => window.clearTimeout(t));
+    return () => { on = false; window.clearTimeout(t); };
+  }, [id, attempt]);
   // after the first tab is on screen, fetch the other tab modules while the browser is idle (instant switches later)
   useEffect(() => {
     const w = window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number };
@@ -73,7 +80,10 @@ function TabView({ id, props }: { id: ProductSection; props: { data: TwinData; g
     return () => { if (!w.requestIdleCallback) window.clearTimeout(h); };
   }, []);
   const C = TAB_CACHE[id];
-  return C ? <C {...props} /> : <div className="tg-tabloading" role="status" aria-busy="true">Loading {sections.find((s) => s.id === id)?.label ?? 'tab'}…</div>;
+  const label = sections.find((s) => s.id === id)?.label ?? 'tab';
+  if (C) return <C {...props} />;
+  if (failed) return <div className="tg-tabloading" role="alert"><p>Could not load {label}: {failed}</p><button type="button" className="tg-btn tg-btn--primary" onClick={() => setAttempt((a) => a + 1)}>Retry</button></div>;
+  return <div className="tg-tabloading" role="status" aria-busy="true">Loading {label}…{slow && <small> This is taking longer than usual: check that the app server is running.</small>}</div>;
 }
 
 export function ProductExperience({ initialSection = 'overview' }: { initialSection?: ProductSection }) {

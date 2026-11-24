@@ -229,7 +229,9 @@ export async function createFixtureApi(): Promise<T.TwinGuardApi> {
   const incidentsFor = async (runId: string, frame: number | null): Promise<T.Incident[]> => {
     const { k, g } = await grids(runId);
     const mm = depthMm(g, k.scenario, frame);
-    const t = frame === null ? (summaryFor(k, g).peak_time_utc ?? frames(k.event)[4].valid_time_utc) : frames(k.event)[frame].valid_time_utc;
+    const fr = frames(k.event);
+    // B72: a frame index beyond the saved run (e.g. a live-run index kept in the URL) is clamped, not a crash
+    const t = frame === null ? (summaryFor(k, g).peak_time_utc ?? fr[Math.min(4, fr.length - 1)].valid_time_utc) : fr[Math.max(0, Math.min(frame, fr.length - 1))].valid_time_utc;
     const out: T.Incident[] = [];
     for (const w of wardSummaries(mm)) {
       if (w.risk_level === 'low' || w.max_depth_m === null || w.max_depth_m === undefined) continue;
@@ -329,7 +331,7 @@ export async function createFixtureApi(): Promise<T.TwinGuardApi> {
         for (let c = 0; c < COLS; c += 1) { const v = mm[r * COLS + c]; if (v === NODATA_MM) row.push(null); else { const m = Math.round(v / 10) / 100; max = Math.max(max, m); row.push(m); } }
         values.push(row);
       }
-      return { run_id: runId, frame_index: frame, valid_time_utc: frame === null ? null : frames(k.event)[frame].valid_time_utc, unit: 'm', layer, rows: ROWS, cols: COLS, grid: GRID, values, max_value: max };
+      return { run_id: runId, frame_index: frame, valid_time_utc: frame === null ? null : (frames(k.event)[Math.max(0, Math.min(frame, frames(k.event).length - 1))]?.valid_time_utc ?? null), unit: 'm', layer, rows: ROWS, cols: COLS, grid: GRID, values, max_value: max };
     },
     async buildings(runId, frame, bbox) {
       const { k, g } = await grids(runId);

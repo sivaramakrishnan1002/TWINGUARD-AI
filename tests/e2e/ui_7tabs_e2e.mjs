@@ -123,8 +123,10 @@ try {
     const shown = await b.evaluate(`Object.fromEntries([...${q('select[aria-label="Run on map"]')}.querySelectorAll('optgroup')].map((g) => [g.label, [...g.querySelectorAll('option')].map((o) => o.value).sort()]))`);
     const ids = (...roles) => apiCat.runs.filter((r) => roles.includes(r.catalogue_role)).map((r) => r.run_id).sort();
     const want = { 'Live forecast (today)': ids('live_latest', 'live_member'), 'Past floods': ids('canonical_event'), 'My scenarios': ids('recent_user') };
-    for (const k of Object.keys(want)) if (!want[k].length) delete want[k];
-    check('B76 run picker lists exactly the /v3 catalogue (per role group)', JSON.stringify(shown) === JSON.stringify(want), `UI ${JSON.stringify(shown)} · API ${JSON.stringify(want)}`);
+    // groups the API leaves empty are filled by the client rule (reported, not compared)
+    const empty = Object.keys(want).filter((k) => !want[k].length);
+    for (const k of empty) { delete want[k]; delete shown[k]; }
+    check('B76 run picker lists exactly the /v3 catalogue (per role group)', JSON.stringify(shown) === JSON.stringify(want), `UI ${JSON.stringify(shown)} · API ${JSON.stringify(want)}${empty.length ? ` · API groups empty (client rule shown): ${empty.join(', ')}` : ''}`);
   } else check('B76 /v3 catalogue view served (client rule used meanwhile)', true, 'view=catalogue not mounted yet');
   check('run picker: past floods are 2015 / 2021 / 2023, one each', grp('Past floods').length >= 1 && grp('Past floods').length <= 3 && new Set(grp('Past floods').map((o) => o.match(/20\d\d/)?.[0])).size === grp('Past floods').length, grp('Past floods').join(' | '));
   if (replayId) {

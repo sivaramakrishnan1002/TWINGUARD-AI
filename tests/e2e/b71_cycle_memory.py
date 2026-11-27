@@ -76,6 +76,29 @@ def main() -> int:
             break
         time.sleep(2)
     time.sleep(20)
+    ui_requests = []
+    if "--ui-requests" in sys.argv:  # I29: replay the UI's first requests on the new live run, sampling after each
+        run_id = (status().get("latest") or {}).get("run_id")
+        base = f"http://127.0.0.1:8000/v3/simulations/{run_id}"
+        paths = ["/v3/status", "/v3/simulations?limit=50", "/v3/static/wards?limit=5000", "/v3/simulations?view=catalogue",
+                 "/v3/live/status", base + "/depth.bin?frame_index=0&layer=depth_mean&stride=4",
+                 base + "/roads?frame_index=0&bbox=80.19792,12.95883,80.24388,13.00417", base + "/wards?frame_index=0",
+                 base + "/shelters?frame_index=0&capacity_factor=1", base + "/incidents?frame_index=0&min_severity=warning",
+                 base + "/flow?frame_index=0&stride=4", base + "/flow?frame_index=72&stride=4", base + "/flow.bin?frame_index=72&stride=2",
+                 base + "/tiles?frame_index=72", base + "/wards/1/series", base + "/evacuation"]
+        for path in paths:
+            url = path if path.startswith("http") else "http://127.0.0.1:8000" + path
+            t = time.time()
+            try:
+                with urllib.request.urlopen(url, timeout=300) as r:
+                    code, size = r.status, len(r.read())
+            except Exception as error:  # noqa: BLE001
+                code, size = f"error {type(error).__name__}", 0
+            rows = sample()
+            ui_requests.append({"path": path.replace(base, "{run}").replace("http://127.0.0.1:8000", ""), "status": code,
+                                "bytes": size, "seconds": round(time.time() - t, 2),
+                                **{f"{role}_{key}": sum(x[key] for x in rows if x["role"] == role)
+                                   for role in ("service", "worker") for key in ("ws_mb", "private_mb")}})
     idle_after = sample()
 
     def peak(role, key):
@@ -104,7 +127,7 @@ def main() -> int:
                     "worker_ws_mb": peak("worker", "ws_mb"), "worker_private_mb": peak("worker", "private_mb"),
                     "total_private_mb": max(totals) if totals else None,
                     "gpu_vram_mib": max((s["vram_mib"] for s in samples if s["vram_mib"] is not None), default=None)},
-           "samples": len(samples), "phases": phases, "series": series,
+           "samples": len(samples), "phases": phases, "series": series, "ui_requests": ui_requests,
            "service_pids": sorted({r["pid"] for s in samples for r in s["rows"] if r["role"] == "service" and r["ws_mb"] > 10})}
     (ROOT / f"docs/trackb/B71_CYCLE_{label}.json").write_text(json.dumps(doc, indent=1), encoding="utf-8")
     print(json.dumps({k: doc[k] for k in ("cycle_started", "cycle_ended", "cell_size_m", "device", "peak", "idle_after")}, indent=1))

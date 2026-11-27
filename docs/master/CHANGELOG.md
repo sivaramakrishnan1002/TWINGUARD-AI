@@ -985,3 +985,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-24 18:38:10 B75 verified (canonical 2015/2021/2023; inventory 67 runs, 2.56 GB); OD-2026-11-24 pruning rule recorded; B77 (reversible archive) registered; B76 ready.
 
 - 2026-11-27 19:11:02 A36 registered (Lane A, running; commit 6937f2d awaiting finish.py).
+
+- 2026-11-27 19:11:27 Finished A36: done

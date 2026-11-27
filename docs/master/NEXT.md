@@ -29,7 +29,7 @@
 
 ## Running tasks
 
-- **A36 — Bound products.flow_frame memory (stream large flow sidecars per frame)** (running)
+- None.
 
 ## Next gate
 

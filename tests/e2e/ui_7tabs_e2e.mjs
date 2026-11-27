@@ -69,8 +69,12 @@ const mapPainted = async (timeoutMs = 25000) => {
 const viewInfo = () => b.evaluate(`${MAPBOX_ON} ? { engine: 'mapbox', pitch: window.__tgMap.getPitch() } : window.__tgViewer && !window.__tgViewer.isDestroyed() ? { engine: 'cesium', mode: window.__tgViewer.scene.mode } : null`);
 const water = () => b.evaluate('window.__tgWater ?? null');
 const measure = async (fn) => { await b.evaluate('window.__tgMeter.start(); true'); await fn(); return b.evaluate('window.__tgMeter.stop()'); };
-const shot = async (name) => { await b.evaluate('window.scrollTo(0, 0); true'); await sleep(600); const p = join(OUT, `${name}.png`); writeFileSync(p, await b.screenshot()); results.screenshots.push(p); };
+const shot = async (name) => { await b.evaluate('window.scrollTo(0, 0); true'); await sleep(600); const p = join(OUT, `${name}.png`); writeFileSync(p, await b.screenshot()); results.screenshots.push(p); await heapAt(name); };
+/** retained JS heap (after GC) per stage, to locate growth when the 400 MB budget check fails */
+const heapAt = async (stage) => { await b.send('HeapProfiler.collectGarbage').catch(() => null); (results.heapByStage ??= {})[stage] = await b.evaluate(`performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null`).catch(() => null); };
 const api = (path) => b.evaluate(`fetch(${JSON.stringify('/api/ai/v3' + path)}).then((r) => r.ok ? r.json() : null)`);
+/** like api() but reduced in the page (a 30 m depth frame is ~11 MB: never return the raster over CDP) */
+const apiPick = (path, keys) => b.evaluate(`fetch(${JSON.stringify('/api/ai/v3' + path)}).then((r) => r.ok ? r.json() : null).then((j) => j && Object.fromEntries(${JSON.stringify(keys)}.map((k) => [k, j[k]])))`);
 const statValue = (label) => b.evaluate(`(() => { const s = [...document.querySelectorAll('.tg-stat')].find((x) => x.querySelector('.tg-stat__label')?.textContent.trim().toLowerCase().startsWith(${JSON.stringify(label.toLowerCase())})); return s ? s.querySelector('.tg-stat__value').textContent.replace(/[\\s,]/g, '') : null; })()`);
 const ist = (iso) => new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' });
 const mapReady = () => b.waitFor(`${CANVAS} && /Frame \\d+\\//.test(document.body.innerText)`, 90000);
@@ -151,12 +155,16 @@ try {
   check('scrub timeline to frame 51', (await frameNo()) === 51, `frame ${await frameNo()}`);
   await sleep(5000);
   if (replayId) {
-    const [depth, wards, run] = await Promise.all([api(`/simulations/${replayId}/depth?frame_index=50&layer=depth_mean`), api(`/simulations/${replayId}/wards?frame_index=50`), api(`/simulations/${replayId}`)]);
+    const [depth, wards, run] = await Promise.all([apiPick(`/simulations/${replayId}/depth?frame_index=50&layer=depth_mean`, ['max_value']), api(`/simulations/${replayId}/wards?frame_index=50`), api(`/simulations/${replayId}`)]);
     // the frame's depth may still be loading (slow API during a live cycle): wait for the panel to show it
-    const frameMax = `(() => { const s = [...document.querySelectorAll('.tg-stat')].find((x) => x.querySelector('.tg-stat__label')?.textContent.trim() === 'Max Depth'); const m = (s?.querySelector('.tg-stat__note')?.textContent ?? '').match(/this frame ([\\d.]+) m/); return m ? parseFloat(m[1]) : NaN; })()`;
-    await b.waitFor(`(() => { const v = ${frameMax}; return Number.isFinite(v) && Math.abs(v - ${depth?.max_value ?? -99}) < 0.006; })()`, 30000).catch(() => null);
+    const frameMax = `(() => { const s = [...document.querySelectorAll('.tg-stat')].find((x) => x.querySelector('.tg-stat__label')?.textContent.trim() === 'Max Depth'); const m = (s?.querySelector('.tg-stat__note')?.textContent ?? '').match(/this frame (?:≥ )?([\\d.]+) m/); return m ? parseFloat(m[1]) : NaN; })()`;
+    // 30 m citywide frames are read 1-in-4 (depth.bin stride): the UI then shows a labelled lower bound of the frame max
+    const sampledJs = `/1-in-\\d+ cell sample/.test(document.body.innerText)`;
+    const want = depth?.max_value ?? -99;
+    await b.waitFor(`(() => { const v = ${frameMax}; return Number.isFinite(v) && (Math.abs(v - ${want}) < 0.006 || (${sampledJs} && v > 0 && v <= ${want} + 0.006)); })()`, 30000).catch(() => null);
     const shownMax = await b.evaluate(frameMax);
-    check('overview Max depth (this frame) = /v3 depth max_value (frame 51)', depth && Math.abs(shownMax - depth.max_value) < 0.006, `UI ${shownMax} m, API ${depth?.max_value}`);
+    const isSample = await b.evaluate(sampledJs);
+    check(isSample ? 'overview Max depth (this frame, 1-in-4 sample, labelled ≥) ≤ /v3 depth max_value (frame 51)' : 'overview Max depth (this frame) = /v3 depth max_value (frame 51)', depth && (isSample ? shownMax > 0 && shownMax <= depth.max_value + 0.006 : Math.abs(shownMax - depth.max_value) < 0.006), `UI ${isSample ? '≥ ' : ''}${shownMax} m, API ${depth?.max_value}`);
     const shownPeak = parseFloat(await statValue('Max Depth'));
     check('overview Max depth (peak) = /v3 summary.max_depth_m', run?.summary && Math.abs(shownPeak - run.summary.max_depth_m) < 0.006, `UI ${shownPeak} m, API ${run?.summary?.max_depth_m}`);
     const shownWards = await statValue('Wards Affected');
@@ -168,6 +176,7 @@ try {
     results.frameWards = (wards?.wards ?? []).filter((w) => (w.max_depth_m ?? 0) >= 0.1).length;
     results.replay = { run_id: replayId, summary: run?.summary ?? null };
   }
+  await heapAt('after_replay_frame51');
   const f0 = await frameNo();
   results.fps.playback = await measure(async () => { await b.click(`${q('button.tg-play')}`); await sleep(10000); await b.click(`${q('button.tg-play[aria-pressed="true"]')}`); });
   const f1 = await frameNo();
@@ -178,9 +187,11 @@ try {
   await sleep(4000);
 
   /* 4. idle and pan FPS */
+  await heapAt('after_playback');
   results.fps.idle = await measure(() => sleep(4000));
   const r = await b.evaluate(`(() => { const x = ${CANVAS}.getBoundingClientRect(); return { cx: x.x + x.width / 2, cy: x.y + x.height / 2 }; })()`);
   results.fps.pan = await measure(async () => { for (let i = 0; i < 3; i += 1) { await b.drag(r.cx - 160, r.cy, r.cx + 160, r.cy + 40, 45, 16); await b.drag(r.cx + 160, r.cy + 40, r.cx - 160, r.cy, 45, 16); } });
+  await heapAt('after_pan');
   check('pan ≥ 30 fps', results.fps.pan.fps >= 30, `${results.fps.pan.fps} fps, p95 ${results.fps.pan.p95ms} ms`);
 
   /* 5. 3D / 2D / Satellite */
@@ -208,6 +219,7 @@ try {
   await sleep(4500);
   const camPos = await b.evaluate(`${MAPBOX_ON} ? (() => { const c = window.__tgMap.getCenter(); return [c.lng, c.lat, window.__tgMap.getFreeCameraOptions().position.toAltitude()]; })() : window.__tgViewer ? (() => { const c = window.__tgViewer.camera.positionCartographic; return [c.longitude * 180 / Math.PI, c.latitude * 180 / Math.PI, c.height]; })() : null`);
   check('area search finds Royapuram', !!hit && /royapuram/i.test(hit), hit ?? 'no hit');
+  await heapAt('after_royapuram');
   check('camera flies to Royapuram', !camPos || (Math.abs(camPos[1] - 13.11) < 0.08 && Math.abs(camPos[0] - 80.29) < 0.08 && camPos[2] < 15000), camPos ? camPos.map((x) => x.toFixed(3)).join(', ') : 'viewer not exposed (production build)');
 
   /* 6b. B60: the citywide 30 m run (A30) in the Mapbox 3D city: water streamed from B59 tiles, buildings, timeline */
@@ -219,12 +231,15 @@ try {
     await setValue('input.tg-timeline__range', 50, 'input');
     const w50 = await b.waitFor(`window.__tgWater && window.__tgWater.frame === 50 && window.__tgWater.wetCells > 0 && window.__tgWater`, 30000).catch(() => null);
     check('30 m run: 3D water drawn from depth tiles (citywide view)', !!w50, w50 ? `level ${w50.level}, ${w50.tiles} tiles, ${w50.wetCells} wet cells` : JSON.stringify(await water()));
+    await heapAt('30m_citywide_frame50');
     await b.evaluate(`window.__tgMap.jumpTo({ center: [80.2196, 12.9786], zoom: 15.4, pitch: 65, bearing: 28 }), 1`);
     const close = await b.waitFor(`window.__tgWater && window.__tgWater.level === 0 && window.__tgWater.wetCells > 0 && !window.__tgMap.isMoving() && window.__tgWater`, 40000).catch(() => null);
     // building tiles at the new view can arrive after the water: wait for them (up to 30 s)
     const bld = await b.waitFor(`(() => { const n = window.__tgMap.queryRenderedFeatures({ layers: ['tg-buildings'] }).length; return n > 100 ? n : 0; })()`, 30000).catch(() => b.evaluate(`window.__tgMap.queryRenderedFeatures({ layers: ['tg-buildings'] }).length`));
     check('30 m run: full-resolution water at street level (level 0)', !!close && close.wetCells > 0, close ? `${close.tiles} tiles, ${close.wetCells} wet cells` : JSON.stringify(await water()));
+    await heapAt('30m_closeup_water');
     check('3D city: buildings rendered with heights', bld > 100, `${bld} building features in view`);
+    await heapAt('30m_closeup_buildings');
     { const paint = await mapPainted(); check('3D city close-up: map not black', paint.ok, paint.detail); }
     /* B64: display mask, 3 m cap, flow particles, flooded buildings */
     const v2 = /30 m v2/.test(await b.evaluate(`${q('select[aria-label="Run on map"] option:checked')}?.textContent ?? ''`));
@@ -233,7 +248,9 @@ try {
     // B70: the Low performance tier turns particles off by design; Medium / High must show them
     const tierNow = await b.evaluate('window.__tgPerf ? window.__tgPerf.state().tier : "high"');
     if (tierNow === 'low') {
-      check('flow particles off on the Low performance tier', await b.evaluate('window.__tgWaterProbe.particles() === 0'), 'Low tier: 0 particles by design');
+      // a tier change applies on the next water update: give it a moment
+      const p0 = await b.waitFor('window.__tgWaterProbe.particles() === 0', 10000).then(() => 0).catch(() => b.evaluate('window.__tgWaterProbe.particles()'));
+      check('flow particles off on the Low performance tier', p0 === 0, `Low tier: ${p0} particles (0 by design)`);
     } else {
       const parts = await b.waitFor(`window.__tgWaterProbe.particles() > 100 && window.__tgWaterProbe.particles()`, 25000).catch(() => 0);
       check('flow particles on the water at street level', parts > 100, `${parts} particles from the run's flow tiles (tier ${tierNow})`);
@@ -336,7 +353,9 @@ try {
     if (id === 'reservoirs') {
       const cards = await b.evaluate(`[...document.querySelectorAll('.tg-rescards button')].map((x) => x.innerText.replace(/\\s+/g, ' '))`);
       const rs = await api('/reservoirs');
-      check('reservoirs: /v3/reservoirs status cards shown', cards.length > 0 && cards.length === (rs?.reservoirs?.length ?? -1), cards.join(' / ') || 'no cards');
+      // a card per mapped reservoir: those in /v3/reservoirs with a %, the others "—" (not in the published snapshot)
+      const withPct = cards.filter((c) => /\d+%/.test(c)); const dash = cards.filter((c) => !/\d+%/.test(c));
+      check('reservoirs: /v3/reservoirs status cards shown (others "—")', withPct.length > 0 && withPct.length === (rs?.reservoirs?.length ?? -1) && dash.every((c) => /—/.test(c)), cards.join(' / ') || 'no cards');
       await b.click(`[...document.querySelectorAll('button')].find((x) => /Fetch (published )?snapshot/.test(x.textContent.trim()))`);
       const ok = await b.waitFor(`document.querySelectorAll('.tg-chart').length > 0 || /Unavailable/.test(document.querySelector('.tg-status')?.textContent ?? '')`, 60000).then(() => true).catch(() => false);
       check('reservoirs: published history trend shown on request', ok && await b.evaluate(`document.querySelectorAll('.tg-chart').length > 0`), await b.evaluate(`document.querySelector('.tg-status')?.textContent ?? ''`));

@@ -30,6 +30,8 @@ Header on every tab (unchanged, already matched the reference): logo, Chennai, r
 - Only the active tab mounts; the 3D twin is created only on tabs 1, 3 and 9. The 2D tabs draw one canvas each, redrawn on change only, so tabs 2 and 4–8 put no load on the GPU when idle.
 - Depth rasters for the 2D views are cached per frame (`WeakMap`) and drawn with one affine `drawImage`.
 - Measured in the e2e (see Tests).
+- Memory (27 Nov): Open Buildings 2.5D extrusion tiles hold about 4 MB of JS heap each. Three street-level views of a 30 m run kept about 400 MB of building tiles in Mapbox's off-screen cache, which was uncapped on the high tier and 160 tiles on medium. The tile cache is now 8 / 8 / 4 tiles (high / medium / low), and high-tier buildings start at z13 like medium. Frame caches hold 8 frames.
+- A tier change now always applies: it waits for the map's own layers, not for `isStyleLoaded()`, which is false while tiles load. Flooded buildings are recoloured when building tiles finish loading.
 
 ## Tests
 
@@ -47,14 +49,28 @@ Header on every tab (unchanged, already matched the reference): logo, Chennai, r
   - safe vs normal route compared;
   - what-if panels with km²;
   - /v3/reservoirs cards, the on-request trend, and the rivers request.
+- **Final e2e, 27 Nov 2026 (live run 22:08 IST, Dec 2015 30 m v2 replay):**
+
+  | GPU | Checks | JS heap at check | Peak (stage) | FPS idle / pan / playback |
+  |---|---|---|---|---|
+  | RTX 3050 | 104 / 104 | 350 MB | 428 MB (Royapuram street level) | 143.5 / 281.7 / 140.7 |
+  | Iris Xe | 104 / 104 | 323 MB | 432 MB (Velachery street level) | 144.0 / 286.1 / 140.6 |
+
+  The e2e now records the heap per stage (`heapByStage` in `e2e_results.json`). Large API bodies are reduced in the page: a 30 m depth frame is about 11 MB of JSON and stalled the CDP call.
 - `tools/ui/capture_9tabs.mjs`: 1920×1080 capture of all nine tabs. It reports per tab whether the twin is mounted, the number of 2D maps, and the console errors.
 
 ## Screenshots
 
-`docs/ui/screenshots/b72_9tabs/`: `NN_<tab>.webp` (1920×1080) and `NN_<tab>_vs_reference.webp` (owner tile beside the build). Captured on the Dec 2015 citywide 30 m v2 replay at frame 51 (real flooding; the live cycle that day is almost dry). Made with `tools/ui/compose_b72_sbs.py`.
+`docs/ui/screenshots/b72_9tabs/`: `NN_<tab>.webp` (1920×1080) and `NN_<tab>_vs_reference.webp` (owner tile beside the build). Captured on 27 Nov 2026 on the live forecast issued at 22:08 IST, at its peak frame 58 (`capture_9tabs.mjs … peak`). All 9 tabs had 0 console errors, and the twin was mounted only on tabs 1, 3 and 9 (`capture.json`). Made with `tools/ui/compose_b72_sbs.py`.
 
 ## Known gaps (shown as "—", never filled with made-up values)
 
 - Forecast hourly chart and next-24 h totals: B74 fields arrive with the first live cycle after the API restart (older runs have null).
 - Reservoir FRL and the +72 h projection: null in `/v3/reservoirs` (the API notes say why). Kannankottai-Thervoy Kandigai is not in `/v3/reservoirs`.
 - Active cells / compute time: `provenance.stats` exists only for runs after B74.
+
+## Honesty notes (27 Nov polish)
+
+- Overview "this frame" max depth: 30 m citywide frames are read as a 1-in-4 cell sample (`depth.bin` stride 4), so the value is shown as "≥ X m (1-in-4 cell sample)", a lower bound. The peak value comes from the run summary. A true per-frame max in the TGV3 header has been requested as an API contract item.
+- What-if: an older what-if (none in the last 24 h) is compared with the run it was built on, not with today's live run. The three panel areas use one definition (peak frame, cells ≥ 0.10 m, a sample estimate for 30 m runs). The run summaries stay in Impact Comparison.
+- Reservoirs: every mapped reservoir has a card. Kannankottai-Thervoy Kandigai shows "—" because it is not in `/v3/reservoirs`. History loads once when the tab opens (no polling).

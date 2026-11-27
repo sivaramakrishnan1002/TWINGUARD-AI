@@ -11,15 +11,18 @@ export type PerfMode = 'auto' | Quality;
 export interface GpuQuality { tier: Quality; renderer: string }
 
 /** Level of detail per tier. Map-creation settings (pixelRatio, antialias, tile cache) apply when the shared map is made. */
+// B72: maxTileCacheSize bounds Mapbox's off-screen tile cache per source. An Open Buildings 2.5D extrusion tile holds
+// ~4 MB of JS heap; uncapped (high) or at 160 (medium) three street-level views kept ~400 MB of building tiles alive.
+// High starts buildings at z13 (as medium): at a 65° pitch the z12 horizon tiles hold tens of thousands of far buildings.
 export const LOD: Record<Quality, {
   buildingsMinZoom: number; buildingsMinHeight: number; ambientOcclusion: boolean; verticalGradient: boolean;
   waterTiles: number; waterCellPx: number; ripples: boolean; particles: number; animateFps: number;
   labelZoomShift: number; floodColourEveryMs: number; pixelRatioCap: number; antialias: boolean; maxTileCacheSize: number | null;
   cacheTiles: number; cacheMeshes: number;
 }> = {
-  high: { buildingsMinZoom: 12, buildingsMinHeight: 0, ambientOcclusion: true, verticalGradient: true, waterTiles: 12, waterCellPx: 2, ripples: true, particles: 5000, animateFps: 60, labelZoomShift: 0, floodColourEveryMs: 1200, pixelRatioCap: 2, antialias: true, maxTileCacheSize: null, cacheTiles: 160, cacheMeshes: 32 },
-  medium: { buildingsMinZoom: 13, buildingsMinHeight: 0, ambientOcclusion: false, verticalGradient: true, waterTiles: 8, waterCellPx: 3, ripples: true, particles: 1500, animateFps: 30, labelZoomShift: 0.5, floodColourEveryMs: 2500, pixelRatioCap: 1.5, antialias: false, maxTileCacheSize: 160, cacheTiles: 96, cacheMeshes: 20 },
-  low: { buildingsMinZoom: 14, buildingsMinHeight: 6, ambientOcclusion: false, verticalGradient: false, waterTiles: 6, waterCellPx: 5, ripples: false, particles: 0, animateFps: 0, labelZoomShift: 1, floodColourEveryMs: 0, pixelRatioCap: 1, antialias: false, maxTileCacheSize: 80, cacheTiles: 48, cacheMeshes: 12 },
+  high: { buildingsMinZoom: 13, buildingsMinHeight: 0, ambientOcclusion: true, verticalGradient: true, waterTiles: 12, waterCellPx: 2, ripples: true, particles: 5000, animateFps: 60, labelZoomShift: 0, floodColourEveryMs: 1200, pixelRatioCap: 2, antialias: true, maxTileCacheSize: 8, cacheTiles: 160, cacheMeshes: 32 },
+  medium: { buildingsMinZoom: 13, buildingsMinHeight: 0, ambientOcclusion: false, verticalGradient: true, waterTiles: 8, waterCellPx: 3, ripples: true, particles: 1500, animateFps: 30, labelZoomShift: 0.5, floodColourEveryMs: 2500, pixelRatioCap: 1.5, antialias: false, maxTileCacheSize: 8, cacheTiles: 96, cacheMeshes: 20 },
+  low: { buildingsMinZoom: 14, buildingsMinHeight: 6, ambientOcclusion: false, verticalGradient: false, waterTiles: 6, waterCellPx: 5, ripples: false, particles: 0, animateFps: 0, labelZoomShift: 1, floodColourEveryMs: 0, pixelRatioCap: 1, antialias: false, maxTileCacheSize: 4, cacheTiles: 48, cacheMeshes: 12 },
 };
 const ORDER: Quality[] = ['low', 'medium', 'high'];
 const down = (q: Quality): Quality => ORDER[Math.max(0, ORDER.indexOf(q) - 1)];

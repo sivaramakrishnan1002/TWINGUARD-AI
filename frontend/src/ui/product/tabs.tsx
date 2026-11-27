@@ -247,7 +247,7 @@ export function OverviewTab({ data, go }: TabProps) {
           </div>
         </Panel>
         <div className="tg-kpis">
-          <Stat icon="waves" label="Max Depth" value={fmtN(s?.max_depth_m ?? data.depth?.max_value, 2)} unit="m" note={`this frame ${fmtN(data.depth?.max_value, 2)} m`} tone="violet" />
+          <Stat icon="waves" label="Max Depth" value={fmtN(s?.max_depth_m ?? data.depth?.max_value, 2)} unit="m" note={(data.depth?.display_stride ?? 1) > 1 ? `this frame ≥ ${fmtN(data.depth?.max_value, 2)} m (1-in-${data.depth?.display_stride} cell sample)` : `this frame ${fmtN(data.depth?.max_value, 2)} m`} tone="violet" />
           <Stat icon="pin" label="Flooded Area" value={fmtN(s?.flooded_area_km2, 1)} unit="km²" note={`this frame ${fmtN(frameArea(data.depth), 1)} km²`} tone="cyan" />
           <Stat icon="building" label="Wards Affected" value={<>{fmtN(s?.wards_affected ?? affected, 0)}<small> / {data.wards.length || 200}</small></>} note="peak of the run" tone="amber" />
           <Stat icon="people" label="People Exposed" value={lakh(s?.population_exposed)} note="WorldPop, peak" tone="red" />

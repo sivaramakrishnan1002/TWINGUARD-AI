@@ -15,6 +15,7 @@ import { LineChart } from './Charts';
 import { CMA_BBOX, FlatLegend, FlatMap, depthRgba, dot, drawRaster, fillGeom, strokeGeom, type BBox } from './flatmap';
 import { DEFAULT_LAYERS, Icon, LAYER_LABELS, MapStage, RunOptions, Timeline } from './ProductExperience';
 import { runCatalogue, runKindOf, runTitle } from './runs';
+import { frameArea } from './state';
 import { Panel, PickCard, RunSelect, errText, fmtN, lakh, waitForRun, type TabProps } from './tabs';
 
 const NA = ({ why }: { why: string }) => <span className="tg-na" title={why}>—</span>;
@@ -50,7 +51,10 @@ export function WhatIfTab({ data }: TabProps) {
   const done = data.runs.filter((r) => r.state === 'completed');
   // B75: baselines are today's live forecast or a past flood; saved scenarios are the user's recent what-if runs
   const cat = useMemo(() => runCatalogue(data.runs, data.liveRunId, data.live, data.catalogue), [data.runs, data.liveRunId, data.live, data.catalogue]);
-  const baseOk = (id: string) => cat.live.some((r) => r.run_id === id) || cat.events.some((e) => e.run.run_id === id);
+  const [scenarioId, setScenarioId] = useState<string | null>(null);
+  // a scenario is compared with the run it was built on (an older what-if keeps its own, older baseline)
+  const scenBase = done.find((r) => r.run_id === scenarioId)?.request?.what_if?.base_run_id ?? null;
+  const baseOk = (id: string) => cat.live.some((r) => r.run_id === id) || cat.events.some((e) => e.run.run_id === id) || (id === scenBase && done.some((r) => r.run_id === id));
   const [baseId, setBaseId] = useState(data.runId);
   useEffect(() => {
     if (baseOk(baseId)) return;
@@ -58,9 +62,8 @@ export function WhatIfTab({ data }: TabProps) {
     const ev = cur && cat.events.find((e) => e.run.request?.event_key === cur.request?.event_key || (cur.label ?? '').startsWith(e.label));
     const b = (baseOk(data.runId) ? data.runId : null) ?? ev?.run.run_id ?? data.catalogue?.default_baseline_run_id ?? cat.live[0]?.run_id ?? cat.events[0]?.run.run_id;
     if (b) setBaseId(b);
-  }, [cat, data.runId, baseId]);
+  }, [cat, data.runId, baseId, scenBase]);
   const saved = useMemo(() => cat.scenarios.filter((r) => runKindOf(r) === 'WHAT_IF'), [cat]);
-  const [scenarioId, setScenarioId] = useState<string | null>(null);
   const [rainPct, setRainPct] = useState(130);
   const [release, setRelease] = useState<Record<T.ReservoirKey, number>>({ CHEMBARAMBAKKAM: 0, POONDI: 0, PUZHAL: 0, CHOLAVARAM: 0 });
   const [tide, setTide] = useState(0);
@@ -109,7 +112,7 @@ export function WhatIfTab({ data }: TabProps) {
   const mods = scen?.request?.what_if;
   const newly = bd && sd ? (() => { let n = 0; for (let r = 0; r < sd.rows; r += 1) for (let c = 0; c < sd.cols; c += 1) { const v = sd.values[r][c]; if (v == null || v < 0.1) continue; const g = sd.grid; const x = g.origin_x_m + (c + 0.5) * g.cell_size_m; const y = g.origin_y_m - (r + 0.5) * g.cell_size_m; const b = depthAtUtm(bd, x, y); if (b == null || b < 0.1) n += 1; } return (n * sd.grid.cell_size_m ** 2) / 1e6; })() : null;
   const extent = (d: T.DepthFrame | null, key: string, colour?: (v: number | null, r: number, c: number) => [number, number, number, number] | null) => (
-    <FlatMap label={`${key} flood extent`} minHeight={380} controls={false} deps={[d]} draw={(ctx, p) => { if (d) drawRaster(ctx, p, d, colour, colour ? { d, key } : d); }} />
+    <FlatMap label={`${key} flood extent`} minHeight={380} controls={false} deps={[d, colour ? bd : null]} draw={(ctx, p) => { if (d) drawRaster(ctx, p, d, colour, colour ? { d, key } : d); }} />
   );
   const diffColour = (v: number | null, r: number, c: number): [number, number, number, number] | null => {
     if (!sd || !bd || v == null || v < 0.1) return null;
@@ -143,11 +146,11 @@ export function WhatIfTab({ data }: TabProps) {
       <div className="tg-col tg-col--map">
         <Panel title="Scenario Comparison – Flood Extent (Chennai CMA)" icon="waves" className="tg-panel--map">
           <div className="tg-tri">
-            <figure><figcaption>Baseline<small>{base ? runTitle(base) : '—'}</small></figcaption>{extent(bd, 'Baseline')}<strong>{fmtN(bs?.flooded_area_km2, 0)} km²</strong></figure>
-            <figure><figcaption>What-if{mods?.rainfall_scale_pct != null ? `: ${mods.rainfall_scale_pct - 100 >= 0 ? '+' : ''}${mods.rainfall_scale_pct - 100}% rainfall` : ''}<small>{scen ? runTitle(scen) : 'run or pick a scenario'}</small></figcaption>{extent(sd, 'What-if')}<strong>{scen ? `${fmtN(ss?.flooded_area_km2, 0)} km²` : '—'}</strong></figure>
-            <figure><figcaption>Difference<small>newly flooded in red</small></figcaption>{extent(sd, 'Difference', diffColour)}<strong className="is-bad">{newly != null ? `+${fmtN(newly, 0)} km²` : '—'}</strong></figure>
+            <figure><figcaption>Baseline<small>{base ? runTitle(base) : '—'}</small></figcaption>{extent(bd, 'Baseline')}<strong title="Cells ≥ 0.10 m in the peak frame shown (the run summary is in Impact Comparison)">{bd ? `${fmtN(frameArea(bd), 1)} km²` : '—'}</strong></figure>
+            <figure><figcaption>What-if{mods?.rainfall_scale_pct != null ? `: ${mods.rainfall_scale_pct - 100 >= 0 ? '+' : ''}${mods.rainfall_scale_pct - 100}% rainfall` : ''}<small>{scen ? runTitle(scen) : 'run or pick a scenario'}</small></figcaption>{extent(sd, 'What-if')}<strong title="Cells ≥ 0.10 m in the peak frame shown (the run summary is in Impact Comparison)">{scen && sd ? `${fmtN(frameArea(sd), 1)} km²` : '—'}</strong></figure>
+            <figure><figcaption>Difference<small>newly flooded in red</small></figcaption>{extent(sd, 'Difference', diffColour)}<strong className="is-bad">{newly != null ? `+${fmtN(newly, 1)} km²` : '—'}</strong></figure>
           </div>
-          <p className="tg-source">Peak frame of each run, cells ≥ 0.10 m · SIMULATED · the what-if keeps the baseline's terrain and inputs except the listed modifiers.</p>
+          <p className="tg-source">Peak frame of each run, cells ≥ 0.10 m{(sd?.display_stride ?? bd?.display_stride ?? 1) > 1 ? ` (30 m runs read as a 1-in-${sd?.display_stride ?? bd?.display_stride} cell sample; areas are estimates)` : ''} · SIMULATED · the what-if keeps the baseline's terrain and inputs except the listed modifiers.</p>
         </Panel>
       </div>
       <div className="tg-col">

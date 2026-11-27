@@ -67,7 +67,9 @@ function createShared(): Shared {
   map.on('resize', () => fitLimits(map));
   const shared: Shared = { map, el, water, quality, ready };
   const colour = floodedBuildingColourer(shared);
-  perf.subscribe((t) => { shared.quality = t; if (map.isStyleLoaded()) applyTier(map, water, t); colour(); });
+  // isStyleLoaded() is false while any source is still loading tiles (a tier drop happens exactly then): apply once our
+  // layers exist instead, so a change is never dropped (the latest tier wins)
+  perf.subscribe((t) => { shared.quality = t; void ready.then(() => { if (shared.quality === t) { applyTier(map, water, t); colour(); } }); });
   water.onDrawn = (info) => {
     if (import.meta.env.DEV) (window as unknown as { __tgWater?: unknown }).__tgWater = { ...info, at: Date.now() };
     colour();
@@ -95,7 +97,8 @@ function floodedBuildingColourer(s: Shared) {
   // every playback frame; queryRenderedFeatures was the main street-level playback cost
   let seen: { key: string; ids: Float64Array; cx: Float64Array; cy: Float64Array } | null = null;
   let tilesRev = 0;
-  s.map.on('sourcedata', (e: mapboxgl.MapSourceDataEvent) => { if (e.sourceId === 'tg-buildings' && e.isSourceLoaded) tilesRev += 1; });
+  // building tiles that arrive after the water was drawn (static frame) must be coloured too: recolour on their load
+  s.map.on('sourcedata', (e: mapboxgl.MapSourceDataEvent) => { if (e.sourceId === 'tg-buildings' && e.isSourceLoaded) { tilesRev += 1; schedule(); } });
   const visible = (m: mapboxgl.Map) => {
     const c = m.getCenter();
     const key = `${c.lng.toFixed(6)},${c.lat.toFixed(6)},${m.getZoom().toFixed(3)},${m.getBearing().toFixed(1)},${m.getPitch().toFixed(1)},${tilesRev},${s.quality}`;
@@ -141,11 +144,12 @@ function floodedBuildingColourer(s: Shared) {
   };
   const publish = (n: number) => { if (import.meta.env.DEV) (window as unknown as { __tgFlooded?: number }).__tgFlooded = n; };
   // throttled per tier (Low: at most every 4 s), never more often than every 250 ms
-  return () => {
+  const schedule = () => {
     if (timer) return;
     const every = LOD[s.quality].floodColourEveryMs || 4000;
     timer = window.setTimeout(run, Math.max(250, every - (performance.now() - lastRun)));
   };
+  return schedule;
 }
 
 /** Label filter with the tier's zoom shift (fewer gazetteer labels on lower tiers). */

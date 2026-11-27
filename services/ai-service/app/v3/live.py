@@ -247,6 +247,27 @@ class LiveScheduler:
     def stop(self) -> None:
         self.stop_event.set()
 
+    def _maybe_archive(self) -> None:
+        """B77 optional daily job (TWINGUARD_V3_ARCHIVE_DAILY=1, off by default): move user runs older than 7 days to
+        the archive, at most once a day, between cycles. Never deletes."""
+        from . import archive
+        if not archive.daily_enabled() or self.lock.locked():
+            return
+        now = self.clock()
+        with self.state_lock:
+            st = self.load()
+            last = parse(st.get("last_archive_at"))
+            if last is not None and now - last < timedelta(hours=24):
+                return
+            st["last_archive_at"] = iso(now)
+            self.save(st)
+        try:
+            moved = archive.daily(now)
+            if moved:
+                log.info("daily archive moved %d user runs older than %d days", len(moved), archive.USER_KEEP_DAYS)
+        except Exception:  # noqa: BLE001 - housekeeping never stops the scheduler
+            log.exception("daily archive failed")
+
     def _defer_for_users(self, kind: str) -> bool:
         """B61: hold a scheduled/catch-up cycle while user runs are queued or running, for at most 30 min."""
         from .runs import MANAGER
@@ -272,6 +293,7 @@ class LiveScheduler:
                     kind = self.due()
                     if kind and not self._defer_for_users(kind):
                         self.run_cycle(kind)
+                    self._maybe_archive()
             except LiveBusy:
                 pass
             except Exception:  # noqa: BLE001 - the loop must survive any cycle

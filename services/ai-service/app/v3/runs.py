@@ -74,6 +74,7 @@ class RunManager:
         self.wakeup = threading.Event()
         self.thread: threading.Thread | None = None
         self.frames_cache: dict[str, dict] = {}
+        self.root_mtime: int | None = None
 
     # ------------------------------------------------------------------------------------------ store
     def _ensure(self) -> Path:
@@ -99,7 +100,38 @@ class RunManager:
             if not config.inline_worker() and config.worker_mode() == "persistent":
                 from .gpu_worker import WORKER
                 WORKER.ensure_started_async()
+            self.root_mtime = self._mtime(root)
+        else:
+            self._sync_store(root)
         return root
+
+    @staticmethod
+    def _mtime(root: Path) -> int | None:
+        try:
+            return root.stat().st_mtime_ns
+        except OSError:
+            return None
+
+    def _sync_store(self, root: Path) -> None:
+        """B77: follow run folders moved out (archive) or back in (restore) by another process, without a restart.
+        One stat per call; a rescan only when the store folder changed. Queued/running runs are never dropped."""
+        mtime = self._mtime(root)
+        if mtime is None or mtime == getattr(self, "root_mtime", None):
+            return
+        self.root_mtime = mtime
+        present = {p.name for p in root.iterdir() if p.is_dir() and not p.name.startswith("_")}
+        busy = set(self.queue) | ({self.running} if self.running else set())
+        for run_id in [r for r in self.docs if r not in present and r not in busy]:
+            doc = self.docs.pop(run_id)
+            if self.keys.get(doc.get("_key")) == run_id:
+                self.keys.pop(doc["_key"], None)
+            self.frames_cache.pop(run_id, None)
+        for name in sorted(present - set(self.docs)):
+            doc = _read(root / name / "run.json")
+            if doc and doc.get("state") in ("completed", "failed"):  # restored runs; never adopt another process's live job
+                self.docs[doc["run_id"]] = doc
+                if doc["state"] == "completed":
+                    self.keys.setdefault(doc["_key"], doc["run_id"])
 
     def run_dir(self, run_id: str) -> Path:
         return self._ensure() / run_id

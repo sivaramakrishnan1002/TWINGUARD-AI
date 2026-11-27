@@ -232,8 +232,9 @@ class DepthStack:
     def __init__(self, run_dir: Path):
         run_dir = Path(run_dir)
         self.data = open_stack(run_dir, DEPTH_Z, DEPTH_NPY)  # TGZS (B63) or legacy memory-mapped .npy
-        self._peak_cm = np.load(run_dir / "peak_cm.npy", mmap_mode="r")
-        self._peak_frame = np.load(run_dir / "peak_frame.npy", mmap_mode="r")
+        # B77: read (~5 MB each at 30 m), not memory-mapped, so a served run's folder can still be moved on Windows
+        self._peak_cm = np.load(run_dir / "peak_cm.npy")
+        self._peak_frame = np.load(run_dir / "peak_frame.npy")
         self._partial: dict[int, tuple[np.ndarray, np.ndarray]] = {}
 
     @property

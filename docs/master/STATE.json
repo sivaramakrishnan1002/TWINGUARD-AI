@@ -8258,6 +8258,46 @@
       "notes": [
         "2026-11-24 Registered by Integrator under OD-2026-11-24 (coordinator pruning rule)."
       ]
+    },
+    {
+      "id": "A36",
+      "lane": "A",
+      "title": "Bound products.flow_frame memory (stream large flow sidecars per frame)",
+      "phase": "A",
+      "status": "running",
+      "depends_on": [
+        "A35"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "pipelines/a25_hires/A35_ENGINE_MEMORY.md",
+        "services/flood_engine/products.py"
+      ],
+      "outputs": [
+        "services/flood_engine/products.py",
+        "pipelines/a25_hires/A36_FLOW_FRAMES.md",
+        "pipelines/a25_hires/A36_FLOW_MEMORY.json",
+        "pipelines/a25_hires/a36_flow_memory.py",
+        "tests/flood_engine/test_a36_flow_frames.py"
+      ],
+      "acceptance": [
+        "products.flow_frame no longer holds a whole decompressed flow sidecar. Large sidecars are read one frame at a time, with no open handles kept.",
+        "Flow bodies are sha256-identical to the cached path, measured on a real 30 m live run, with peak and retained private memory recorded.",
+        "Lane A tests and the raw audit pass; the Lane B adapter tests pass."
+      ],
+      "evidence": [],
+      "session": "Lane A",
+      "claimed_at": "2026-11-27T19:11:02+0530",
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-27 Registered by Integrator at the coordinator's request (the Integrator's own A36 offer after A35). Work already committed in 6937f2d.",
+        "2026-11-27 Integrator pre-check of 6937f2d: scope is Lane A files only; no secrets. Evidence A36_FLOW_MEMORY.json on run sim-20261124T124612Z-ea6d775a: peak private +2,406.3 -> +406.8 MB; retained +2,292.6 -> +285.2 MB; bodies sha256-identical. Trade-off: on large sidecars, JSON /flow at frame 144 takes ~8.7 s against ~0.5 s. The service's own path uses the B63 planes."
+      ]
     }
   ],
   "gates": [

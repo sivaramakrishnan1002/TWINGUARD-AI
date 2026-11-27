@@ -10,7 +10,7 @@ Build an auditable flood digital twin for the Chennai Metropolitan Area. Current
 
 - G0: `ready`; C1-C8: frozen at v0.
 - Gate status: G0 `ready` ([report](GATE_G0_REPORT.md)); G1 `ready` ([report](GATE_G1_REPORT.md)); G2 `ready` ([report](GATE_G2_REPORT.md)); G3 `ready` ([report](GATE_G3_REPORT.md)); G4 `ready` ([report](GATE_G4_REPORT.md)); G5 `ready` ([report](GATE_G5_REPORT.md)); G6 `ready` ([report](GATE_G6_REPORT.md)).
-- Running tasks: none.
+- Running tasks: A36.
 - Selector-ready tasks: A: none; B: B72, B76, B77; I: none.
 
 <!-- CURRENT STATE END -->
@@ -241,5 +241,6 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | B75 | Canonical event replays (2015/2021/2023) and a /v3 run catalogue view | B | B74 | done |
 | B76 | UI run pickers and baselines limited to the catalogue view - ui session | B | B75 | ready |
 | B77 | Run-store archive per OD-2026-11-24 (reversible; no deletes) | B | B75 | ready |
+| A36 | Bound products.flow_frame memory (stream large flow sidecars per frame) | A | A35 | running |
 
 <!-- TASK TABLE END -->

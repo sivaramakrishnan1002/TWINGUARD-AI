@@ -15,15 +15,37 @@ REF = ROOT / "docs/ui/reference_images/owner_9tab_reference_20261118.webp"
 NAMES = ["overview", "forecast", "simulation", "wards", "routing", "emergency", "what-if", "reservoirs", "twin"]
 
 
+def tile_edges(ref: Image.Image) -> tuple[list[tuple[int, int]], list[tuple[int, int]]]:
+    """The reference grid is split by white separator lines (not equal thirds): find them and return the 3 row and
+    3 column spans between them."""
+    g = ref.convert("L")
+    w, h = g.size
+    px = g.load()
+    def spans(n: int, mean_at) -> list[tuple[int, int]]:
+        bright = [i for i in range(n) if mean_at(i) > 200]
+        cuts: list[tuple[int, int]] = []
+        for i in bright:
+            if cuts and i - cuts[-1][1] <= 1:
+                cuts[-1] = (cuts[-1][0], i)
+            else:
+                cuts.append((i, i))
+        edges = [0] + [x for a, b in cuts for x in (a, b + 1)] + [n]
+        out = [(edges[k], edges[k + 1]) for k in range(0, len(edges), 2)]
+        return out if len(out) == 3 else [(round(n * k / 3), round(n * (k + 1) / 3)) for k in range(3)]
+    rows = spans(h, lambda y: sum(px[x, y] for x in range(0, w, 4)) / len(range(0, w, 4)))
+    cols = spans(w, lambda x: sum(px[x, y] for y in range(0, h, 4)) / len(range(0, h, 4)))
+    return rows, cols
+
+
 def main() -> None:
     cap = Path(sys.argv[1])
     out = Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
     ref = Image.open(REF).convert("RGB")
-    tw, th = ref.width / 3, ref.height / 3
+    rows, cols = tile_edges(ref)
     for i, name in enumerate(NAMES):
         r, c = divmod(i, 3)
-        tile = ref.crop((round(c * tw), round(r * th), round((c + 1) * tw), round((r + 1) * th)))
+        tile = ref.crop((cols[c][0], rows[r][0], cols[c][1], rows[r][1]))
         shot = Image.open(cap / f"{i + 1:02d}_{name}.png").convert("RGB")
         h = 1080
         tile = tile.resize((round(tile.width * h / tile.height), h), Image.LANCZOS)

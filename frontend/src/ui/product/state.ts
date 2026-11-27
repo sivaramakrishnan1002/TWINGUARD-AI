@@ -272,7 +272,7 @@ export function useTwinData(): TwinData {
       depthCache.current.set(key, d); flowCache.current.set(key, f);
       // keep the caches bounded (a 97-frame citywide run is ~1 MB per frame of JSON)
       // B70: 16 frames (each a full JSON or strided frame) is enough for playback prefetch and scrubbing
-      for (const m of [depthCache.current, flowCache.current] as Map<string, unknown>[]) while (m.size > 16) m.delete(m.keys().next().value as string);
+      for (const m of [depthCache.current, flowCache.current] as Map<string, unknown>[]) while (m.size > 8) m.delete(m.keys().next().value as string);
       return [d, f] as [T.DepthFrame, T.FlowFrame | null];
     }).finally(() => frameLoads.current.delete(key));
     frameLoads.current.set(key, p);

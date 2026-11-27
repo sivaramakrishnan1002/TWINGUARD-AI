@@ -795,3 +795,12 @@
 @media (max-width: 1280px) { .tg-tri { grid-template-columns: minmax(0, 1fr); } }
 
 .tg-tabloading { display: grid; place-items: center; min-height: 60vh; color: var(--tg-muted); }
+
+/* B72 polish: Command Overview keeps the forecast timeline strip on the first screen */
+@media (min-width: 1281px) {
+  .tg-layout--three.tg-layout--cmd { grid-template-rows: calc(var(--tg-fill, 760px) - 132px) auto; }
+  .tg-layout--three.tg-layout--cmd > .tg-col { height: calc(var(--tg-fill, 760px) - 132px); }
+}
+.tg-layout--cmd .tg-span-all .tg-panel__body { padding-top: 2px; }
+.tg-cta { display: grid; gap: 8px; justify-items: center; text-align: center; padding: 24px 12px; }
+.tg-cta strong { font-size: 16px; }

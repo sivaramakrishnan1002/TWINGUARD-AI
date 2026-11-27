@@ -143,7 +143,8 @@ export function runCatalogue(runs: T.SimulationRun[], liveRunId: string | null, 
 /** Short option text for a catalogue entry. */
 export function catalogueLabel(r: T.SimulationRun, cat: RunCatalogue): string {
   const grid0 = r.grid ? ` · ${r.grid.cell_size_m} m${gridVersion(r) === 'v2' ? ' v2' : ''}` : '';
-  if (cat.featured.has(r.run_id)) return `${cat.featured.get(r.run_id)}${grid0}`;
+  // featured labels that already name the grid ("… 60 m)") are not suffixed again
+  if (cat.featured.has(r.run_id)) { const f = cat.featured.get(r.run_id)!; return /\d+ m\b/.test(f) ? f : `${f}${grid0}`; }
   const ev = cat.events.find((e) => e.run.run_id === r.run_id);
   const grid = r.grid ? ` · ${r.grid.cell_size_m} m${gridVersion(r) === 'v2' ? ' v2' : ''}` : '';
   if (ev) return `${ev.label}${grid}`;

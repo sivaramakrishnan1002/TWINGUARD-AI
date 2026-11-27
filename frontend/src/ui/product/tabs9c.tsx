@@ -72,7 +72,14 @@ export function WhatIfTab({ data }: TabProps) {
   const base = done.find((r) => r.run_id === baseId) ?? null;
   const scen = done.find((r) => r.run_id === scenarioId) ?? null;
   // default: the newest wetter-than-baseline scenario (the Difference panel then shows newly flooded areas)
-  useEffect(() => { if (!scenarioId && saved.length) setScenarioId((saved.find((r) => (r.request?.what_if?.rainfall_scale_pct ?? 0) > 100) ?? saved[0]).run_id); }, [saved, scenarioId]);
+  // default: the newest wetter-than-baseline recent scenario; with none in the last 24 h, the newest completed what-if of
+  // any age (labelled as older), so the three panels are not empty; with none at all, a call to action
+  const older = useMemo(() => done.filter((r) => runKindOf(r) === 'WHAT_IF' && !saved.includes(r)).sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? '')), [data.runs, saved]);
+  useEffect(() => {
+    if (scenarioId) return;
+    const pick = saved.find((r) => (r.request?.what_if?.rainfall_scale_pct ?? 0) > 100) ?? saved[0] ?? older.find((r) => (r.request?.what_if?.rainfall_scale_pct ?? 0) > 100) ?? older[0];
+    if (pick) setScenarioId(pick.run_id);
+  }, [saved, older, scenarioId]);
   useEffect(() => {
     if (!data.api || !scen) { setCmp(null); return; }
     const b = scen.request?.what_if?.base_run_id ?? baseId;
@@ -129,7 +136,8 @@ export function WhatIfTab({ data }: TabProps) {
         <Panel title="Saved Scenarios" icon="layers">
           <div className="tg-runpick">{saved.map((r) => <label key={r.run_id} className={r.run_id === scenarioId ? 'is-active' : ''}><input type="radio" name="whatif-saved" checked={r.run_id === scenarioId} onChange={() => setScenarioId(r.run_id)} />
             <span><b>{r.request?.what_if?.rainfall_scale_pct != null ? `${r.request.what_if.rainfall_scale_pct - 100 >= 0 ? '+' : ''}${r.request.what_if.rainfall_scale_pct - 100}% rain` : 'What-if'}{r.request?.what_if?.tide_offset_m ? ` · tide ${r.request.what_if.tide_offset_m} m` : ''}</b>{runTitle(r)}<small>{r.created_at?.slice(0, 16).replace('T', ' ')} UTC</small></span></label>)}
-            {!saved.length && <p className="tg-muted">No what-if runs yet.</p>}</div>
+            {!saved.length && scen && <p className="tg-source">No scenario in the last 24 h; showing your latest earlier what-if ({scen.created_at?.slice(0, 10)}).</p>}
+            {!saved.length && !scen && <div className="tg-cta"><strong>Run a scenario</strong><span className="tg-muted">Set the rainfall change and press Run What-if to compare it with the baseline.</span></div>}</div>
         </Panel>
       </div>
       <div className="tg-col tg-col--map">
@@ -178,6 +186,8 @@ export function ReservoirTab({ data }: TabProps) {
   const [sel, setSel] = useState('CHEMBARAMBAKKAM');
   useEffect(() => { data.api?.reservoirs().then((x) => { setSet(x); setSetMsg(null); }).catch((e) => setSetMsg(errText(e))); }, [data.api]);
   useEffect(() => { data.api?.staticLayer('rivers').then(setRivers).catch(() => setRivers(null)); loadBoundary().then((b) => setBoundary(b ?? null)); }, [data.api]);
+  // the published history is a cached daily read: load it once when the tab opens (no polling); the button refreshes
+  useEffect(() => { if (!historySnapshot && data.apiKind === 'api') fetchHist(); }, [data.apiKind]);
   const fetchHist = () => { setHistMsg('Fetching the public CFM-DSS dashboard…'); fetchReservoirHistory('daily').then((x) => { historySnapshot = x; setHist(x); setHistMsg(null); }).catch((e) => setHistMsg(`Unavailable: ${errText(e)}`)); };
   const rowFor = (k: string) => set?.reservoirs.find((r) => r.name.toUpperCase().includes(k.slice(0, 6))) ?? null;
   const alert = (set?.reservoirs ?? []).filter((r) => (r.storage_pct ?? 0) >= 90).sort((a, b) => (b.storage_pct ?? 0) - (a.storage_pct ?? 0))[0] ?? null;
@@ -206,7 +216,10 @@ export function ReservoirTab({ data }: TabProps) {
       </div>
       <div className="tg-col">
         <Panel title="Reservoir Status (CFM-DSS)" icon="dam" sub={set ? `· ${set.source_mode}` : undefined}>
-          {set ? <div className="tg-rescards">{RES_POS.filter((r) => rowFor(r.key)).map((r) => { const row = rowFor(r.key)!; const p = row.storage_pct; return (
+          {set ? <div className="tg-rescards">{RES_POS.map((r) => { const row = rowFor(r.key); if (!row) return (
+            <button type="button" key={r.key} className={r.key === sel ? 'is-active' : ''} onClick={() => setSel(r.key)} title="Not in the CFM-DSS snapshot served by /v3/reservoirs">
+              <span className="tg-rescards__name"><Icon name="dam" />{r.name}</span><small>Level — · Storage — (not in the published snapshot)</small><b className="tg-respct">—</b>
+            </button>); const p = row.storage_pct; return (
             <button type="button" key={r.key} className={r.key === sel ? 'is-active' : ''} onClick={() => setSel(r.key)}>
               <span className="tg-rescards__name"><Icon name="dam" />{r.name}</span>
               <small>Level {fmtN(row.water_level_m, 2)} / {row.frl_m != null ? fmtN(row.frl_m, 2) : <NA why={row.frl_note ?? 'full reservoir level not published'} />} m · Storage {fmtN(row.storage_mcm, 1)} / {fmtN(row.capacity_mcm, 1)} MCM</small>
@@ -221,7 +234,7 @@ export function ReservoirTab({ data }: TabProps) {
             <LineChart title={`${cur.name} published level`} unit="m" height={130} xLabels={series.records.map((r) => r.sourceDate.slice(5))} series={[{ name: 'Level (m)', values: series.records.map((r) => r.waterLevelM), color: '#2fa8ff' }]} />
             <LineChart title={`${cur.name} published storage`} unit="MCM" height={130} xLabels={series.records.map((r) => r.sourceDate.slice(5))} series={[{ name: 'Storage (MCM)', values: series.records.map((r) => r.averageStorageMcm), color: '#9b8cff' }]} />
           </> : <p className="tg-muted">History: TwinGuard reads the public CFM-DSS dashboard only when you ask (no polling).</p>}
-          <p className="tg-source">Past days: published daily history · next 72 h: {rowFor(sel)?.projected_72h != null ? 'projected' : <NA why={rowFor(sel)?.projected_note ?? 'no projection is produced by the reservoir coupling'} />} {rowFor(sel)?.projected_note ? `(${rowFor(sel)!.projected_note})` : ''}</p>
+          <p className="tg-source">Published daily history, loaded once when the tab opens (no polling) · next 72 h: {rowFor(sel)?.projected_72h != null ? 'projected' : <NA why={rowFor(sel)?.projected_note ?? 'no projection is produced by the reservoir coupling'} />} {rowFor(sel)?.projected_note ? `(${rowFor(sel)!.projected_note})` : ''}</p>
         </Panel>
         <details className="tg-details tg-panel"><summary>Historical Alert Replay (2015)</summary>
           <div className="tg-replay" role="table" aria-label="2015 replay alert level by reservoir and date">

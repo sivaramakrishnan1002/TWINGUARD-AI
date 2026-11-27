@@ -16,6 +16,8 @@ import { launch, METER, sleep } from '../../tools/ui/cdp.mjs';
 const BASE = process.argv[2] ?? 'http://localhost:5173/';
 const OUT = resolve(process.argv[3] ?? 'docs/ui/screenshots/e2e_b56');
 const REPLAY_LABEL = 'Chennai floods, Dec 2015';
+/** Dec 2015 option text: run title or the /v3 catalogue featured label ("Chennai floods · Dec 2015") */
+const REPLAY_RE = 'Chennai floods( ·|,) Dec 2015';
 /** Any canvas of the centre map: Mapbox 3D city or Cesium (Satellite 3D / no token). */
 const CANVAS = `(document.querySelector('.tg-stage .mapboxgl-canvas') || document.querySelector('.cesium-widget canvas'))`;
 /** True while the Mapbox 3D city is the visible centre map. */
@@ -110,13 +112,13 @@ try {
   await shot('00_overview_live_run');
 
   /* 2. switch run: Dec 2015 replay (citywide), then back to the latest live run */
-  const replayId = await b.evaluate(`(() => { const s = ${q('select[aria-label="Run on map"]')}; const o = s && [...s.options].find((x) => x.textContent.startsWith(${JSON.stringify(REPLAY_LABEL)}) && /citywide 120 m/i.test(x.textContent) && /48 h/.test(x.textContent)) || s && [...s.options].find((x) => x.textContent.startsWith(${JSON.stringify(REPLAY_LABEL)})); return o ? o.value : null; })()`);
+  const replayId = await b.evaluate(`(() => { const s = ${q('select[aria-label="Run on map"]')}; const re = new RegExp(${JSON.stringify(REPLAY_RE)}); const o = s && [...s.options].find((x) => re.test(x.textContent)); return o ? o.value : null; })()`);
   check('Dec 2015 replay run listed', !!replayId, replayId ?? 'none');
   /* B75 (owner): every run picker lists only today's live forecast (+ members), the past floods 2015 / 2021 / 2023 and my scenarios */
   const picker = await b.evaluate(`(() => { const s = ${q('select[aria-label="Run on map"]')}; if (!s) return null; return { groups: [...s.querySelectorAll('optgroup')].map((g) => ({ label: g.label, options: [...g.querySelectorAll('option')].map((o) => o.textContent) })), loose: [...s.children].filter((x) => x.tagName === 'OPTION').map((o) => o.textContent) }; })()`);
   const grp = (l) => picker?.groups.find((g) => g.label === l)?.options ?? [];
   check('run picker: only Live forecast (today) / Past floods / My scenarios groups', !!picker && picker.groups.every((g) => ['Live forecast (today)', 'Past floods', 'My scenarios'].includes(g.label)) && picker.loose.length <= 1, JSON.stringify(picker?.groups.map((g) => `${g.label}: ${g.options.length}`)));
-  check('run picker: one live forecast for today (no older live runs)', grp('Live forecast (today)').filter((o) => o.startsWith('Live forecast (today)')).length <= 1 && grp('Live forecast (today)').every((o) => /^Live (forecast \(today\)|member)/.test(o)), grp('Live forecast (today)').join(' | '));
+  check('run picker: one live forecast for today (no older live runs)', grp('Live forecast (today)').filter((o) => /^Live forecast/.test(o)).length === 1 && grp('Live forecast (today)').every((o) => /^Live (forecast|member)/.test(o)), grp('Live forecast (today)').join(' | '));
   const apiCat = await b.evaluate(`fetch('/api/ai/v3/simulations?view=catalogue').then((r) => r.ok ? r.json() : null)`);
   if (apiCat?.runs?.length && apiCat.runs.every((r) => r.catalogue_role)) {
     // compare per catalogue_role group as id sets (the UI lists live first; the API lists canonical events first)
@@ -209,7 +211,7 @@ try {
   check('camera flies to Royapuram', !camPos || (Math.abs(camPos[1] - 13.11) < 0.08 && Math.abs(camPos[0] - 80.29) < 0.08 && camPos[2] < 15000), camPos ? camPos.map((x) => x.toFixed(3)).join(', ') : 'viewer not exposed (production build)');
 
   /* 6b. B60: the citywide 30 m run (A30) in the Mapbox 3D city: water streamed from B59 tiles, buildings, timeline */
-  const run30 = await b.evaluate(`(() => { const s = ${q('select[aria-label="Run on map"]')}; const ok = (x) => /30 m/i.test(x.textContent) && x.textContent.startsWith(${JSON.stringify(REPLAY_LABEL)}); const o = s && ([...s.options].find((x) => ok(x) && /30 m v2/.test(x.textContent)) || [...s.options].find(ok)); return o ? o.value : null; })()`);
+  const run30 = await b.evaluate(`(() => { const s = ${q('select[aria-label="Run on map"]')}; const ok = (x) => /30 m/i.test(x.textContent) && new RegExp(${JSON.stringify(REPLAY_RE)}).test(x.textContent); const o = s && ([...s.options].find((x) => ok(x) && /30 m v2/.test(x.textContent)) || [...s.options].find(ok)); return o ? o.value : null; })()`);
   if (run30 && await b.evaluate(MAPBOX_ON)) {
     await b.evaluate(`document.querySelectorAll('.tg-stage .tg-seg button')[0].click(), 1`);
     await setValue('select[aria-label="Run on map"]', run30);
@@ -319,7 +321,7 @@ try {
     }
     if (id === 'what-if') {
       const base = await b.evaluate(`(() => { const s = document.querySelector('select[aria-label="Baseline run"]'); return s ? { value: s.value, text: s.selectedOptions[0]?.textContent ?? '', groups: [...s.querySelectorAll('optgroup')].map((g) => g.label) } : null; })()`);
-      check('what-if: baseline is the live forecast or a past flood (no scenarios offered as baseline)', !!base && /^(Live forecast \(today\)|Live member|Chennai floods|Chennai heavy rain|Cyclone Michaung)/.test(base.text) && !base.groups.includes('My scenarios'), JSON.stringify(base));
+      check('what-if: baseline is the live forecast or a past flood (no scenarios offered as baseline)', !!base && /^(Live forecast|Live member|Chennai floods|Chennai heavy rain|Cyclone Michaung)/.test(base.text) && !base.groups.includes('My scenarios'), JSON.stringify(base));
       await b.click(`[...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Run What-if')`);
       const t0 = Date.now();
       const done = await b.waitFor(`/^(Completed:|Saved-results mode)/.test(document.querySelector('.tg-status')?.textContent ?? '') || /fail|error|unavailable|rate/i.test(document.querySelector('.tg-status')?.textContent ?? '')`, 600000, 2000).then(() => true).catch(() => false);

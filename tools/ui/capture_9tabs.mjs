@@ -7,7 +7,7 @@ import { launch, sleep } from './cdp.mjs';
 
 const BASE = process.argv[2] ?? 'http://localhost:5173/';
 const OUT = resolve(process.argv[3] ?? 'docs/ui/screenshots/b72_9tabs');
-const QUERY = process.argv[4] ?? '';
+let QUERY = process.argv[4] ?? '';
 export const TABS9 = [
   ['overview', 'Command Overview'], ['forecast', 'Live Forecast & Weather'], ['simulation', 'Flood Simulation'], ['wards', 'Ward Impact'],
   ['routing', 'Road Network & Routing'], ['emergency', 'Emergency & Shelters'], ['what-if', 'What-if Scenario Lab'], ['reservoirs', 'Reservoirs & Rivers'],
@@ -17,6 +17,18 @@ mkdirSync(OUT, { recursive: true });
 // B72: capture only against the live API (never a saved-results / connecting state)
 const st = await fetch(`${BASE}api/ai/v3/live/status`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 if (!st?.latest) { console.error('capture: /v3/live/status has no latest live run (API down?): not capturing'); process.exit(2); }
+// "peak": today's live run at its peak frame (the header stays LIVE FORECAST; real flooding on screen)
+if (QUERY === 'peak') {
+  const run = await fetch(`${BASE}api/ai/v3/simulations/${st.latest.run_id}`).then((r) => r.json());
+  const pk = Date.parse(run.summary?.peak_time_utc ?? run.frames.at(-1).valid_time_utc);
+  const f = run.frames.reduce((b, x) => (Math.abs(Date.parse(x.valid_time_utc) - pk) < Math.abs(Date.parse(b.valid_time_utc) - pk) ? x : b), run.frames[0]);
+  QUERY = `frame=${f.index}`;
+  console.log(`capture: live run ${run.run_id} at its peak frame ${f.index} (${f.valid_time_utc})`);
+}
+/** Per tab, an action before the shot (what a user would do to see the view filled). */
+const ACTION = {
+  reservoirs: `(() => { const x = [...document.querySelectorAll('button')].find((y) => /Fetch published snapshot/.test(y.textContent)); if (x) x.click(); return 1; })()`,
+};
 /** Per tab, what must be on screen before the shot (besides the live API chip and a rendered tab). */
 const READY = {
   overview: `!!document.querySelector('.tg-risk--big') && !!document.querySelector('.tg-stage .mapboxgl-canvas, .tg-stage .cesium-widget canvas')`,
@@ -37,6 +49,7 @@ try {
     await b.goto(`${BASE}?tab=${id}${QUERY ? `&${QUERY}` : ''}`);
     const ok = await b.waitFor(`/DATA: C4 v3 API/.test(document.body.innerText) && !document.querySelector('.tg-tabloading') && (document.querySelector('.tg-tabhost')?.innerText.length ?? 0) > 300 && (${READY[id]})`, 90000).then(() => true).catch(() => false);
     if (!ok) console.error(`capture: ${id} did not finish rendering in 90 s`);
+    if (ACTION[id]) { await b.evaluate(ACTION[id]); await b.waitFor(`document.querySelectorAll('.tg-chart').length > 0 || /Unavailable/.test(document.body.innerText)`, 60000).catch(() => null); }
     await sleep(id === 'overview' || id === 'simulation' || id === 'twin' ? 9000 : 3000);
     const info = await b.evaluate(`(() => ({ badge: document.querySelector('.tg-top .tg-badge')?.textContent, twin: !!document.querySelector('.tg-stage .mapboxgl-canvas, .tg-stage .cesium-widget canvas'), flat: document.querySelectorAll('.tg-flatmap').length, active: document.querySelector('.tg-nav button[aria-current="page"]')?.getAttribute('aria-label') }))()`);
     const name = `${String(i + 1).padStart(2, '0')}_${id}`;

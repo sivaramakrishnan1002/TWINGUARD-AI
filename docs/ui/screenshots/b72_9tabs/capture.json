@@ -1,0 +1,83 @@
+[
+ {
+  "tab": "overview",
+  "label": "Command Overview",
+  "badge": "LIVE FORECAST · 22:08 IST",
+  "twin": true,
+  "flat": 0,
+  "active": "Command Overview",
+  "consoleErrors": []
+ },
+ {
+  "tab": "forecast",
+  "label": "Live Forecast & Weather",
+  "badge": "LIVE FORECAST · 22:08 IST",
+  "twin": false,
+  "flat": 1,
+  "active": "Live Forecast & Weather",
+  "consoleErrors": []
+ },
+ {
+  "tab": "simulation",
+  "label": "Flood Simulation",
+  "badge": "LIVE FORECAST · 22:08 IST",
+  "twin": true,
+  "flat": 0,
+  "active": "Flood Simulation",
+  "consoleErrors": []
+ },
+ {
+  "tab": "wards",
+  "label": "Ward Impact",
+  "badge": "LIVE FORECAST · 22:08 IST",
+  "twin": false,
+  "flat": 2,
+  "active": "Ward Impact",
+  "consoleErrors": []
+ },
+ {
+  "tab": "routing",
+  "label": "Road Network & Routing",
+  "badge": "LIVE FORECAST · 22:08 IST",
+  "twin": false,
+  "flat": 1,
+  "active": "Road Network & Routing",
+  "consoleErrors": []
+ },
+ {
+  "tab": "emergency",
+  "label": "Emergency & Shelters",
+  "badge": "LIVE FORECAST · 22:08 IST",
+  "twin": false,
+  "flat": 1,
+  "active": "Emergency & Shelters",
+  "consoleErrors": []
+ },
+ {
+  "tab": "what-if",
+  "label": "What-if Scenario Lab",
+  "badge": "LIVE FORECAST · 22:08 IST",
+  "twin": false,
+  "flat": 3,
+  "active": "What-if Scenario Lab",
+  "consoleErrors": []
+ },
+ {
+  "tab": "reservoirs",
+  "label": "Reservoirs & Rivers",
+  "badge": "LIVE FORECAST · 22:08 IST",
+  "twin": false,
+  "flat": 1,
+  "active": "Reservoirs & Rivers",
+  "consoleErrors": []
+ },
+ {
+  "tab": "twin",
+  "label": "Digital Twin Studio & Data",
+  "badge": "LIVE FORECAST · 22:08 IST",
+  "twin": true,
+  "flat": 0,
+  "active": "Digital Twin Studio & Data",
+  "consoleErrors": []
+ }
+]

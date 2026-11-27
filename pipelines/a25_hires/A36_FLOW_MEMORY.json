@@ -1,0 +1,60 @@
+{
+  "task": "A36",
+  "run_id": "sim-20261124T124612Z-ea6d775a",
+  "flow_npz_bytes": 63920352,
+  "decompressed_uvw_bytes": 2097744384,
+  "requests": "flow_frame stride 1: first, middle, last, last again (cache hit)",
+  "cached": {
+    "variant": "cached",
+    "frames_total": 145,
+    "requests": [
+      {
+        "frame": 0,
+        "seconds": 4.45
+      },
+      {
+        "frame": 72,
+        "seconds": 0.5
+      },
+      {
+        "frame": 144,
+        "seconds": 0.54
+      },
+      {
+        "frame": 144,
+        "seconds": 0.48
+      }
+    ],
+    "body_sha256": "3e231c5d33625e09b9905d2692831a3ecf96a6d57ac5cc7c8b85059de2dfccca",
+    "private_increase_mb": 2292.6,
+    "peak_private_increase_mb": 2406.3,
+    "peak_ws_mb": 2429.3
+  },
+  "streamed": {
+    "variant": "streamed",
+    "frames_total": 145,
+    "requests": [
+      {
+        "frame": 0,
+        "seconds": 0.56
+      },
+      {
+        "frame": 72,
+        "seconds": 5.0
+      },
+      {
+        "frame": 144,
+        "seconds": 8.71
+      },
+      {
+        "frame": 144,
+        "seconds": 8.76
+      }
+    ],
+    "body_sha256": "3e231c5d33625e09b9905d2692831a3ecf96a6d57ac5cc7c8b85059de2dfccca",
+    "private_increase_mb": 285.2,
+    "peak_private_increase_mb": 406.8,
+    "peak_ws_mb": 434.0
+  },
+  "identical_bodies": true
+}

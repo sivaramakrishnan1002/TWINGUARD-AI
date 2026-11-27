@@ -299,22 +299,65 @@ def _flow_arrays(runs_root, run_id, frame_index: int):
         raise ValueError(f"frame_index must be 0..{n - 1}")
     try:
         st = path.stat()
-        arrays = _load_flow(str(path), st.st_mtime_ns, st.st_size)
+        if _flow_decompressed_bytes(str(path), st.st_mtime_ns, st.st_size) <= FLOW_CACHE_MAX_BYTES:
+            u, v, w, offset, scale, nodata, wet = _load_flow(str(path), st.st_mtime_ns, st.st_size)
+            u, v, w = u[frame_index], v[frame_index], w[frame_index]
+        else:  # A36: large sidecars (30 m, 72 h: ~2 GB decompressed) stream one frame, nothing kept in memory
+            u, v, w, offset, scale, nodata, wet = _read_flow_frame(path, frame_index)
     except (OSError, KeyError, ValueError) as error:
         raise FlowUnavailable(f"{run_id} flow output is unreadable") from error
-    u, v, w, offset, scale, nodata, wet = arrays
-    w = w[frame_index]
     if offset is not None:  # wse stored relative to a per-cell offset
         w = np.where(w == nodata, nodata, w.astype(np.int32) + offset.astype(np.int32))
-    return doc, u[frame_index], v[frame_index], w, scale, nodata, wet
+    return doc, u, v, w, scale, nodata, wet
+
+
+FLOW_CACHE_MAX_BYTES = 256 * 2**20  # A36: sidecars up to this (u+v+wse decompressed) keep the whole-array cache
+
+
+@lru_cache(maxsize=8)
+def _flow_decompressed_bytes(path: str, mtime_ns: int, size: int) -> int:
+    import zipfile
+    with zipfile.ZipFile(path) as zf:
+        return sum(zf.getinfo(f"{k}.npy").file_size for k in ("u", "v", "wse"))
 
 
 @lru_cache(maxsize=2)
 def _load_flow(path: str, mtime_ns: int, size: int):
-    """Decompress a flow sidecar once per (file, version); animation then reads frames from memory."""
+    """Decompress a small flow sidecar once per (file, version); animation then reads frames from memory."""
     with np.load(path, allow_pickle=False) as b:
         offset = b["wse_offset_cm"] if "wse_offset_cm" in b.files else None
         return b["u"], b["v"], b["wse"], offset, float(b["scale"]), int(b["nodata"]), float(b["wet_threshold_m"])
+
+
+def _read_npz_frame(zf, name: str, k: int) -> np.ndarray:
+    """Frame ``k`` of a C-ordered [frames, rows, cols] array member, decompressing only up to it in 8 MB chunks."""
+    with zf.open(f"{name}.npy") as fh:
+        version = np.lib.format.read_magic(fh)
+        reader = np.lib.format.read_array_header_1_0 if version == (1, 0) else np.lib.format.read_array_header_2_0
+        shape, fortran, dtype = reader(fh)
+        if fortran or len(shape) != 3 or not 0 <= k < shape[0]:
+            raise ValueError(f"unexpected {name} layout")
+        frame_bytes = int(shape[1]) * int(shape[2]) * dtype.itemsize
+        skip = k * frame_bytes
+        while skip:
+            got = len(fh.read(min(skip, 8 * 2**20)))
+            if not got:
+                raise ValueError(f"truncated {name}")
+            skip -= got
+        buf = fh.read(frame_bytes)
+        if len(buf) != frame_bytes:
+            raise ValueError(f"truncated {name}")
+        return np.frombuffer(buf, dtype=dtype).reshape(shape[1], shape[2]).copy()
+
+
+def _read_flow_frame(path: Path, k: int):
+    import zipfile
+    with np.load(path, allow_pickle=False) as b:  # small members only (lazy NpzFile)
+        offset = b["wse_offset_cm"] if "wse_offset_cm" in b.files else None
+        scale, nodata, wet = float(b["scale"]), int(b["nodata"]), float(b["wet_threshold_m"])
+    with zipfile.ZipFile(path) as zf:
+        return (_read_npz_frame(zf, "u", k), _read_npz_frame(zf, "v", k), _read_npz_frame(zf, "wse", k),
+                offset, scale, nodata, wet)
 
 
 def _decode(a, scale, nodata, stride):

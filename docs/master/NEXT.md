@@ -14,7 +14,6 @@
 
 - **B72 — 9-tab UI redesign to the owner's reference - ui session** (ready)
 - **B76 — UI run pickers and baselines limited to the catalogue view - ui session** (ready)
-- **B77 — Run-store archive per OD-2026-11-24 (reversible; no deletes)** (ready)
 
 ## Ready tasks by lane I
 

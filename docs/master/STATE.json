@@ -7815,7 +7815,8 @@
         "2026-11-17 Registered by Integrator under OD-2026-11-17b (Round 5 close-out, v1.1).",
         "2026-11-17 HELD under OD-2026-11-17d until B70 and B71 land. Interim checks already passed (2026-11-17, before the hold): A33 and B69 verified; verify_state clean; gate_check G1-G6 READY (G0 only flagged the running I29); pip check clean; migrations unique; contracts 41 paths / 43 operations; backend 30 passed; full-history secret scan of main (290 commits) clean: no Mapbox pk./sk., Google AIza, Cesium JWT, GitHub token or private key; the only env match is a \"replace_...\" placeholder in .env.example; no data/, backups, .env or .env.local, or raster/array file ever committed. The secret scan, full suite, raw audit and final e2e are repeated at tag time over the new commits.",
         "2026-11-17 Interim results that finished after the hold (repeat at tag time): full Python suite 528 passed, 1 skipped (12 m 46 s, machine busy); raw audit 157/157. Final e2e (tests/e2e/ui_7tabs_e2e.mjs on the Vite dev server :5174, committed frontend at 74873d9, no uncommitted frontend changes): 78/79. FAIL \"overview Max depth = /v3 depth max_value (frame 51)\": UI 0 m vs API 2.32 m. A real defect in committed UI, reported to the ui session for B70. Interim screenshots were discarded and the results JSON kept outside the repo.",
-        "2026-11-18 I29 also waits on A35: d5d8593 changes engine code on main, so v1.1 ships it and needs its end-to-end evidence."
+        "2026-11-18 I29 also waits on A35: d5d8593 changes engine code on main, so v1.1 ships it and needs its end-to-end evidence.",
+        "2026-11-27 Integrator: the third re-sample passes (f43e117, docs/trackb/B71_CYCLE_i29_937a079.json). It covers the 30 m live cycle 2026-11-24 15:46-16:03Z on a service started after 937a079. Service peak 106 MB private / 136 MB WS (was 2,886 / 2,277 on 0fdfae5, and 4,621 MB at the earlier re-sample). After the replayed UI first-request sequence the service ends at 636 MB private, within the cache bounds. Worker peak 2,627 MB private; GPU 509 MiB. The memory condition is met. I29 still waits on B72, B76 and B73 (and A34)."
       ]
     },
     {
@@ -8225,7 +8226,7 @@
       "lane": "B",
       "title": "Run-store archive per OD-2026-11-24 (reversible; no deletes)",
       "phase": "B",
-      "status": "ready",
+      "status": "done",
       "depends_on": [
         "B75"
       ],
@@ -8246,17 +8247,25 @@
         "An optional daily job (off by default; an environment switch) that archives user runs older than 7 days. No hard deletion anywhere: deleting the archive stays the owner's manual call.",
         "Run it once on the :8000 store between live cycles. Record before and after inventories (runs and bytes) as evidence, and confirm the catalogue view and live endpoints still answer. Document archive, restore and the daily job in docs/handbook/19_Runbook.md (Lane B owns the handbook)."
       ],
-      "evidence": [],
-      "session": null,
-      "claimed_at": null,
-      "finished_at": null,
-      "commit": null,
+      "evidence": [
+        "services/ai-service/app/v3/archive.py",
+        "tests/ai_service/test_v3_archive.py",
+        "docs/trackb/B77_ARCHIVE_EVIDENCE.json",
+        "docs/handbook/19_Runbook.md"
+      ],
+      "session": "Lane B",
+      "claimed_at": "2026-11-27T19:26:23+0530",
+      "finished_at": "2026-11-27T19:26:24+0530",
+      "commit": "d482d45",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-24 Registered by Integrator under OD-2026-11-24 (coordinator pruning rule)."
+        "2026-11-24 Registered by Integrator under OD-2026-11-24 (coordinator pruning rule).",
+        "B77 (d482d45 + evidence commit): archive per OD-2026-11-24 - MOVE only (atomic rename; locked runs skipped, never half moved), sha256 manifest, restore verified byte for byte, refuses canonical/live headline/queued-running; running service follows moves without a restart; optional daily job TWINGUARD_V3_ARCHIVE_DAILY (off). 5 tests; gate suite 280 pass.",
+        "Applied once on :8000 2026-11-27T13:55Z: 32 runs / 781 MB moved (13 non-canonical event replays, 11 user runs > 7 days, 8 failed), none skipped; catalogue, canonical runs and live endpoints unchanged (200), archived run 404. Deleting runs_archive is the owner's manual call.",
+        "2026-11-27 Integrator verified: d482d45 (code, tests) and df55b18 (evidence, runbook). archive.py has no delete calls; the only unlink calls are test-fixture cleanup. Applied once on :8000: 32 runs and 781,320,450 bytes moved, 0 skipped. The catalogue is identical (2015/2021/2023 canonical); canonical runs and live status/latest return 200; the archived run evt-20261108T090530Z-b0d2d2bc returns 404. Hard deletion of runs_archive stays the owner's manual call (OD-2026-11-24)."
       ]
     },
     {

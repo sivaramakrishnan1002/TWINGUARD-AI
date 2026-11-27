@@ -1,0 +1,1112 @@
+{
+ "task": "B77",
+ "rule": "OD-2026-11-24",
+ "applied_at": "2026-11-27T13:55:29Z",
+ "store": "D:\\TIWNGUARD\\data\\features\\v3\\runs",
+ "archive": "D:\\TIWNGUARD\\data\\features\\v3\\runs_archive",
+ "before": {
+  "store_bytes": 5692224138,
+  "runs": 70,
+  "summary": {
+   "archive: failed or interrupted": {
+    "runs": 8,
+    "bytes": 65840
+   },
+   "archive: non-canonical event replay": {
+    "runs": 13,
+    "bytes": 625412666
+   },
+   "keep: canonical event replay": {
+    "runs": 3,
+    "bytes": 304624063
+   },
+   "archive: user run older than 7 days": {
+    "runs": 11,
+    "bytes": 155841944
+   },
+   "keep: live run inside CR-022 retention": {
+    "runs": 15,
+    "bytes": 344554167
+   },
+   "keep: member of a retained live run": {
+    "runs": 18,
+    "bytes": 76973700
+   },
+   "keep: current live headline": {
+    "runs": 1,
+    "bytes": 30342325
+   },
+   "keep: user run younger than 7 days": {
+    "runs": 1,
+    "bytes": 51818745
+   }
+  }
+ },
+ "moved": [
+  {
+   "run_id": "evt-20261108T090530Z-b0d2d2bc",
+   "reason": "failed or interrupted",
+   "bytes": 1767
+  },
+  {
+   "run_id": "evt-20261108T090744Z-b0d2d2bc",
+   "reason": "non-canonical event replay",
+   "bytes": 5009704
+  },
+  {
+   "run_id": "evt-20261108T091411Z-f699447a",
+   "reason": "non-canonical event replay",
+   "bytes": 12138861
+  },
+  {
+   "run_id": "evt-20261108T092757Z-95df136d",
+   "reason": "non-canonical event replay",
+   "bytes": 2868367
+  },
+  {
+   "run_id": "evt-20261108T093201Z-d39a55c1",
+   "reason": "non-canonical event replay",
+   "bytes": 5142624
+  },
+  {
+   "run_id": "evt-20261108T094347Z-37889c9e",
+   "reason": "non-canonical event replay",
+   "bytes": 6935263
+  },
+  {
+   "run_id": "evt-20261108T141229Z-fb36a1cd",
+   "reason": "non-canonical event replay",
+   "bytes": 108983092
+  },
+  {
+   "run_id": "evt-20261108T144322Z-8e5ed75e",
+   "reason": "non-canonical event replay",
+   "bytes": 22109000
+  },
+  {
+   "run_id": "evt-20261108T150215Z-4f19092b",
+   "reason": "non-canonical event replay",
+   "bytes": 23254393
+  },
+  {
+   "run_id": "evt-20261108T152124Z-415999af",
+   "reason": "non-canonical event replay",
+   "bytes": 6935417
+  },
+  {
+   "run_id": "evt-20261108T152128Z-59eba744",
+   "reason": "non-canonical event replay",
+   "bytes": 32476370
+  },
+  {
+   "run_id": "evt-20261108T152132Z-49db828b",
+   "reason": "non-canonical event replay",
+   "bytes": 15648731
+  },
+  {
+   "run_id": "evt-20261110T042555Z-7c89f553",
+   "reason": "failed or interrupted",
+   "bytes": 1634
+  },
+  {
+   "run_id": "evt-20261110T042654Z-52149f5f",
+   "reason": "non-canonical event replay",
+   "bytes": 2854070
+  },
+  {
+   "run_id": "evt-20261110T170314Z-1f5ba608",
+   "reason": "failed or interrupted",
+   "bytes": 1616
+  },
+  {
+   "run_id": "evt-20261115T062921Z-8b50c455",
+   "reason": "non-canonical event replay",
+   "bytes": 381056774
+  },
+  {
+   "run_id": "sim-20261108T091636Z-f3957dbf",
+   "reason": "user run older than 7 days",
+   "bytes": 2455854
+  },
+  {
+   "run_id": "sim-20261108T092829Z-3d4576ef",
+   "reason": "user run older than 7 days",
+   "bytes": 4133608
+  },
+  {
+   "run_id": "sim-20261108T152429Z-ae8dd87a",
+   "reason": "user run older than 7 days",
+   "bytes": 3292645
+  },
+  {
+   "run_id": "sim-20261108T152431Z-98b4e587",
+   "reason": "user run older than 7 days",
+   "bytes": 3351888
+  },
+  {
+   "run_id": "sim-20261108T152434Z-cf5ba88c",
+   "reason": "user run older than 7 days",
+   "bytes": 3415867
+  },
+  {
+   "run_id": "sim-20261108T152436Z-ad0fb142",
+   "reason": "failed or interrupted",
+   "bytes": 1794
+  },
+  {
+   "run_id": "sim-20261108T152438Z-54e95bb8",
+   "reason": "failed or interrupted",
+   "bytes": 1772
+  },
+  {
+   "run_id": "sim-20261116T121350Z-b10da4dd",
+   "reason": "failed or interrupted",
+   "bytes": 53075
+  },
+  {
+   "run_id": "whatif-20261108T093454Z-53f6539c",
+   "reason": "user run older than 7 days",
+   "bytes": 5891816
+  },
+  {
+   "run_id": "whatif-20261110T163846Z-2c689798",
+   "reason": "user run older than 7 days",
+   "bytes": 38605005
+  },
+  {
+   "run_id": "whatif-20261110T170144Z-e2fe497d",
+   "reason": "user run older than 7 days",
+   "bytes": 28289551
+  },
+  {
+   "run_id": "whatif-20261110T170940Z-ee89e259",
+   "reason": "failed or interrupted",
+   "bytes": 2018
+  },
+  {
+   "run_id": "whatif-20261111T024853Z-3f12d922",
+   "reason": "user run older than 7 days",
+   "bytes": 30465427
+  },
+  {
+   "run_id": "whatif-20261111T030439Z-8e59f2ca",
+   "reason": "user run older than 7 days",
+   "bytes": 26117326
+  },
+  {
+   "run_id": "whatif-20261111T033428Z-6f7c5fbe",
+   "reason": "user run older than 7 days",
+   "bytes": 9822957
+  },
+  {
+   "run_id": "whatif-20261124T041720Z-b17147af",
+   "reason": "failed or interrupted",
+   "bytes": 2164
+  }
+ ],
+ "moved_bytes": 781320450,
+ "skipped": [],
+ "after": {
+  "store_bytes": 4946014268,
+  "runs": 38,
+  "summary": {
+   "keep: canonical event replay": {
+    "runs": 3,
+    "bytes": 304624063
+   },
+   "keep: live run inside CR-022 retention": {
+    "runs": 15,
+    "bytes": 344554167
+   },
+   "keep: member of a retained live run": {
+    "runs": 18,
+    "bytes": 76973700
+   },
+   "keep: current live headline": {
+    "runs": 1,
+    "bytes": 44030908
+   },
+   "keep: user run younger than 7 days": {
+    "runs": 1,
+    "bytes": 51818745
+   }
+  },
+  "archive_bytes": 759936562
+ },
+ "checks": {
+  "catalogue": {
+   "status": 200,
+   "canonical": {
+    "2015-12-01": "evt-20261116T122337Z-8844d4fa",
+    "2021-11-11": "evt-20261124T040247Z-1cdb5d3e",
+    "2023-12-03": "evt-20261124T125827Z-2ea578e2"
+   },
+   "same_as_before": true
+  },
+  "live_status": {
+   "status": 200
+  },
+  "live_latest": {
+   "status": 200
+  },
+  "list": {
+   "status": 200,
+   "archived_still_listed": []
+  },
+  "canonical 2015-12-01": {
+   "status": 200
+  },
+  "canonical 2021-11-11": {
+   "status": 200
+  },
+  "canonical 2023-12-03": {
+   "status": 200
+  },
+  "archived run": {
+   "run_id": "evt-20261108T090530Z-b0d2d2bc",
+   "status": 404
+  }
+ },
+ "plan_before": [
+  {
+   "run_id": "evt-20261108T090530Z-b0d2d2bc",
+   "action": "archive",
+   "reason": "failed or interrupted",
+   "mode": "event",
+   "state": "failed",
+   "created_at": "2026-11-08T09:05:30Z",
+   "engine_run_id": null,
+   "bytes": 1767,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "evt-20261108T090744Z-b0d2d2bc",
+   "action": "archive",
+   "reason": "non-canonical event replay",
+   "mode": "event",
+   "state": "completed",
+   "created_at": "2026-11-08T09:07:44Z",
+   "engine_run_id": "evt-20261108T090754Z-229255c9",
+   "bytes": 1345413,
+   "engine_moves": true,
+   "engine_bytes": 3664291
+  },
+  {
+   "run_id": "evt-20261108T091411Z-f699447a",
+   "action": "archive",
+   "reason": "non-canonical event replay",
+   "mode": "event",
+   "state": "completed",
+   "created_at": "2026-11-08T09:14:11Z",
+   "engine_run_id": "evt-20261108T091423Z-b0df587c",
+   "bytes": 5314795,
+   "engine_moves": true,
+   "engine_bytes": 6824066
+  },
+  {
+   "run_id": "evt-20261108T092757Z-95df136d",
+   "action": "archive",
+   "reason": "non-canonical event replay",
+   "mode": "event",
+   "state": "completed",
+   "created_at": "2026-11-08T09:27:57Z",
+   "engine_run_id": "evt-20261108T092809Z-4f2148d2",
+   "bytes": 101073,
+   "engine_moves": true,
+   "engine_bytes": 2767294
+  },
+  {
+   "run_id": "evt-20261108T093201Z-d39a55c1",
+   "action": "archive",
+   "reason": "non-canonical event replay",
+   "mode": "event",
+   "state": "completed",
+   "created_at": "2026-11-08T09:32:01Z",
+   "engine_run_id": "evt-20261108T093215Z-ee01d3e4",
+   "bytes": 840373,
+   "engine_moves": true,
+   "engine_bytes": 4302251
+  },
+  {
+   "run_id": "evt-20261108T094347Z-37889c9e",
+   "action": "archive",
+   "reason": "non-canonical event replay",
+   "mode": "event",
+   "state": "completed",
+   "created_at": "2026-11-08T09:43:47Z",
+   "engine_run_id": "evt-20261108T094352Z-b6540ac7",
+   "bytes": 1345483,
+   "engine_moves": true,
+   "engine_bytes": 5589780
+  },
+  {
+   "run_id": "evt-20261108T141229Z-fb36a1cd",
+   "action": "archive",
+   "reason": "non-canonical event replay",
+   "mode": "event",
+   "state": "completed",
+   "created_at": "2026-11-08T14:12:29Z",
+   "engine_run_id": "evt-20261108T141235Z-ba7ef063",
+   "bytes": 93150875,
+   "engine_moves": true,
+   "engine_bytes": 15832217
+  },
+  {
+   "run_id": "evt-20261108T144322Z-8e5ed75e",
+   "action": "archive",
+   "reason": "non-canonical event replay",
+   "mode": "event",
+   "state": "completed",
+   "created_at": "2026-11-08T14:43:22Z",
+   "engine_run_id": "evt-20261108T144357Z-917605c5",
+   "bytes": 5175287,
+   "engine_moves": true,
+   "engine_bytes": 16933713
+  },
+  {
+   "run_id": "evt-20261108T150215Z-4f19092b",
+   "action": "archive",
+   "reason": "non-canonical event replay",
+   "mode": "event",
+   "state": "completed",
+   "created_at": "2026-11-08T15:02:15Z",
+   "engine_run_id": "evt-20261108T150216Z-b7ae08d0",
+   "bytes": 10336616,
+   "engine_moves": true,
+   "engine_bytes": 12917777
+  },
+  {
+   "run_id": "evt-20261108T152124Z-415999af",
+   "action": "archive",
+   "reason": "non-canonical event replay",
+   "mode": "event",
+   "state": "completed",
+   "created_at": "2026-11-08T15:21:24Z",
+   "engine_run_id": "evt-20261108T094352Z-b6540ac7",
+   "bytes": 1345637,
+   "engine_moves": true,
+   "engine_bytes": 5589780
+  },
+  {
+   "run_id": "evt-20261108T152128Z-59eba744",
+   "action": "archive",
+   "reason": "non-canonical event replay",
+   "mode": "event",
+   "state": "completed",
+   "created_at": "2026-11-08T15:21:28Z",
+   "engine_run_id": "evt-20261108T141235Z-ba7ef063",
+   "bytes": 16644153,
+   "engine_moves": true,
+   "engine_bytes": 15832217
+  },
+  {
+   "run_id": "evt-20261108T152132Z-49db828b",
+   "action": "archive",
+   "reason": "non-canonical event replay",
+   "mode": "event",
+   "state": "completed",
+   "created_at": "2026-11-08T15:21:32Z",
+   "engine_run_id": "evt-20261108T152134Z-c1ad6db9",
+   "bytes": 3185135,
+   "engine_moves": true,
+   "engine_bytes": 12463596
+  },
+  {
+   "run_id": "evt-20261110T042555Z-7c89f553",
+   "action": "archive",
+   "reason": "failed or interrupted",
+   "mode": "event",
+   "state": "failed",
+   "created_at": "2026-11-10T04:25:55Z",
+   "engine_run_id": null,
+   "bytes": 1634,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "evt-20261110T042654Z-52149f5f",
+   "action": "archive",
+   "reason": "non-canonical event replay",
+   "mode": "event",
+   "state": "completed",
+   "created_at": "2026-11-10T04:26:54Z",
+   "engine_run_id": "evt-20261110T042654Z-ec80fb4b",
+   "bytes": 668773,
+   "engine_moves": true,
+   "engine_bytes": 2185297
+  },
+  {
+   "run_id": "evt-20261110T170314Z-1f5ba608",
+   "action": "archive",
+   "reason": "failed or interrupted",
+   "mode": "event",
+   "state": "failed",
+   "created_at": "2026-11-10T17:03:14Z",
+   "engine_run_id": null,
+   "bytes": 1616,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "evt-20261115T062921Z-8b50c455",
+   "action": "archive",
+   "reason": "non-canonical event replay",
+   "mode": "event",
+   "state": "completed",
+   "created_at": "2026-11-15T06:29:21Z",
+   "engine_run_id": "evt-20261115T062922Z-9ddd951d",
+   "bytes": 184562518,
+   "engine_moves": true,
+   "engine_bytes": 196494256
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "action": "keep",
+   "reason": "canonical event replay",
+   "mode": "event",
+   "state": "completed",
+   "created_at": "2026-11-16T12:23:37Z",
+   "engine_run_id": "evt-20261116T122338Z-6e1c8924",
+   "bytes": 185075452,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "evt-20261124T040247Z-1cdb5d3e",
+   "action": "keep",
+   "reason": "canonical event replay",
+   "mode": "event",
+   "state": "completed",
+   "created_at": "2026-11-24T04:02:47Z",
+   "engine_run_id": "evt-20261124T040248Z-c26ad4b2",
+   "bytes": 67690753,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "evt-20261124T125827Z-2ea578e2",
+   "action": "keep",
+   "reason": "canonical event replay",
+   "mode": "event",
+   "state": "completed",
+   "created_at": "2026-11-24T12:58:27Z",
+   "engine_run_id": "evt-20261124T125828Z-07bd3f6f",
+   "bytes": 51857858,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261108T091636Z-f3957dbf",
+   "action": "archive",
+   "reason": "user run older than 7 days",
+   "mode": "forecast",
+   "state": "completed",
+   "created_at": "2026-11-08T09:16:36Z",
+   "engine_run_id": "sim-20261108T091819Z-b543b28d",
+   "bytes": 279430,
+   "engine_moves": true,
+   "engine_bytes": 2176424
+  },
+  {
+   "run_id": "sim-20261108T092829Z-3d4576ef",
+   "action": "archive",
+   "reason": "user run older than 7 days",
+   "mode": "forecast",
+   "state": "completed",
+   "created_at": "2026-11-08T09:28:29Z",
+   "engine_run_id": "sim-20261108T092843Z-56482871",
+   "bytes": 543205,
+   "engine_moves": true,
+   "engine_bytes": 3590403
+  },
+  {
+   "run_id": "sim-20261108T152429Z-ae8dd87a",
+   "action": "archive",
+   "reason": "user run older than 7 days",
+   "mode": "custom",
+   "state": "completed",
+   "created_at": "2026-11-08T15:24:29Z",
+   "engine_run_id": "sim-20261108T152431Z-c3ffd152",
+   "bytes": 167641,
+   "engine_moves": true,
+   "engine_bytes": 3125004
+  },
+  {
+   "run_id": "sim-20261108T152431Z-98b4e587",
+   "action": "archive",
+   "reason": "user run older than 7 days",
+   "mode": "custom",
+   "state": "completed",
+   "created_at": "2026-11-08T15:24:31Z",
+   "engine_run_id": "sim-20261108T152458Z-502bf363",
+   "bytes": 184018,
+   "engine_moves": true,
+   "engine_bytes": 3167870
+  },
+  {
+   "run_id": "sim-20261108T152434Z-cf5ba88c",
+   "action": "archive",
+   "reason": "user run older than 7 days",
+   "mode": "custom",
+   "state": "completed",
+   "created_at": "2026-11-08T15:24:34Z",
+   "engine_run_id": "sim-20261108T152525Z-ff85d6fa",
+   "bytes": 200963,
+   "engine_moves": true,
+   "engine_bytes": 3214904
+  },
+  {
+   "run_id": "sim-20261108T152436Z-ad0fb142",
+   "action": "archive",
+   "reason": "failed or interrupted",
+   "mode": "custom",
+   "state": "failed",
+   "created_at": "2026-11-08T15:24:36Z",
+   "engine_run_id": null,
+   "bytes": 1794,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261108T152438Z-54e95bb8",
+   "action": "archive",
+   "reason": "failed or interrupted",
+   "mode": "custom",
+   "state": "failed",
+   "created_at": "2026-11-08T15:24:38Z",
+   "engine_run_id": null,
+   "bytes": 1772,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261116T121350Z-b10da4dd",
+   "action": "archive",
+   "reason": "failed or interrupted",
+   "mode": "live",
+   "state": "failed",
+   "created_at": "2026-11-16T12:13:50Z",
+   "engine_run_id": null,
+   "bytes": 53075,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261116T151333Z-3c688620",
+   "action": "keep",
+   "reason": "live run inside CR-022 retention",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-16T15:13:33Z",
+   "engine_run_id": "sim-20261116T151334Z-b41fc0d0",
+   "bytes": 83116,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261117T041149Z-87b2db92",
+   "action": "keep",
+   "reason": "live run inside CR-022 retention",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-17T04:11:49Z",
+   "engine_run_id": "sim-20261117T041206Z-7114a441",
+   "bytes": 83350,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261117T091633Z-d40625de",
+   "action": "keep",
+   "reason": "live run inside CR-022 retention",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-17T09:16:33Z",
+   "engine_run_id": "sim-20261117T091726Z-bf01c0a8",
+   "bytes": 83319,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261117T102708Z-757954bb",
+   "action": "keep",
+   "reason": "live run inside CR-022 retention",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-17T10:27:08Z",
+   "engine_run_id": "sim-20261117T102715Z-bf01c0a8",
+   "bytes": 85934,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261117T103751Z-f923a26a",
+   "action": "keep",
+   "reason": "member of a retained live run",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-17T10:37:51Z",
+   "engine_run_id": "sim-20261117T103754Z-10c2662e",
+   "bytes": 85235,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261117T150547Z-6aabc399",
+   "action": "keep",
+   "reason": "live run inside CR-022 retention",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-17T15:05:47Z",
+   "engine_run_id": "sim-20261117T150619Z-bf01c0a8",
+   "bytes": 86164,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261117T152054Z-23cc1176",
+   "action": "keep",
+   "reason": "member of a retained live run",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-17T15:20:54Z",
+   "engine_run_id": "sim-20261117T152056Z-10c2662e",
+   "bytes": 85240,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261117T152405Z-c2797f04",
+   "action": "keep",
+   "reason": "member of a retained live run",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-17T15:24:05Z",
+   "engine_run_id": "sim-20261117T152410Z-10c2662e",
+   "bytes": 85398,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261118T021735Z-b3b54e00",
+   "action": "keep",
+   "reason": "live run inside CR-022 retention",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-18T02:17:35Z",
+   "engine_run_id": "sim-20261118T021742Z-10c2662e",
+   "bytes": 85625,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261118T022337Z-4bf9d1ac",
+   "action": "keep",
+   "reason": "member of a retained live run",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-18T02:23:37Z",
+   "engine_run_id": "sim-20261118T022343Z-10c2662e",
+   "bytes": 85086,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261118T091202Z-c981de4c",
+   "action": "keep",
+   "reason": "live run inside CR-022 retention",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-18T09:12:02Z",
+   "engine_run_id": "sim-20261118T091247Z-bf01c0a8",
+   "bytes": 86160,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261118T092917Z-4bbe4e46",
+   "action": "keep",
+   "reason": "member of a retained live run",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-18T09:29:17Z",
+   "engine_run_id": "sim-20261118T092921Z-10c2662e",
+   "bytes": 85240,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261118T093151Z-0ddc494c",
+   "action": "keep",
+   "reason": "member of a retained live run",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-18T09:31:51Z",
+   "engine_run_id": "sim-20261118T093155Z-10c2662e",
+   "bytes": 85395,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261118T121154Z-2308ed15",
+   "action": "keep",
+   "reason": "live run inside CR-022 retention",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-18T12:11:54Z",
+   "engine_run_id": "sim-20261118T121207Z-ae9cc9e4",
+   "bytes": 86173,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261118T122331Z-0c675e0b",
+   "action": "keep",
+   "reason": "member of a retained live run",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-18T12:23:31Z",
+   "engine_run_id": "sim-20261118T122334Z-3f25ad3d",
+   "bytes": 85249,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261118T122520Z-a1d862a2",
+   "action": "keep",
+   "reason": "member of a retained live run",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-18T12:25:20Z",
+   "engine_run_id": "sim-20261118T122523Z-3f25ad3d",
+   "bytes": 85403,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261118T151152Z-a49506db",
+   "action": "keep",
+   "reason": "live run inside CR-022 retention",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-18T15:11:52Z",
+   "engine_run_id": "sim-20261118T151200Z-ae9cc9e4",
+   "bytes": 86169,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261118T152224Z-4f2e74fd",
+   "action": "keep",
+   "reason": "member of a retained live run",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-18T15:22:24Z",
+   "engine_run_id": "sim-20261118T152225Z-3f25ad3d",
+   "bytes": 85245,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261118T152351Z-e5c06d6d",
+   "action": "keep",
+   "reason": "member of a retained live run",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-18T15:23:51Z",
+   "engine_run_id": "sim-20261118T152353Z-3f25ad3d",
+   "bytes": 85400,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261120T054653Z-0f33b3be",
+   "action": "keep",
+   "reason": "live run inside CR-022 retention",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-20T05:46:53Z",
+   "engine_run_id": "sim-20261120T054658Z-893b0564",
+   "bytes": 88420,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261120T055841Z-f120bc71",
+   "action": "keep",
+   "reason": "member of a retained live run",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-20T05:58:41Z",
+   "engine_run_id": "sim-20261120T055841Z-9f1512e1",
+   "bytes": 6332597,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261120T070531Z-05cce994",
+   "action": "keep",
+   "reason": "live run inside CR-022 retention",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-20T07:05:31Z",
+   "engine_run_id": "sim-20261120T070535Z-893b0564",
+   "bytes": 88440,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261120T071709Z-ddf4b864",
+   "action": "keep",
+   "reason": "member of a retained live run",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-20T07:17:09Z",
+   "engine_run_id": "sim-20261120T071711Z-9f1512e1",
+   "bytes": 6375381,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261120T123950Z-386e8c99",
+   "action": "keep",
+   "reason": "live run inside CR-022 retention",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-20T12:39:50Z",
+   "engine_run_id": "sim-20261120T123957Z-893b0564",
+   "bytes": 88514,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261120T125038Z-2d0662a2",
+   "action": "keep",
+   "reason": "member of a retained live run",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-20T12:50:38Z",
+   "engine_run_id": "sim-20261120T125040Z-9f1512e1",
+   "bytes": 6160926,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261124T034146Z-b1aadda2",
+   "action": "keep",
+   "reason": "live run inside CR-022 retention",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-24T03:41:46Z",
+   "engine_run_id": "sim-20261124T034235Z-ea6d775a",
+   "bytes": 123688843,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261124T035910Z-5e9c6155",
+   "action": "keep",
+   "reason": "member of a retained live run",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-24T03:59:10Z",
+   "engine_run_id": "sim-20261124T035912Z-5cd8127d",
+   "bytes": 15636901,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261124T124605Z-5f3d1c7e",
+   "action": "keep",
+   "reason": "live run inside CR-022 retention",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-24T12:46:05Z",
+   "engine_run_id": "sim-20261124T124612Z-ea6d775a",
+   "bytes": 108962570,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261124T125644Z-aebe3d4a",
+   "action": "keep",
+   "reason": "member of a retained live run",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-24T12:56:44Z",
+   "engine_run_id": "sim-20261124T125645Z-5cd8127d",
+   "bytes": 13757998,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261124T154606Z-13a9b6d7",
+   "action": "keep",
+   "reason": "live run inside CR-022 retention",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-24T15:46:06Z",
+   "engine_run_id": "sim-20261124T154612Z-ea6d775a",
+   "bytes": 110871370,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261124T155907Z-d079ddec",
+   "action": "keep",
+   "reason": "member of a retained live run",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-24T15:59:07Z",
+   "engine_run_id": "sim-20261124T155909Z-5cd8127d",
+   "bytes": 13996093,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261127T133850Z-86d0468f",
+   "action": "keep",
+   "reason": "current live headline",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-27T13:38:50Z",
+   "engine_run_id": "sim-20261127T133903Z-df4f186e",
+   "bytes": 30342325,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261127T135131Z-49279b67",
+   "action": "keep",
+   "reason": "member of a retained live run",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-27T13:51:31Z",
+   "engine_run_id": "sim-20261127T135133Z-b60aefbd",
+   "bytes": 7150162,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "sim-20261127T135325Z-c31b7898",
+   "action": "keep",
+   "reason": "member of a retained live run",
+   "mode": "live",
+   "state": "completed",
+   "created_at": "2026-11-27T13:53:25Z",
+   "engine_run_id": "sim-20261127T135326Z-b60aefbd",
+   "bytes": 6710751,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "whatif-20261108T093454Z-53f6539c",
+   "action": "archive",
+   "reason": "user run older than 7 days",
+   "mode": "what_if",
+   "state": "completed",
+   "created_at": "2026-11-08T09:34:54Z",
+   "engine_run_id": "whatif-20261108T093502Z-1165f85c",
+   "bytes": 1096449,
+   "engine_moves": true,
+   "engine_bytes": 4795367
+  },
+  {
+   "run_id": "whatif-20261110T163846Z-2c689798",
+   "action": "archive",
+   "reason": "user run older than 7 days",
+   "mode": "what_if",
+   "state": "completed",
+   "created_at": "2026-11-10T16:38:46Z",
+   "engine_run_id": "whatif-20261110T163846Z-13b7807e",
+   "bytes": 18335342,
+   "engine_moves": true,
+   "engine_bytes": 20269663
+  },
+  {
+   "run_id": "whatif-20261110T170144Z-e2fe497d",
+   "action": "archive",
+   "reason": "user run older than 7 days",
+   "mode": "what_if",
+   "state": "completed",
+   "created_at": "2026-11-10T17:01:44Z",
+   "engine_run_id": "whatif-20261110T170144Z-25b74c56",
+   "bytes": 6380559,
+   "engine_moves": true,
+   "engine_bytes": 21908992
+  },
+  {
+   "run_id": "whatif-20261110T170940Z-ee89e259",
+   "action": "archive",
+   "reason": "failed or interrupted",
+   "mode": "what_if",
+   "state": "failed",
+   "created_at": "2026-11-10T17:09:40Z",
+   "engine_run_id": null,
+   "bytes": 2018,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "whatif-20261111T024853Z-3f12d922",
+   "action": "archive",
+   "reason": "user run older than 7 days",
+   "mode": "what_if",
+   "state": "completed",
+   "created_at": "2026-11-11T02:48:53Z",
+   "engine_run_id": "whatif-20261111T024913Z-a440d747",
+   "bytes": 6909951,
+   "engine_moves": true,
+   "engine_bytes": 23555476
+  },
+  {
+   "run_id": "whatif-20261111T030439Z-8e59f2ca",
+   "action": "archive",
+   "reason": "user run older than 7 days",
+   "mode": "what_if",
+   "state": "completed",
+   "created_at": "2026-11-11T03:04:39Z",
+   "engine_run_id": "whatif-20261111T030531Z-13b7807e",
+   "bytes": 5846860,
+   "engine_moves": true,
+   "engine_bytes": 20270466
+  },
+  {
+   "run_id": "whatif-20261111T033428Z-6f7c5fbe",
+   "action": "archive",
+   "reason": "user run older than 7 days",
+   "mode": "what_if",
+   "state": "completed",
+   "created_at": "2026-11-11T03:34:28Z",
+   "engine_run_id": "whatif-20261111T033429Z-661a900b",
+   "bytes": 1786174,
+   "engine_moves": true,
+   "engine_bytes": 8036783
+  },
+  {
+   "run_id": "whatif-20261124T041720Z-b17147af",
+   "action": "archive",
+   "reason": "failed or interrupted",
+   "mode": "what_if",
+   "state": "failed",
+   "created_at": "2026-11-24T04:17:20Z",
+   "engine_run_id": null,
+   "bytes": 2164,
+   "engine_moves": false,
+   "engine_bytes": 0
+  },
+  {
+   "run_id": "whatif-20261124T130223Z-ec8b82d6",
+   "action": "keep",
+   "reason": "user run younger than 7 days",
+   "mode": "what_if",
+   "state": "completed",
+   "created_at": "2026-11-24T13:02:23Z",
+   "engine_run_id": "whatif-20261124T130616Z-7e43fda2",
+   "bytes": 51818745,
+   "engine_moves": false,
+   "engine_bytes": 0
+  }
+ ]
+}

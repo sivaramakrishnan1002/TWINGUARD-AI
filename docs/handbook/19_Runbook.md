@@ -107,6 +107,32 @@ A restart loads whatever code is in the working tree, so commit changes before r
 - **Storage:** depth and flow caches are compressed per frame (`depth_cm.tgzs`, `flow_<u|v|wse>.tgzs`; B63). A 72 h 30 m live run takes about 64 MB. Runs stored before B63 keep their `.npy` caches until converted with `app.v3.frames.compact(run_dir)`.
 - **First flow request:** building a run's flow cache takes about 10–20 s on 30 m runs. Later requests are fast.
 
+## Archiving old runs (B77, OD-2026-11-24)
+
+The pickers show only the canonical event replays, today's live forecast and recent user runs (B75). Older runs can be **moved** out of the store; nothing is ever deleted by the service.
+
+| Kept | Archived |
+|---|---|
+| The 3 canonical replays (Dec 2015, Nov 2021, Dec 2023) | Non-canonical event replays (older 120/90/60 m and v1 30 m runs, tests) |
+| The current live headline, live runs inside the CR-022 retention and their members | Failed or interrupted runs |
+| User runs younger than 7 days, and any queued or running run | User runs older than 7 days; live runs outside retention |
+
+Run from `services\ai-service`:
+
+```powershell
+..\..\.venv\Scripts\python.exe -m app.v3.archive plan          # dry run: what would move, with sizes
+..\..\.venv\Scripts\python.exe -m app.v3.archive apply --yes   # move per the plan
+..\..\.venv\Scripts\python.exe -m app.v3.archive restore <run_id>
+..\..\.venv\Scripts\python.exe -m app.v3.archive list
+```
+
+- **Where:** runs move to `data\features\v3\runs_archive\` (git-ignored), with their engine output and a `_manifest.json` of sha256 hashes. `restore` checks every file and refuses on a mismatch.
+- **Live service:** the running service notices moves and restores without a restart.
+- **Locked runs:** a move is an atomic rename. A run the service still has open (an old memory-mapped file) is skipped with a reason; run `apply` again after a restart.
+- **Refusals:** canonical runs, the live headline and queued or running runs never move.
+- **Daily job:** off by default. Set `TWINGUARD_V3_ARCHIVE_DAILY=1` before starting the service, and the live scheduler then archives user runs older than 7 days once a day, between cycles.
+- **Deleting the archive** is only ever the owner's manual decision.
+
 ## Open-Meteo budget
 
 - **Free tier:** the published figure is 10,000 calls a day. The scheduler stops before **5,000 counted calls per UTC day** and returns 503 on refresh, while keeping the last good run.

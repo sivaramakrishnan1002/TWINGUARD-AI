@@ -7963,7 +7963,7 @@
       "lane": "B",
       "title": "9-tab UI redesign to the owner's reference - ui session",
       "phase": "B",
-      "status": "ready",
+      "status": "done_with_caveats",
       "depends_on": [
         "B70"
       ],
@@ -7988,11 +7988,20 @@
         "e2e covering all 9 tabs (a new or extended script), passing on the RTX and the Iris Xe, with WebP screenshots of every tab under docs/ui/.",
         "Code-split the tabs (moved from B70) and record an on-battery Iris Xe measurement (pan, playback, tab switch >= 30 FPS) that B70 could not complete."
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/ui/B72_NINE_TABS.md",
+        "docs/ui/screenshots/b72_9tabs/ (a3dcf42): 9 tabs + side-by-sides vs owner reference",
+        "capture.json",
+        "e2e tests/e2e/ui_7tabs_e2e.mjs 104/104 on RTX 3050 and Iris Xe (27 Nov",
+        "mains)",
+        "heap at check 350 / 323 MB",
+        "lazy tab chunks (1ae79eb",
+        "ProductExperience TAB_LOADERS)"
+      ],
       "session": null,
       "claimed_at": null,
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-27T22:34:13+0530",
+      "commit": "6d4430b",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
@@ -8001,7 +8010,10 @@
         "2026-11-18 Registered by Integrator under OD-2026-11-18 (9-tab redesign).",
         "2026-11-18 Panels whose data is missing from the API show \"\u2014\" until B74 lands (OD-2026-11-18b); B72 does not wait on B74 to finish. City Risk is derived from ward counts and labelled; \"Uncertain\" means mask class 4; no confidence number.",
         "2026-11-18 Integrator: B70 done (8208cd8); B72 is ready (the ui session has started). B72 inherits B70's code-splitting of tabs.",
-        "2026-11-24 Integrator partial check of 1ae79eb (B72 code plus B76 UI part): UI paths only; no token; UI unit tests 54/54 (node --test tests/ui). NOT finished: the 9-tab e2e on RTX and Iris (including on battery), the per-tab WebP screenshots and code-splitting evidence are still pending, so A34 stays blocked."
+        "2026-11-24 Integrator partial check of 1ae79eb (B72 code plus B76 UI part): UI paths only; no token; UI unit tests 54/54 (node --test tests/ui). NOT finished: the 9-tab e2e on RTX and Iris (including on battery), the per-tab WebP screenshots and code-splitting evidence are still pending, so A34 stays blocked.",
+        "9 tabs on real /v3 data, twin only on tabs 1/3/9, 0 console errors in the capture.",
+        "Caveat 1: the on-battery Iris Xe measurement (pan, playback, tab switch >= 30 FPS) is not recorded; it needs the charger unplugged. On mains the Iris Xe gives idle 144 / pan 286 / playback 141 FPS.",
+        "Caveat 2: 30 m citywide frames are read 1-in-4, so the overview frame max is shown as a labelled lower bound until the TGV3 depth.bin header carries a true max_value (contract request)."
       ]
     },
     {
@@ -8189,7 +8201,7 @@
       "lane": "B",
       "title": "UI run pickers and baselines limited to the catalogue view - ui session",
       "phase": "B",
-      "status": "ready",
+      "status": "done",
       "depends_on": [
         "B75"
       ],
@@ -8207,18 +8219,22 @@
         "Run pickers, timelines and what-if baselines show only the B75 catalogue: the 2015, 2021 and 2023 event timelines, today's latest live run and recent user runs. No older live or simulation runs are offered.",
         "e2e checks that the pickers list exactly the catalogue entries and that each event timeline loads. Can be combined with B72 work if that is simpler, but record it under B76."
       ],
-      "evidence": [],
+      "evidence": [
+        "e2e check 'B76 run picker lists exactly the /v3 catalogue (per role group)' PASS on RTX 3050 and Iris Xe (27 Nov)",
+        "tests/ui/product/runs.test.mjs"
+      ],
       "session": null,
       "claimed_at": null,
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-27T22:34:13+0530",
+      "commit": "a80e947",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
         "2026-11-20 Registered by Integrator under OD-2026-11-20 (only historical events and today's live forecast). Split along file ownership: B75 Lane B (API/runs), B76 UI (pickers).",
-        "2026-11-24 Integrator: B75 done, so B76 is ready; its UI part is already in 1ae79eb. Finish with B72 after the final e2e checks pickers = catalogue per group (now including 2023)."
+        "2026-11-24 Integrator: B75 done, so B76 is ready; its UI part is already in 1ae79eb. Finish with B72 after the final e2e checks pickers = catalogue per group (now including 2023).",
+        "Pickers use GET /v3/simulations?view=catalogue (contract a71b2b3); the client rule only fills a role group the API leaves empty."
       ]
     },
     {

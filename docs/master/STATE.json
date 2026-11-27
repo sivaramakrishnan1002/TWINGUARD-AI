@@ -8251,7 +8251,8 @@
         "services/ai-service/app/v3/archive.py",
         "tests/ai_service/test_v3_archive.py",
         "docs/trackb/B77_ARCHIVE_EVIDENCE.json",
-        "docs/handbook/19_Runbook.md"
+        "docs/handbook/19_Runbook.md",
+        "docs/handbook/TwinGuard_Project_Handbook.md"
       ],
       "session": "Lane B",
       "claimed_at": "2026-11-27T19:26:23+0530",
@@ -8265,7 +8266,8 @@
         "2026-11-24 Registered by Integrator under OD-2026-11-24 (coordinator pruning rule).",
         "B77 (d482d45 + evidence commit): archive per OD-2026-11-24 - MOVE only (atomic rename; locked runs skipped, never half moved), sha256 manifest, restore verified byte for byte, refuses canonical/live headline/queued-running; running service follows moves without a restart; optional daily job TWINGUARD_V3_ARCHIVE_DAILY (off). 5 tests; gate suite 280 pass.",
         "Applied once on :8000 2026-11-27T13:55Z: 32 runs / 781 MB moved (13 non-canonical event replays, 11 user runs > 7 days, 8 failed), none skipped; catalogue, canonical runs and live endpoints unchanged (200), archived run 404. Deleting runs_archive is the owner's manual call.",
-        "2026-11-27 Integrator verified: d482d45 (code, tests) and df55b18 (evidence, runbook). archive.py has no delete calls; the only unlink calls are test-fixture cleanup. Applied once on :8000: 32 runs and 781,320,450 bytes moved, 0 skipped. The catalogue is identical (2015/2021/2023 canonical); canonical runs and live status/latest return 200; the archived run evt-20261108T090530Z-b0d2d2bc returns 404. Hard deletion of runs_archive stays the owner's manual call (OD-2026-11-24)."
+        "2026-11-27 Integrator verified: d482d45 (code, tests) and df55b18 (evidence, runbook). archive.py has no delete calls; the only unlink calls are test-fixture cleanup. Applied once on :8000: 32 runs and 781,320,450 bytes moved, 0 skipped. The catalogue is identical (2015/2021/2023 canonical); canonical runs and live status/latest return 200; the archived run evt-20261108T090530Z-b0d2d2bc returns 404. Hard deletion of runs_archive stays the owner's manual call (OD-2026-11-24).",
+        "2026-11-27 Integrator: correction. df55b18 claimed the handbook master and DOCX were rebuilt; they were not (the rebuild script was missing). d1ca205 rebuilds them; the master gains only the 26-line \"Archiving old runs (B77)\" section, checked line for line against the 19_Runbook.md addition in df55b18."
       ]
     },
     {

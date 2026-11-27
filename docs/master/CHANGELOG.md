@@ -993,3 +993,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-27 19:26:24 Finished B77: done
 
 - 2026-11-27 19:26:54 B77 verified (32 runs, 781 MB archived, no deletes); I29 third re-sample passes (service 106 MB in cycle, 636 MB after UI sequence).
+
+- 2026-11-27 19:27:27 B77 handbook-rebuild correction recorded (d1ca205).

@@ -195,6 +195,10 @@ The main open question is accuracy. With one accepted training event and no inde
 3. **Terrain and hydraulics:** the 30 m GLO-30 surface DEM, with no storm drains, so extents are upper-end. The v2 pit fill and the display mask are documented heuristics.
 4. **Estimates and assumptions:** building heights (Open Buildings 2.5D; mostly estimated OSM heights in the engine), reservoir outlet inflows, shelter capacities and road thresholds.
 5. **Deployment:** the packaged checks ran on CPU (the GPU image is not built), and map tokens live in git-ignored local files.
+6. **Performance and display:**
+   - Performance was measured on mains power only; the on-battery Iris Xe measurement is still open.
+   - The 30 m overview frame maximum is a labelled 1-in-4-sample lower bound; a true per-frame maximum is planned after v1.1 (B78).
+   - The live engine worker still peaks at about 2.6 GB of private memory, set mostly by the in-process torch/CUDA floor ([A35](../pipelines/a25_hires/A35_MEMORY.md)).
 
 ## 8. Conclusion
 

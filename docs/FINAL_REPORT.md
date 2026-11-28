@@ -282,6 +282,11 @@ The project's contribution is the **integration** of these steps into one versio
 5. **Deployment.**
    - The packaged checks ran on CPU, and the GPU container image is not built.
    - Map tokens (Mapbox, Cesium) live in git-ignored local files, so bundles must not be published as built.
+6. **Performance and display.**
+   - All performance figures were measured on mains power. The on-battery Iris Xe measurement is still open; the owner will take it later ([B70](ui/B70_PERFORMANCE.md)).
+   - On 30 m runs, the Command Overview's "this frame" maximum depth is read from a 1-in-4 cell sample. It is labelled as a lower bound ("≥ X m"); the run's peak comes from the full summary. A true per-frame maximum is planned after v1.1 (B78; [B72](ui/B72_NINE_TABS.md)).
+   - The live engine worker still peaks at about 2.6 GB of private memory: 2,635 MB in the A35 sample, 2,627 MB in the I29 re-sample. Most of that is the in-process torch/CUDA floor (about 1.5 GB idle, 2.3 GB after the first solve); going lower would need the GPU work moved out of process ([A35](../pipelines/a25_hires/A35_MEMORY.md); [I29 re-sample](trackb/B71_CYCLE_i29_937a079.json)).
+   - Reading a late frame of a large 30 m flow file through the engine's own `flow_frame` takes up to about 9 s. The service uses its per-frame planes instead ([A36](../pipelines/a25_hires/A36_FLOW_FRAMES.md)).
 
 ## 12. Reproducibility
 

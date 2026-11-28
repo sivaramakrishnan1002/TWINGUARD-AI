@@ -132,4 +132,6 @@ The final 9-tab e2e (27 Nov 2026, live run 22:08 IST and the Dec 2015 30 m v2 re
 | RTX 3050 | 350 MB | 428 MB (Royapuram street level) | 143.5 / 281.7 / 140.7 |
 | Iris Xe | 323 MB | 432 MB (Velachery street level) | 144.0 / 286.1 / 140.6 |
 
+**Not yet measured:** the Iris Xe running on battery. The owner will measure it later; the figures above are on mains power.
+
 On the service side (B71 and follow-ups): the AI service idles at about 250 MB and stays near 100–640 MB through a 30 m live cycle and the UI's first requests. See [Architecture](03_Architecture_and_Tech_Stack.md) and [Runbook](19_Runbook.md).

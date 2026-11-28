@@ -13,7 +13,7 @@ TwinGuard AI is a working flood digital twin for Chennai. The pipeline:
 2. Simulates flooding with a local-inertial shallow-water engine over the **whole CMA at 30 m** (1.18 M active cells, on a 4 GB laptop GPU), with 60/90/120 m grids and 30 m focus areas, on CPU or GPU.
 3. Turns the depth and flow fields into impacts on buildings, people, roads and wards.
 4. Classifies every road edge as passable, blocked or unknown, and computes routes and shelter reachability.
-5. Shows the results in a seven-tab Mapbox 3D city twin (1.69 M buildings with Open Buildings 2.5D heights, 3D water, flow particles), backed by a versioned API, with what-if scenarios and an automatic 30 m live-forecast cycle that reports forecast-model disagreement.
+5. Shows the results in a nine-tab interface: a Mapbox 3D city twin (1.69 M buildings with Open Buildings 2.5D heights, 3D water, flow particles) on three tabs and purpose-built 2D views on the other six. It is backed by a versioned API, with what-if scenarios and an automatic 30 m live-forecast cycle that reports forecast-model disagreement.
 
 The project contribution is the **integration**. In the owner's wording (OD-2026-11-07), it is *"an integrated rainfall + reservoir → flood simulation → 3D digital twin → impact, three-state routing and shelter decision pipeline with what-if scenarios for Chennai."* The individual components build on established methods (§10). The project does not claim validated forecast or depth accuracy; §11 states the evidence limits.
 
@@ -22,6 +22,8 @@ The project contribution is the **integration**. In the owner's wording (OD-2026
 - **Mapbox 3D city twin:** Google Open Buildings 2.5D heights, 30 m water drawn as a 3D surface, flow particles and depth-coloured buildings (I28, B60, B64), with binary/tiled delivery (B59).
 - **Live mode at 30 m on the GPU:** CR-022, B61/B62, with compressed serving caches (B63).
 - **Model disagreement made visible:** the forecast-model spread and extra 60 m model members (B66/B67, CR-023/B68).
+- **Nine-tab interface:** the owner's nine-tab layout (OD-2026-11-18, B72/B76), with the 3D twin on three tabs only.
+- **Low-end performance:** UI quality tiers (B70), bounded service memory (B71) and engine-worker memory (A35/A36). It is measured on an integrated Intel GPU as well as the RTX 3050.
 
 Evidence status by review gate (`docs/master/GATE_G*_REPORT.md`):
 
@@ -50,7 +52,7 @@ flowchart LR
   P --> RT[Three-state roads + routing]
   P --> SH[Shelter reachability + allocation]
   I & RT & SH --> API[C4 v3 /v3 API · 36 operations]
-  API --> UI[7-tab 3D control room<br/>CesiumJS]
+  API --> UI[9-tab UI<br/>Mapbox 3D twin on 3 tabs · 2D views on 6]
   LIVE[Live scheduler · 3 h cycle] --> F
 ```
 
@@ -153,12 +155,26 @@ Source: [A28 rule](../pipelines/a25_hires/A28_RESERVOIR_COUPLING.md).
 
 ## 8. Product: 3D control room and live forecast mode
 
-**User interface (B48/B52).** Seven tabs: Situation Overview, Flood Simulation, Emergency Support, Road Routing, What-if Simulation, Reservoir Monitoring and Digital Twin 3D City. It uses CesiumJS with Google Photorealistic 3D Tiles, OSM buildings coloured by depth, and water animated from A27 flow. Screenshots:
-- the seven tabs: [01](ui/screenshots/01_situation_overview.webp)–[07](ui/screenshots/07_digital_twin_3d_city.webp);
-- [modelled flow](ui/screenshots/14_flow_modelled_velocity.webp);
-- [30 m focus run](ui/screenshots/18_focus_run_after_t24.webp);
-- [live overview](ui/screenshots/20_live_overview.webp);
-- [live badge](ui/screenshots/21_live_badge_status.webp).
+**User interface (v1.1: B72/B76, commits 6d4430b, a3dcf42; v1.0: B48/B52).** The v1.1 interface has the owner's nine tabs (OD-2026-11-18):
+
+1. Command Overview ([screenshot](ui/screenshots/b72_9tabs/01_overview.webp))
+2. Live Forecast & Weather ([screenshot](ui/screenshots/b72_9tabs/02_forecast.webp))
+3. Flood Simulation ([screenshot](ui/screenshots/b72_9tabs/03_simulation.webp))
+4. Ward Impact ([screenshot](ui/screenshots/b72_9tabs/04_wards.webp))
+5. Road Network & Routing ([screenshot](ui/screenshots/b72_9tabs/05_routing.webp))
+6. Emergency & Shelters ([screenshot](ui/screenshots/b72_9tabs/06_emergency.webp))
+7. What-if Scenario Lab ([screenshot](ui/screenshots/b72_9tabs/07_what-if.webp))
+8. Reservoirs & Rivers ([screenshot](ui/screenshots/b72_9tabs/08_reservoirs.webp))
+9. Digital Twin Studio & Data ([screenshot](ui/screenshots/b72_9tabs/09_twin.webp))
+
+- **Where the 3D twin appears:** the Mapbox 3D twin mounts only on tabs 1, 3 and 9. The other tabs use a dominant view of their own: forecast charts, a 200-ward choropleth, the three-state road map, the shelter and access map, baseline / what-if / difference panels, and the river and reservoir schematic. Each tab is shown beside the owner's reference ([Overview example](ui/screenshots/b72_9tabs/01_overview_vs_reference.webp); all nine in [B72](ui/B72_NINE_TABS.md)).
+- **Empty values stay empty:** values the API does not provide show "—" and are never made up. These are the reservoir FRL and +72 h projection, and the forecast hourly series on runs older than B74 ([B72 known gaps](ui/B72_NINE_TABS.md)).
+- **v1.0 interface:** seven tabs on CesiumJS with Google Photorealistic 3D Tiles. Screenshots:
+  - the seven tabs: [01](ui/screenshots/01_situation_overview.webp)–[07](ui/screenshots/07_digital_twin_3d_city.webp);
+  - [modelled flow](ui/screenshots/14_flow_modelled_velocity.webp);
+  - [30 m focus run](ui/screenshots/18_focus_run_after_t24.webp);
+  - [live overview](ui/screenshots/20_live_overview.webp);
+  - [live badge](ui/screenshots/21_live_badge_status.webp).
 
 **Live forecast mode (CR-021; B51 commits d987199 and 818c7fc; B53 commit bb6e690).**
 - **Cycle:** every 3 h, with start-up catch-up. Each cycle fetches the three-model Open-Meteo forecast, reuses a CFM-DSS snapshot under 24 h old, applies A28, runs 72 h citywide (GPU when available), and publishes the latest live run.
@@ -228,6 +244,21 @@ Sources: [A31/A32 report](../pipelines/a25_hires/A31_DEEP_CELLS.md); masks under
 
 Sources: [B68 evidence](trackb/B68_LIVE_MEMBERS_EVIDENCE.json); [B67 spread](ui/B67_FORECAST_SPREAD.md); screenshots: [spread banner](ui/screenshots/b67_forecast_spread/01_overview_live_spread_banner.webp), [header chip](ui/screenshots/b67_forecast_spread/02_emergency_live_header_chip.webp).
 
+**Nine tabs and low-end performance (B70, B71, B72, A35, A36).** All numbers were measured on mains power. Battery performance is not claimed: that measurement pair did not complete.
+
+| Measure | RTX 3050 laptop GPU | Intel Iris Xe (integrated) | Source |
+|---|---|---|---|
+| Nine-tab e2e checks | 104 / 104 | 104 / 104 | [B72](ui/B72_NINE_TABS.md) (6d4430b) |
+| FPS idle / pan / playback | 143.5 / 281.7 / 140.7 | 144.0 / 286.1 / 140.6 | [B72](ui/B72_NINE_TABS.md) |
+| JS heap peak (30 m street level) | 428 MB | 432 MB | [B72](ui/B72_NINE_TABS.md) |
+| 30 m street-level playback, before → after B70 | 40 → 58 FPS | 56 → 63 FPS (auto), 124 FPS (Low tier) | [B70](ui/B70_PERFORMANCE.md) (8208cd8) |
+
+- **GPU load from 2D tabs:** only the active tab mounts. Tabs 2 and 4–8 draw one 2D canvas, redrawn only on change, so they put no load on the GPU when idle. All nine tabs had 0 console errors in the capture ([capture.json](ui/screenshots/b72_9tabs/capture.json)).
+- **AI service:** through a 30 m live cycle, the service peaked at 136 MB working set and 106 MB private. After the UI's first requests it held 662 MB working set ([B71 re-sample](trackb/B71_CYCLE_i29_937a079.json); commits 05de814, 937a079, f43e117). Before B71 it peaked at 2,955 MB during a cycle ([B71](trackb/B71_MEMORY_before.json)).
+- **Engine worker:** on a live 72 h 30 m cycle, peak private memory fell from 4,323 to 2,635 MB, with bit-identical outputs. The worker's working set is mostly file-backed frame pages ([A35](../pipelines/a25_hires/A35_MEMORY.md); [live sample](trackb/B71_CYCLE_b74_a35_gpu30.json); commits d5d8593, 844e6a0).
+  - The in-process torch/CUDA floor is about 1.5 GB idle and 2.3 GB after the first solve.
+  - Reading flow frames from a 30 m run's flow file now adds about 0.4 GB instead of 2.4 GB ([A36](../pipelines/a25_hires/A36_FLOW_FRAMES.md); 6937f2d).
+
 ## 10. Contribution and related work
 
 Each component builds on prior work:
@@ -268,7 +299,7 @@ The project's contribution is the **integration** of these steps into one versio
   - Lane A engine tests: `pytest tests/flood_engine tests/phase12_openmeteo_grid` — see the A29 closeout in `docs/master/STATE.json`.
   - Raw audit: `python tools/audit_raw_logs.py` → 157/157 hash matches.
   - No new science runs were made for this report.
-- **v1.1 checks (A33, 2026-11-17):** recorded in the A33 closeout. No new science runs; the v1.1 numbers come from the cited runs and evidence files.
+- **v1.1 checks (A33, 2026-11-17; A34, 2026-11-28):** recorded in the A33 and A34 closeouts. No new science runs; the v1.1 numbers come from the cited runs and evidence files.
 
 ## References
 

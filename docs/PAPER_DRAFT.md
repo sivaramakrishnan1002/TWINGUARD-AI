@@ -10,7 +10,7 @@ The pipeline works as follows:
 - **Inputs:** historical, user-defined or live three-model numerical weather forecasts (Open-Meteo), plus public reservoir storage (CFM-DSS) through a documented assumption rule.
 - **Engine:** a local-inertial shallow-water solver that runs the **whole metropolitan area at 30 m** (1.18 M active cells) on a 4 GB laptop GPU (Dec 2015, 48 h: 600 s and 285 MB of VRAM), with 60–120 m grids and a CPU fallback.
 - **Outputs:** depth and velocity fields; per-building impact for 382,294 footprints and per-ward summaries for 200 wards; roads classified as passable, blocked or unknown; and shelter reachability.
-- **Delivery:** a versioned API and a seven-tab Mapbox 3D city twin (1.69 M buildings with Open Buildings 2.5D heights, a 3D water surface, flow particles), with an automatic 3-hour live-forecast cycle at 30 m (about 15 min per cycle on the GPU) that reports how much the weather models disagree.
+- **Delivery:** a versioned API and a nine-tab interface, with a Mapbox 3D city twin (1.69 M buildings with Open Buildings 2.5D heights, a 3D water surface, flow particles) on three tabs and 2D decision views on the rest, with an automatic 3-hour live-forecast cycle at 30 m (about 15 min per cycle on the GPU) that reports how much the weather models disagree.
 
 On 108,000 simulated origin–destination cases, three-state routing raised route availability from 8–18% (fail-closed) to 98–99.7%, while flagging 86% of cases as needing verification. A real live day showed why forecast-model disagreement must be visible: ECMWF's 72 h rain forecast for Chennai fell from 122 mm to 0 mm between two issues six hours apart. The contribution is the integrated, provenance-labelled system. Component accuracy is not validated against independent observations.
 
@@ -88,7 +88,7 @@ Phase 9B/9C random-forest ensembles were trained on the November 2015 UNOSAT lab
 ### 4.5 Software system
 
 - **API:** a FastAPI service exposes the C4 v3 contract, 36 operations covering simulations, depth, flow, wards, buildings, roads, routes, shelters, incidents, the emergency plan, what-if comparison, static layers and live mode ([contract](master/contracts/c4_openapi_v3.md)).
-- **UI:** a React interface with seven tabs (Situation Overview, Flood Simulation, Emergency Support, Road Routing, What-if Simulation, Reservoir Monitoring, Digital Twin 3D City). Since v1.1 it uses a Mapbox 3D city with Google Open Buildings 2.5D heights (1,685,600 CMA buildings), a 3D water surface from binary depth tiles, flow particles, depth-coloured buildings, the display mask, a 3 m colour cap and a CMA-only view (I28, B59, B60, B64).
+- **UI:** a React interface with nine tabs since v1.1 (B72): Command Overview, Live Forecast & Weather, Flood Simulation, Ward Impact, Road Network & Routing, Emergency & Shelters, What-if Scenario Lab, Reservoirs & Rivers, Digital Twin Studio & Data. The 3D twin mounts only on Command Overview, Flood Simulation and Digital Twin Studio. The others use 2D views: forecast charts, a ward choropleth, a three-state road map, shelter access, what-if difference panels and a reservoir schematic. v1.0 had seven tabs on CesiumJS. The 3D twin uses a Mapbox 3D city with Google Open Buildings 2.5D heights (1,685,600 CMA buildings), a 3D water surface from binary depth tiles, flow particles, depth-coloured buildings, the display mask, a 3 m colour cap and a CMA-only view (I28, B59, B60, B64).
 - **Live mode:** a scheduler runs a 72 h forecast every 3 hours, with a 600 s manual-refresh limit, a daily Open-Meteo budget, and last-good fallback (CR-021).
   - Since CR-022 it runs at citywide 30 m on the v2 grid (GPU), with a 60 m CPU fallback, and serves compressed per-frame caches (B63).
   - Each run reports the three models' 72 h totals and agreement (B66/B67).
@@ -142,7 +142,11 @@ Source: [three-state routing](ROUTING_THREE_STATE_BATCH3.md), commit f33797b. On
 
 - **Packaged historical replay:** the 2015 event flows through nginx, the API, the engine and the UI (`evt-20261108T152128Z-59eba744`). All seven API outputs were schema-valid and byte-identical on repeat. An in-container CPU computation took 161 s. Packaged UI screenshots: [flood simulation](ui/screenshots/17_g5_packaged_flood_simulation.webp), [digital twin](ui/screenshots/17_g5_packaged_digital_twin.webp) ([G5](master/GATE_G5_REPORT.md)).
 - **Packaged live cycle:** `sim-20261110T120422Z-1a781dbd` and `sim-20261110T121126Z-979f9524`, with A28 coupling applied, refresh limits enforced, and last-good fallback under a simulated upstream failure ([B53](trackb/B53_LIVE_CYCLE_REPORT.md)).
-- **UI views:** [overview](ui/screenshots/01_situation_overview.webp), [modelled flow](ui/screenshots/14_flow_modelled_velocity.webp), [30 m focus run](ui/screenshots/18_focus_run_after_t24.webp), [live mode](ui/screenshots/20_live_overview.webp).
+- **UI views:** [overview](ui/screenshots/01_situation_overview.webp), [modelled flow](ui/screenshots/14_flow_modelled_velocity.webp), [30 m focus run](ui/screenshots/18_focus_run_after_t24.webp), [live mode](ui/screenshots/20_live_overview.webp). The v1.1 nine tabs are shown in [Command Overview](ui/screenshots/b72_9tabs/01_overview.webp), [Ward Impact](ui/screenshots/b72_9tabs/04_wards.webp), [What-if Lab](ui/screenshots/b72_9tabs/07_what-if.webp) and [Digital Twin Studio](ui/screenshots/b72_9tabs/09_twin.webp) ([B72](ui/B72_NINE_TABS.md)).
+- **Low-end performance (v1.1, mains power):**
+  - UI: the nine-tab e2e passes 104/104 on an RTX 3050 and on an integrated Iris Xe GPU, at about 144 FPS idle, 282–286 FPS pan and 141 FPS playback, with JS heap peaks of 428–432 MB ([B72](ui/B72_NINE_TABS.md)).
+  - AI service: it stays at 106 MB private through a 30 m live cycle ([B71 re-sample](trackb/B71_CYCLE_i29_937a079.json)).
+  - Engine worker: peak private memory fell from 4.3 to 2.6 GB with identical outputs ([A35](../pipelines/a25_hires/A35_MEMORY.md)).
 
 ### 5.6 Citywide 30 m twin (v1.1)
 
@@ -200,10 +204,10 @@ TwinGuard delivers an integrated rainfall + reservoir → flood simulation → 3
 
 - **Commits:**
   - v1.0: A25 a4b2cbc; A27 b90c0c6; A26 887d089, a64cc30 and 943ae77; A28 bf50c38; A21 f33797b; B47 d5a45e9; B51 818c7fc; B53 bb6e690; B50 720264b.
-  - v1.1: A30 f525c43; A31 0e2e241 and dc15f1b; A32 57e6151; I28 40c601c; B59 ba09bc8; B60 cee0441; B61 4f5d533; B62 70f5930; B63 3347f73; B64 9ce1447; B66 7de9f4f; B67 b06676a; B68 6427515 and 80a068a.
+  - v1.1: A30 f525c43; A31 0e2e241 and dc15f1b; A32 57e6151; I28 40c601c; B59 ba09bc8; B60 cee0441; B61 4f5d533; B62 70f5930; B63 3347f73; B64 9ce1447; B66 7de9f4f; B67 b06676a; B68 6427515 and 80a068a; B70 8208cd8; B71 05de814, e07bf39, 937a079; B72 6d4430b and a3dcf42; B76 a80e947; A35 d5d8593 and 844e6a0; A36 6937f2d.
 - **Run outputs:** `data/features/simulation/a25_runs_v1/`, `a26_benchmark_v1/` and `a28_live_check_v1/`, with manifests and hashes.
 - **Gate evidence:** `docs/master/GATE_G1_REPORT.md` to `GATE_G5_REPORT.md` and `ROUND2_LIVE_REVIEW.md`.
-- **Report checks:** recorded in the A29 (v1.0) and A33 (v1.1) closeouts. No new science runs were made for this paper.
+- **Report checks:** recorded in the A29 (v1.0), A33 and A34 (v1.1) closeouts. No new science runs were made for this paper.
 
 ## References
 

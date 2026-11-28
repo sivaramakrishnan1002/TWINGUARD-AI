@@ -7772,7 +7772,7 @@
       "lane": "I",
       "title": "v1.1 release review and local tag",
       "phase": "I",
-      "status": "blocked_prerequisite",
+      "status": "done",
       "depends_on": [
         "A33",
         "A34",
@@ -7802,10 +7802,13 @@
         "Write docs/master/RELEASE_V1_1_REVIEW.md, then create the local annotated tag v1.1 on the final docs/master commit. Do not push; the coordinator pushes to twinguard-ai-demo after the scan.",
         "Re-sample one live cycle after a restart that includes 0fdfae5 AND 937a079, confirming the AI service stays flat after the UI's first 30 m flow requests (re-samples so far: 5,713 MB private before 0fdfae5; 4,621 MB after 0fdfae5, which led to 937a079)."
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/master/RELEASE_V1_1_REVIEW.md",
+        "docs/trackb/B71_CYCLE_i29_937a079.json"
+      ],
       "session": null,
       "claimed_at": null,
-      "finished_at": null,
+      "finished_at": "2026-11-28T08:35:05+0530",
       "commit": null,
       "heavy": false,
       "manual": false,
@@ -7818,7 +7821,8 @@
         "2026-11-18 I29 also waits on A35: d5d8593 changes engine code on main, so v1.1 ships it and needs its end-to-end evidence.",
         "2026-11-27 Integrator: the third re-sample passes (f43e117, docs/trackb/B71_CYCLE_i29_937a079.json). It covers the 30 m live cycle 2026-11-24 15:46-16:03Z on a service started after 937a079. Service peak 106 MB private / 136 MB WS (was 2,886 / 2,277 on 0fdfae5, and 4,621 MB at the earlier re-sample). After the replayed UI first-request sequence the service ends at 636 MB private, within the cache bounds. Worker peak 2,627 MB private; GPU 509 MiB. The memory condition is met. I29 still waits on B72, B76 and B73 (and A34).",
         "2026-11-28 Integrator: B72 and B76 verified. I29 now waits on A34 (Lane A) and B73 (Lane B). Limitations to carry: the on-battery Iris Xe measurement is open; the overview frame max is a 1-in-4 sample lower bound (B78 is post-v1.1); A35 worker memory (2,627 MB private at the I29 re-sample against the 2 GB target, accepted); the A36 late-frame JSON /flow latency (~9 s) on large sidecars.",
-        "2026-11-28 Integrator: B73 verified. I29 now waits only on A34 (Lane A)."
+        "2026-11-28 Integrator: B73 verified. I29 now waits only on A34 (Lane A).",
+        "2026-11-28 Integrator: the full I29 protocol passed (docs/master/RELEASE_V1_1_REVIEW.md). verify_state 0; G0-G6 READY; pip check clean; migrations unique; contracts PASS (45/47; backend 11/12); mvn 30/0/0; pytest 565 passed, 1 skipped; UI 54/54; raw audit 157/157; e2e 104/104 on both GPUs. Full-history secret scan over 358 commits on all refs: 0 token hits, and only .env.example (placeholders) was ever committed. The local annotated tag v1.1 goes on the review commit. The coordinator pushes."
       ]
     },
     {
@@ -7949,12 +7953,16 @@
       ],
       "evidence": [
         "docs/FINAL_REPORT.md",
-        "docs/PAPER_DRAFT.md"
+        "docs/PAPER_DRAFT.md",
+        "docs/FINAL_REPORT.md",
+        "docs/PAPER_DRAFT.md",
+        "docs/ui/B72_NINE_TABS.md",
+        "docs/ui/screenshots/b72_9tabs/capture.json"
       ],
       "session": "Lane A",
       "claimed_at": "2026-11-28T08:18:40+0530",
-      "finished_at": "2026-11-28T08:21:36+0530",
-      "commit": "d34b9c5",
+      "finished_at": "2026-11-28T08:24:05+0530",
+      "commit": "92c59b1",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
@@ -7962,7 +7970,9 @@
       "notes": [
         "2026-11-17 Registered by Integrator under OD-2026-11-17d at Lane A's request; the Integrator tells Lane A when B70 and B71 are verified, with evidence paths and commits.",
         "2026-11-28 Integrator: B72 verified, so this task is ready. Screenshots: docs/ui/screenshots/b72_9tabs/NN_<tab>.webp (01_overview ... 09_twin) and the *_vs_reference.webp side-by-sides; the tab-by-tab description is in docs/ui/B72_NINE_TABS.md.",
-        "Nine tabs (B72/B76, screenshots b72_9tabs) and v1.1 performance (B70, B71 re-sample i29_937a079, B72 e2e, A35, A36) in FINAL_REPORT section 8/9 and PAPER 4.5/5.5. Links, 29 run_ids and commits verified; raw audit 157/157. Mains power only. No new science runs; not pushed."
+        "Nine tabs (B72/B76, screenshots b72_9tabs) and v1.1 performance (B70, B71 re-sample i29_937a079, B72 e2e, A35, A36) in FINAL_REPORT section 8/9 and PAPER 4.5/5.5. Links, 29 run_ids and commits verified; raw audit 157/157. Mains power only. No new science runs; not pushed.",
+        "Commits d34b9c5 (nine tabs + v1.1 performance) and 92c59b1 (limitations: battery open, 1-in-4 overview max lower bound / B78, worker ~2.6 GB private torch/CUDA floor incl. I29 re-sample 2,627 MB, A36 late-frame latency). Links, run_ids, commits verified; raw audit 157/157. Mains power only; no new science runs; not pushed.",
+        "2026-11-28 Integrator verified d34b9c5 (FINAL_REPORT and PAPER_DRAFT only: nine tabs, v1.1 performance table, I29 re-sample figures; battery not claimed) and 92c59b1 (Limitations item 6: battery open, 1-in-4 overview max / B78, worker CUDA floor, A36 latency). No tokens."
       ]
     },
     {
@@ -8047,12 +8057,14 @@
         "docs/handbook/18_User_Guide.md",
         "docs/handbook/TwinGuard_Project_Handbook.md",
         "docs/handbook/TwinGuard_Project_Handbook.docx",
-        "docs/handbook/17_Document_Control.md"
+        "docs/handbook/17_Document_Control.md",
+        "docs/handbook/00_Project_on_a_Page.md",
+        "docs/handbook/03_Architecture_and_Tech_Stack.md"
       ],
       "session": "Lane B",
       "claimed_at": "2026-11-28T08:18:33+0530",
-      "finished_at": "2026-11-28T08:21:29+0530",
-      "commit": "2587128",
+      "finished_at": "2026-11-28T08:22:11+0530",
+      "commit": "d7d3992",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
@@ -8062,7 +8074,9 @@
         "2026-11-28 Integrator: B72 verified, so this task is ready. Screenshots: docs/ui/screenshots/b72_9tabs/NN_<tab>.webp (01_overview ... 09_twin) and the *_vs_reference.webp side-by-sides; the tab-by-tab description is in docs/ui/B72_NINE_TABS.md.",
         "B73: handbook for the 9-tab UI - 18 User Guide rewritten (per-tab sections from docs/ui/B72_NINE_TABS.md, b72_9tabs screenshots and side-by-sides linked, catalogue pickers B75/B76, performance table: final e2e 104/104 on both GPUs), 00 and 03 updated (UI row, API 32 paths / 34 ops on the running service), 17 and coverage matrix. Runbook unchanged since the B77 section.",
         "Master rebuilt (format verified identical against HEAD first; title block notes B73) and DOCX regenerated; 104 relative links resolve; no token patterns in Markdown or DOCX. Only docs/handbook changed.",
-        "2026-11-28 Integrator verified 2587128: only docs/handbook/ changed (00, 03, 17, 18, COVERAGE_MATRIX, master, DOCX); no tokens in the diff. API count: 32 /v3 paths and 34 operations, which matches the contract (docs/api/ai-service.yaml has 45 paths in all including non-/v3 ones, 32 of them /v3 with 34 operations). Lane B reports 104 relative links resolving and the master rebuild checked byte-identical against HEAD format."
+        "2026-11-28 Integrator verified 2587128: only docs/handbook/ changed (00, 03, 17, 18, COVERAGE_MATRIX, master, DOCX); no tokens in the diff. API count: 32 /v3 paths and 34 operations, which matches the contract (docs/api/ai-service.yaml has 45 paths in all including non-/v3 ones, 32 of them /v3 with 34 operations). Lane B reports 104 relative links resolving and the master rebuild checked byte-identical against HEAD format.",
+        "Re-finished with separate --evidence flags (Integrator). Commits 2587128 (9-tab handbook) and d7d3992 (on-battery Iris Xe noted as not yet measured; the overview frame max is already described as a labelled 1-in-4-sample lower bound in 18 tab 1). B78 not started (parked after v1.1).",
+        "2026-11-28 Integrator: d7d3992 verified (18 User Guide and master/DOCX only: notes the unmeasured on-battery Iris Xe case). Evidence de-duplicated."
       ]
     },
     {

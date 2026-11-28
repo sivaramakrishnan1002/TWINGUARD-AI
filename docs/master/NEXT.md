@@ -21,7 +21,6 @@
 ## Blocked tasks
 
 - **M4 — Create GitHub repo/push** (blocked_manual)
-- **I29 — v1.1 release review and local tag** (blocked_prerequisite)
 
 ## Running tasks
 

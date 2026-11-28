@@ -1013,3 +1013,9 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-28 08:21:36 Finished A34: done
 
 - 2026-11-28 08:21:48 B73 verified (2587128); I29 waits only on A34.
+
+- 2026-11-28 08:22:11 Finished B73: done
+
+- 2026-11-28 08:24:05 Finished A34: done
+
+- 2026-11-28 08:35:05 I29 done: v1.1 release review passed; local annotated tag v1.1 to follow on the review commit.

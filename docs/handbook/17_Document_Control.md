@@ -1,5 +1,20 @@
 # Document control
 
+<!-- B73 refresh -->
+## Refresh record — 28 Nov 2026 (B73, 9-tab UI)
+
+| Item | Detail |
+|---|---|
+| Scope | The 9-tab UI (B72, OD-2026-11-18) with catalogue-only run pickers (B75, B76), plus the B70/B71 performance and memory figures |
+| Rewritten | 18 User Guide (header, catalogue pickers, the 3D city on tabs 1/3/9, one section per tab with its screenshot and side-by-side against the owner's reference, performance table) |
+| Updated | 00 Project on a Page (status date, UI row, API count); 03 Architecture (UI row, pipeline diagram, API count) |
+| Unchanged | 19 Runbook (B77 archive section added on 27 Nov; no operational change in B72/B76) and all other chapters |
+| Sources | `docs/ui/B72_NINE_TABS.md`, `docs/ui/screenshots/b72_9tabs/` (`NN_<tab>.webp`, `NN_<tab>_vs_reference.webp`, `capture.json`), B76 task record, the running service's OpenAPI (32 `/v3` paths, 34 operations, 28 Nov), `docs/trackb/B71_CYCLE_i29_937a079.json` |
+| Secrets | No keys, tokens or credentials (pattern scan, see B73 notes) |
+| Not edited | `docs/master/`, `docs/api/`, `frontend/`, `docs/ui/` |
+
+---
+
 <!-- B69 refresh -->
 ## Refresh record — 17 Nov 2026 (B69, v1.1, Round 5)
 

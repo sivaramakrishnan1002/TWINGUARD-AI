@@ -170,3 +170,11 @@ This matrix maps the current project documentation, code, data folders and raw d
 | `docs/trackb/B61_LIVE_30M_REPORT.md`, `B63_CACHE_EVIDENCE.json`, `B65_SUITE_SOAK.json`, `B68_LIVE_MEMBERS_EVIDENCE.json` | 03 Architecture; 13 Risks; 19 Runbook |
 | `start_twinguard.bat` / `.ps1`, `services/ai-service/start_live.ps1`, `services/ai-service/README.md` | 19 Runbook |
 | `tools/ui/export_open_buildings_heights.py`, `tools/ui/build_building_tiles.py` | 03 Architecture; 16 References; 19 Runbook |
+
+## B73 refresh (28 Nov 2026) — 9-tab UI
+
+| Source | Covered in |
+|---|---|
+| `docs/ui/B72_NINE_TABS.md` and `docs/ui/screenshots/b72_9tabs/` (screenshots linked, not copied) | 00 Project on a Page; 03 Architecture; 18 User Guide |
+| B75 catalogue (`GET /v3/simulations?view=catalogue`) and B76 pickers | 18 User Guide; 19 Runbook (archive) |
+| `docs/trackb/B71_CYCLE_i29_937a079.json` (service memory) | 18 User Guide (performance); 03 Architecture |

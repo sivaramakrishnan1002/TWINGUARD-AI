@@ -1,94 +1,135 @@
-# User guide — the 7 tabs
+# User guide — the 9 tabs
 
-*Added 10 Nov 2026 (B55); refreshed 17 Nov 2026 for v1.1 (B69). The UI opens on the latest **live forecast**. Screenshots are linked, not copied: [`docs/ui/screenshots/`](../ui/screenshots/README.md), [Mapbox twin (B60)](../ui/screenshots/b60_mapbox_twin/README.md), [boundary view and follow-ups (B64)](../ui/screenshots/b64_mapbox_followups/README.md), [forecast spread (B67)](../ui/screenshots/b67_forecast_spread/README.md).* [repo: B48/B52/B60/B64/B67 commits; `docs/ui/B60_MAPBOX_TWIN.md`, `docs/ui/B64_MAPBOX_FOLLOWUPS.md`, `docs/ui/B67_FORECAST_SPREAD.md`]
+*Added 10 Nov 2026 (B55); refreshed 17 Nov 2026 (B69) and 28 Nov 2026 for the 9-tab product (B73). The UI opens on the latest **live forecast**. Screenshots are linked, not copied: [9 tabs (B72)](../ui/screenshots/b72_9tabs/), each with a side-by-side against the owner's reference (`NN_<tab>_vs_reference.webp`); earlier sets in [`docs/ui/screenshots/`](../ui/screenshots/README.md).* [repo: `docs/ui/B72_NINE_TABS.md`, B72/B76 commits 6d4430b, a3dcf42; `docs/ui/screenshots/b72_9tabs/capture.json`]
 
 ## Before you start
 
-- **The badge (header and map)** shows what you are looking at:
+- **The header (every tab)** shows the logo, Chennai, the run badge, the date and time (IST), temperature, humidity and wind. Below it are the 9-tab bar and the amber disclaimer strip.
+- **The badge** shows what you are looking at:
 
   | Badge | Meaning |
   |---|---|
   | **LIVE FORECAST · HH:MM IST** | The automatic 3-hourly forecast run (`run_kind` LIVE_FORECAST), with its Open-Meteo issue time |
-  | **REPLAY** | An archived event (Dec 2015, Nov 2021, Dec 2023) re-simulated from saved rainfall |
+  | **REPLAY** | One of the three canonical event replays (Dec 2015, Nov 2021, Dec 2023) |
   | **WHAT-IF** | A what-if run built on a base run |
   | **CUSTOM / FORECAST** | User rainfall, or an on-demand forecast run |
-  | **DEMO / SIMULATION** | Shown only before any run is known |
 
 - **The permanent note** "Model forecast — not an official warning" appears on every tab.
-- **The live bar** shows "Updated HH:MM IST · next HH:MM", health dots for Open-Meteo and CFM-DSS, and a **Refresh** button (at most once per 10 min). If a cycle fails, a `last_error` banner appears and the last good run stays on screen.
-- **Following live:** picking a replay or what-if run *pins* it. "Back to live forecast" follows live again.
-- **Grid label:** citywide 30 m runs show **"30 m v2 (pit-filled)"** or **"30 m v1"** in the run picker and Run Details, with the mask source (A32 or A31). Stored 30 m runs without a version are v1. The default 30 m replay is Dec 2015 on v2.
+- **Run pickers (B76):** they list only the catalogue:
+  - the three event timelines (**Chennai floods · Dec 2015**, **Chennai heavy rain · Nov 2021**, **Cyclone Michaung · Dec 2023**), all citywide 30 m on the pit-filled grid;
+  - today's live forecast and its 60 m members;
+  - your own runs from the last 24 h.
 
-Screenshots: [20_live_overview](../ui/screenshots/20_live_overview.webp), [21_live_badge_status](../ui/screenshots/21_live_badge_status.webp), [21_switch_to_replay](../ui/screenshots/21_switch_to_replay.webp), [21_back_to_live](../ui/screenshots/21_back_to_live.webp).
+  Older live forecasts and test runs are not offered (they are archived; see [Runbook](19_Runbook.md)). A what-if defaults to the same event's replay, or to the live forecast.
+- **Missing values** show "—" with a tooltip saying why (for example, reservoir FRL is not published). The UI never fills a gap with an invented number.
+- **The 3D city** is mounted only on tabs 1, 3 and 9. The other six tabs use a lightweight 2D map, charts or tables, so they put no load on the GPU while idle.
 
-## The map (all tabs)
+## The 3D city (tabs 1, 3 and 9)
 
-The centre map is one Mapbox 3D twin shared by all 7 tabs (B60).
-
-- **Modes:** *3D City* (tilted, buildings with heights), *2D Map* (top-down) and *Satellite 3D* (Cesium with Google imagery and terrain). Without a Mapbox token the map falls back to Cesium for every mode.
-- **Study boundary only (B64):** everything outside the CMA study boundary is covered, the boundary has a glowing cyan outline, and place names come from the project gazetteer. You cannot pan or zoom out past the boundary. Home fits the whole boundary.
+- **Modes:** *3D City* (tilted, buildings with heights), *2D Map* (top-down) and *Satellite 3D* (Cesium with Google imagery and terrain).
+- **Study boundary only:** outside the CMA is covered, the edge has a cyan outline, and place names come from the project gazetteer.
 - **Buildings:** Google Open Buildings 2.5D heights (modelled estimates). At street zoom, flooded buildings are coloured by the simulated depth at the building: blue 0.15–0.5 m, orange 0.5–1 m, red above 1 m.
-- **Water:** a 3D surface at the simulated depth, shallow cyan to deep blue. **The colour scale is capped at 3 m**; click the ground to see the true simulated value. The water follows the timeline. Short streaks (flow particles) show the modelled flow direction from zoom 12.5 (switched by the "High-quality animated water" toggle).
-- **Mask legend (30 m runs):**
+- **Water:** a 3D surface at the simulated depth. **The colour scale is capped at 3 m**; click the ground to see the true value. Flow particles show the modelled flow direction from zoom 12.5.
+- **Legend on 30 m runs:** flood depth; "Normal river / lake" for permanent water bodies and channels (drawn as water features, not flood depth); quarries hidden; **"Uncertain (terrain data)"** hatched where a DEM pit is at least 1 m deep. Each run uses the mask of its own grid (A31 for v1, A32 for v2).
+- **Attribution:** Mapbox and OpenStreetMap, "Buildings: Google Open Buildings 2.5D (CC BY 4.0)" and "Flood: TwinGuard simulation (SIMULATED)".
 
-  | Legend entry | Meaning |
-  |---|---|
-  | Flood depth | Plausible flooded land, drawn as water at its depth |
-  | River / tank water — level above normal | Permanent water bodies and channels (muted teal). Shown as water features, not as flood depth. |
-  | (not drawn) | Quarries are hidden |
-  | DEM pit — uncertain (hatched) | Cells that are probably elevation-model artefacts; shown only where the depth is at least 1 m |
+## 1 Command Overview
 
-  Each run uses the mask of its own grid: A31 for v1, A32 for v2.
-- **Overlays:** three-state roads, ward outlines, shelters, generated incidents (the 60 most severe), routes and the focus-run box. Click any of them for details.
-- **Attribution** stays visible: Mapbox and OpenStreetMap, "Buildings: Google Open Buildings 2.5D (CC BY 4.0)" and "Flood: TwinGuard simulation (SIMULATED)".
+- **The view:** the 3D city at the current frame.
+- **Headline numbers** from the run summary: maximum depth, flooded area, wards affected, people exposed. "This frame" maximum depth on a 30 m run is read from a 1-in-4 cell sample, so it reads "≥ X m (1-in-4 cell sample)".
+- **City risk:** derived from the ward risk counts and labelled as derived. It is HIGH if any ward is severe or at least 20 % are high. This is a project rule, not an official one.
+- **Also on the tab:** grouped alerts (generated incidents), the forecast-model spread (agree / disagree banner), and the timeline.
 
-Screenshots: [09_overview_30m_v2_default](../ui/screenshots/b60_mapbox_twin/09_overview_30m_v2_default.webp), [01_overview_widest_boundary_only](../ui/screenshots/b64_mapbox_followups/01_overview_widest_boundary_only.webp), [03_velachery_street_dusk_flooded_buildings](../ui/screenshots/b64_mapbox_followups/03_velachery_street_dusk_flooded_buildings.webp), [05_adyar_mask_river_water](../ui/screenshots/b64_mapbox_followups/05_adyar_mask_river_water.webp).
+Screenshot: [01_overview](../ui/screenshots/b72_9tabs/01_overview.webp) · [vs reference](../ui/screenshots/b72_9tabs/01_overview_vs_reference.webp).
 
-## Live forecast: model spread and members
+## 2 Live Forecast & Weather
 
-Each live cycle fetches three weather models (ECMWF IFS, UK Met Office Global 10 km, DWD ICON Global), but **the live run is driven by ECMWF only**.
+- **Model cards:** one per Open-Meteo model (ECMWF IFS, UK Met Office 10 km, DWD ICON), each with its 72 h total, peak hourly rate and next-24 h total. The card of the model that drives the run is marked.
+- **Rainfall chart:** hourly and cumulative rain per model over the 72 h window.
+- **Live status:** when it was updated, the next cycle, and the Refresh button (at most once per 10 min).
+- **Members:** the driest and median models as 60 m runs, with any skip reason.
+- **Run facts and preview:** cycle time and active cells (`provenance.stats`), the GPU, and a 2D preview of the live run's peak extent.
 
-- **Spread banner (Overview, live runs):** when the models disagree — one model's 72 h total is more than 3 times another's, or they differ by more than 50 mm — an amber banner says so. For example: "Forecast models disagree: ECMWF 148 mm, UK Met Office 38 mm, ICON 0.4 mm. This run uses the wettest model (ECMWF)." When they agree, a quiet info line is shown instead. Per-model chips show each 72 h total and the maximum hourly rate.
-- **Header chip (every tab):** "Models agree" or "Models disagree", with the full sentence as a tooltip.
-- **Members:** below the banner, the driest and median models appear as extra 60 m runs, with flooded area, maximum depth and an "Open run" link. A member can be skipped, with the reason shown: "same model as headline" or "cycle budget".
-- Replays and runs from before 17 Nov show no banner.
+Screenshot: [02_forecast](../ui/screenshots/b72_9tabs/02_forecast.webp) · [vs reference](../ui/screenshots/b72_9tabs/02_forecast_vs_reference.webp).
 
-Screenshots: [01_overview_live_spread_banner](../ui/screenshots/b67_forecast_spread/01_overview_live_spread_banner.webp), [02_emergency_live_header_chip](../ui/screenshots/b67_forecast_spread/02_emergency_live_header_chip.webp).
+## 3 Flood Simulation
 
-## 1 Situation Overview
+- **The view:** a 3D map player.
+- **Running:** pick a run (live, a canonical replay or a what-if), or start a new one (event, custom rainfall or forecast; duration; grid). Runs you submit go ahead of a queued live cycle.
+- **Map layers:** per-frame extent, maximum depth and wards.
+- **Inundation chart:** growth over sampled frames.
+- **Depth legend:** as for the 3D city above.
 
-The latest run's headline numbers: maximum depth, flooded area, buildings affected, population exposed, roads blocked and wards affected. It also shows Chennai weather (Open-Meteo, cached at most every 10 min), reservoir context, incident counts by severity, the most affected wards and, on live runs, the forecast spread and members.
-Screenshots: [01_situation_overview](../ui/screenshots/01_situation_overview.webp), [10_tab_overview](../ui/screenshots/b64_mapbox_followups/10_tab_overview.webp).
+Screenshot: [03_simulation](../ui/screenshots/b72_9tabs/03_simulation.webp) · [vs reference](../ui/screenshots/b72_9tabs/03_simulation_vs_reference.webp).
 
-## 2 Flood Simulation
+## 4 Ward Impact
 
-Run a simulation and play it back. Choose an archived event, enter custom rainfall (15/30/60 min intervals), or start a forecast run; then use the timeline to play the depth frames. Per-ward summaries are shown. Runs are queued, and an identical request returns the cached run. A run you submit goes ahead of a queued live cycle.
-Screenshots: [02_flood_simulation](../ui/screenshots/02_flood_simulation.webp), [11_tab_simulation](../ui/screenshots/b64_mapbox_followups/11_tab_simulation.webp), [08_30m_velachery_street_level](../ui/screenshots/b60_mapbox_twin/08_30m_velachery_street_level.webp).
+- **The view:** a 2D choropleth of the 200 GCC wards.
+- **Per ward, per frame:** risk, depth, people, buildings and roads. A zone filter is available.
+- **Selecting a ward:** shows its shape and its time series (maximum and mean flooded depth per frame).
+- **KPI strip:** from the run summary.
 
-## 3 Emergency Support
+Screenshot: [04_wards](../ui/screenshots/b72_9tabs/04_wards.webp) · [vs reference](../ui/screenshots/b72_9tabs/04_wards_vs_reference.webp).
 
-- **Shelters:** reachability and allocation. Capacities are *assumed*; the capacity factor can be 0.5, 1 or 2.
-- **Incidents:** generated from the run's results and labelled as generated. On 30 m runs they are grouped into 120 m blocks.
-- **Resources:** boats, teams and vehicles are owner-set scenario inputs (`SCENARIO_INPUT`), and a greedy assignment plan pairs them with incidents. This is decision support, not dispatch.
+## 5 Road Network & Routing
 
-Screenshots: [03_emergency_support](../ui/screenshots/03_emergency_support.webp), [12_tab_emergency](../ui/screenshots/b64_mapbox_followups/12_tab_emergency.webp).
+- **The view:** a 2D three-state road map. Roads are passable, blocked (at 0.30 m or more; tunnels at half that) or unknown (for example bridges), for the area in view.
+- **Routing:** compares the *safe* route (green, the chosen policy) with the *normal* route (amber, the dry baseline). A route through unknown roads is **CONDITIONAL**.
+- **Also shown:** the most deeply blocked roads, and a donut of the road share in each state.
+- **Default:** the tab opens on the Adyar → Anna Nagar quick pick, computed live.
 
-## 4 Road Routing
+Screenshot: [05_routing](../ui/screenshots/b72_9tabs/05_routing.webp) · [vs reference](../ui/screenshots/b72_9tabs/05_routing_vs_reference.webp).
 
-Roads are shown in three states: passable, blocked (at 0.30 m or more; tunnels at half that) and unknown (for example bridges). Route search compares three policies — *avoid blocked*, *avoid blocked and unknown* and *shortest dry* — against a dry baseline. A route through unknown roads is **CONDITIONAL**.
-Screenshots: [04_road_routing](../ui/screenshots/04_road_routing.webp), [13_tab_routing](../ui/screenshots/b64_mapbox_followups/13_tab_routing.webp).
+## 6 Emergency & Shelters
 
-## 5 What-if Simulation
+- **The view:** a 2D map of shelters, incidents and access.
+- **Incidents:** generated from the results and labelled as generated, with critical, warning and watch counts.
+- **Shelters:** reachable or cut off, with demand, served, unserved and unreachable people. Capacities are *assumed*.
+- **Resources:** boats, teams and vehicles are owner-set scenario inputs (`SCENARIO_INPUT`, editable). A greedy plan assigns them to incidents.
+- **Evacuation plan:**
+  - people to move per ward (depth at least 0.5 m, an assumption), shelter targets with walking time, and routes marked "conditional";
+  - the **unplaced** people are shown prominently. On the Dec 2015 replay the assumed capacities place only about 9 % of people;
+  - the API's ASSUMPTION basis is shown: decision support, not an evacuation order.
 
-Modify a base run: rainfall from 0–300 %, reservoir releases of 0–3,000 m³/s per reservoir (assumed scenario inputs), and a tide offset from −1 to 2 m. The comparison shows the changes against the base, overall and by ward. A what-if keeps its base run's grid (cell size and 30 m version).
-Screenshots: [05_what_if_simulation](../ui/screenshots/05_what_if_simulation.webp), [14_tab_what_if](../ui/screenshots/b64_mapbox_followups/14_tab_what_if.webp).
+Screenshot: [06_emergency](../ui/screenshots/b72_9tabs/06_emergency.webp) · [vs reference](../ui/screenshots/b72_9tabs/06_emergency_vs_reference.webp).
 
-## 6 Reservoir Monitoring
+## 7 What-if Scenario Lab
 
-The CFM-DSS public dashboard snapshot (`PUBLISHED_SNAPSHOT`, date-only `source_date`). In live runs, the A28 outlet inflow is labelled **ASSUMPTION**, never as a release.
-Screenshots: [06_reservoir_monitoring](../ui/screenshots/06_reservoir_monitoring.webp), [15_tab_reservoirs](../ui/screenshots/b64_mapbox_followups/15_tab_reservoirs.webp).
+- **The view:** three 2D panels: baseline, what-if, and the difference, with newly flooded areas in red.
+- **Comparison:** each run's summary with the change in %, and an insight sentence computed from the two summaries.
+- **Builder:** rainfall 0–300 %, reservoir release (assumed), tide offset, duration and grid. A what-if keeps its base run's grid.
+- **Saved runs:** your saved what-if runs are listed.
+- **Comparing older what-ifs:** an older what-if is compared with the run it was built on.
 
-## 7 Digital Twin 3D City
+Screenshot: [07_what-if](../ui/screenshots/b72_9tabs/07_what-if.webp) · [vs reference](../ui/screenshots/b72_9tabs/07_what-if_vs_reference.webp).
 
-The full-screen view of the map above, with layer controls (buildings by depth class, roads, shelters, incidents, wards, animated water) and a "3D Rendering" panel showing the Mapbox settings (renderer, GPU tier, level of detail). *Satellite 3D* switches to Cesium with Google Photorealistic 3D Tiles, where the water is draped or extruded and the Google logo and attribution stay visible.
-Screenshots: [16_tab_twin](../ui/screenshots/b64_mapbox_followups/16_tab_twin.webp), [10_digital_twin_30m_v2_adyar](../ui/screenshots/b60_mapbox_twin/10_digital_twin_30m_v2_adyar.webp), [07_digital_twin_3d_city](../ui/screenshots/07_digital_twin_3d_city.webp) (Cesium, v1.0).
+## 8 Reservoirs & Rivers
+
+- **The view:** a 2D schematic of the CMA boundary, the Adyar, Cooum and Kosasthalaiyar rivers and the Buckingham Canal (OSM, ODbL), and the reservoirs coloured by storage %.
+- **Cards:** one per reservoir (Chembarambakkam, Poondi, Puzhal, Cholavaram), with the CFM-DSS level, storage, storage % and nominal capacity. The data is `PUBLISHED_SNAPSHOT`, dated only. Kannankottai-Thervoy Kandigai also has a card, showing "—", because the API does not cover it.
+- **Not shown as numbers:** FRL and the 72 h projection show "—" with the API's note. FRL figures conflict between sources, and A28 models no storage trajectory.
+- **History:** the published history loads once when the tab opens; there is no polling.
+- **Alerts and coupling:** a strip flags reservoirs at 90 % or more (derived, labelled). The A28 outlet inflow is labelled **ASSUMPTION**, never a release.
+
+Screenshot: [08_reservoirs](../ui/screenshots/b72_9tabs/08_reservoirs.webp) · [vs reference](../ui/screenshots/b72_9tabs/08_reservoirs_vs_reference.webp).
+
+## 9 Digital Twin Studio & Data
+
+- **The view:** the full 3D city.
+- **Controls:** layer list with counts; lighting presets (day, dusk, night, dawn); water style (realistic animated or analysis); a camera tour of the four focus areas.
+- **System panel:** sources with state and freshness, licences, the weather-call budget and system facts.
+- **"Model confidence":** shows only facts: forecast agreement, the grid, and **"not validated against observed depths"**. There is no score.
+- **Diagnostics:** GPU, engine, quality tier, JS heap and the selected object.
+
+Screenshot: [09_twin](../ui/screenshots/b72_9tabs/09_twin.webp) · [vs reference](../ui/screenshots/b72_9tabs/09_twin_vs_reference.webp).
+
+## Performance
+
+The final 9-tab e2e (27 Nov 2026, live run 22:08 IST and the Dec 2015 30 m v2 replay) passed 104 of 104 checks on both an RTX 3050 and an Intel Iris Xe. All 9 tabs had 0 console errors. [repo: `docs/ui/B72_NINE_TABS.md`]
+
+| GPU | JS heap at check | Peak heap (stage) | FPS idle / pan / playback |
+|---|---|---|---|
+| RTX 3050 | 350 MB | 428 MB (Royapuram street level) | 143.5 / 281.7 / 140.7 |
+| Iris Xe | 323 MB | 432 MB (Velachery street level) | 144.0 / 286.1 / 140.6 |
+
+On the service side (B71 and follow-ups): the AI service idles at about 250 MB and stays near 100–640 MB through a 30 m live cycle and the UI's first requests. See [Architecture](03_Architecture_and_Tech_Stack.md) and [Runbook](19_Runbook.md).

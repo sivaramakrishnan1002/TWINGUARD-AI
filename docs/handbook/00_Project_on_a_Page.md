@@ -1,6 +1,6 @@
 # TwinGuard AI — project on a page
 
-*Refreshed 17 Nov 2026 for v1.1 (B69; previous refresh 10 Nov 2026, B55). TwinGuard is a bachelor's final-year project (OD-2026-11-07), not an operational or research-grade service.* [repo: `docs/master/FINAL_YEAR_OWNER_DECISIONS.md`]
+*Refreshed 17 Nov 2026 for v1.1 (B69) and 28 Nov 2026 for the 9-tab UI (B73); first refresh 10 Nov 2026 (B55). TwinGuard is a bachelor's final-year project (OD-2026-11-07), not an operational or research-grade service.* [repo: `docs/master/FINAL_YEAR_OWNER_DECISIONS.md`]
 
 ## What it is
 
@@ -16,14 +16,14 @@ A flood digital twin for Chennai:
 
 The individual methods (local-inertial flood modelling, graph routing, shelter allocation) are established. The contribution is their integration into one labelled, end-to-end pipeline for Chennai.
 
-## Status (17 Nov 2026, v1.1)
+## Status (28 Nov 2026, v1.1)
 
 | Area | State |
 |---|---|
 | Engine | A25 local-inertial engine with the A26 CUDA backend, A27 flow export and A28 reservoir coupling. Citywide grids at 120, 90, 60 and **30 m** (A30); the default 30 m grid is `citywide_30m_v2`, pit-filled by rule A31-PITFILL-v1 (A31). 30 m nested focus areas remain. |
-| API | C4 v3 `/v3`: 28 paths / 30 operations, including binary depth/flow frames and tiles (B59), the A31/A32 display mask (B61), per-run grid choice, and live endpoints with the forecast-model spread (B66) and members (B68) |
+| API | C4 v3 `/v3`: 32 paths / 34 operations on the running service (28 Nov), including binary depth/flow frames and tiles (B59), the A31/A32 display mask (B61), per-run grid choice, live endpoints with the forecast-model spread (B66) and members (B68), ward series, evacuation, reservoirs, system info and rivers (B74), and the run catalogue (B75) |
 | Live mode | Since CR-022 (B62): the headline run is ECMWF at 30 m on `citywide_30m_v2` (CUDA; 60 m on CPU). Measured: 72 h cycle in about 11–15 min on an RTX 3050 (B61, B68). Members at 60 m follow within a 30 min cycle budget (CR-023). |
-| UI | 7 tabs; Mapbox 3D twin on every tab, limited to the study boundary (B60, B64); spread banner and members (B67) |
+| UI | 9 tabs (B72), each with its own dominant view: the 3D Mapbox city (limited to the study boundary) on Command Overview, Flood Simulation and Digital Twin Studio; 2D maps, charts and tables on the other six. Run pickers show only the 3 canonical events, today's live forecast and recent user runs (B75, B76). Final e2e: 104/104 on RTX 3050 and Iris Xe. |
 | Gates | G1–G5 passed with caveats; Round 2 live stage passed with caveats (I27). v1.0 tagged; v1.1 follows the Round 5 review (I29). |
 | Packaging | B11 Docker stack verified for the replay (B13) and live cycle (B53) |
 

@@ -7816,7 +7816,8 @@
         "2026-11-17 HELD under OD-2026-11-17d until B70 and B71 land. Interim checks already passed (2026-11-17, before the hold): A33 and B69 verified; verify_state clean; gate_check G1-G6 READY (G0 only flagged the running I29); pip check clean; migrations unique; contracts 41 paths / 43 operations; backend 30 passed; full-history secret scan of main (290 commits) clean: no Mapbox pk./sk., Google AIza, Cesium JWT, GitHub token or private key; the only env match is a \"replace_...\" placeholder in .env.example; no data/, backups, .env or .env.local, or raster/array file ever committed. The secret scan, full suite, raw audit and final e2e are repeated at tag time over the new commits.",
         "2026-11-17 Interim results that finished after the hold (repeat at tag time): full Python suite 528 passed, 1 skipped (12 m 46 s, machine busy); raw audit 157/157. Final e2e (tests/e2e/ui_7tabs_e2e.mjs on the Vite dev server :5174, committed frontend at 74873d9, no uncommitted frontend changes): 78/79. FAIL \"overview Max depth = /v3 depth max_value (frame 51)\": UI 0 m vs API 2.32 m. A real defect in committed UI, reported to the ui session for B70. Interim screenshots were discarded and the results JSON kept outside the repo.",
         "2026-11-18 I29 also waits on A35: d5d8593 changes engine code on main, so v1.1 ships it and needs its end-to-end evidence.",
-        "2026-11-27 Integrator: the third re-sample passes (f43e117, docs/trackb/B71_CYCLE_i29_937a079.json). It covers the 30 m live cycle 2026-11-24 15:46-16:03Z on a service started after 937a079. Service peak 106 MB private / 136 MB WS (was 2,886 / 2,277 on 0fdfae5, and 4,621 MB at the earlier re-sample). After the replayed UI first-request sequence the service ends at 636 MB private, within the cache bounds. Worker peak 2,627 MB private; GPU 509 MiB. The memory condition is met. I29 still waits on B72, B76 and B73 (and A34)."
+        "2026-11-27 Integrator: the third re-sample passes (f43e117, docs/trackb/B71_CYCLE_i29_937a079.json). It covers the 30 m live cycle 2026-11-24 15:46-16:03Z on a service started after 937a079. Service peak 106 MB private / 136 MB WS (was 2,886 / 2,277 on 0fdfae5, and 4,621 MB at the earlier re-sample). After the replayed UI first-request sequence the service ends at 636 MB private, within the cache bounds. Worker peak 2,627 MB private; GPU 509 MiB. The memory condition is met. I29 still waits on B72, B76 and B73 (and A34).",
+        "2026-11-28 Integrator: B72 and B76 verified. I29 now waits on A34 (Lane A) and B73 (Lane B). Limitations to carry: the on-battery Iris Xe measurement is open; the overview frame max is a 1-in-4 sample lower bound (B78 is post-v1.1); A35 worker memory (2,627 MB private at the I29 re-sample against the 2 GB target, accepted); the A36 late-frame JSON /flow latency (~9 s) on large sidecars."
       ]
     },
     {
@@ -7925,7 +7926,7 @@
       "lane": "A",
       "title": "v1.1 performance note in the final report and paper (after B70/B71)",
       "phase": "A",
-      "status": "blocked_prerequisite",
+      "status": "ready",
       "depends_on": [
         "A33",
         "B70",
@@ -7955,7 +7956,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-17 Registered by Integrator under OD-2026-11-17d at Lane A's request; the Integrator tells Lane A when B70 and B71 are verified, with evidence paths and commits."
+        "2026-11-17 Registered by Integrator under OD-2026-11-17d at Lane A's request; the Integrator tells Lane A when B70 and B71 are verified, with evidence paths and commits.",
+        "2026-11-28 Integrator: B72 verified, so this task is ready. Screenshots: docs/ui/screenshots/b72_9tabs/NN_<tab>.webp (01_overview ... 09_twin) and the *_vs_reference.webp side-by-sides; the tab-by-tab description is in docs/ui/B72_NINE_TABS.md."
       ]
     },
     {
@@ -7990,13 +7992,10 @@
       ],
       "evidence": [
         "docs/ui/B72_NINE_TABS.md",
-        "docs/ui/screenshots/b72_9tabs/ (a3dcf42): 9 tabs + side-by-sides vs owner reference",
-        "capture.json",
-        "e2e tests/e2e/ui_7tabs_e2e.mjs 104/104 on RTX 3050 and Iris Xe (27 Nov",
-        "mains)",
-        "heap at check 350 / 323 MB",
-        "lazy tab chunks (1ae79eb",
-        "ProductExperience TAB_LOADERS)"
+        "docs/ui/screenshots/b72_9tabs/",
+        "docs/ui/screenshots/b72_9tabs/capture.json",
+        "tests/e2e/ui_7tabs_e2e.mjs",
+        "docs/ui/B70_PERFORMANCE.md"
       ],
       "session": null,
       "claimed_at": null,
@@ -8013,7 +8012,10 @@
         "2026-11-24 Integrator partial check of 1ae79eb (B72 code plus B76 UI part): UI paths only; no token; UI unit tests 54/54 (node --test tests/ui). NOT finished: the 9-tab e2e on RTX and Iris (including on battery), the per-tab WebP screenshots and code-splitting evidence are still pending, so A34 stays blocked.",
         "9 tabs on real /v3 data, twin only on tabs 1/3/9, 0 console errors in the capture.",
         "Caveat 1: the on-battery Iris Xe measurement (pan, playback, tab switch >= 30 FPS) is not recorded; it needs the charger unplugged. On mains the Iris Xe gives idle 144 / pan 286 / playback 141 FPS.",
-        "Caveat 2: 30 m citywide frames are read 1-in-4, so the overview frame max is shown as a labelled lower bound until the TGV3 depth.bin header carries a true max_value (contract request)."
+        "Caveat 2: 30 m citywide frames are read 1-in-4, so the overview frame max is shown as a labelled lower bound until the TGV3 depth.bin header carries a true max_value (contract request).",
+        "2026-11-28 Integrator verified: 6d4430b (fixes), a3dcf42 (screenshots), 8982674 (finish). Scope is UI files only; no tokens in any of the three commits. UI unit tests pass 54/54 (node --test over tests/ui). B72_NINE_TABS.md records the final e2e (27 Nov): 104/104 checks on RTX 3050 and on Iris Xe; JS heap peak 428 / 432 MB; FPS above 140; 0 console errors on all 9 tabs. capture.json confirms the twin mounts only on tabs 1, 3 and 9. The Integrator reviewed 01_overview_vs_reference.webp: real /v3 data, the disclaimer, generated alerts, the \"Models disagree\" badge, and the frame max labelled as a 1-in-4 sample lower bound. e2e_results.json is a local run output and not committed; the doc table is the record. The evidence list was rewritten as real paths (finish.py had split the free-text evidence on commas).",
+        "2026-11-28 Caveat (a), a KNOWN OPEN ITEM that does not block v1.1 (coordinator): the on-battery Iris Xe measurement (carried from B70) has not been taken. The owner may do it later. It goes into the v1.1 Limitations.",
+        "2026-11-28 Caveat (b), decided POST-v1.1: a true full-resolution per-frame max depth and wet-cell count or area. It needs a C4 contract change, Lane B serving code and a UI change. The current overview is honest (a labelled lower bound; the peak comes from the run summary). Registered as B78 (parked, future list) so the v1.1 release is not reopened."
       ]
     },
     {
@@ -8021,7 +8023,7 @@
       "lane": "B",
       "title": "Handbook update for the 9-tab UI (v1.1)",
       "phase": "B",
-      "status": "blocked_prerequisite",
+      "status": "ready",
       "depends_on": [
         "B72",
         "B71"
@@ -8046,7 +8048,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-18 Registered by Integrator under OD-2026-11-18 (9-tab redesign). Lane B owns docs/handbook (B55/B69)."
+        "2026-11-18 Registered by Integrator under OD-2026-11-18 (9-tab redesign). Lane B owns docs/handbook (B55/B69).",
+        "2026-11-28 Integrator: B72 verified, so this task is ready. Screenshots: docs/ui/screenshots/b72_9tabs/NN_<tab>.webp (01_overview ... 09_twin) and the *_vs_reference.webp side-by-sides; the tab-by-tab description is in docs/ui/B72_NINE_TABS.md."
       ]
     },
     {
@@ -8234,7 +8237,8 @@
       "notes": [
         "2026-11-20 Registered by Integrator under OD-2026-11-20 (only historical events and today's live forecast). Split along file ownership: B75 Lane B (API/runs), B76 UI (pickers).",
         "2026-11-24 Integrator: B75 done, so B76 is ready; its UI part is already in 1ae79eb. Finish with B72 after the final e2e checks pickers = catalogue per group (now including 2023).",
-        "Pickers use GET /v3/simulations?view=catalogue (contract a71b2b3); the client rule only fills a role group the API leaves empty."
+        "Pickers use GET /v3/simulations?view=catalogue (contract a71b2b3); the client rule only fills a role group the API leaves empty.",
+        "2026-11-28 Integrator verified: the e2e check \"B76 run picker lists exactly the /v3 catalogue (per role group)\" passes on both GPUs (B72_NINE_TABS.md and STATE evidence); tests/ui/product/runs.test.mjs is among the 54/54 passing."
       ]
     },
     {
@@ -8328,6 +8332,43 @@
         "2026-11-27 Registered by Integrator at the coordinator's request (the Integrator's own A36 offer after A35). Work already committed in 6937f2d.",
         "2026-11-27 Integrator pre-check of 6937f2d: scope is Lane A files only; no secrets. Evidence A36_FLOW_MEMORY.json on run sim-20261124T124612Z-ea6d775a: peak private +2,406.3 -> +406.8 MB; retained +2,292.6 -> +285.2 MB; bodies sha256-identical. Trade-off: on large sidecars, JSON /flow at frame 144 takes ~8.7 s against ~0.5 s. The service's own path uses the B63 planes.",
         "Trade-off: late frames on large sidecars take up to ~9 s on the JSON /flow path; the service uses the B63 planes."
+      ]
+    },
+    {
+      "id": "B78",
+      "lane": "B",
+      "title": "Post-v1.1: full-resolution per-frame max depth and wet area in depth frames",
+      "phase": "B",
+      "status": "parked",
+      "depends_on": [
+        "B72"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "docs/ui/B72_NINE_TABS.md",
+        "docs/api/ai-service.yaml"
+      ],
+      "outputs": [
+        "services/ai-service/",
+        "tests/ai_service/",
+        "docs/api/ai-service.yaml"
+      ],
+      "acceptance": [
+        "Contract first (Integrator draft in C4 v3): each frame carries max_value_m and wet_cells (cells >= 0.10 m) and/or wet_area_km2 for the FULL-resolution frame. These go in the frame list (preferred, JSON, additive) and optionally in the TGV3 depth.bin header behind a header-version bump that old clients ignore.",
+        "Values are computed at write time from the B63 planes (no extra request cost), with tests that compare them against a full-resolution read.",
+        "Afterwards the UI replaces the '>= X m (1-in-4 cell sample)' lower bound with the true value."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-28 Registered PARKED (future list, after v1.1) by the Integrator on UI's B72 caveat (b), as the coordinator preferred. Not a v1.1 prerequisite. Unpark only on the coordinator's word."
       ]
     }
   ],

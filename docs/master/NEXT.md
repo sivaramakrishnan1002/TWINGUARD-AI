@@ -8,12 +8,11 @@
 
 ## Ready tasks by lane A
 
-- None.
+- **A34 — v1.1 performance note in the final report and paper (after B70/B71)** (ready)
 
 ## Ready tasks by lane B
 
-- **B72 — 9-tab UI redesign to the owner's reference - ui session** (ready)
-- **B76 — UI run pickers and baselines limited to the catalogue view - ui session** (ready)
+- **B73 — Handbook update for the 9-tab UI (v1.1)** (ready)
 
 ## Ready tasks by lane I
 
@@ -23,8 +22,6 @@
 
 - **M4 — Create GitHub repo/push** (blocked_manual)
 - **I29 — v1.1 release review and local tag** (blocked_prerequisite)
-- **A34 — v1.1 performance note in the final report and paper (after B70/B71)** (blocked_prerequisite)
-- **B73 — Handbook update for the 9-tab UI (v1.1)** (blocked_prerequisite)
 
 ## Running tasks
 

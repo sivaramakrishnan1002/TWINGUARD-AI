@@ -8223,8 +8223,9 @@
         "e2e checks that the pickers list exactly the catalogue entries and that each event timeline loads. Can be combined with B72 work if that is simpler, but record it under B76."
       ],
       "evidence": [
-        "e2e check 'B76 run picker lists exactly the /v3 catalogue (per role group)' PASS on RTX 3050 and Iris Xe (27 Nov)",
-        "tests/ui/product/runs.test.mjs"
+        "tests/ui/product/runs.test.mjs",
+        "tests/e2e/ui_7tabs_e2e.mjs",
+        "docs/ui/B72_NINE_TABS.md"
       ],
       "session": null,
       "claimed_at": null,
@@ -8238,7 +8239,8 @@
         "2026-11-20 Registered by Integrator under OD-2026-11-20 (only historical events and today's live forecast). Split along file ownership: B75 Lane B (API/runs), B76 UI (pickers).",
         "2026-11-24 Integrator: B75 done, so B76 is ready; its UI part is already in 1ae79eb. Finish with B72 after the final e2e checks pickers = catalogue per group (now including 2023).",
         "Pickers use GET /v3/simulations?view=catalogue (contract a71b2b3); the client rule only fills a role group the API leaves empty.",
-        "2026-11-28 Integrator verified: the e2e check \"B76 run picker lists exactly the /v3 catalogue (per role group)\" passes on both GPUs (B72_NINE_TABS.md and STATE evidence); tests/ui/product/runs.test.mjs is among the 54/54 passing."
+        "2026-11-28 Integrator verified: the e2e check \"B76 run picker lists exactly the /v3 catalogue (per role group)\" passes on both GPUs (B72_NINE_TABS.md and STATE evidence); tests/ui/product/runs.test.mjs is among the 54/54 passing.",
+        "2026-11-28 Integrator: the evidence is rewritten as paths (verify_state drift). The e2e check 'B76 run picker lists exactly the /v3 catalogue (per role group)' passed on RTX 3050 and Iris Xe on 27 Nov, as recorded in B72_NINE_TABS.md."
       ]
     },
     {

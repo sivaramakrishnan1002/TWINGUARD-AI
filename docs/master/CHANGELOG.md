@@ -1001,3 +1001,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-27 22:34:13 Finished B76: done
 
 - 2026-11-28 08:18:11 B72/B76 verified; A34 and B73 ready; B78 (true per-frame max) parked for after v1.1; Iris on-battery recorded as a known open item.
+
+- 2026-11-28 08:18:27 B76 evidence normalised to paths (verify_state drift fix).

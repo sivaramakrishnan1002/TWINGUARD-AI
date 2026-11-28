@@ -8,11 +8,11 @@
 
 ## Ready tasks by lane A
 
-- **A34 — v1.1 performance note in the final report and paper (after B70/B71)** (ready)
+- None.
 
 ## Ready tasks by lane B
 
-- **B73 — Handbook update for the 9-tab UI (v1.1)** (ready)
+- None.
 
 ## Ready tasks by lane I
 

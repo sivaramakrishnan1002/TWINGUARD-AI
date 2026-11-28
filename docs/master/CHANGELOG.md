@@ -1003,3 +1003,13 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-28 08:18:11 B72/B76 verified; A34 and B73 ready; B78 (true per-frame max) parked for after v1.1; Iris on-battery recorded as a known open item.
 
 - 2026-11-28 08:18:27 B76 evidence normalised to paths (verify_state drift fix).
+
+- 2026-11-28 08:18:33 Claimed B73 by Lane B
+
+- 2026-11-28 08:18:40 Claimed A34 by Lane A
+
+- 2026-11-28 08:21:29 Finished B73: done
+
+- 2026-11-28 08:21:36 Finished A34: done
+
+- 2026-11-28 08:21:48 B73 verified (2587128); I29 waits only on A34.

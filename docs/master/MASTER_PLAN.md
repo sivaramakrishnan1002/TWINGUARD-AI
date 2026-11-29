@@ -10,8 +10,8 @@ Build an auditable flood digital twin for the Chennai Metropolitan Area. Current
 
 - G0: `ready`; C1-C8: frozen at v0.
 - Gate status: G0 `ready` ([report](GATE_G0_REPORT.md)); G1 `ready` ([report](GATE_G1_REPORT.md)); G2 `ready` ([report](GATE_G2_REPORT.md)); G3 `ready` ([report](GATE_G3_REPORT.md)); G4 `ready` ([report](GATE_G4_REPORT.md)); G5 `ready` ([report](GATE_G5_REPORT.md)); G6 `ready` ([report](GATE_G6_REPORT.md)); G7 `not_started`; G8 `not_started`.
-- Running tasks: A39.
-- Selector-ready tasks: A: A38, A40, A44; B: B82, B89, B91, B93, B95a, B97; I: none.
+- Running tasks: B95a.
+- Selector-ready tasks: A: A38, A40, A41, A44, A46; B: B82, B89, B91, B93, B97; I: none.
 
 <!-- CURRENT STATE END -->
 
@@ -250,7 +250,7 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | B82 | R1: citywide road states and routing in the UI - ui session | B | B81 | not_started |
 | B83 | True per-frame max depth and wet area in the UI (B78) - ui session | B | B78 | done |
 | A38 | Engine worker peak private memory below 2 GB (v1.1 limitation 3) | A | — | not_started |
-| A39 | Validation against Sentinel-1 SAR flood extents (Dec 2015, Nov 2021, Nov 2023) | A | — | running |
+| A39 | Validation against Sentinel-1 SAR flood extents (Dec 2015, Nov 2021, Nov 2023) | A | — | done_with_caveats |
 | A40 | GPM IMERG V07 rainfall extraction via Earth Engine (events and live window) | A | — | not_started |
 | B84 | Observed satellite rainfall (IMERG) in replays and as "observed so far" in live mode | B | A40 | not_started |
 | B85 | Per-model forecast skill table (ECMWF, UKMO, ICON vs IMERG and Open-Meteo archive) | B | A40 | not_started |
@@ -267,7 +267,7 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | B92 | Alert log panel in the UI - ui session | B | B91 | not_started |
 | B93 | Citizen flood reports: POST, local store, moderation, map layer, model comparison | B | — | not_started |
 | B94 | Citizen reports in the UI (map layer, submit form, moderation view) - ui session | B | B93 | not_started |
-| B95a | Phone layout (375 px) for the existing 9 tabs - ui session | B | — | ready |
+| B95a | Phone layout (375 px) for the existing 9 tabs - ui session | B | — | running |
 | B95b | Mobile field-team features at 375 px (nearest shelter, safe route, flooded roads, alerts) - ui session | B | B82, B90, B92, B95a | not_started |
 | A44 | City-agnostic pipeline: Chennai constants moved into a city config | A | — | not_started |
 | B96 | City config in the AI service (read config/cities/<city>.yaml) | B | A44 | not_started |
@@ -281,5 +281,6 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | M12 | MoUs with GCC, TNSDMA and IMD | M | — | blocked_manual |
 | M13 | Official data access: IMD station (gauge) data beyond IMERG, and WRD / CFM-DSS reservoir outflow data | M | — | blocked_manual |
 | M14 | CFM-DSS outflow: allow a once-daily read of the dashboard history route, and confirm what 'Total Outflow' means | M | — | parked |
+| A46 | Optional: Dec 2023 extent check with cloud-screened Sentinel-2 MNDWI (labelled, not SAR) | A | A39 | not_started |
 
 <!-- TASK TABLE END -->

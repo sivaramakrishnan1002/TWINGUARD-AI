@@ -20,7 +20,9 @@
 
 - **A38 — Engine worker peak private memory below 2 GB (v1.1 limitation 3)** (not_started)
 - **A40 — GPM IMERG V07 rainfall extraction via Earth Engine (events and live window)** (not_started)
+- **A41 — Storm-drainage sink (parameterised, ASSUMPTION), calibrated on 2015** (not_started)
 - **A44 — City-agnostic pipeline: Chennai constants moved into a city config** (not_started)
+- **A46 — Optional: Dec 2023 extent check with cloud-screened Sentinel-2 MNDWI (labelled, not SAR)** (not_started)
 
 ## Ready tasks by lane B
 
@@ -28,7 +30,6 @@
 - **B89 — Evacuation planner: capacity vs exposure per ward, time-dependent safe routes, evacuation order** (not_started)
 - **B91 — Alert rule engine with an outbox and pluggable notifiers** (not_started)
 - **B93 — Citizen flood reports: POST, local store, moderation, map layer, model comparison** (not_started)
-- **B95a — Phone layout (375 px) for the existing 9 tabs - ui session** (ready)
 - **B97 — Deployment readiness: GPU Docker image and a cloud deployment guide** (not_started)
 
 ## Ready tasks by lane I
@@ -46,7 +47,7 @@
 
 ## Running tasks
 
-- **A39 — Validation against Sentinel-1 SAR flood extents (Dec 2015, Nov 2021, Nov 2023)** (running)
+- **B95a — Phone layout (375 px) for the existing 9 tabs - ui session** (running)
 
 ## Next gate
 

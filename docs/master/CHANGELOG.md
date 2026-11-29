@@ -1075,3 +1075,7 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-29 19:37:27 B95 split into B95a (phone layout, ready) and B95b (field features).
 
 - 2026-11-29 19:37:37 Finished A39: done
+
+- 2026-11-29 19:37:49 Claimed B95a by UI
+
+- 2026-11-29 19:38:50 B81 code verified (live check pending); A39 verified as done_with_caveats (timing-limited SAR baseline; 2023 unscored); optional A46 registered.

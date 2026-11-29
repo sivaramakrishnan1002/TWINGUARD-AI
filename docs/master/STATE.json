@@ -8368,7 +8368,7 @@
       "lane": "B",
       "title": "Post-v1.1: full-resolution per-frame max depth and wet area in depth frames",
       "phase": "B",
-      "status": "parked",
+      "status": "ready",
       "depends_on": [
         "B72"
       ],
@@ -8378,14 +8378,14 @@
         "docs/api/ai-service.yaml"
       ],
       "outputs": [
-        "services/ai-service/",
-        "tests/ai_service/",
-        "docs/api/ai-service.yaml"
+        "services/ai-service/app/v3/frames.py",
+        "services/ai-service/app/v3/runs.py",
+        "tests/ai_service/test_v3_frame_stats.py"
       ],
       "acceptance": [
-        "Contract first (Integrator draft in C4 v3): each frame carries max_value_m and wet_cells (cells >= 0.10 m) and/or wet_area_km2 for the FULL-resolution frame. These go in the frame list (preferred, JSON, additive) and optionally in the TGV3 depth.bin header behind a header-version bump that old clients ignore.",
-        "Values are computed at write time from the B63 planes (no extra request cost), with tests that compare them against a full-resolution read.",
-        "Afterwards the UI replaces the '>= X m (1-in-4 cell sample)' lower bound with the true value."
+        "Mount the drafted Frame.max_depth_m, wet_cells and wet_area_km2 (full-resolution, display mask applied, wet means >= 0.10 m), computed at write time from the B63 planes and backfilled for the canonical and retained live runs with a script. Runs without frames give null.",
+        "Tests comparing against a full-resolution read. No change to the TGV3 header. Evidence on the 3 canonical runs and the live headline.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
       "evidence": [],
       "session": null,
@@ -8397,7 +8397,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-28 Registered PARKED (future list, after v1.1) by the Integrator on UI's B72 caveat (b), as the coordinator preferred. Not a v1.1 prerequisite. Unpark only on the coordinator's word."
+        "2026-11-28 Registered PARKED (future list, after v1.1) by the Integrator on UI's B72 caveat (b), as the coordinator preferred. Not a v1.1 prerequisite. Unpark only on the coordinator's word.",
+        "2026-11-29 Unparked by Integrator under OD-2026-11-29 (v1.2 Phase 1). Contract drafted in Frame (frame list only)."
       ]
     },
     {
@@ -8490,6 +8491,1135 @@
         "Test note: the first RTX full run failed only 'what-if: run completes' after 601 s. The e2e what-if on the Dec 2015 30 m citywide replay took longer than the e2e's 600 s limit on the server (not a UI fault). It finished afterwards, and the Intel run and the RTX rerun completed it from cache in 2 s, both 109/109.",
         "2026-11-29 Integrator verified 15a0a41 (UI files, tests and the B72 doc only; no tokens). UI unit tests pass 55/55 (rerun). framesOk gates the depth, tile and /comparison requests for the what-if and its baseline. The clean-up note appears only for live_retention; queued, running and failed runs get \"no flood frames yet\" / \"not available\". pickWhatIf prefers a scenario whose own and baseline frames are intact. The builder never takes a frameless baseline. The ?scenario deep link is regex-checked. UI reports e2e 109/109 with 0 console errors on Iris Xe and RTX 3050 (heap 256 / 348 MB). Harness note, not a product fault: the e2e's own what-if on the Dec 2015 30 m replay can exceed the 600 s e2e limit on a cold cache, and the rerun takes 2 s from cache. Evidence rewritten as paths (finish.py had split free text on commas, a verify_state drift)."
       ]
+    },
+    {
+      "id": "A37",
+      "lane": "A",
+      "title": "R1: citywide drivable road network, per-grid edge cells and road vector tiles",
+      "phase": "v1.2-P0",
+      "status": "ready",
+      "depends_on": [],
+      "prerequisites": [],
+      "inputs": [
+        "docs/api/ai-service.yaml (RoadNetworkInfo draft)"
+      ],
+      "outputs": [
+        "pipelines/a37_roads/",
+        "tests/flood_engine/test_a37_roads.py"
+      ],
+      "acceptance": [
+        "Start from the existing citywide graph (product_static_v1/roads.npz: 566,307 segments, 79.99-80.35 E, 12.83-13.31 N; the source is data/features/live/a25_static_v1/shared/roads.npz). Produce network cma_drive_v1: drivable classes only (motorway .. residential, plus service and unclassified as a documented choice), clipped to the CMA boundary, with road class, length and a fixed edge order.",
+        "Per-grid edge -> cell index for citywide_30m_v2 (the live headline and canonical runs), 60 m v2 (members) and the 120 m and v1 grids still served. Sample depth at the edge midpoint (document it) so roads.bin can be computed from any run frame without per-request geometry work.",
+        "Road vector tiles (MVT, layer roads, feature id = edge_index, road_class_index), built like I28 building tiles, z10-z16, with a tile index. Report sizes, edge counts per class, coverage of the CMA, and a check that the 14,665-edge Velachery subset is contained.",
+        "Outputs go under data/features/v3/roads_citywide_v1/ (git-ignored) with a manifest and sha256. Small JSON evidence and the builder in pipelines/a37_roads/. Tests.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "Integrator diagnosis: the citywide graph already exists. The defect is delivery (the UI requests a focus bbox; /roads builds per-feature GeoJSON capped at 20,000). A37 supplies the network version, edge cells and tiles that B81 serves."
+      ]
+    },
+    {
+      "id": "B81",
+      "lane": "B",
+      "title": "R1: serve citywide road states (roads.bin, road network, road tiles) and citywide routing",
+      "phase": "v1.2-P0",
+      "status": "not_started",
+      "depends_on": [
+        "A37"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "docs/api/ai-service.yaml",
+        "pipelines/a37_roads/"
+      ],
+      "outputs": [
+        "services/ai-service/app/v3/roads_city.py",
+        "services/ai-service/app/v3/router.py",
+        "tests/ai_service/test_v3_roads_city.py"
+      ],
+      "acceptance": [
+        "Mount the C4 v3 drafts v3GetRoadNetwork, v3GetRoadTile and v3GetRoadStatesBinary (TGR1) from A37 outputs. Send any change to the draft to the Integrator before mounting. JSON /roads stays unchanged.",
+        "roads.bin is valid for every run kind (canonical events, live headline and members, what-if): state per edge with NOT_IN_RUN_DOMAIN for edges outside the run grid, and 503 when frames_available=false. Response under ~2 MB gzip; service memory bounded (no per-request GeoJSON; caches bounded and measured).",
+        "Citywide routing: POST /v3/routes works between any two CMA points on the 30 m v2 live run and the canonical runs. Report latency p50/p95 for 20 random OD pairs, and keep the safe vs normal route semantics.",
+        "Tests (format, edge order, states vs JSON /roads on a bbox, 503 on cleared frames, tile 204). Evidence on :8000 after the coordinator restarts it.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "B82",
+      "lane": "B",
+      "title": "R1: citywide road states and routing in the UI - ui session",
+      "phase": "v1.2-P0",
+      "status": "not_started",
+      "depends_on": [
+        "B81"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "docs/api/ai-service.yaml"
+      ],
+      "outputs": [
+        "frontend/src/ui/twin/MapboxTwin.tsx",
+        "frontend/src/ui/product/state.ts",
+        "tests/e2e/ui_7tabs_e2e.mjs"
+      ],
+      "acceptance": [
+        "tg-roads uses the road vector tiles plus feature-state from roads.bin (promoteId edge_index), citywide on Overview, Simulation, Twin and the 2D Routing tab. No focus bbox limit; JSON /roads is kept only where a per-edge detail list is needed.",
+        "Within the B72 budget: JS heap peak <= ~450 MB, FPS >= 140 idle, 0 console errors, on RTX 3050 and Iris Xe. An e2e check that states are coloured outside Velachery (e.g. Ambattur, Tambaram, Tiruvottiyur) and that a cross-city route works.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "B83",
+      "lane": "B",
+      "title": "True per-frame max depth and wet area in the UI (B78) - ui session",
+      "phase": "v1.2-P1",
+      "status": "not_started",
+      "depends_on": [
+        "B78"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "frontend/src/ui/product/tabs.tsx",
+        "frontend/src/ui/product/ProductExperience.tsx",
+        "tests/ui/product/frame_stats.test.mjs"
+      ],
+      "acceptance": [
+        "Replace the overview \"this frame >= X m (1-in-4 cell sample)\" lower bound with Frame.max_depth_m and wet_area_km2 when present, and keep the lower bound only for runs where they are null. Unit test, plus an e2e check against /v3.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "A38",
+      "lane": "A",
+      "title": "Engine worker peak private memory below 2 GB (v1.1 limitation 3)",
+      "phase": "v1.2-P1",
+      "status": "not_started",
+      "depends_on": [],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "pipelines/a38_memory/",
+        "services/flood_engine/gpu_runtime.py",
+        "tests/flood_engine/test_a38_memory.py"
+      ],
+      "acceptance": [
+        "Get the live 30 m cycle worker peak private memory below 2 GB (A35 2,635 MB; I29 2,627 MB), e.g. move the torch/CUDA solve into a short-lived subprocess or trim the CUDA context. Keep results byte-identical (sha256 of frames) and cycle time within +10 %.",
+        "Measure on a real 30 m live cycle with the B71 sampler. Changes to the worker in services/ai-service are coordinated with Lane B by the Integrator.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "A39",
+      "lane": "A",
+      "title": "Validation against Sentinel-1 SAR flood extents (Dec 2015, Nov 2021, Nov 2023)",
+      "phase": "v1.2-P1",
+      "status": "not_started",
+      "depends_on": [],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "pipelines/a39_sar_validation/",
+        "tests/flood_engine/test_a39_scores.py"
+      ],
+      "acceptance": [
+        "Through Earth Engine project twinguard-ee (authorised): Sentinel-1 GRD change detection (pre- vs post-event) for each canonical event window, with documented thresholds. Urban double-bounce and permanent water (JRC) are masked and the limits stated.",
+        "Score the canonical runs (2015 8844d4fa, 2021 1cdb5d3e, 2023 2ea578e2) on the common 30 m grid: hit rate (POD), false-alarm ratio, CSI and bias, per event and per land-cover class. Use the model frame nearest the SAR acquisition time.",
+        "Evidence JSON and a markdown report with maps. This sets the BASELINE scores that A41 and A42 must not worsen. No claim of validated depths; extent only.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "A40",
+      "lane": "A",
+      "title": "GPM IMERG V07 rainfall extraction via Earth Engine (events and live window)",
+      "phase": "v1.2-P1",
+      "status": "not_started",
+      "depends_on": [],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "pipelines/a40_imerg/",
+        "tests/flood_engine/test_a40_imerg.py"
+      ],
+      "acceptance": [
+        "Extract NASA/GPM_L3/IMERG_V07 half-hourly precipitation over the model domain for the 3 canonical event windows, and test a rolling \"last 72 h\" extraction for live mode.",
+        "Report latency (how old the newest image is) and which IMERG run EE provides. Store as data/features/v3/imerg/ (git-ignored) in a documented format (time x cell or domain-mean mm/h). Label OBSERVED_SATELLITE. Compare totals against ERA5/event inputs.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "B84",
+      "lane": "B",
+      "title": "Observed satellite rainfall (IMERG) in replays and as \"observed so far\" in live mode",
+      "phase": "v1.2-P1",
+      "status": "not_started",
+      "depends_on": [
+        "A40"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "services/ai-service/app/v3/observed.py",
+        "tests/ai_service/test_v3_observed.py"
+      ],
+      "acceptance": [
+        "Contract first: draft the additive fields/operations (e.g. SimulationRun.observed_rainfall and LiveLatest.observed_so_far, source_mode OBSERVED_SATELLITE, latency) and send them to the Integrator before mounting.",
+        "Replays show IMERG event totals next to the forcing used. Live shows observed-so-far for the elapsed window when available, with its latency. EE access stays server-side; no keys in responses. Tests.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "B85",
+      "lane": "B",
+      "title": "Per-model forecast skill table (ECMWF, UKMO, ICON vs IMERG and Open-Meteo archive)",
+      "phase": "v1.2-P1",
+      "status": "not_started",
+      "depends_on": [
+        "A40"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "services/ai-service/app/v3/skill.py",
+        "tests/ai_service/test_v3_skill.py",
+        "docs/trackb/B85_FORECAST_SKILL.json"
+      ],
+      "acceptance": [
+        "Contract first (draft to the Integrator). For every stored past live cycle, compare each model's forecast domain totals (from forecast_spread) with IMERG and Open-Meteo archive totals over the same windows: bias, MAE and hit/miss of the >= 50 mm event. Open-Meteo archive calls stay within the existing budget.",
+        "Serve a skill table with n and window, stating that the sample is small. Tests.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "B86",
+      "lane": "B",
+      "title": "Observed rainfall and forecast skill in the UI - ui session",
+      "phase": "v1.2-P1",
+      "status": "not_started",
+      "depends_on": [
+        "B84",
+        "B85"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "frontend/src/ui/product/tabs9.tsx",
+        "frontend/src/ui/product/ForecastSpread.tsx",
+        "tests/ui/product/skill.test.mjs"
+      ],
+      "acceptance": [
+        "Forecast tab: an OBSERVED_SATELLITE series beside the forecasts with its latency, and a per-model skill table with n and window, plus small-sample wording. Labels are never mixed with model output. Unit test and an e2e check.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "A41",
+      "lane": "A",
+      "title": "Storm-drainage sink (parameterised, ASSUMPTION), calibrated on 2015",
+      "phase": "v1.2-P1",
+      "status": "not_started",
+      "depends_on": [
+        "A39"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "pipelines/a41_drainage/",
+        "services/flood_engine/drainage.py",
+        "tests/flood_engine/test_a41_drainage.py"
+      ],
+      "acceptance": [
+        "A mm/h drainage capacity per land use or ward, labelled ASSUMPTION. Check OSM waterway=drain/culvert and use it if present, documenting coverage. Behind a switch, OFF by default.",
+        "Calibrate on Dec 2015 against the A39 SAR scores and report 2021 and 2023 out of sample. Scores must not get worse than the A39 baseline. Live and canonical runs are unchanged until the Integrator reviews the scores and the coordinator flips it; the canonical runs are never rewritten.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "A42",
+      "lane": "A",
+      "title": "Astronomical tide boundary at the Adyar, Cooum, Ennore and Kovalam outlets",
+      "phase": "v1.2-P1",
+      "status": "not_started",
+      "depends_on": [
+        "A41"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "pipelines/a42_tide/",
+        "services/flood_engine/tide.py",
+        "tests/flood_engine/test_a42_tide.py"
+      ],
+      "acceptance": [
+        "Harmonic tide for Chennai port (published constituents, cited and labelled), applied as a time-varying downstream water level at the 4 outlets. Behind a switch, OFF by default. Report its effect on the 2015, 2021 and 2023 scores (A39) and on live runs. Same flip rule as A41.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "B87",
+      "lane": "B",
+      "title": "Reservoir releases: ingest CFM-DSS outflow or surplus if published, else keep the labelled A28 rule",
+      "phase": "v1.2-P1",
+      "status": "not_started",
+      "depends_on": [],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "services/ai-service/app/v3/reservoir_releases.py",
+        "tests/ai_service/test_v3_reservoir_releases.py",
+        "docs/trackb/B87_RESERVOIR_RELEASES.md"
+      ],
+      "acceptance": [
+        "Check whether CFM-DSS publishes outflow, surplus or release figures. Document the finding with dates. If they are published: a contract draft first, then ingest as observed (source and freshness labelled) and use them in live inflow, with no polling beyond the current budget. If not: keep A28 and record why. Tests.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "A43",
+      "lane": "A",
+      "title": "v1.2 Phase 1: final report and paper update",
+      "phase": "v1.2-P1",
+      "status": "not_started",
+      "depends_on": [
+        "A37",
+        "B81",
+        "B82",
+        "B78",
+        "B83",
+        "A38",
+        "A39",
+        "A40",
+        "B84",
+        "B85",
+        "B86",
+        "A41",
+        "A42",
+        "B87"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "docs/FINAL_REPORT.md",
+        "docs/PAPER_DRAFT.md"
+      ],
+      "acceptance": [
+        "Add the SAR validation scores (with limits), observed rainfall, forecast skill, drainage and tide (and whether they are switched on), citywide roads, and the memory result. Update Limitations. Links, commits and run IDs checked.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "B88",
+      "lane": "B",
+      "title": "v1.2 Phase 1: handbook update",
+      "phase": "v1.2-P1",
+      "status": "not_started",
+      "depends_on": [
+        "A37",
+        "B81",
+        "B82",
+        "B78",
+        "B83",
+        "A38",
+        "A39",
+        "A40",
+        "B84",
+        "B85",
+        "B86",
+        "A41",
+        "A42",
+        "B87"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "docs/handbook/"
+      ],
+      "acceptance": [
+        "User guide, architecture, runbook and references (IMERG, Sentinel-1, tide constituents, CFM-DSS). Master and DOCX rebuilt; links resolve; no tokens.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "I30",
+      "lane": "I",
+      "title": "v1.2 Phase 1 closeout (gate G7): full e2e, pytest, secret scan, docs review",
+      "phase": "v1.2-P1",
+      "status": "not_started",
+      "depends_on": [
+        "A43",
+        "B88"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "docs/master/GATE_G7_REPORT.md"
+      ],
+      "acceptance": [
+        "verify_state, gates, pip check, contracts (all drafts promoted or still recorded as drafts), mvn, full pytest, UI unit tests, raw audit, full e2e with 0 console errors on both GPUs (coordinator or UI), and a full-history secret scan. GATE_G7_REPORT.md.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "B89",
+      "lane": "B",
+      "title": "Evacuation planner: capacity vs exposure per ward, time-dependent safe routes, evacuation order",
+      "phase": "v1.2-P2",
+      "status": "not_started",
+      "depends_on": [
+        "B81"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "services/ai-service/app/v3/evacuation.py",
+        "tests/ai_service/test_v3_evacuation_planner.py"
+      ],
+      "acceptance": [
+        "Contract first (extends the B74 EvacuationPlan additively; draft to the Integrator). Per ward: exposed people vs reachable shelter capacity. Routes on the frame at departure time to the nearest shelter with free capacity. Order wards by time-to-cut-off and risk. Shelter capacities and walking speeds are labelled ASSUMPTION. Tests.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "B90",
+      "lane": "B",
+      "title": "Evacuation planner in the UI - ui session",
+      "phase": "v1.2-P2",
+      "status": "not_started",
+      "depends_on": [
+        "B89",
+        "B82"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "frontend/src/ui/product/tabs9c.tsx",
+        "tests/ui/product/evacuation.test.mjs"
+      ],
+      "acceptance": [
+        "Emergency tab: the ward evacuation order, capacity vs exposure, and time-stamped routes to shelters on the citywide map, with ASSUMPTION labels. e2e check.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "B91",
+      "lane": "B",
+      "title": "Alert rule engine with an outbox and pluggable notifiers",
+      "phase": "v1.2-P2",
+      "status": "not_started",
+      "depends_on": [],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "services/ai-service/app/v3/alerts.py",
+        "tests/ai_service/test_v3_alerts.py"
+      ],
+      "acceptance": [
+        "Contract first (draft to the Integrator). Rules: ward risk change, road blocked on a key corridor, reservoir storage thresholds, and forecast-model disagreement. Alerts are deduplicated and rate-limited, and stored in a local outbox (data/, git-ignored).",
+        "Adapters: console, file outbox, and webhook (OFF by default; the URL comes only from an owner-set env variable). SMS and WhatsApp adapters exist but are hard-disabled until the owner provides an account (M10). Every alert says \"generated from the model, not an official warning\". Tests.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "B92",
+      "lane": "B",
+      "title": "Alert log panel in the UI - ui session",
+      "phase": "v1.2-P2",
+      "status": "not_started",
+      "depends_on": [
+        "B91"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "frontend/src/ui/product/alerts.tsx",
+        "tests/ui/product/alerts.test.mjs"
+      ],
+      "acceptance": [
+        "Alert log with filters, rule, time, delivery status per adapter and the disclaimer. e2e check.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "B93",
+      "lane": "B",
+      "title": "Citizen flood reports: POST, local store, moderation, map layer, model comparison",
+      "phase": "v1.2-P2",
+      "status": "not_started",
+      "depends_on": [],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "services/ai-service/app/v3/reports.py",
+        "tests/ai_service/test_v3_reports.py"
+      ],
+      "acceptance": [
+        "Contract first (draft to the Integrator). A report holds location, water-level class and an optional photo (size-limited, type-checked, EXIF stripped). No name or phone is required. Stored under data/ (git-ignored); moderation states pending/approved/rejected; only approved reports are public.",
+        "Each report is compared with the model depth at that cell and time. Labelled CITIZEN_REPORT (unverified), never as an observation. Rate limit, and tests (including malicious upload types).",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "B94",
+      "lane": "B",
+      "title": "Citizen reports in the UI (map layer, submit form, moderation view) - ui session",
+      "phase": "v1.2-P2",
+      "status": "not_started",
+      "depends_on": [
+        "B93"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "frontend/src/ui/product/reports.tsx",
+        "tests/ui/product/reports.test.mjs"
+      ],
+      "acceptance": [
+        "Submit form, a map layer of approved reports with the model depth beside each, and a moderation view. Unverified labelling. e2e check.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "B95",
+      "lane": "B",
+      "title": "Mobile field view at 375 px - ui session",
+      "phase": "v1.2-P2",
+      "status": "not_started",
+      "depends_on": [
+        "B82",
+        "B90",
+        "B92"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "frontend/src/ui/mobile/",
+        "tests/e2e/ui_mobile_e2e.mjs"
+      ],
+      "acceptance": [
+        "At 375 x 812: nearest shelter, safe route, flooded roads nearby and alerts, without the 3D twin. Touch-friendly, no horizontal scroll, 0 console errors. e2e at mobile size, and a heap figure.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "A44",
+      "lane": "A",
+      "title": "City-agnostic pipeline: Chennai constants moved into a city config",
+      "phase": "v1.2-P2",
+      "status": "not_started",
+      "depends_on": [],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "pipelines/city_config/",
+        "config/cities/chennai.yaml",
+        "tests/flood_engine/test_a44_city_config.py"
+      ],
+      "acceptance": [
+        "Move Chennai-specific constants (bbox, CRS, outlets, grid specs, focus areas, gazetteer) into config/cities/chennai.yaml. The pipeline scripts read it and reproduce the Chennai products byte-identically (sha256). Document \"adding a city\"; no second city's data is needed.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "B96",
+      "lane": "B",
+      "title": "City config in the AI service (read config/cities/<city>.yaml)",
+      "phase": "v1.2-P2",
+      "status": "not_started",
+      "depends_on": [
+        "A44"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "services/ai-service/app/v3/config.py",
+        "tests/ai_service/test_v3_city_config.py"
+      ],
+      "acceptance": [
+        "The service reads the city config (env TWINGUARD_CITY, default chennai). Responses for Chennai are byte-identical. Tests.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "B97",
+      "lane": "B",
+      "title": "Deployment readiness: GPU Docker image and a cloud deployment guide",
+      "phase": "v1.2-P2",
+      "status": "not_started",
+      "depends_on": [],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "deploy/",
+        "docs/handbook/20_Deployment.md"
+      ],
+      "acceptance": [
+        "Build the GPU ai-service image locally (CUDA base, torch cu126) and run the smoke check with GPU passthrough if available, otherwise on CPU with a note. No volume operations and no image push.",
+        "A front-end bundle check proves no token is embedded (the v1.0 Cesium caveat): tokens come at runtime from the deployment environment. A cloud guide (generic VM with GPU, reverse proxy, TLS, secrets) with cost left to the owner (M11). The Integrator reviews it.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "A45",
+      "lane": "A",
+      "title": "v1.2 Phase 2: final report and paper update",
+      "phase": "v1.2-P2",
+      "status": "not_started",
+      "depends_on": [
+        "B89",
+        "B90",
+        "B91",
+        "B92",
+        "B93",
+        "B94",
+        "B95",
+        "A44",
+        "B96",
+        "B97",
+        "I30"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "docs/FINAL_REPORT.md",
+        "docs/PAPER_DRAFT.md"
+      ],
+      "acceptance": [
+        "Phase 2 features, deployment and limitations. Links, commits and run IDs checked.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "B98",
+      "lane": "B",
+      "title": "v1.2 Phase 2: handbook update",
+      "phase": "v1.2-P2",
+      "status": "not_started",
+      "depends_on": [
+        "B89",
+        "B90",
+        "B91",
+        "B92",
+        "B93",
+        "B94",
+        "B95",
+        "A44",
+        "B96",
+        "B97",
+        "I30"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "docs/handbook/"
+      ],
+      "acceptance": [
+        "User guide (evacuation, alerts, reports, mobile), runbook (alerts outbox, report moderation, deployment) and references. Master and DOCX rebuilt.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "I31",
+      "lane": "I",
+      "title": "v1.2 release (gate G8): final checks, secret scan, local tag v1.2",
+      "phase": "v1.2-P2",
+      "status": "not_started",
+      "depends_on": [
+        "A45",
+        "B98"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "docs/master/GATE_G8_REPORT.md",
+        "docs/master/RELEASE_V1_2_REVIEW.md"
+      ],
+      "acceptance": [
+        "Full protocol as in I29, plus a city-config document review. A local annotated tag v1.2; the coordinator pushes.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+      ]
+    },
+    {
+      "id": "M9",
+      "lane": "M",
+      "title": "On-battery Iris Xe performance measurement",
+      "phase": "v1.2-owner",
+      "status": "blocked_manual",
+      "depends_on": [],
+      "prerequisites": [
+        "human action required"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "acceptance": [],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": true,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "Owner-only, tracked but NOT a v1.2 blocker (OD-2026-11-29)."
+      ]
+    },
+    {
+      "id": "M10",
+      "lane": "M",
+      "title": "SMS / WhatsApp provider account for alert delivery (B91 adapters stay disabled until then)",
+      "phase": "v1.2-owner",
+      "status": "blocked_manual",
+      "depends_on": [],
+      "prerequisites": [
+        "human action required"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "acceptance": [],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": true,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "Owner-only, tracked but NOT a v1.2 blocker (OD-2026-11-29)."
+      ]
+    },
+    {
+      "id": "M11",
+      "lane": "M",
+      "title": "Cloud account and hosting cost decision (B97 guide)",
+      "phase": "v1.2-owner",
+      "status": "blocked_manual",
+      "depends_on": [],
+      "prerequisites": [
+        "human action required"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "acceptance": [],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": true,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "Owner-only, tracked but NOT a v1.2 blocker (OD-2026-11-29)."
+      ]
+    },
+    {
+      "id": "M12",
+      "lane": "M",
+      "title": "MoUs with GCC, TNSDMA and IMD",
+      "phase": "v1.2-owner",
+      "status": "blocked_manual",
+      "depends_on": [],
+      "prerequisites": [
+        "human action required"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "acceptance": [],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": true,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "Owner-only, tracked but NOT a v1.2 blocker (OD-2026-11-29)."
+      ]
+    },
+    {
+      "id": "M13",
+      "lane": "M",
+      "title": "IMD station (gauge) data access beyond IMERG",
+      "phase": "v1.2-owner",
+      "status": "blocked_manual",
+      "depends_on": [],
+      "prerequisites": [
+        "human action required"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "acceptance": [],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": true,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "Owner-only, tracked but NOT a v1.2 blocker (OD-2026-11-29)."
+      ]
     }
   ],
   "gates": [
@@ -8565,6 +9695,52 @@
       "tests": [],
       "target_day": 38,
       "status": "ready"
+    },
+    {
+      "id": "G7",
+      "requires": [
+        "A37",
+        "B81",
+        "B82",
+        "B78",
+        "B83",
+        "A38",
+        "A39",
+        "A40",
+        "B84",
+        "B85",
+        "B86",
+        "A41",
+        "A42",
+        "B87",
+        "A43",
+        "B88",
+        "I30"
+      ],
+      "tests": [],
+      "target_day": null,
+      "status": "not_started"
+    },
+    {
+      "id": "G8",
+      "requires": [
+        "B89",
+        "B90",
+        "B91",
+        "B92",
+        "B93",
+        "B94",
+        "B95",
+        "A44",
+        "B96",
+        "B97",
+        "A45",
+        "B98",
+        "I31"
+      ],
+      "tests": [],
+      "target_day": null,
+      "status": "not_started"
     }
   ],
   "contracts": [

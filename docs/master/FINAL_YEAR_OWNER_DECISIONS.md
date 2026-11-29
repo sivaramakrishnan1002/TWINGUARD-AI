@@ -237,3 +237,49 @@ See [CR-014](CR-014_OPEN_METEO_WEATHER_CONTEXT.md) for endpoint fields, timestam
 - the stray live run outside retention.
 
 **Hard deletion** of the archive is only ever the owner's manual call and is never automated. Implementation: B77 (Lane B), reversible, with a restore script, and listed in the runbook.
+
+## OD-2026-11-29 — v1.2 programme: build all future updates (recorded 2026-11-29)
+
+**Decision-maker:** the owner ("start doing everything and finish all"), relayed by the coordinator. The Integrator registers the tasks contract-first and dispatches them to the lanes as each becomes ready. It reports to the coordinator only blockers, owner-needed items and phase completions.
+
+**Priority 0, R1 (owner-reported defect):** the 3D overview colours road states only around Velachery–Guindy (14,665 edges in 80.196–80.245 E, 12.958–13.005 N).
+- The Integrator found that the citywide graph already exists: `product_static_v1/roads.npz` has 566,307 segments over 79.99–80.35 E, 12.83–13.31 N.
+- The limit comes from delivery. The UI asks `/roads` for a focus bbox (Velachery by default), and `/roads` builds per-feature GeoJSON capped at 20,000 edges.
+- **Tasks:**
+  - A37: a drivable CMA graph with classes, per-grid edge cells, and road geometry tiles;
+  - B81: compact citywide road states and citywide routing;
+  - B82: citywide display.
+
+**Phase 1, engineering with open data (no accounts):**
+- B78: true per-frame max and wet area, then B83 in the UI.
+- A38: engine worker memory below 2 GB.
+- A39: Sentinel-1 SAR validation for 2015, 2021 and 2023, reporting hit rate, false-alarm rate and CSI (Earth Engine `twinguard-ee`, authorised).
+- A40 then B84: GPM IMERG V07 observed rainfall, labelled OBSERVED_SATELLITE.
+- B85: per-model forecast skill. B86 shows it and the observed rainfall in the UI.
+- A41: a parameterised storm-drainage sink, labelled ASSUMPTION and calibrated so the 2015 scores don't get worse.
+- A42: astronomical tide at the Adyar, Cooum, Ennore and Kovalam outlets.
+- B87: CFM-DSS outflows if they are published, otherwise the labelled A28 rule.
+- A43 and B88: report, paper and handbook. I30 closes the phase (gate G7).
+
+**Phase 2, product features:**
+- B89 then B90: evacuation planner.
+- B91 then B92: alert rule engine with an outbox and notifiers. Console, webhook and file-outbox adapters are included; SMS and WhatsApp stay disabled until the owner provides an account.
+- B93 then B94: citizen reports, stored locally, with moderation, unverified labelling and EXIF stripped.
+- B95: mobile view at 375 px.
+- A44 and B96: city-agnostic configuration.
+- B97: GPU Docker image and a cloud deployment guide, with no tokens in bundles.
+- A45 and B98: report, paper and handbook. I31 closes the phase (gate G8) and tags v1.2 locally; the coordinator pushes.
+
+**Rules:**
+- The live 3 h cycle and the canonical runs keep working throughout.
+- Engine changes (A41, A42) ship behind switches that are off by default. Live and canonical runs flip only after an Integrator review of their scores, on the coordinator's word. Canonical runs are never rewritten in place.
+- Lane sessions never restart `:8000`; the coordinator does.
+- Each phase ends with the full e2e (0 console errors), pytest, a full-history secret scan, and handbook, report and paper updates.
+- No hard deletes and no Docker volume operations. Nothing reaches an external service unless the owner configures it.
+
+**Owner-only, tracked but not blocking:**
+- M9: the on-battery Iris Xe measurement;
+- M10: an SMS or WhatsApp provider account;
+- M11: a cloud account and its cost;
+- M12: MoUs with GCC, TNSDMA and IMD;
+- M13: IMD station data access.

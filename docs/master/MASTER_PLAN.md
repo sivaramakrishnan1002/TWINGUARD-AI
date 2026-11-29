@@ -9,9 +9,9 @@ Build an auditable flood digital twin for the Chennai Metropolitan Area. Current
 ## Current coordinated state (generated)
 
 - G0: `ready`; C1-C8: frozen at v0.
-- Gate status: G0 `ready` ([report](GATE_G0_REPORT.md)); G1 `ready` ([report](GATE_G1_REPORT.md)); G2 `ready` ([report](GATE_G2_REPORT.md)); G3 `ready` ([report](GATE_G3_REPORT.md)); G4 `ready` ([report](GATE_G4_REPORT.md)); G5 `ready` ([report](GATE_G5_REPORT.md)); G6 `ready` ([report](GATE_G6_REPORT.md)).
+- Gate status: G0 `ready` ([report](GATE_G0_REPORT.md)); G1 `ready` ([report](GATE_G1_REPORT.md)); G2 `ready` ([report](GATE_G2_REPORT.md)); G3 `ready` ([report](GATE_G3_REPORT.md)); G4 `ready` ([report](GATE_G4_REPORT.md)); G5 `ready` ([report](GATE_G5_REPORT.md)); G6 `ready` ([report](GATE_G6_REPORT.md)); G7 `not_started`; G8 `not_started`.
 - Running tasks: none.
-- Selector-ready tasks: A: none; B: none; I: none.
+- Selector-ready tasks: A: A37, A38, A39, A40, A44; B: B78, B87, B91, B93, B97; I: none.
 
 <!-- CURRENT STATE END -->
 
@@ -242,8 +242,42 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | B76 | UI run pickers and baselines limited to the catalogue view - ui session | B | B75 | done |
 | B77 | Run-store archive per OD-2026-11-24 (reversible; no deletes) | B | B75 | done |
 | A36 | Bound products.flow_frame memory (stream large flow sidecars per frame) | A | A35 | done |
-| B78 | Post-v1.1: full-resolution per-frame max depth and wet area in depth frames | B | B72 | parked |
+| B78 | Post-v1.1: full-resolution per-frame max depth and wet area in depth frames | B | B72 | ready |
 | B79 | Serve SimulationRun.frames_available / frames_removed_reason (post-v1.1) | B | — | done |
 | B80 | What-if tab: handle baselines without frames, plus an e2e case (post-v1.1) - ui session | B | B79 | done |
+| A37 | R1: citywide drivable road network, per-grid edge cells and road vector tiles | A | — | ready |
+| B81 | R1: serve citywide road states (roads.bin, road network, road tiles) and citywide routing | B | A37 | not_started |
+| B82 | R1: citywide road states and routing in the UI - ui session | B | B81 | not_started |
+| B83 | True per-frame max depth and wet area in the UI (B78) - ui session | B | B78 | not_started |
+| A38 | Engine worker peak private memory below 2 GB (v1.1 limitation 3) | A | — | not_started |
+| A39 | Validation against Sentinel-1 SAR flood extents (Dec 2015, Nov 2021, Nov 2023) | A | — | not_started |
+| A40 | GPM IMERG V07 rainfall extraction via Earth Engine (events and live window) | A | — | not_started |
+| B84 | Observed satellite rainfall (IMERG) in replays and as "observed so far" in live mode | B | A40 | not_started |
+| B85 | Per-model forecast skill table (ECMWF, UKMO, ICON vs IMERG and Open-Meteo archive) | B | A40 | not_started |
+| B86 | Observed rainfall and forecast skill in the UI - ui session | B | B84, B85 | not_started |
+| A41 | Storm-drainage sink (parameterised, ASSUMPTION), calibrated on 2015 | A | A39 | not_started |
+| A42 | Astronomical tide boundary at the Adyar, Cooum, Ennore and Kovalam outlets | A | A41 | not_started |
+| B87 | Reservoir releases: ingest CFM-DSS outflow or surplus if published, else keep the labelled A28 rule | B | — | not_started |
+| A43 | v1.2 Phase 1: final report and paper update | A | A37, B81, B82, B78, B83, A38, A39, A40, B84, B85, B86, A41, A42, B87 | not_started |
+| B88 | v1.2 Phase 1: handbook update | B | A37, B81, B82, B78, B83, A38, A39, A40, B84, B85, B86, A41, A42, B87 | not_started |
+| I30 | v1.2 Phase 1 closeout (gate G7): full e2e, pytest, secret scan, docs review | I | A43, B88 | not_started |
+| B89 | Evacuation planner: capacity vs exposure per ward, time-dependent safe routes, evacuation order | B | B81 | not_started |
+| B90 | Evacuation planner in the UI - ui session | B | B89, B82 | not_started |
+| B91 | Alert rule engine with an outbox and pluggable notifiers | B | — | not_started |
+| B92 | Alert log panel in the UI - ui session | B | B91 | not_started |
+| B93 | Citizen flood reports: POST, local store, moderation, map layer, model comparison | B | — | not_started |
+| B94 | Citizen reports in the UI (map layer, submit form, moderation view) - ui session | B | B93 | not_started |
+| B95 | Mobile field view at 375 px - ui session | B | B82, B90, B92 | not_started |
+| A44 | City-agnostic pipeline: Chennai constants moved into a city config | A | — | not_started |
+| B96 | City config in the AI service (read config/cities/<city>.yaml) | B | A44 | not_started |
+| B97 | Deployment readiness: GPU Docker image and a cloud deployment guide | B | — | not_started |
+| A45 | v1.2 Phase 2: final report and paper update | A | B89, B90, B91, B92, B93, B94, B95, A44, B96, B97, I30 | not_started |
+| B98 | v1.2 Phase 2: handbook update | B | B89, B90, B91, B92, B93, B94, B95, A44, B96, B97, I30 | not_started |
+| I31 | v1.2 release (gate G8): final checks, secret scan, local tag v1.2 | I | A45, B98 | not_started |
+| M9 | On-battery Iris Xe performance measurement | M | — | blocked_manual |
+| M10 | SMS / WhatsApp provider account for alert delivery (B91 adapters stay disabled until then) | M | — | blocked_manual |
+| M11 | Cloud account and hosting cost decision (B97 guide) | M | — | blocked_manual |
+| M12 | MoUs with GCC, TNSDMA and IMD | M | — | blocked_manual |
+| M13 | IMD station (gauge) data access beyond IMERG | M | — | blocked_manual |
 
 <!-- TASK TABLE END -->

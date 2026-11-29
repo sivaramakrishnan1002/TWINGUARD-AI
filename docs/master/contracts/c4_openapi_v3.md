@@ -165,3 +165,12 @@ B47 moves an operation from `x-c4-v3-product-api.paths` into the top-level `path
 - **2026-11-29 frame availability mounted:** B79 (f21f54c) serves `frames_available` and `frames_removed_reason` on every SimulationRun.
   - **Integrator check on live :8000:** pruned live run `sim-20261124T124605Z-5f3d1c7e` reports false/live_retention, and its `depth.bin` still returns 503; what-if `whatif-20261124T130223Z-ec8b82d6` reports true/null; all catalogue rows report true/null.
   - **Status:** promoted from DRAFT to mounted. Queued, running and failed runs report false/null. 81 contract and live tests pass.
+- **2026-11-29 v1.2 drafts (OD-2026-11-29), additive; drafted before mounting:**
+  - **R1 citywide roads (B81), in `draft_paths`:**
+    - `v3GetRoadNetwork` `GET /v3/static/road-network` returns the new `RoadNetworkInfo` schema: network version, edge count, classes and the vector-tile template.
+    - `v3GetRoadTile` `GET /v3/static/road-tiles/{z}/{x}/{y}.pbf` returns MVT tiles with `edge_index` as the feature id and `road_class_index`.
+    - `v3GetRoadStatesBinary` `GET /v3/simulations/{run_id}/roads.bin` returns TGR1: a uint8 state and uint16 depth_cm per edge, in network order, for the whole city, with no bbox or cap.
+    - The JSON `/roads` operation (bbox, 20,000-edge cap) is unchanged. The UI colours tiles through feature-state from `roads.bin`.
+    - Lane B may refine the draft before mounting and sends the changes to the Integrator.
+  - **B78 frame stats:** `Frame.max_depth_m`, `wet_cells` and `wet_area_km2` cover the full-resolution frame with the display mask applied. They sit in the frame list only; the TGV3 header is unchanged.
+  - **Drafts Lane B writes and sends before mounting:** observed rainfall (B84), forecast skill (B85), reservoir releases (B87, only if data exists), the evacuation planner (B89), alerts and outbox (B91) and citizen reports (B93).

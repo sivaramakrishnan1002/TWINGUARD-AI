@@ -8619,7 +8619,7 @@
       "lane": "B",
       "title": "True per-frame max depth and wet area in the UI (B78) - ui session",
       "phase": "v1.2-P1",
-      "status": "running",
+      "status": "done",
       "depends_on": [
         "B78"
       ],
@@ -8634,18 +8634,28 @@
         "Replace the overview \"this frame >= X m (1-in-4 cell sample)\" lower bound with Frame.max_depth_m and wet_area_km2 when present, and keep the lower bound only for runs where they are null. Unit test, plus an e2e check against /v3.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
-      "evidence": [],
+      "evidence": [
+        "frontend/src/ui/product/tabs.tsx",
+        "frontend/src/ui/product/ProductExperience.tsx",
+        "tests/ui/product/frame_stats.test.mjs",
+        "tests/e2e/ui_7tabs_e2e.mjs",
+        "docs/ui/B72_NINE_TABS.md"
+      ],
       "session": "ui",
       "claimed_at": "2026-11-29T15:06:54+0530",
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-29T15:32:46+0530",
+      "commit": "b059e4d",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
         "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
-        "2026-11-29 Integrator: B78 mounted, so B83 is ready. Runs without stats give null; keep the labelled lower bound for them."
+        "2026-11-29 Integrator: B78 mounted, so B83 is ready. Runs without stats give null; keep the labelled lower bound for them.",
+        "Overview and Simulation show frames[i].max_depth_m / wet_area_km2 (B78, full resolution); the labelled 1-in-4 lower bound only where they are null. Inundation Growth uses per-frame wet area without depth downloads.",
+        "Full e2e 29 Nov: Iris Xe 111/111; RTX 3050 111/111 on rerun (0 console errors, heap 282 MB). The first RTX run failed only the mask-colour corner check, because the shared Vite dev server showed its own overlay ('Soft-invalidated module tabs9.tsx should not have existing transform result') over the canvas: a dev-server cache glitch, not a UI fault.",
+        "e2e step 11 (null-stats run) is not exercised on :8000 today: every run without B78 stats also has frames cleared; the null path is covered by frame_stats.test.mjs.",
+        "UI unit tests 56/56."
       ]
     },
     {

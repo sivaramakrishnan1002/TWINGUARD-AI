@@ -1055,3 +1055,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-29 15:11:53 Finished B87: blocked_manual
 
 - 2026-11-29 15:12:12 B87 blocked_manual accepted; owner item M14 registered (CFM-DSS outflow access and meaning).
+
+- 2026-11-29 15:32:46 Finished B83: done

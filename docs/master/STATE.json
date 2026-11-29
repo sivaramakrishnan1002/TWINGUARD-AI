@@ -8423,7 +8423,8 @@
       ],
       "outputs": [
         "services/ai-service/app/v3/runs.py",
-        "services/ai-service/app/v3/models.py",
+        "services/ai-service/app/v3/router.py",
+        "services/ai-service/app/v3/catalogue.py",
         "tests/ai_service/test_v3_frames_available.py"
       ],
       "acceptance": [

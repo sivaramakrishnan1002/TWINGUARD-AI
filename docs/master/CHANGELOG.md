@@ -1021,3 +1021,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-28 08:35:05 I29 done: v1.1 release review passed; local annotated tag v1.1 to follow on the review commit.
 
 - 2026-11-29 13:35:55 B79 (frames_available, Lane B) ready and B80 (What-if stale baseline, UI) registered; contract drafted.
+
+- 2026-11-29 13:36:08 B79 outputs corrected to existing files.

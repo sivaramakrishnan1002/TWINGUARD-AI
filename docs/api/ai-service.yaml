@@ -3270,6 +3270,183 @@
           }
         }
       }
+    },
+    "/v3/static/road-network": {
+      "get": {
+        "operationId": "v3GetRoadNetwork",
+        "summary": "Static citywide drivable road network metadata and vector-tile template. (B81, R1; mounted ee19f34.)",
+        "tags": [
+          "c4-v3"
+        ],
+        "responses": {
+          "200": {
+            "description": "Road network info",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/RoadNetworkInfo"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v3/static/road-tiles/{z}/{x}/{y}.pbf": {
+      "get": {
+        "operationId": "v3GetRoadTile",
+        "summary": "Mapbox Vector Tile of drivable road geometry: layer 'roads', properties edge_index and road_class_index, feature id = edge_index. Immutable per network_version (Cache-Control immutable, ETag). 204 = no roads in a tile inside the zoom range and lattice; 404 = outside the zoom range or lattice. (B81, R1; mounted ee19f34.) Note: 204 (no roads in an in-range tile) is served but not yet declared in the runtime OpenAPI (B81 follow-up); it will be re-added to responses when declared.",
+        "tags": [
+          "c4-v3",
+          "binary"
+        ],
+        "parameters": [
+          {
+            "name": "z",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "x",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "y",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MVT tile",
+            "content": {
+              "application/vnd.mapbox-vector-tile": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v3/simulations/{run_id}/roads.bin": {
+      "get": {
+        "operationId": "v3GetRoadStatesBinary",
+        "summary": "Per-edge road state for the WHOLE citywide network at one frame (or peak), in network order. About 3 bytes per edge (gzip when accepted); no bbox and no 20,000 cap. The JSON /roads operation is unchanged. (B81, R1; mounted ee19f34.)",
+        "tags": [
+          "c4-v3",
+          "binary"
+        ],
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(sim|evt|whatif)-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}$"
+            }
+          },
+          {
+            "name": "frame_index",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "blocked_depth_threshold_m",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1.0,
+              "default": 0.3
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "TGR1 binary: magic 'TGR1', uint8 version (1), 3 reserved bytes, uint32 header length H, H bytes of UTF-8 header JSON, zero padding to a multiple of 8, then uint8 state[edge_count] (0 passable, 1 blocked, 2 unknown, 3 not in the run's model domain), then uint16 depth_cm[edge_count] little-endian (depth_nodata 65535 = null). Header keys: format 'TGR1', network_version, edge_count, run_id, frame_index, valid_time_utc (null for peak), grid_name (run grid whose edge cells were used), blocked_depth_threshold_m, states [ASSESSED_PASSABLE, ASSESSED_BLOCKED, UNKNOWN, NOT_IN_RUN_DOMAIN], counts {state: edges}, depth_nodata 65535, source_mode 'SIMULATED'. State rule = the service's A21/A08 segment rule used by JSON /roads and POST /routes (tunnels blocked at half the threshold; bridges and flyovers UNKNOWN), so map colours, road lists and routes agree. Content-Encoding gzip when accepted. 503 unavailable when the run's frames were removed (frames_available=false) or no edge-cell file exists for the run's grid (the reason is given).",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -9396,6 +9573,183 @@
             }
           }
         }
+      },
+      "/v3/static/road-network": {
+        "get": {
+          "operationId": "v3GetRoadNetwork",
+          "summary": "Static citywide drivable road network metadata and vector-tile template. (B81, R1; mounted ee19f34.)",
+          "tags": [
+            "c4-v3"
+          ],
+          "responses": {
+            "200": {
+              "description": "Road network info",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/RoadNetworkInfo"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Unavailable",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v3/static/road-tiles/{z}/{x}/{y}.pbf": {
+        "get": {
+          "operationId": "v3GetRoadTile",
+          "summary": "Mapbox Vector Tile of drivable road geometry: layer 'roads', properties edge_index and road_class_index, feature id = edge_index. Immutable per network_version (Cache-Control immutable, ETag). 204 = no roads in a tile inside the zoom range and lattice; 404 = outside the zoom range or lattice. (B81, R1; mounted ee19f34.) Note: 204 (no roads in an in-range tile) is served but not yet declared in the runtime OpenAPI (B81 follow-up); it will be re-added to responses when declared.",
+          "tags": [
+            "c4-v3",
+            "binary"
+          ],
+          "parameters": [
+            {
+              "name": "z",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            {
+              "name": "x",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            {
+              "name": "y",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "MVT tile",
+              "content": {
+                "application/vnd.mapbox-vector-tile": {
+                  "schema": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Not found",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v3/simulations/{run_id}/roads.bin": {
+        "get": {
+          "operationId": "v3GetRoadStatesBinary",
+          "summary": "Per-edge road state for the WHOLE citywide network at one frame (or peak), in network order. About 3 bytes per edge (gzip when accepted); no bbox and no 20,000 cap. The JSON /roads operation is unchanged. (B81, R1; mounted ee19f34.)",
+          "tags": [
+            "c4-v3",
+            "binary"
+          ],
+          "parameters": [
+            {
+              "name": "run_id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "pattern": "^(sim|evt|whatif)-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}$"
+              }
+            },
+            {
+              "name": "frame_index",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            {
+              "name": "blocked_depth_threshold_m",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 1.0,
+                "default": 0.3
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "TGR1 binary: magic 'TGR1', uint8 version (1), 3 reserved bytes, uint32 header length H, H bytes of UTF-8 header JSON, zero padding to a multiple of 8, then uint8 state[edge_count] (0 passable, 1 blocked, 2 unknown, 3 not in the run's model domain), then uint16 depth_cm[edge_count] little-endian (depth_nodata 65535 = null). Header keys: format 'TGR1', network_version, edge_count, run_id, frame_index, valid_time_utc (null for peak), grid_name (run grid whose edge cells were used), blocked_depth_threshold_m, states [ASSESSED_PASSABLE, ASSESSED_BLOCKED, UNKNOWN, NOT_IN_RUN_DOMAIN], counts {state: edges}, depth_nodata 65535, source_mode 'SIMULATED'. State rule = the service's A21/A08 segment rule used by JSON /roads and POST /routes (tunnels blocked at half the threshold; bridges and flyovers UNKNOWN), so map colours, road lists and routes agree. Content-Encoding gzip when accepted. 503 unavailable when the run's frames were removed (frames_available=false) or no edge-cell file exists for the run's grid (the reason is given).",
+              "content": {
+                "application/octet-stream": {
+                  "schema": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Not found",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            },
+            "422": {
+              "description": "Invalid",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Unavailable",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "components": {
@@ -13901,7 +14255,7 @@
             "classes",
             "tiles"
           ],
-          "description": "DRAFT (B81, R1, v1.2; not yet mounted). The static citywide drivable road network (A37). Edge order is fixed per network_version and is the order of the roads.bin payload.",
+          "description": "(B81, R1, v1.2; mounted ee19f34.) The static citywide drivable road network (A37). Edge order is fixed per network_version and is the order of the roads.bin payload.",
           "properties": {
             "network_version": {
               "type": "string",
@@ -13966,187 +14320,6 @@
     "proposed_paths": {},
     "proposed_paths_rule": "Stages. (0) `draft_paths`: approved, recorded contract that is not mounted yet; no test reads it. (1) `planned_paths` and (2) `proposed_paths`: B47's tests read both and require the operations to be mounted, so only mounted operations may sit there. (3) `paths` plus top-level `paths`: promoted by the Integrator after the parity tests pass. When a lane mounts a draft operation, it tells the Integrator, who moves it from `draft_paths` straight to `paths` after a runtime-parity check.",
     "planned_paths": {},
-    "draft_paths": {
-      "/v3/static/road-network": {
-        "get": {
-          "operationId": "v3GetRoadNetwork",
-          "summary": "DRAFT (B81). Static citywide drivable road network metadata and vector-tile template.",
-          "tags": [
-            "c4-v3"
-          ],
-          "responses": {
-            "200": {
-              "description": "Road network info",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/x-c4-v3-product-api/components/schemas/RoadNetworkInfo"
-                  }
-                }
-              }
-            },
-            "503": {
-              "description": "Unavailable",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "/v3/static/road-tiles/{z}/{x}/{y}.pbf": {
-        "get": {
-          "operationId": "v3GetRoadTile",
-          "summary": "DRAFT (B81). Mapbox Vector Tile of drivable road geometry: layer 'roads', properties edge_index and road_class_index, feature id = edge_index. Immutable per network_version (Cache-Control immutable, ETag). 204 = no roads in a tile inside the zoom range and lattice; 404 = outside the zoom range or lattice.",
-          "tags": [
-            "c4-v3",
-            "binary"
-          ],
-          "parameters": [
-            {
-              "name": "z",
-              "in": "path",
-              "required": true,
-              "schema": {
-                "type": "integer",
-                "minimum": 0
-              }
-            },
-            {
-              "name": "x",
-              "in": "path",
-              "required": true,
-              "schema": {
-                "type": "integer",
-                "minimum": 0
-              }
-            },
-            {
-              "name": "y",
-              "in": "path",
-              "required": true,
-              "schema": {
-                "type": "integer",
-                "minimum": 0
-              }
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": "MVT tile",
-              "content": {
-                "application/vnd.mapbox-vector-tile": {
-                  "schema": {
-                    "type": "string",
-                    "format": "binary"
-                  }
-                }
-              }
-            },
-            "204": {
-              "description": "No roads in the tile"
-            },
-            "404": {
-              "description": "Not found",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "/v3/simulations/{run_id}/roads.bin": {
-        "get": {
-          "operationId": "v3GetRoadStatesBinary",
-          "summary": "DRAFT (B81). Per-edge road state for the WHOLE citywide network at one frame (or peak), in network order. About 3 bytes per edge (gzip when accepted); no bbox and no 20,000 cap. The JSON /roads operation is unchanged.",
-          "tags": [
-            "c4-v3",
-            "binary"
-          ],
-          "parameters": [
-            {
-              "name": "run_id",
-              "in": "path",
-              "required": true,
-              "schema": {
-                "type": "string",
-                "pattern": "^(sim|evt|whatif)-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}$"
-              }
-            },
-            {
-              "name": "frame_index",
-              "in": "query",
-              "required": false,
-              "schema": {
-                "type": "integer",
-                "minimum": 0
-              }
-            },
-            {
-              "name": "blocked_depth_threshold_m",
-              "in": "query",
-              "required": false,
-              "schema": {
-                "type": "number",
-                "minimum": 0.1,
-                "maximum": 1.0,
-                "default": 0.3
-              }
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": "TGR1 binary: magic 'TGR1', uint8 version (1), 3 reserved bytes, uint32 header length H, H bytes of UTF-8 header JSON, zero padding to a multiple of 8, then uint8 state[edge_count] (0 passable, 1 blocked, 2 unknown, 3 not in the run's model domain), then uint16 depth_cm[edge_count] little-endian (depth_nodata 65535 = null). Header keys: format 'TGR1', network_version, edge_count, run_id, frame_index, valid_time_utc (null for peak), grid_name (run grid whose edge cells were used), blocked_depth_threshold_m, states [ASSESSED_PASSABLE, ASSESSED_BLOCKED, UNKNOWN, NOT_IN_RUN_DOMAIN], counts {state: edges}, depth_nodata 65535, source_mode 'SIMULATED'. State rule = the service's A21/A08 segment rule used by JSON /roads and POST /routes (tunnels blocked at half the threshold; bridges and flyovers UNKNOWN), so map colours, road lists and routes agree. Content-Encoding gzip when accepted. 503 unavailable when the run's frames were removed (frames_available=false) or no edge-cell file exists for the run's grid (the reason is given).",
-              "content": {
-                "application/octet-stream": {
-                  "schema": {
-                    "type": "string",
-                    "format": "binary"
-                  }
-                }
-              }
-            },
-            "404": {
-              "description": "Not found",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
-                  }
-                }
-              }
-            },
-            "422": {
-              "description": "Invalid",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
-                  }
-                }
-              }
-            },
-            "503": {
-              "description": "Unavailable",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
+    "draft_paths": {}
   }
 }

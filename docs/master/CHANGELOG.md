@@ -1079,3 +1079,9 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-29 19:37:49 Claimed B95a by UI
 
 - 2026-11-29 19:38:50 B81 code verified (live check pending); A39 verified as done_with_caveats (timing-limited SAR baseline; 2023 unscored); optional A46 registered.
+
+- 2026-11-29 19:39:14 Claimed A40 by Lane A
+
+- 2026-11-29 19:50:09 Finished A40: done
+
+- 2026-11-29 19:56:13 B81 live-checked and promoted; B82 ready. A40 verified; B84/B85 ready; 2023 canonical window finding raised.

@@ -8591,7 +8591,8 @@
         "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
         "2026-11-29 Integrator: A37 verified, so B81 is ready (PRIORITY 0). Use network.npz, edge_cells/<grid>.npz (-1 = NOT_IN_RUN_DOMAIN) and tiles/ from data/features/v3/roads_citywide_v1/; roads.bin state = scenario.road_states(frame, edge_cell, network.structure) per Lane A.",
         "Mounted v3GetRoadNetwork, v3GetRoadTile, v3GetRoadStatesBinary (TGR1) from A37 cma_drive_v1 per the confirmed refinements (680e2f5). In-process on the local store: roads.bin 1,479,800 B raw; gzip 0.40/0.30/0.31 MB canonical, 0.43 what-if, 0.08 live 30 m, 0.03 live 60 m member; 0 differences vs JSON /roads on Velachery (15,942 edges, 6 runs); cleared run 503; tiles 200 z10-16, 204, 404. Routing 20 random CMA OD pairs: p50 0.11-0.29 s, p95 0.12-0.30 s (first request per run 1.9-2.5 s builds the router); frame 0 20/20 found on all runs. Router cache: ROUTERS LRU of 6 entries and 192 MB (B71). Suite 253 passed. :8000 verification and memory after the restart.",
-        "2026-11-29 Integrator verified ee19f34 in code: roads_city.py, router.py, README, tests, an e2e check and evidence; plus a read-only bind of roads_citywide_v1 in docker-compose.b11.yml (no volume operation) and the run_local.py path. No tokens, no deletes. test_v3_roads_city plus test_api: 33 passed (Lane B suite 253). Router cache: LRU of at most 6 routers / 192 MB; roads_city caches one network index and at most 4 edge-cell arrays (~4 MB each). The live check on :8000 is pending the coordinator restart; then the fields are promoted and B82 is unblocked."
+        "2026-11-29 Integrator verified ee19f34 in code: roads_city.py, router.py, README, tests, an e2e check and evidence; plus a read-only bind of roads_citywide_v1 in docker-compose.b11.yml (no volume operation) and the run_local.py path. No tokens, no deletes. test_v3_roads_city plus test_api: 33 passed (Lane B suite 253). Router cache: LRU of at most 6 routers / 192 MB; roads_city caches one network index and at most 4 edge-cell arrays (~4 MB each). The live check on :8000 is pending the coordinator restart; then the fields are promoted and B82 is unblocked.",
+        "2026-11-29 Integrator live check on :8000 (restarted 19:49:30 IST from d202b86): road-network cma_drive_v1 with 493,112 edges and 15 classes; tile 200 (MVT, immutable, ETag), empty tile 204, z3 404; roads.bin 2015 402 KB gzip on citywide_30m_v2 (blocked 122,568, unknown 3,207, out of domain 11,256), live headline 164 KB; cleared run 503 with the reason; route Ambattur -> Tambaram found on live, and no_route with the dry baseline at the 2015 peak. Runtime parity passed and the 3 operations are PROMOTED (48 paths / 50 operations). Follow-up: the runtime OpenAPI does not declare 204 for v3GetRoadTile, so 204 is kept out of the contract responses until Lane B declares it. AI-service suite 253 passed."
       ]
     },
     {
@@ -8599,7 +8600,7 @@
       "lane": "B",
       "title": "R1: citywide road states and routing in the UI - ui session",
       "phase": "v1.2-P0",
-      "status": "not_started",
+      "status": "ready",
       "depends_on": [
         "B81"
       ],
@@ -8627,7 +8628,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "2026-11-29 Integrator: B81 is live and promoted, so B82 is ready (PRIORITY 0)."
       ]
     },
     {
@@ -8755,7 +8757,7 @@
       "lane": "A",
       "title": "GPM IMERG V07 rainfall extraction via Earth Engine (events and live window)",
       "phase": "v1.2-P1",
-      "status": "not_started",
+      "status": "done",
       "depends_on": [],
       "prerequisites": [],
       "inputs": [],
@@ -8768,17 +8770,26 @@
         "Report latency (how old the newest image is) and which IMERG run EE provides. Store as data/features/v3/imerg/ (git-ignored) in a documented format (time x cell or domain-mean mm/h). Label OBSERVED_SATELLITE. Compare totals against ERA5/event inputs.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
-      "evidence": [],
-      "session": null,
-      "claimed_at": null,
-      "finished_at": null,
-      "commit": null,
+      "evidence": [
+        "pipelines/a40_imerg/A40_IMERG_EVIDENCE.json",
+        "pipelines/a40_imerg/README.md",
+        "pipelines/a40_imerg/extract.py",
+        "pipelines/a40_imerg/compare.py",
+        "tests/flood_engine/test_a40_imerg.py"
+      ],
+      "session": "Lane A",
+      "claimed_at": "2026-11-29T19:39:14+0530",
+      "finished_at": "2026-11-29T19:50:09+0530",
+      "commit": "42023b2",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "IMERG V07 (EE): canonical events 144/144 half-hours, Final run; 72 h totals vs event inputs 353.1/351.5, 127.5/125.9, 279.3/279.1 mm; hourly r 0.48/0.93/0.69 (2015 IMERG peak 10 h earlier than the ERA5-shaped input). Live last-72 h: provisional near-real-time, newest image 34.3 h old, 14/144 half-hours missing -> not usable as real-time forcing for the 3 h cycle. Format documented in README (time x lattice point mm/h + CMA area mean, OBSERVED_SATELLITE). Finding: canonical 2023 run (48 h) covers 129.4 of 279.1 mm; 149.7 mm on 4 Dec UTC is outside it. Tests 6/6; Lane A 70 passed; raw audit 157/157. Not pushed.",
+        "2026-11-29 Integrator verified 42023b2 (pipeline, README, evidence, test; no secrets; data/features/v3/imerg git-ignored). Tests 6/6. Canonical windows complete (Final run); event totals within 1-2 % of the inputs (hourly r 0.48/0.93/0.69). Live: EE IMERG is ~20-34 h behind and the last-72 h window had 14/144 half-hours missing, so it suits replays and verifying earlier live cycles, not real-time forcing. B84 and B85 are now unblocked.",
+        "2026-11-29 FINDING (to the coordinator): the canonical 2023 run 2ea578e2 is 48 h (2 Dec 00Z - 4 Dec 00Z) and holds 129.4 of the 279.1 mm event; Michaung's heaviest UTC day (4 Dec, 149.7 mm) is outside it. Proposal: a NEW 72 h 2023 replay (the canonical run is not rewritten), switched in as canonical via catalogue set-canonical on the coordinator's word."
       ]
     },
     {
@@ -8786,7 +8797,7 @@
       "lane": "B",
       "title": "Observed satellite rainfall (IMERG) in replays and as \"observed so far\" in live mode",
       "phase": "v1.2-P1",
-      "status": "not_started",
+      "status": "ready",
       "depends_on": [
         "A40"
       ],
@@ -8819,7 +8830,7 @@
       "lane": "B",
       "title": "Per-model forecast skill table (ECMWF, UKMO, ICON vs IMERG and Open-Meteo archive)",
       "phase": "v1.2-P1",
-      "status": "not_started",
+      "status": "ready",
       "depends_on": [
         "A40"
       ],

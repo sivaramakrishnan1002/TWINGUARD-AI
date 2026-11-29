@@ -19,14 +19,15 @@
 ## Ready tasks by lane A
 
 - **A38 — Engine worker peak private memory below 2 GB (v1.1 limitation 3)** (not_started)
-- **A40 — GPM IMERG V07 rainfall extraction via Earth Engine (events and live window)** (not_started)
 - **A41 — Storm-drainage sink (parameterised, ASSUMPTION), calibrated on 2015** (not_started)
 - **A44 — City-agnostic pipeline: Chennai constants moved into a city config** (not_started)
 - **A46 — Optional: Dec 2023 extent check with cloud-screened Sentinel-2 MNDWI (labelled, not SAR)** (not_started)
 
 ## Ready tasks by lane B
 
-- **B82 — R1: citywide road states and routing in the UI - ui session** (not_started)
+- **B82 — R1: citywide road states and routing in the UI - ui session** (ready)
+- **B84 — Observed satellite rainfall (IMERG) in replays and as "observed so far" in live mode** (ready)
+- **B85 — Per-model forecast skill table (ECMWF, UKMO, ICON vs IMERG and Open-Meteo archive)** (ready)
 - **B89 — Evacuation planner: capacity vs exposure per ward, time-dependent safe routes, evacuation order** (not_started)
 - **B91 — Alert rule engine with an outbox and pluggable notifiers** (not_started)
 - **B93 — Citizen flood reports: POST, local store, moderation, map layer, model comparison** (not_started)

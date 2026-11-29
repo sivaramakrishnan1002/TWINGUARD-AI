@@ -190,3 +190,7 @@ B47 moves an operation from `x-c4-v3-product-api.paths` into the top-level `path
   - **State rule:** the service's /roads and /routes segment rule (tunnels at half the threshold; bridges and flyovers UNKNOWN), not A37's structure flag, so map, list and routes agree. On the Velachery bbox, 15,942/15,942 drivable edges agree with JSON /roads on 6 runs.
   - **Grids:** 60 m members use citywide_60m; a grid without an edge-cell file gives 503 with the reason.
   - **Tiles:** immutable plus ETag; 204 inside the range with no roads, 404 outside.
+- **2026-11-29 B81 promoted:** `v3GetRoadNetwork`, `v3GetRoadTile` and `v3GetRoadStatesBinary` moved from `draft_paths` to `paths` after the runtime-parity check on :8000 (restarted 19:49 IST from d202b86).
+  - **Network and tiles:** cma_drive_v1 with 493,112 edges. Tile 200 (immutable plus ETag), 204 for an empty tile, 404 out of range.
+  - **roads.bin:** 2015 canonical 402 KB gzip (122,568 blocked at peak); live headline 164 KB; a cleared run returns 503 with the reason.
+  - **Routing:** Ambattur -> Tambaram is found on live; the 2015 peak gives no_route with the dry baseline.

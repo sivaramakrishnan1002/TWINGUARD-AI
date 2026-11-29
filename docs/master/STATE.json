@@ -8508,7 +8508,7 @@
       "lane": "A",
       "title": "R1: citywide drivable road network, per-grid edge cells and road vector tiles",
       "phase": "v1.2-P0",
-      "status": "running",
+      "status": "done",
       "depends_on": [],
       "prerequisites": [],
       "inputs": [
@@ -8525,18 +8525,25 @@
         "Outputs go under data/features/v3/roads_citywide_v1/ (git-ignored) with a manifest and sha256. Small JSON evidence and the builder in pipelines/a37_roads/. Tests.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
-      "evidence": [],
+      "evidence": [
+        "pipelines/a37_roads/A37_ROADS_EVIDENCE.json",
+        "pipelines/a37_roads/README.md",
+        "pipelines/a37_roads/build.py",
+        "tests/flood_engine/test_a37_roads.py"
+      ],
       "session": "Lane A",
       "claimed_at": "2026-11-29T14:56:48+0530",
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-29T15:35:50+0530",
+      "commit": "d34d040",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
         "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
-        "Integrator diagnosis: the citywide graph already exists. The defect is delivery (the UI requests a focus bbox; /roads builds per-feature GeoJSON capped at 20,000). A37 supplies the network version, edge cells and tiles that B81 serves."
+        "Integrator diagnosis: the citywide graph already exists. The defect is delivery (the UI requests a focus bbox; /roads builds per-feature GeoJSON capped at 20,000). A37 supplies the network version, edge cells and tiles that B81 serves.",
+        "cma_drive_v1: 493,112 edges (15 drivable classes incl. service; midpoint in CMA; order = roads.npz index). Edge cells for citywide 30m v2/v1, 60, 90, 120 m and 4 focus grids = engine road_cell (30m v2 in-domain 97.7%). Tiles z10-16: 4,571 tiles, 65.8 MB, max 458 KB (z10), all edges at z16 except 47 zero-length segments. CMA coverage 97.9% of 1 km cells. Velachery bbox: all 15,989 drivable segments contained (owner's 14,665 not reproducible from the source tables by a simple bbox rule; the whole bbox is checked instead). Output data/features/v3/roads_citywide_v1 (manifest sha256 in evidence). Tests 7/7, Lane A 61 passed, raw audit 157/157. Earlier builds kept aside as roads_citywide_v1.superseded_20261129a/b (not deleted). Not pushed.",
+        "2026-11-29 Integrator verified d34d040 (pipelines/a37_roads and its test only; no tokens, no deletes). Tests 7/7. Data under data/features/v3/roads_citywide_v1/ is git-ignored. Network cma_drive_v1 has 493,112 edges and 15 drivable classes, 16,649 km in total; CMA clip by midpoint; edge_index = position, source_index = the old /roads e:<i>. Edge cells for 9 grids (30 m v2 97.7 % in domain). Tiles z10-16: 4,571 tiles, 65.8 MB, max 458 KB at z10; 47 zero-length edges are undrawable at z16 but keep their states. The manifest matches the RoadNetworkInfo draft fields. Velachery: all 15,989 drivable segments in the owner's bbox are contained (14,665 not reproducible by a simple rule; documented). Two superseded builds are kept aside (not deleted)."
       ]
     },
     {
@@ -8544,7 +8551,7 @@
       "lane": "B",
       "title": "R1: serve citywide road states (roads.bin, road network, road tiles) and citywide routing",
       "phase": "v1.2-P0",
-      "status": "not_started",
+      "status": "ready",
       "depends_on": [
         "A37"
       ],
@@ -8575,7 +8582,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "2026-11-29 Integrator: A37 verified, so B81 is ready (PRIORITY 0). Use network.npz, edge_cells/<grid>.npz (-1 = NOT_IN_RUN_DOMAIN) and tiles/ from data/features/v3/roads_citywide_v1/; roads.bin state = scenario.road_states(frame, edge_cell, network.structure) per Lane A."
       ]
     },
     {

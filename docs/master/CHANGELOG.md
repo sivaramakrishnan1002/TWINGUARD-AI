@@ -1059,3 +1059,7 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-29 15:32:46 Finished B83: done
 
 - 2026-11-29 15:33:20 B83 verified (b059e4d).
+
+- 2026-11-29 15:35:50 Finished A37: done
+
+- 2026-11-29 15:36:37 A37 verified (d34d040); B81 ready.

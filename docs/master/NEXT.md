@@ -27,6 +27,7 @@
 
 ## Ready tasks by lane B
 
+- **B81 — R1: serve citywide road states (roads.bin, road network, road tiles) and citywide routing** (ready)
 - **B91 — Alert rule engine with an outbox and pluggable notifiers** (not_started)
 - **B93 — Citizen flood reports: POST, local store, moderation, map layer, model comparison** (not_started)
 - **B97 — Deployment readiness: GPU Docker image and a cloud deployment guide** (not_started)
@@ -48,7 +49,7 @@
 
 ## Running tasks
 
-- **A37 — R1: citywide drivable road network, per-grid edge cells and road vector tiles** (running)
+- None.
 
 ## Next gate
 

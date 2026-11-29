@@ -1,0 +1,174 @@
+{
+ "task": "A48",
+ "command": "python -m pipelines.a40_imerg.extract window --start 2026-11-17 (end = just after the newest image)",
+ "archive": "data/features/v3/imerg/archive/YYYY-MM-DD.npz (git-ignored) + archive/index.json",
+ "format": "one npz per UTC day, A40 format (time_start_utc, lon, lat, rate_mm_h [T,P], cma_mean_mm_h, status, meta)",
+ "source_mode": "OBSERVED_SATELLITE",
+ "window_utc": [
+  "2026-11-17T00:00:00Z",
+  "2026-11-28T04:00:00Z"
+ ],
+ "newest_image_start_utc": "2026-11-28T03:30:00Z",
+ "newest_image_age_h_at_check": 35.0,
+ "half_hours": 520,
+ "expected_half_hours_in_window": 536,
+ "idempotency": "second run over the same window fetched 0 half-hours (missing slots are re-queried, none appeared)",
+ "days": {
+  "2026-11-17": {
+   "coverage": 1.0,
+   "fetched_now": 0,
+   "file": "archive/2026-11-17.npz",
+   "first_utc": "2026-11-17T00:00:00Z",
+   "half_hours": 48,
+   "last_utc": "2026-11-17T23:30:00Z",
+   "run": "includes provisional near-real-time images",
+   "status_counts": {
+    "provisional": 48
+   },
+   "sha256": "6f832dd4e96e966ce8be941586e18c7f72ad04894926ce2dc2ab322d38ea72d9"
+  },
+  "2026-11-18": {
+   "coverage": 1.0,
+   "fetched_now": 0,
+   "file": "archive/2026-11-18.npz",
+   "first_utc": "2026-11-18T00:00:00Z",
+   "half_hours": 48,
+   "last_utc": "2026-11-18T23:30:00Z",
+   "run": "includes provisional near-real-time images",
+   "status_counts": {
+    "provisional": 48
+   },
+   "sha256": "2080fbbdae3ec215fc02eaf82e8a0478476925d7621a7dffbfaf7ffea97bf0e7"
+  },
+  "2026-11-19": {
+   "coverage": 1.0,
+   "fetched_now": 0,
+   "file": "archive/2026-11-19.npz",
+   "first_utc": "2026-11-19T00:00:00Z",
+   "half_hours": 48,
+   "last_utc": "2026-11-19T23:30:00Z",
+   "run": "includes provisional near-real-time images",
+   "status_counts": {
+    "provisional": 48
+   },
+   "sha256": "8cfd9d3b49e2aa7788bbad44e8ec2476f0a718f9825ee32146eaeb0afefb9b6e"
+  },
+  "2026-11-20": {
+   "coverage": 1.0,
+   "fetched_now": 0,
+   "file": "archive/2026-11-20.npz",
+   "first_utc": "2026-11-20T00:00:00Z",
+   "half_hours": 48,
+   "last_utc": "2026-11-20T23:30:00Z",
+   "run": "includes provisional near-real-time images",
+   "status_counts": {
+    "provisional": 48
+   },
+   "sha256": "755c236f5eb4b58e3b715119a14a6298f8661fc1099c17b83c9b87563eb3a3ec"
+  },
+  "2026-11-21": {
+   "coverage": 1.0,
+   "fetched_now": 0,
+   "file": "archive/2026-11-21.npz",
+   "first_utc": "2026-11-21T00:00:00Z",
+   "half_hours": 48,
+   "last_utc": "2026-11-21T23:30:00Z",
+   "run": "includes provisional near-real-time images",
+   "status_counts": {
+    "provisional": 48
+   },
+   "sha256": "dd89eb8ad66bb1e16444da5a19ffc622963028910c9cc6bf081bf0f07d4bf3dd"
+  },
+  "2026-11-22": {
+   "coverage": 1.0,
+   "fetched_now": 0,
+   "file": "archive/2026-11-22.npz",
+   "first_utc": "2026-11-22T00:00:00Z",
+   "half_hours": 48,
+   "last_utc": "2026-11-22T23:30:00Z",
+   "run": "includes provisional near-real-time images",
+   "status_counts": {
+    "provisional": 48
+   },
+   "sha256": "357462f82f76fbe8f03c9f064157dc6196c3f3403f97ac0632fdfd7375ff5e32"
+  },
+  "2026-11-23": {
+   "coverage": 1.0,
+   "fetched_now": 0,
+   "file": "archive/2026-11-23.npz",
+   "first_utc": "2026-11-23T00:00:00Z",
+   "half_hours": 48,
+   "last_utc": "2026-11-23T23:30:00Z",
+   "run": "includes provisional near-real-time images",
+   "status_counts": {
+    "provisional": 48
+   },
+   "sha256": "baaffd375ffee988bd39df835fc52af9cb39a0c16d42fd0d794bad651a00f363"
+  },
+  "2026-11-24": {
+   "coverage": 0.9583,
+   "fetched_now": 0,
+   "file": "archive/2026-11-24.npz",
+   "first_utc": "2026-11-24T00:00:00Z",
+   "half_hours": 46,
+   "last_utc": "2026-11-24T23:30:00Z",
+   "run": "includes provisional near-real-time images",
+   "status_counts": {
+    "provisional": 46
+   },
+   "sha256": "65685bda544c8dce52f0d9abefbe6a7af66f413f94b283d7498b45e612fc12cb"
+  },
+  "2026-11-25": {
+   "coverage": 0.7917,
+   "fetched_now": 0,
+   "file": "archive/2026-11-25.npz",
+   "first_utc": "2026-11-25T00:00:00Z",
+   "half_hours": 38,
+   "last_utc": "2026-11-25T23:30:00Z",
+   "run": "includes provisional near-real-time images",
+   "status_counts": {
+    "provisional": 38
+   },
+   "sha256": "7ebb6c33a4ce4122d5e07d2797fdacf6421b9394162429e38f3d134f683e7bb0"
+  },
+  "2026-11-26": {
+   "coverage": 0.9375,
+   "fetched_now": 0,
+   "file": "archive/2026-11-26.npz",
+   "first_utc": "2026-11-26T00:00:00Z",
+   "half_hours": 45,
+   "last_utc": "2026-11-26T23:30:00Z",
+   "run": "includes provisional near-real-time images",
+   "status_counts": {
+    "provisional": 45
+   },
+   "sha256": "3d2edc04e515b11ddbb65fd5a139f6c9331bb8b40b4f06c865b7f29a324cb3f2"
+  },
+  "2026-11-27": {
+   "coverage": 0.9792,
+   "fetched_now": 0,
+   "file": "archive/2026-11-27.npz",
+   "first_utc": "2026-11-27T00:00:00Z",
+   "half_hours": 47,
+   "last_utc": "2026-11-27T23:30:00Z",
+   "run": "includes provisional near-real-time images",
+   "status_counts": {
+    "provisional": 47
+   },
+   "sha256": "f818600c2e779193f4895b67239547a12464af1eda8f82af1b7c238decd72b8d"
+  },
+  "2026-11-28": {
+   "coverage": 0.1667,
+   "fetched_now": 0,
+   "file": "archive/2026-11-28.npz",
+   "first_utc": "2026-11-28T00:00:00Z",
+   "half_hours": 8,
+   "last_utc": "2026-11-28T03:30:00Z",
+   "run": "includes provisional near-real-time images",
+   "status_counts": {
+    "provisional": 8
+   },
+   "sha256": "713edfb71b7890c1f85170ce80cb353052fcf32c52bf0747c6299c1aaa4a16d8"
+  }
+ }
+}

@@ -43,3 +43,29 @@ The event inputs (`shared/events.json`) are IMERG daily CMA means given an ERA5 
 - **Daily totals** agree within 1–2 %, as expected from how the inputs were built.
 - **Hourly timing** is where they differ. The ERA5 shape puts the Dec 2015 peak 10 hours after IMERG's.
 - **The 2023 run window:** the canonical 2023 run (48 h, 2 Dec 00Z – 4 Dec 00Z) contains 129.4 mm of the 279.1 mm. The 149.7 mm that fell on 4 Dec (UTC) is outside the run.
+
+## A48: daily archive for live-cycle verification
+
+```
+python -m pipelines.a40_imerg.extract window --start 2026-11-17 [--end <UTC ISO>] [--refresh-provisional]
+```
+
+This fills `data/features/v3/imerg/archive/YYYY-MM-DD.npz`, one file per UTC day, in the format and lattice above, and updates `archive/index.json` with each day's half-hours, coverage, run, status counts and first/last time.
+
+- **Idempotent:** a re-run fetches only half-hours a day file does not hold yet.
+- **`--refresh-provisional`:** also re-fetches provisional half-hours, which NASA later replaces with the Final run.
+- **Lattice guard:** a day file whose lattice would change is refused.
+- **Default end:** just after the newest image.
+
+**First fill (2026-11-29):** 17 Nov 00:00 – 28 Nov 04:00 UTC, 520 of 536 half-hours, all provisional (near-real-time).
+
+| Days | Coverage |
+|---|---|
+| 17–23 Nov | complete (48/48) |
+| 24 Nov | 46/48 |
+| 25 Nov | 38/48 |
+| 26 Nov | 45/48 |
+| 27 Nov | 47/48 |
+| 28 Nov | 8 half-hours, up to the newest image |
+
+The newest image was about 35 h old. A second run fetched nothing. Evidence: `A48_ARCHIVE_EVIDENCE.json`.

@@ -44,3 +44,53 @@ def test_recorded_totals_agree_with_event_inputs():
         assert sum(x["event_input_mm"] for x in e["daily"]) == pytest.approx(e["total_72h_mm"]["event_input"], abs=0.3)
     live = d["live_last72h"]
     assert live["newest_image_age_h"] > 0 and live["missing_half_hours"] == 144 - live["images"]
+
+
+# ------------------------------------------------------------------------------------------------ A48 archive
+def _fake_fetcher(calls, status="provisional", pts=((80.1, 13.0), (80.2, 13.0))):
+    from datetime import timezone
+
+    def f(t0, t1):
+        calls.append((t0, t1))
+        times = list(range(int(t0.timestamp() * 1000), int(t1.timestamp() * 1000), 1800_000))
+        rate = np.array([[(t // 1800_000) % 7, 1.0] for t in times], np.float32)
+        return {"n": len(times), "times": times, "pts": list(pts), "rate": rate, "cma_mean": rate.mean(axis=1),
+                "status": np.array([status] * len(times))}
+    return f
+
+
+def test_window_archive_idempotent(tmp_path, monkeypatch):
+    from datetime import datetime, timezone
+    from pipelines.a40_imerg import extract as ex
+    monkeypatch.setattr(ex, "ARCHIVE", tmp_path / "archive")
+    t0 = datetime(2026, 11, 17, 12, 0, tzinfo=timezone.utc)
+    t1 = datetime(2026, 11, 18, 6, 0, tzinfo=timezone.utc)
+    calls = []
+    idx = ex.window(t0, t1, "x", fetcher=_fake_fetcher(calls), log=lambda m: None)
+    assert idx["2026-11-17"]["half_hours"] == 24 and idx["2026-11-18"]["half_hours"] == 12 and len(calls) == 2
+    with np.load(tmp_path / "archive/2026-11-17.npz", allow_pickle=False) as z:
+        assert z["time_start_utc"][0] == "2026-11-17T12:00:00Z" and z["rate_mm_h"].shape == (24, 2)
+    calls.clear()
+    idx2 = ex.window(t0, t1, "x", fetcher=_fake_fetcher(calls), log=lambda m: None)
+    assert calls == [] and all(v["fetched_now"] == 0 for v in idx2.values())  # nothing refetched
+    # extending the window fetches only the new half-hours of the first day
+    ex.window(datetime(2026, 11, 17, 0, 0, tzinfo=timezone.utc), t1, "x", fetcher=_fake_fetcher(calls), log=lambda m: None)
+    assert len(calls) == 1 and calls[0][0].hour == 0 and calls[0][1].hour == 12
+    with np.load(tmp_path / "archive/2026-11-17.npz", allow_pickle=False) as z:
+        assert len(z["time_start_utc"]) == 48 and list(z["time_start_utc"]) == sorted(z["time_start_utc"])
+    calls.clear()
+    idx3 = ex.window(t0, t1, "x", refresh_provisional=True, fetcher=_fake_fetcher(calls, status="permanent"), log=lambda m: None)
+    assert idx3["2026-11-18"]["status_counts"] == {"permanent": 12} and len(calls) == 2
+    index = json.loads((tmp_path / "archive/index.json").read_text(encoding="utf-8"))
+    assert set(index["days"]) == {"2026-11-17", "2026-11-18"}
+
+
+def test_window_rejects_lattice_change(tmp_path, monkeypatch):
+    from datetime import datetime, timezone
+    from pipelines.a40_imerg import extract as ex
+    monkeypatch.setattr(ex, "ARCHIVE", tmp_path / "archive")
+    t0 = datetime(2026, 11, 17, 0, 0, tzinfo=timezone.utc)
+    ex.window(t0, datetime(2026, 11, 17, 2, 0, tzinfo=timezone.utc), "x", fetcher=_fake_fetcher([]), log=lambda m: None)
+    with pytest.raises(SystemExit):
+        ex.window(t0, datetime(2026, 11, 17, 4, 0, tzinfo=timezone.utc), "x",
+                  fetcher=_fake_fetcher([], pts=((80.1, 13.0), (80.3, 13.0))), log=lambda m: None)

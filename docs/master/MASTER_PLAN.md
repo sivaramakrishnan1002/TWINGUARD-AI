@@ -10,8 +10,8 @@ Build an auditable flood digital twin for the Chennai Metropolitan Area. Current
 
 - G0: `ready`; C1-C8: frozen at v0.
 - Gate status: G0 `ready` ([report](GATE_G0_REPORT.md)); G1 `ready` ([report](GATE_G1_REPORT.md)); G2 `ready` ([report](GATE_G2_REPORT.md)); G3 `ready` ([report](GATE_G3_REPORT.md)); G4 `ready` ([report](GATE_G4_REPORT.md)); G5 `ready` ([report](GATE_G5_REPORT.md)); G6 `ready` ([report](GATE_G6_REPORT.md)); G7 `not_started`; G8 `not_started`.
-- Running tasks: none.
-- Selector-ready tasks: A: A37, A38, A39, A40, A44; B: B78, B87, B91, B93, B97; I: none.
+- Running tasks: A37.
+- Selector-ready tasks: A: A38, A39, A40, A44; B: B83, B87, B91, B93, B97; I: none.
 
 <!-- CURRENT STATE END -->
 
@@ -242,10 +242,10 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | B76 | UI run pickers and baselines limited to the catalogue view - ui session | B | B75 | done |
 | B77 | Run-store archive per OD-2026-11-24 (reversible; no deletes) | B | B75 | done |
 | A36 | Bound products.flow_frame memory (stream large flow sidecars per frame) | A | A35 | done |
-| B78 | Post-v1.1: full-resolution per-frame max depth and wet area in depth frames | B | B72 | ready |
+| B78 | Post-v1.1: full-resolution per-frame max depth and wet area in depth frames | B | B72 | done |
 | B79 | Serve SimulationRun.frames_available / frames_removed_reason (post-v1.1) | B | — | done |
 | B80 | What-if tab: handle baselines without frames, plus an e2e case (post-v1.1) - ui session | B | B79 | done |
-| A37 | R1: citywide drivable road network, per-grid edge cells and road vector tiles | A | — | ready |
+| A37 | R1: citywide drivable road network, per-grid edge cells and road vector tiles | A | — | running |
 | B81 | R1: serve citywide road states (roads.bin, road network, road tiles) and citywide routing | B | A37 | not_started |
 | B82 | R1: citywide road states and routing in the UI - ui session | B | B81 | not_started |
 | B83 | True per-frame max depth and wet area in the UI (B78) - ui session | B | B78 | not_started |

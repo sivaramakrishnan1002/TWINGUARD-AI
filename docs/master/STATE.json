@@ -8368,7 +8368,7 @@
       "lane": "B",
       "title": "Post-v1.1: full-resolution per-frame max depth and wet area in depth frames",
       "phase": "B",
-      "status": "ready",
+      "status": "done",
       "depends_on": [
         "B72"
       ],
@@ -8387,18 +8387,25 @@
         "Tests comparing against a full-resolution read. No change to the TGV3 header. Evidence on the 3 canonical runs and the live headline.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/trackb/B78_FRAME_STATS_EVIDENCE.json",
+        "tests/ai_service/test_v3_frame_stats.py",
+        "tests/e2e/b78_backfill.py",
+        "services/ai-service/app/v3/frame_stats.py"
+      ],
       "session": null,
       "claimed_at": null,
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-29T15:04:20+0530",
+      "commit": "45003b8",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
         "2026-11-28 Registered PARKED (future list, after v1.1) by the Integrator on UI's B72 caveat (b), as the coordinator preferred. Not a v1.1 prerequisite. Unpark only on the coordinator's word.",
-        "2026-11-29 Unparked by Integrator under OD-2026-11-29 (v1.2 Phase 1). Contract drafted in Frame (frame list only)."
+        "2026-11-29 Unparked by Integrator under OD-2026-11-29 (v1.2 Phase 1). Contract drafted in Frame (frame list only).",
+        "Frame stats per the confirmed definitions (Integrator 57e3ce5): class 0 of the own-grid mask on citywide 30 m, all active cells elsewhere, wet = depth_cm >= 10, area = cells x cell^2/1e6; sidecar frame_stats.json written by the worker before completion (running runs have empty frames[], so never partial); null when frames_available=false or no sidecar. Backfilled 15 runs (3 canonical + 12 retained live, incl. headlines sim-20261129T091322Z-ce8da6a7 and sim-20261129T075540Z-5a23b1f5), 0 mismatched frames against an independent float read. Canonical peak-extent wet area vs summary flooded area: 373.94/416.32 (0.898), 226.02/258.41 (0.875), 234.70/252.39 (0.930). Full-res frame max exceeds the 1-in-4 sample by up to 1.76 m. Suite 244 passed before the plausibility test; test_v3_frame_stats 9 passed. TGV3 header unchanged. Not yet served on :8000: needs a restart (asked via Integrator).",
+        "2026-11-29 Integrator verified 45003b8: ai-service v3 code, README, a test, the e2e backfill script and evidence; also worker.py (beyond the listed outputs, no conflict). No tokens, no deletes. test_v3_frame_stats plus test_api: 36 passed. Backfill: 15 runs (3 canonical plus 12 retained live), 0 frames mismatched against a full-resolution float read. Peak frame wet area against the summary flooded area: 2015 373.94/416.32, 2021 226.02/258.41, 2023 234.70/252.39 (0.875-0.930). Frame max is below the summary peak as expected (2015 7.49 vs 12.41 m). The fields stay DRAFT in the contract until the :8000 check after the coordinator restarts it; then B83 (UI) is unblocked."
       ]
     },
     {
@@ -8497,7 +8504,7 @@
       "lane": "A",
       "title": "R1: citywide drivable road network, per-grid edge cells and road vector tiles",
       "phase": "v1.2-P0",
-      "status": "ready",
+      "status": "running",
       "depends_on": [],
       "prerequisites": [],
       "inputs": [
@@ -8515,8 +8522,8 @@
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
       "evidence": [],
-      "session": null,
-      "claimed_at": null,
+      "session": "Lane A",
+      "claimed_at": "2026-11-29T14:56:48+0530",
       "finished_at": null,
       "commit": null,
       "heavy": false,

@@ -18,7 +18,6 @@
 
 ## Ready tasks by lane A
 
-- **A37 — R1: citywide drivable road network, per-grid edge cells and road vector tiles** (ready)
 - **A38 — Engine worker peak private memory below 2 GB (v1.1 limitation 3)** (not_started)
 - **A39 — Validation against Sentinel-1 SAR flood extents (Dec 2015, Nov 2021, Nov 2023)** (not_started)
 - **A40 — GPM IMERG V07 rainfall extraction via Earth Engine (events and live window)** (not_started)
@@ -26,7 +25,7 @@
 
 ## Ready tasks by lane B
 
-- **B78 — Post-v1.1: full-resolution per-frame max depth and wet area in depth frames** (ready)
+- **B83 — True per-frame max depth and wet area in the UI (B78) - ui session** (not_started)
 - **B87 — Reservoir releases: ingest CFM-DSS outflow or surplus if published, else keep the labelled A28 rule** (not_started)
 - **B91 — Alert rule engine with an outbox and pluggable notifiers** (not_started)
 - **B93 — Citizen flood reports: POST, local store, moderation, map layer, model comparison** (not_started)
@@ -47,7 +46,7 @@
 
 ## Running tasks
 
-- None.
+- **A37 — R1: citywide drivable road network, per-grid edge cells and road vector tiles** (running)
 
 ## Next gate
 

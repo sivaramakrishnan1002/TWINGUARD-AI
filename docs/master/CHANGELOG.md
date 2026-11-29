@@ -1037,3 +1037,9 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-29 14:39:58 B80 verified (15a0a41); evidence normalised to paths.
 
 - 2026-11-29 14:55:31 OD-2026-11-29 v1.2 programme registered: R1 (A37, B81, B82), Phase 1 (B78, B83, A38-A43, B84-B88, I30), Phase 2 (B89-B98, A44, A45, I31), owner items M9-M13, gates G7 and G8.
+
+- 2026-11-29 14:56:48 Claimed A37 by Lane A
+
+- 2026-11-29 15:04:20 Finished B78: done
+
+- 2026-11-29 15:05:18 B78 verified (45003b8); awaiting :8000 restart for the live check and promotion.

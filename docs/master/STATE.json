@@ -8445,11 +8445,25 @@
     {
       "phase": "B",
       "prerequisites": [],
-      "evidence": [],
-      "session": null,
-      "claimed_at": null,
-      "finished_at": null,
-      "commit": null,
+      "evidence": [
+        "frontend/src/ui/product/tabs9c.tsx; frontend/src/ui/product/runs.ts (framesOk",
+        "framesGoneText",
+        "pickWhatIf)",
+        "tests/ui/product/runs.test.mjs B80 test; UI unit tests 55/55",
+        "tests/e2e/ui_7tabs_e2e.mjs step 10 (stale what-if whatif-20261124T130223Z-ec8b82d6",
+        "baseline frames removed by live_retention): no cleared-run depth/tile/comparison request",
+        "note",
+        "summary table",
+        "re-run action",
+        "0 console errors",
+        "full e2e 109/109 on Iris Xe and 109/109 on RTX 3050 (29 Nov)",
+        "0 console errors; heap at check 256 / 348 MB",
+        "docs/ui/B72_NINE_TABS.md (B80 section)"
+      ],
+      "session": "ui",
+      "claimed_at": "2026-11-29T13:47:37+0530",
+      "finished_at": "2026-11-29T14:36:03+0530",
+      "commit": "15a0a41",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
@@ -8457,7 +8471,7 @@
       "id": "B80",
       "lane": "B",
       "title": "What-if tab: handle baselines without frames, plus an e2e case (post-v1.1) - ui session",
-      "status": "ready",
+      "status": "done",
       "depends_on": [
         "B79"
       ],
@@ -8478,7 +8492,10 @@
       ],
       "notes": [
         "2026-11-29 Registered by Integrator (post-v1.1 fix) from the coordinator's full e2e recheck on 7d420d2: 99/104 on RTX 3050, and all 5 failures are on the What-if tab. The fallback what-if whatif-20261124T130223Z-ec8b82d6 has baseline sim-20261124T124605Z-5f3d1c7e, whose frames CR-022 retention removed, so depth.bin and /comparison return 503 \"unavailable\" and the panels show \"\u2014\" with no reason. Contract drafted in docs/api/ai-service.yaml (SimulationRun.frames_available, frames_removed_reason) and c4_openapi_v3.md.",
-        "2026-11-29 Integrator: B79 is verified and the fields are mounted, so B80 is ready for the UI session. Semantics: queued, running and failed runs report false/null, so check frames_available rather than only the reason."
+        "2026-11-29 Integrator: B79 is verified and the fields are mounted, so B80 is ready for the UI session. Semantics: queued, running and failed runs report false/null, so check frames_available rather than only the reason.",
+        "Requests are gated on frames_available on the what-if and on its baseline; the clean-up note only when frames_removed_reason is live_retention (Integrator rule); other cases say the run state.",
+        "Also fixed: a stale what-if used to become the builder baseline, so Run What-if resubmitted the cached stale run; the builder now never takes a frameless baseline. Added ?scenario=<run_id>.",
+        "Test note: the first RTX full run failed only 'what-if: run completes' after 601 s. The e2e what-if on the Dec 2015 30 m citywide replay took longer than the e2e's 600 s limit on the server (not a UI fault). It finished afterwards, and the Intel run and the RTX rerun completed it from cache in 2 s, both 109/109."
       ]
     }
   ],

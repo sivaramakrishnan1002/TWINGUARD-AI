@@ -51,6 +51,9 @@ export function FlatMap({ bbox = CMA_BBOX, draw, deps, pills = [], onPick, onVie
   const [size, setSize] = useState<[number, number]>([0, 0]);
   const [view, setView] = useState<BBox>(bbox);
   const drag = useRef<{ x: number; y: number; v: BBox; moved: boolean } | null>(null);
+  /** B95a: touch: active pointers, and the two-finger pinch state (start view, distance, midpoint) */
+  const pts = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ v: BBox; d0: number; mx: number; my: number; k: number } | null>(null);
   useEffect(() => { setView(bbox); }, [bbox[0], bbox[1], bbox[2], bbox[3]]);
   useEffect(() => {
     const el = wrap.current;
@@ -93,8 +96,35 @@ export function FlatMap({ bbox = CMA_BBOX, draw, deps, pills = [], onPick, onVie
   return (
     <div className={`tg-flatmap ${className}`} ref={wrap} style={{ minHeight }} role="img" aria-label={label}
       onWheel={(e) => { const r = wrap.current!.getBoundingClientRect(); zoom(e.deltaY > 0 ? 1.2 : 1 / 1.2, e.clientX - r.left, e.clientY - r.top); }}
-      onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY, v: view, moved: false }; (e.target as Element).setPointerCapture?.(e.pointerId); }}
+      onPointerDown={(e) => {
+        pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        (e.target as Element).setPointerCapture?.(e.pointerId);
+        if (pts.current.size === 2 && proj) {
+          // two fingers: pinch-zoom about their midpoint (and pan with it); a pinch is never a pick
+          const [a, b] = [...pts.current.values()];
+          pinch.current = { v: view, d0: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, k: proj.k };
+          if (drag.current) drag.current.moved = true;
+          return;
+        }
+        drag.current = { x: e.clientX, y: e.clientY, v: view, moved: false };
+      }}
       onPointerMove={(e) => {
+        if (pts.current.has(e.pointerId)) pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        const pz = pinch.current;
+        if (pz && pts.current.size >= 2 && proj) {
+          const [a, b] = [...pts.current.values()];
+          const d = Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)); const mx = (a.x + b.x) / 2; const my = (a.y + b.y) / 2;
+          const f = pz.d0 / d; const [A, B, C, D] = pz.v;
+          const w = (C - A) * f; const h = (D - B) * f;
+          if (w < 0.004 || w > 2) return;
+          // scale about the start midpoint (its place in the view box), then follow the midpoint's movement
+          const r = wrap.current!.getBoundingClientRect();
+          const p0 = makeProj(pz.v, size[0], size[1]); const [lon, lat] = p0.inv(pz.mx - r.left, pz.my - r.top);
+          const rx = (lon - A) / (C - A); const ry = (lat - B) / (D - B);
+          const k1 = pz.k / f; const ox = (mx - pz.mx) / (KX * k1); const oy = (my - pz.my) / k1;
+          setView([lon - rx * w - ox, lat - ry * h + oy, lon - rx * w + w - ox, lat - ry * h + h + oy]);
+          return;
+        }
         const d = drag.current; if (!d || !proj) return;
         const dx = e.clientX - d.x; const dy = e.clientY - d.y;
         if (Math.abs(dx) + Math.abs(dy) > 3) d.moved = true;
@@ -102,7 +132,10 @@ export function FlatMap({ bbox = CMA_BBOX, draw, deps, pills = [], onPick, onVie
         const ox = dx / (KX * proj.k); const oy = dy / proj.k;
         setView([d.v[0] - ox, d.v[1] + oy, d.v[2] - ox, d.v[3] + oy]);
       }}
+      onPointerCancel={(e) => { pts.current.delete(e.pointerId); if (pts.current.size < 2) pinch.current = null; drag.current = null; }}
       onPointerUp={(e) => {
+        pts.current.delete(e.pointerId);
+        if (pinch.current) { if (pts.current.size < 2) pinch.current = null; drag.current = null; return; }
         const d = drag.current; drag.current = null;
         if (d && !d.moved && proj && onPick) { const r = wrap.current!.getBoundingClientRect(); const [lon, lat] = proj.inv(e.clientX - r.left, e.clientY - r.top); onPick(lon, lat, proj); }
       }}>

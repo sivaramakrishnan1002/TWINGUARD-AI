@@ -1,0 +1,941 @@
+{
+ "base": "http://localhost:5173/",
+ "started": "2026-11-29T14:23:51.146Z",
+ "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025A2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "checks": [
+  {
+   "name": "375x812 overview: no horizontal page scroll",
+   "ok": true,
+   "detail": "scrollWidth 375 / 375"
+  },
+  {
+   "name": "375x812 overview: one-row tab bar with the active tab in view",
+   "ok": true,
+   "detail": "nav 57 px, active visible true"
+  },
+  {
+   "name": "375x812 overview: header (brand), run badge and disclaimer visible",
+   "ok": true,
+   "detail": "brand true, badge true, disclaimer true"
+  },
+  {
+   "name": "375x812 overview: dominant view (twin) first and full width",
+   "ok": true,
+   "detail": "top 259, 355x503, next panel at 773"
+  },
+  {
+   "name": "375x812 overview: 3D twin mounted (tabs 1, 3, 9 only)",
+   "ok": true,
+   "detail": "twin"
+  },
+  {
+   "name": "375x812 overview: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "375x812 forecast: no horizontal page scroll",
+   "ok": true,
+   "detail": "scrollWidth 375 / 375"
+  },
+  {
+   "name": "375x812 forecast: one-row tab bar with the active tab in view",
+   "ok": true,
+   "detail": "nav 57 px, active visible true"
+  },
+  {
+   "name": "375x812 forecast: header (brand), run badge and disclaimer visible",
+   "ok": true,
+   "detail": "brand true, badge true, disclaimer true"
+  },
+  {
+   "name": "375x812 forecast: dominant view (forecast) first and full width",
+   "ok": true,
+   "detail": "top 259, 355x1141, next panel at 1410"
+  },
+  {
+   "name": "375x812 forecast: no 3D twin on a 2D tab",
+   "ok": true,
+   "detail": "forecast"
+  },
+  {
+   "name": "375x812 forecast: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "375x812 simulation: no horizontal page scroll",
+   "ok": true,
+   "detail": "scrollWidth 375 / 375"
+  },
+  {
+   "name": "375x812 simulation: one-row tab bar with the active tab in view",
+   "ok": true,
+   "detail": "nav 57 px, active visible true"
+  },
+  {
+   "name": "375x812 simulation: header (brand), run badge and disclaimer visible",
+   "ok": true,
+   "detail": "brand true, badge true, disclaimer true"
+  },
+  {
+   "name": "375x812 simulation: dominant view (twin) first and full width",
+   "ok": true,
+   "detail": "top 259, 355x503, next panel at 917"
+  },
+  {
+   "name": "375x812 simulation: 3D twin mounted (tabs 1, 3, 9 only)",
+   "ok": true,
+   "detail": "twin"
+  },
+  {
+   "name": "375x812 simulation: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "375x812 wards: no horizontal page scroll",
+   "ok": true,
+   "detail": "scrollWidth 375 / 375"
+  },
+  {
+   "name": "375x812 wards: one-row tab bar with the active tab in view",
+   "ok": true,
+   "detail": "nav 57 px, active visible true"
+  },
+  {
+   "name": "375x812 wards: header (brand), run badge and disclaimer visible",
+   "ok": true,
+   "detail": "brand true, badge true, disclaimer true"
+  },
+  {
+   "name": "375x812 wards: dominant view (flat) first and full width",
+   "ok": true,
+   "detail": "top 300, 329x422, next panel at 785"
+  },
+  {
+   "name": "375x812 wards: no 3D twin on a 2D tab",
+   "ok": true,
+   "detail": "flat"
+  },
+  {
+   "name": "375x812 wards: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "375x812 routing: no horizontal page scroll",
+   "ok": true,
+   "detail": "scrollWidth 375 / 375"
+  },
+  {
+   "name": "375x812 routing: one-row tab bar with the active tab in view",
+   "ok": true,
+   "detail": "nav 57 px, active visible true"
+  },
+  {
+   "name": "375x812 routing: header (brand), run badge and disclaimer visible",
+   "ok": true,
+   "detail": "brand true, badge true, disclaimer true"
+  },
+  {
+   "name": "375x812 routing: dominant view (flat) first and full width",
+   "ok": true,
+   "detail": "top 322, 329x422, next panel at 807"
+  },
+  {
+   "name": "375x812 routing: no 3D twin on a 2D tab",
+   "ok": true,
+   "detail": "flat"
+  },
+  {
+   "name": "375x812 routing: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "375x812 emergency: no horizontal page scroll",
+   "ok": true,
+   "detail": "scrollWidth 375 / 375"
+  },
+  {
+   "name": "375x812 emergency: one-row tab bar with the active tab in view",
+   "ok": true,
+   "detail": "nav 57 px, active visible true"
+  },
+  {
+   "name": "375x812 emergency: header (brand), run badge and disclaimer visible",
+   "ok": true,
+   "detail": "brand true, badge true, disclaimer true"
+  },
+  {
+   "name": "375x812 emergency: dominant view (flat) first and full width",
+   "ok": true,
+   "detail": "top 300, 329x422, next panel at 785"
+  },
+  {
+   "name": "375x812 emergency: no 3D twin on a 2D tab",
+   "ok": true,
+   "detail": "flat"
+  },
+  {
+   "name": "375x812 emergency: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "375x812 what-if: no horizontal page scroll",
+   "ok": true,
+   "detail": "scrollWidth 375 / 375"
+  },
+  {
+   "name": "375x812 what-if: one-row tab bar with the active tab in view",
+   "ok": true,
+   "detail": "nav 57 px, active visible true"
+  },
+  {
+   "name": "375x812 what-if: header (brand), run badge and disclaimer visible",
+   "ok": true,
+   "detail": "brand true, badge true, disclaimer true"
+  },
+  {
+   "name": "375x812 what-if: dominant view (tri) first and full width",
+   "ok": true,
+   "detail": "top 322, 329x1114, next panel at 1533"
+  },
+  {
+   "name": "375x812 what-if: no 3D twin on a 2D tab",
+   "ok": true,
+   "detail": "tri"
+  },
+  {
+   "name": "375x812 what-if: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "375x812 reservoirs: no horizontal page scroll",
+   "ok": true,
+   "detail": "scrollWidth 375 / 375"
+  },
+  {
+   "name": "375x812 reservoirs: one-row tab bar with the active tab in view",
+   "ok": true,
+   "detail": "nav 57 px, active visible true"
+  },
+  {
+   "name": "375x812 reservoirs: header (brand), run badge and disclaimer visible",
+   "ok": true,
+   "detail": "brand true, badge true, disclaimer true"
+  },
+  {
+   "name": "375x812 reservoirs: dominant view (flat) first and full width",
+   "ok": true,
+   "detail": "top 300, 329x422, next panel at 820"
+  },
+  {
+   "name": "375x812 reservoirs: no 3D twin on a 2D tab",
+   "ok": true,
+   "detail": "flat"
+  },
+  {
+   "name": "375x812 reservoirs: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "375x812 twin: no horizontal page scroll",
+   "ok": true,
+   "detail": "scrollWidth 375 / 375"
+  },
+  {
+   "name": "375x812 twin: one-row tab bar with the active tab in view",
+   "ok": true,
+   "detail": "nav 57 px, active visible true"
+  },
+  {
+   "name": "375x812 twin: header (brand), run badge and disclaimer visible",
+   "ok": true,
+   "detail": "brand true, badge true, disclaimer true"
+  },
+  {
+   "name": "375x812 twin: dominant view (twin) first and full width",
+   "ok": true,
+   "detail": "top 259, 355x503, next panel at 899"
+  },
+  {
+   "name": "375x812 twin: 3D twin mounted (tabs 1, 3, 9 only)",
+   "ok": true,
+   "detail": "twin"
+  },
+  {
+   "name": "375x812 twin: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 overview: no horizontal page scroll",
+   "ok": true,
+   "detail": "scrollWidth 390 / 390"
+  },
+  {
+   "name": "390x844 overview: one-row tab bar with the active tab in view",
+   "ok": true,
+   "detail": "nav 57 px, active visible true"
+  },
+  {
+   "name": "390x844 overview: header (brand), run badge and disclaimer visible",
+   "ok": true,
+   "detail": "brand true, badge true, disclaimer true"
+  },
+  {
+   "name": "390x844 overview: dominant view (twin) first and full width",
+   "ok": true,
+   "detail": "top 259, 370x523, next panel at 793"
+  },
+  {
+   "name": "390x844 overview: 3D twin mounted (tabs 1, 3, 9 only)",
+   "ok": true,
+   "detail": "twin"
+  },
+  {
+   "name": "390x844 overview: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 forecast: no horizontal page scroll",
+   "ok": true,
+   "detail": "scrollWidth 390 / 390"
+  },
+  {
+   "name": "390x844 forecast: one-row tab bar with the active tab in view",
+   "ok": true,
+   "detail": "nav 57 px, active visible true"
+  },
+  {
+   "name": "390x844 forecast: header (brand), run badge and disclaimer visible",
+   "ok": true,
+   "detail": "brand true, badge true, disclaimer true"
+  },
+  {
+   "name": "390x844 forecast: dominant view (forecast) first and full width",
+   "ok": true,
+   "detail": "top 259, 370x1142, next panel at 1412"
+  },
+  {
+   "name": "390x844 forecast: no 3D twin on a 2D tab",
+   "ok": true,
+   "detail": "forecast"
+  },
+  {
+   "name": "390x844 forecast: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 simulation: no horizontal page scroll",
+   "ok": true,
+   "detail": "scrollWidth 390 / 390"
+  },
+  {
+   "name": "390x844 simulation: one-row tab bar with the active tab in view",
+   "ok": true,
+   "detail": "nav 57 px, active visible true"
+  },
+  {
+   "name": "390x844 simulation: header (brand), run badge and disclaimer visible",
+   "ok": true,
+   "detail": "brand true, badge true, disclaimer true"
+  },
+  {
+   "name": "390x844 simulation: dominant view (twin) first and full width",
+   "ok": true,
+   "detail": "top 259, 370x523, next panel at 937"
+  },
+  {
+   "name": "390x844 simulation: 3D twin mounted (tabs 1, 3, 9 only)",
+   "ok": true,
+   "detail": "twin"
+  },
+  {
+   "name": "390x844 simulation: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 wards: no horizontal page scroll",
+   "ok": true,
+   "detail": "scrollWidth 390 / 390"
+  },
+  {
+   "name": "390x844 wards: one-row tab bar with the active tab in view",
+   "ok": true,
+   "detail": "nav 57 px, active visible true"
+  },
+  {
+   "name": "390x844 wards: header (brand), run badge and disclaimer visible",
+   "ok": true,
+   "detail": "brand true, badge true, disclaimer true"
+  },
+  {
+   "name": "390x844 wards: dominant view (flat) first and full width",
+   "ok": true,
+   "detail": "top 300, 344x439, next panel at 802"
+  },
+  {
+   "name": "390x844 wards: no 3D twin on a 2D tab",
+   "ok": true,
+   "detail": "flat"
+  },
+  {
+   "name": "390x844 wards: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 routing: no horizontal page scroll",
+   "ok": true,
+   "detail": "scrollWidth 390 / 390"
+  },
+  {
+   "name": "390x844 routing: one-row tab bar with the active tab in view",
+   "ok": true,
+   "detail": "nav 57 px, active visible true"
+  },
+  {
+   "name": "390x844 routing: header (brand), run badge and disclaimer visible",
+   "ok": true,
+   "detail": "brand true, badge true, disclaimer true"
+  },
+  {
+   "name": "390x844 routing: dominant view (flat) first and full width",
+   "ok": true,
+   "detail": "top 322, 344x439, next panel at 824"
+  },
+  {
+   "name": "390x844 routing: no 3D twin on a 2D tab",
+   "ok": true,
+   "detail": "flat"
+  },
+  {
+   "name": "390x844 routing: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 emergency: no horizontal page scroll",
+   "ok": true,
+   "detail": "scrollWidth 390 / 390"
+  },
+  {
+   "name": "390x844 emergency: one-row tab bar with the active tab in view",
+   "ok": true,
+   "detail": "nav 57 px, active visible true"
+  },
+  {
+   "name": "390x844 emergency: header (brand), run badge and disclaimer visible",
+   "ok": true,
+   "detail": "brand true, badge true, disclaimer true"
+  },
+  {
+   "name": "390x844 emergency: dominant view (flat) first and full width",
+   "ok": true,
+   "detail": "top 300, 344x439, next panel at 802"
+  },
+  {
+   "name": "390x844 emergency: no 3D twin on a 2D tab",
+   "ok": true,
+   "detail": "flat"
+  },
+  {
+   "name": "390x844 emergency: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 what-if: no horizontal page scroll",
+   "ok": true,
+   "detail": "scrollWidth 390 / 390"
+  },
+  {
+   "name": "390x844 what-if: one-row tab bar with the active tab in view",
+   "ok": true,
+   "detail": "nav 57 px, active visible true"
+  },
+  {
+   "name": "390x844 what-if: header (brand), run badge and disclaimer visible",
+   "ok": true,
+   "detail": "brand true, badge true, disclaimer true"
+  },
+  {
+   "name": "390x844 what-if: dominant view (tri) first and full width",
+   "ok": true,
+   "detail": "top 322, 344x1114, next panel at 1533"
+  },
+  {
+   "name": "390x844 what-if: no 3D twin on a 2D tab",
+   "ok": true,
+   "detail": "tri"
+  },
+  {
+   "name": "390x844 what-if: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 reservoirs: no horizontal page scroll",
+   "ok": true,
+   "detail": "scrollWidth 390 / 390"
+  },
+  {
+   "name": "390x844 reservoirs: one-row tab bar with the active tab in view",
+   "ok": true,
+   "detail": "nav 57 px, active visible true"
+  },
+  {
+   "name": "390x844 reservoirs: header (brand), run badge and disclaimer visible",
+   "ok": true,
+   "detail": "brand true, badge true, disclaimer true"
+  },
+  {
+   "name": "390x844 reservoirs: dominant view (flat) first and full width",
+   "ok": true,
+   "detail": "top 300, 344x439, next panel at 837"
+  },
+  {
+   "name": "390x844 reservoirs: no 3D twin on a 2D tab",
+   "ok": true,
+   "detail": "flat"
+  },
+  {
+   "name": "390x844 reservoirs: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390x844 twin: no horizontal page scroll",
+   "ok": true,
+   "detail": "scrollWidth 390 / 390"
+  },
+  {
+   "name": "390x844 twin: one-row tab bar with the active tab in view",
+   "ok": true,
+   "detail": "nav 57 px, active visible true"
+  },
+  {
+   "name": "390x844 twin: header (brand), run badge and disclaimer visible",
+   "ok": true,
+   "detail": "brand true, badge true, disclaimer true"
+  },
+  {
+   "name": "390x844 twin: dominant view (twin) first and full width",
+   "ok": true,
+   "detail": "top 259, 370x523, next panel at 919"
+  },
+  {
+   "name": "390x844 twin: 3D twin mounted (tabs 1, 3, 9 only)",
+   "ok": true,
+   "detail": "twin"
+  },
+  {
+   "name": "390x844 twin: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "3D twin: one-finger pan moves the map",
+   "ok": true,
+   "detail": "centre 80.1750,13.0716 -> 80.0090,13.0757"
+  },
+  {
+   "name": "3D twin: pinch zooms in",
+   "ok": true,
+   "detail": "zoom 9.03 -> 11.03"
+  },
+  {
+   "name": "3D twin: two-finger twist rotates",
+   "ok": true,
+   "detail": "bearing -12.0 -> -39.8"
+  },
+  {
+   "name": "touch pan \u2265 60 FPS (or the emulated display refresh)",
+   "ok": true,
+   "detail": "120 fps, p95 16.7 ms, 0 frames > 50 ms; display refresh in emulation 59.8 fps"
+  },
+  {
+   "name": "playback \u2265 60 FPS (or the emulated display refresh)",
+   "ok": true,
+   "detail": "58.6 fps, p95 16.8 ms, 1 frames > 50 ms; display refresh in emulation 59.8 fps"
+  },
+  {
+   "name": "2D map: one-finger pan redraws the map and does not scroll the page",
+   "ok": true,
+   "detail": "canvas changed true, page scroll 105 -> 105, touch-action none"
+  },
+  {
+   "name": "2D map: pinch zooms (redraw) without scrolling the page",
+   "ok": true,
+   "detail": "canvas changed true, page scroll 105 -> 105"
+  },
+  {
+   "name": "JS heap \u2264 450 MB after the mobile tour",
+   "ok": true,
+   "detail": "103 MB"
+  },
+  {
+   "name": "0 console errors in the whole mobile run",
+   "ok": true,
+   "detail": "0"
+  }
+ ],
+ "fps": {
+  "idle": {
+   "secs": 3.01,
+   "fps": 59.8,
+   "p50ms": 16.7,
+   "p95ms": 16.8,
+   "maxms": 17.2,
+   "janky": 0,
+   "sceneRenders": null,
+   "sceneFps": null
+  },
+  "touchPan": {
+   "secs": 13.27,
+   "fps": 120,
+   "p50ms": 0,
+   "p95ms": 16.7,
+   "maxms": 18.4,
+   "janky": 0,
+   "sceneRenders": null,
+   "sceneFps": null
+  },
+  "playback": {
+   "secs": 8.04,
+   "fps": 58.6,
+   "p50ms": 16.7,
+   "p95ms": 16.8,
+   "maxms": 66.7,
+   "janky": 1,
+   "sceneRenders": null,
+   "sceneFps": null
+  }
+ },
+ "heapMB": 103,
+ "tabs": {
+  "375x812": {
+   "overview": {
+    "W": 375,
+    "H": 812,
+    "scrollW": 375,
+    "navH": 57,
+    "activeInNav": true,
+    "badge": true,
+    "disclaimer": true,
+    "brand": true,
+    "dominant": {
+     "kind": "twin",
+     "top": 259,
+     "w": 355,
+     "h": 503
+    },
+    "firstPanelTop": 773
+   },
+   "forecast": {
+    "W": 375,
+    "H": 812,
+    "scrollW": 375,
+    "navH": 57,
+    "activeInNav": true,
+    "badge": true,
+    "disclaimer": true,
+    "brand": true,
+    "dominant": {
+     "kind": "forecast",
+     "top": 259,
+     "w": 355,
+     "h": 1141
+    },
+    "firstPanelTop": 1410
+   },
+   "simulation": {
+    "W": 375,
+    "H": 812,
+    "scrollW": 375,
+    "navH": 57,
+    "activeInNav": true,
+    "badge": true,
+    "disclaimer": true,
+    "brand": true,
+    "dominant": {
+     "kind": "twin",
+     "top": 259,
+     "w": 355,
+     "h": 503
+    },
+    "firstPanelTop": 917
+   },
+   "wards": {
+    "W": 375,
+    "H": 812,
+    "scrollW": 375,
+    "navH": 57,
+    "activeInNav": true,
+    "badge": true,
+    "disclaimer": true,
+    "brand": true,
+    "dominant": {
+     "kind": "flat",
+     "top": 300,
+     "w": 329,
+     "h": 422
+    },
+    "firstPanelTop": 785
+   },
+   "routing": {
+    "W": 375,
+    "H": 812,
+    "scrollW": 375,
+    "navH": 57,
+    "activeInNav": true,
+    "badge": true,
+    "disclaimer": true,
+    "brand": true,
+    "dominant": {
+     "kind": "flat",
+     "top": 322,
+     "w": 329,
+     "h": 422
+    },
+    "firstPanelTop": 807
+   },
+   "emergency": {
+    "W": 375,
+    "H": 812,
+    "scrollW": 375,
+    "navH": 57,
+    "activeInNav": true,
+    "badge": true,
+    "disclaimer": true,
+    "brand": true,
+    "dominant": {
+     "kind": "flat",
+     "top": 300,
+     "w": 329,
+     "h": 422
+    },
+    "firstPanelTop": 785
+   },
+   "what-if": {
+    "W": 375,
+    "H": 812,
+    "scrollW": 375,
+    "navH": 57,
+    "activeInNav": true,
+    "badge": true,
+    "disclaimer": true,
+    "brand": true,
+    "dominant": {
+     "kind": "tri",
+     "top": 322,
+     "w": 329,
+     "h": 1114
+    },
+    "firstPanelTop": 1533
+   },
+   "reservoirs": {
+    "W": 375,
+    "H": 812,
+    "scrollW": 375,
+    "navH": 57,
+    "activeInNav": true,
+    "badge": true,
+    "disclaimer": true,
+    "brand": true,
+    "dominant": {
+     "kind": "flat",
+     "top": 300,
+     "w": 329,
+     "h": 422
+    },
+    "firstPanelTop": 820
+   },
+   "twin": {
+    "W": 375,
+    "H": 812,
+    "scrollW": 375,
+    "navH": 57,
+    "activeInNav": true,
+    "badge": true,
+    "disclaimer": true,
+    "brand": true,
+    "dominant": {
+     "kind": "twin",
+     "top": 259,
+     "w": 355,
+     "h": 503
+    },
+    "firstPanelTop": 899
+   }
+  },
+  "390x844": {
+   "overview": {
+    "W": 390,
+    "H": 844,
+    "scrollW": 390,
+    "navH": 57,
+    "activeInNav": true,
+    "badge": true,
+    "disclaimer": true,
+    "brand": true,
+    "dominant": {
+     "kind": "twin",
+     "top": 259,
+     "w": 370,
+     "h": 523
+    },
+    "firstPanelTop": 793
+   },
+   "forecast": {
+    "W": 390,
+    "H": 844,
+    "scrollW": 390,
+    "navH": 57,
+    "activeInNav": true,
+    "badge": true,
+    "disclaimer": true,
+    "brand": true,
+    "dominant": {
+     "kind": "forecast",
+     "top": 259,
+     "w": 370,
+     "h": 1142
+    },
+    "firstPanelTop": 1412
+   },
+   "simulation": {
+    "W": 390,
+    "H": 844,
+    "scrollW": 390,
+    "navH": 57,
+    "activeInNav": true,
+    "badge": true,
+    "disclaimer": true,
+    "brand": true,
+    "dominant": {
+     "kind": "twin",
+     "top": 259,
+     "w": 370,
+     "h": 523
+    },
+    "firstPanelTop": 937
+   },
+   "wards": {
+    "W": 390,
+    "H": 844,
+    "scrollW": 390,
+    "navH": 57,
+    "activeInNav": true,
+    "badge": true,
+    "disclaimer": true,
+    "brand": true,
+    "dominant": {
+     "kind": "flat",
+     "top": 300,
+     "w": 344,
+     "h": 439
+    },
+    "firstPanelTop": 802
+   },
+   "routing": {
+    "W": 390,
+    "H": 844,
+    "scrollW": 390,
+    "navH": 57,
+    "activeInNav": true,
+    "badge": true,
+    "disclaimer": true,
+    "brand": true,
+    "dominant": {
+     "kind": "flat",
+     "top": 322,
+     "w": 344,
+     "h": 439
+    },
+    "firstPanelTop": 824
+   },
+   "emergency": {
+    "W": 390,
+    "H": 844,
+    "scrollW": 390,
+    "navH": 57,
+    "activeInNav": true,
+    "badge": true,
+    "disclaimer": true,
+    "brand": true,
+    "dominant": {
+     "kind": "flat",
+     "top": 300,
+     "w": 344,
+     "h": 439
+    },
+    "firstPanelTop": 802
+   },
+   "what-if": {
+    "W": 390,
+    "H": 844,
+    "scrollW": 390,
+    "navH": 57,
+    "activeInNav": true,
+    "badge": true,
+    "disclaimer": true,
+    "brand": true,
+    "dominant": {
+     "kind": "tri",
+     "top": 322,
+     "w": 344,
+     "h": 1114
+    },
+    "firstPanelTop": 1533
+   },
+   "reservoirs": {
+    "W": 390,
+    "H": 844,
+    "scrollW": 390,
+    "navH": 57,
+    "activeInNav": true,
+    "badge": true,
+    "disclaimer": true,
+    "brand": true,
+    "dominant": {
+     "kind": "flat",
+     "top": 300,
+     "w": 344,
+     "h": 439
+    },
+    "firstPanelTop": 837
+   },
+   "twin": {
+    "W": 390,
+    "H": 844,
+    "scrollW": 390,
+    "navH": 57,
+    "activeInNav": true,
+    "badge": true,
+    "disclaimer": true,
+    "brand": true,
+    "dominant": {
+     "kind": "twin",
+     "top": 259,
+     "w": 370,
+     "h": 523
+    },
+    "firstPanelTop": 919
+   }
+  }
+ },
+ "consoleErrors": [],
+ "finished": "2026-11-29T14:26:09.165Z",
+ "passed": 117,
+ "failed": 0
+}

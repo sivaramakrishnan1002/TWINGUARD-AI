@@ -10,6 +10,7 @@ import type { ComponentType } from 'react';
 import { ForecastSpreadChip } from './ForecastSpread';
 import { perfController, type PerfMode, type Quality } from '../twin/mapbox/quality';
 import './product.css';
+import './mobile.css';
 
 const Twin3D = lazy(() => import('../twin/Twin3D').then((m) => ({ default: m.Twin3D })));
 const MapboxTwin = lazy(() => import('../twin/MapboxTwin').then((m) => ({ default: m.MapboxTwin })));
@@ -112,11 +113,18 @@ export function ProductExperience({ initialSection = 'overview' }: { initialSect
     window.addEventListener('resize', set);
     return () => { ro.disconnect(); window.removeEventListener('resize', set); };
   }, []);
+  // B95a: on a phone the tab bar is one row that scrolls sideways: keep the active tab in view (no-op when it fits)
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const n = navRef.current; if (!n || n.scrollWidth <= n.clientWidth + 1) return;
+    const b = n.querySelector<HTMLElement>('button[aria-current="page"]'); if (!b) return;
+    n.scrollTo({ left: Math.max(0, b.offsetLeft - (n.clientWidth - b.offsetWidth) / 2), behavior: 'smooth' });
+  }, [section]);
   return (
     <div className="tg-app" ref={appRef}>
       <a className="tg-skip" href="#tg-main">Skip to main content</a>
       <Header data={data} />
-      <nav className="tg-nav" aria-label="Product sections">
+      <nav className="tg-nav" aria-label="Product sections" ref={navRef}>
         {sections.map((s, i) => (
           <button type="button" key={s.id} className={section === s.id ? 'is-active' : ''} aria-label={s.label} aria-current={section === s.id ? 'page' : undefined} onClick={() => setSection(s.id)}>
             <Icon name={s.icon} /><span aria-hidden="true" className="tg-nav__label">{s.lines[0]}<br />{s.lines[1]}</span><small aria-hidden="true" className="tg-nav__num">{i + 1}</small>

@@ -14314,12 +14314,408 @@
               "description": "'OpenStreetMap contributors (ODbL)'."
             }
           }
+        },
+        "AlertDelivery": {
+          "type": "string",
+          "enum": [
+            "sent",
+            "skipped",
+            "disabled",
+            "failed"
+          ]
+        },
+        "Alert": {
+          "type": "object",
+          "description": "DRAFT (B91, v1.2; not yet mounted). One generated alert from the outbox. Never an official warning.",
+          "required": [
+            "alert_id",
+            "rule",
+            "severity",
+            "subject",
+            "title",
+            "message",
+            "run_id",
+            "created_at",
+            "valid_time_utc",
+            "evidence",
+            "source_mode",
+            "generated",
+            "disclaimer",
+            "dedup_key",
+            "delivery"
+          ],
+          "properties": {
+            "alert_id": {
+              "type": "string",
+              "pattern": "^alr-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}$"
+            },
+            "rule": {
+              "type": "string",
+              "enum": [
+                "ward_risk_change",
+                "corridor_blocked",
+                "reservoir_storage",
+                "forecast_disagreement"
+              ]
+            },
+            "severity": {
+              "type": "string",
+              "enum": [
+                "info",
+                "watch",
+                "warning"
+              ],
+              "description": "Alert severity; deliberately no 'critical' (not an official warning). ward_risk_change: moderate->info, high->watch, severe->warning."
+            },
+            "subject": {
+              "type": "object",
+              "required": [
+                "type",
+                "id",
+                "name"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "ward",
+                    "corridor",
+                    "reservoir",
+                    "forecast"
+                  ]
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            },
+            "title": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "run_id": {
+              "type": "string"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "valid_time_utc": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "description": "Frame time, null for the run peak."
+            },
+            "evidence": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "Rule-specific numbers (e.g. previous/new risk level, max_depth_m, flooded_fraction, population_exposed; blocked_km; storage_pct, source_date, capacity_basis 'assumption'; model 72 h totals and range)."
+            },
+            "source_mode": {
+              "type": "string",
+              "enum": [
+                "SIMULATED",
+                "PUBLISHED_SNAPSHOT",
+                "MODEL_FORECAST"
+              ]
+            },
+            "generated": {
+              "const": true
+            },
+            "disclaimer": {
+              "const": "Generated from the model, not an official warning"
+            },
+            "dedup_key": {
+              "type": "string",
+              "description": "rule + subject + level; the same key is suppressed within dedup_window_hours."
+            },
+            "delivery": {
+              "type": "object",
+              "properties": {
+                "console": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/AlertDelivery"
+                },
+                "file": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/AlertDelivery"
+                },
+                "webhook": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/AlertDelivery"
+                }
+              }
+            }
+          }
+        },
+        "AlertList": {
+          "type": "object",
+          "required": [
+            "alerts",
+            "disclaimer"
+          ],
+          "description": "DRAFT (B91). Newest first.",
+          "properties": {
+            "alerts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/x-c4-v3-product-api/components/schemas/Alert"
+              }
+            },
+            "next_cursor": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "disclaimer": {
+              "const": "Generated from the model, not an official warning"
+            }
+          }
+        },
+        "AlertStatus": {
+          "type": "object",
+          "required": [
+            "enabled",
+            "rules",
+            "notifiers",
+            "counts"
+          ],
+          "description": "DRAFT (B91). Engine, rule and notifier state. Never exposes the webhook URL, tokens or personal data.",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "env TWINGUARD_V3_ALERTS (default 1)."
+            },
+            "rules": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "rule",
+                  "enabled"
+                ],
+                "properties": {
+                  "rule": {
+                    "type": "string",
+                    "enum": [
+                      "ward_risk_change",
+                      "corridor_blocked",
+                      "reservoir_storage",
+                      "forecast_disagreement"
+                    ]
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "thresholds": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            },
+            "notifiers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "state"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "enum": [
+                      "console",
+                      "file",
+                      "webhook",
+                      "sms",
+                      "whatsapp"
+                    ]
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "enabled",
+                      "disabled",
+                      "hard_disabled"
+                    ]
+                  },
+                  "configured": {
+                    "type": "boolean",
+                    "description": "webhook only: whether the owner set the URL (the URL itself is never returned)."
+                  },
+                  "reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "sms/whatsapp: 'owner account not provided (M10)'."
+                  }
+                }
+              }
+            },
+            "last_evaluated_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "last_run_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "counts": {
+              "type": "object",
+              "properties": {
+                "sent": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "suppressed_duplicate": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "suppressed_rate": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "rate_limit": {
+              "type": "object",
+              "properties": {
+                "per_cycle": {
+                  "type": "integer"
+                },
+                "per_hour": {
+                  "type": "integer"
+                }
+              }
+            },
+            "dedup_window_hours": {
+              "type": "number"
+            }
+          }
         }
       }
     },
     "proposed_paths": {},
     "proposed_paths_rule": "Stages. (0) `draft_paths`: approved, recorded contract that is not mounted yet; no test reads it. (1) `planned_paths` and (2) `proposed_paths`: B47's tests read both and require the operations to be mounted, so only mounted operations may sit there. (3) `paths` plus top-level `paths`: promoted by the Integrator after the parity tests pass. When a lane mounts a draft operation, it tells the Integrator, who moves it from `draft_paths` straight to `paths` after a runtime-parity check.",
     "planned_paths": {},
-    "draft_paths": {}
+    "draft_paths": {
+      "/v3/alerts": {
+        "get": {
+          "operationId": "v3ListAlerts",
+          "summary": "DRAFT (B91). Generated alerts from the local outbox, newest first. Rules run after each live headline is published (members do not trigger them); there is no POST.",
+          "tags": [
+            "c4-v3"
+          ],
+          "parameters": [
+            {
+              "name": "since",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            {
+              "name": "rule",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "ward_risk_change",
+                  "corridor_blocked",
+                  "reservoir_storage",
+                  "forecast_disagreement"
+                ]
+              }
+            },
+            {
+              "name": "run_id",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "limit",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200,
+                "default": 50
+              }
+            },
+            {
+              "name": "cursor",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Alert list",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/AlertList"
+                  }
+                }
+              }
+            },
+            "422": {
+              "description": "Invalid",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v3/alerts/status": {
+        "get": {
+          "operationId": "v3GetAlertStatus",
+          "summary": "DRAFT (B91). Alert engine, rules, notifiers, counts, rate limits.",
+          "tags": [
+            "c4-v3"
+          ],
+          "responses": {
+            "200": {
+              "description": "Alert status",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/AlertStatus"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
   }
 }

@@ -194,3 +194,12 @@ B47 moves an operation from `x-c4-v3-product-api.paths` into the top-level `path
   - **Network and tiles:** cma_drive_v1 with 493,112 edges. Tile 200 (immutable plus ETag), 204 for an empty tile, 404 out of range.
   - **roads.bin:** 2015 canonical 402 KB gzip (122,568 blocked at peak); live headline 164 KB; a cleared run returns 503 with the reason.
   - **Routing:** Ambattur -> Tambaram is found on live; the 2015 peak gives no_route with the dry baseline.
+- **2026-11-29 B91 alerts drafted (Lane B proposal, Integrator review):**
+  - **In `draft_paths`:** `v3ListAlerts` `GET /v3/alerts` and `v3GetAlertStatus` `GET /v3/alerts/status`.
+  - **New schemas:** `Alert`, `AlertList`, `AlertStatus` and `AlertDelivery`. Ids follow `alr-YYYYMMDDTHHMMSSZ-<8 hex>`.
+  - **Behaviour:** rules run after each live headline is published; there is no POST. Delivery is console plus a file outbox (append-only JSONL, rotated monthly, never deleted). The webhook is off unless the owner sets the URL. SMS and WhatsApp are hard-disabled (M10).
+  - **Integrator refinements:**
+    1. **Fresh snapshots only:** `reservoir_storage` fires only when the CFM-DSS snapshot's `source_date` is at most 48 h old; otherwise it is skipped and the skip is recorded. Storage_pct rests on the assumed A28 capacity, so `capacity_basis` is 'assumption'.
+    2. **Webhook:** https URLs only, no redirects, 5 s timeout, one attempt, and the URL is never logged or returned.
+    3. **Disclaimer:** a constant on every alert and list; severity has no 'critical'.
+    4. **UI:** B92 already exists for the alert log panel; /v3/alerts is not API-only.

@@ -29,7 +29,6 @@
 - **B84 — Observed satellite rainfall (IMERG) in replays and as "observed so far" in live mode** (ready)
 - **B85 — Per-model forecast skill table (ECMWF, UKMO, ICON vs IMERG and Open-Meteo archive)** (ready)
 - **B89 — Evacuation planner: capacity vs exposure per ward, time-dependent safe routes, evacuation order** (not_started)
-- **B91 — Alert rule engine with an outbox and pluggable notifiers** (not_started)
 - **B93 — Citizen flood reports: POST, local store, moderation, map layer, model comparison** (not_started)
 - **B97 — Deployment readiness: GPU Docker image and a cloud deployment guide** (not_started)
 
@@ -49,6 +48,7 @@
 ## Running tasks
 
 - **A38 — Engine worker peak private memory below 2 GB (v1.1 limitation 3)** (running)
+- **B91 — Alert rule engine with an outbox and pluggable notifiers** (running)
 - **B95a — Phone layout (375 px) for the existing 9 tabs - ui session** (running)
 
 ## Next gate

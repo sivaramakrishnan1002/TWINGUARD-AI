@@ -1089,3 +1089,7 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-29 19:56:54 Claimed A38 by Lane A
 
 - 2026-11-29 19:57:21 OD-2026-11-29c: A47 (new 72 h 2023 replay) and B99 (canonical switch, old run superseded) registered; A43/B88 extended.
+
+- 2026-11-29 20:02:02 Claimed B91 by Lane B
+
+- 2026-11-29 20:02:21 B81 router memory fix af5a762 verified in code; :8000 confirmation pending.

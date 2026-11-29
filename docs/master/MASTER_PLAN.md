@@ -10,8 +10,8 @@ Build an auditable flood digital twin for the Chennai Metropolitan Area. Current
 
 - G0: `ready`; C1-C8: frozen at v0.
 - Gate status: G0 `ready` ([report](GATE_G0_REPORT.md)); G1 `ready` ([report](GATE_G1_REPORT.md)); G2 `ready` ([report](GATE_G2_REPORT.md)); G3 `ready` ([report](GATE_G3_REPORT.md)); G4 `ready` ([report](GATE_G4_REPORT.md)); G5 `ready` ([report](GATE_G5_REPORT.md)); G6 `ready` ([report](GATE_G6_REPORT.md)); G7 `not_started`; G8 `not_started`.
-- Running tasks: A38, B95a.
-- Selector-ready tasks: A: A41, A44, A46, A47; B: B82, B84, B85, B89, B91, B93, B97; I: none.
+- Running tasks: A38, B91, B95a.
+- Selector-ready tasks: A: A41, A44, A46, A47; B: B82, B84, B85, B89, B93, B97; I: none.
 
 <!-- CURRENT STATE END -->
 
@@ -263,7 +263,7 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | I30 | v1.2 Phase 1 closeout (gate G7): full e2e, pytest, secret scan, docs review | I | A43, B88 | not_started |
 | B89 | Evacuation planner: capacity vs exposure per ward, time-dependent safe routes, evacuation order | B | B81 | not_started |
 | B90 | Evacuation planner in the UI - ui session | B | B89, B82 | not_started |
-| B91 | Alert rule engine with an outbox and pluggable notifiers | B | — | not_started |
+| B91 | Alert rule engine with an outbox and pluggable notifiers | B | — | running |
 | B92 | Alert log panel in the UI - ui session | B | B91 | not_started |
 | B93 | Citizen flood reports: POST, local store, moderation, map layer, model comparison | B | — | not_started |
 | B94 | Citizen reports in the UI (map layer, submit form, moderation view) - ui session | B | B93 | not_started |

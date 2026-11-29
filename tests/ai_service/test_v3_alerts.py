@@ -245,3 +245,30 @@ def test_responses_match_contract(store):
     assert len(listed["alerts"]) == 5
     assert not validate(listed, schema("/v3/alerts"))
     assert not validate(c.get("/v3/alerts/status").json(), schema("/v3/alerts/status"))
+
+
+def test_ward_hysteresis_24h_high_and_min_population(store, monkeypatch):
+    t = T0
+    seq = ["low", "high", "moderate", "high", "moderate", "high"]  # forecast noise between 3-hourly cycles
+    fired = []
+    for level in seq:
+        fired.append([a["evidence"]["level"] for a in run(doc(), t, {1: level}, [0] * 6, {}) if a["rule"] == "ward_risk_change"])
+        t += timedelta(hours=3)
+    assert fired == [[], ["high"], [], [], [], []]  # only the first rise to "high" within 24 h
+    sev = run(doc(), t, {1: "severe"}, [0] * 6, {})
+    assert [a["evidence"]["level"] for a in sev] == ["severe"]  # a new high above the 24 h high still fires
+    t += timedelta(hours=27)
+    run(doc(), t, {1: "moderate"}, [0] * 6, {})
+    again = run(doc(), t + timedelta(hours=3), {1: "high"}, [0] * 6, {})
+    assert [a["evidence"]["level"] for a in again] == ["high"]  # the 24 h window has passed
+    # minimum population exposed (default 500)
+    small = lambda d: [{"ward_id": 9, "ward_name": "W9", "risk_level": lv, "max_depth_m": 1.2, "flooded_fraction": 0.4,
+                        "population_exposed": 120} for lv in [levels.pop(0)]]
+    levels = ["low", "severe"]
+    alerts.evaluate(doc(), now=t + timedelta(hours=6), ward_rows=small, road_states=roads([0] * 6), reservoirs=reservoirs({}),
+                    notifiers=[alerts.FileNotifier()])
+    got = alerts.evaluate(doc(), now=t + timedelta(hours=9), ward_rows=small, road_states=roads([0] * 6), reservoirs=reservoirs({}),
+                          notifiers=[alerts.FileNotifier()])
+    assert got == []
+    ward_rule = next(r for r in alerts.status()["rules"] if r["rule"] == "ward_risk_change")
+    assert ward_rule["thresholds"]["min_population_exposed"] == 500 and "24 h" in ward_rule["thresholds"]["hysteresis"]

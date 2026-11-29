@@ -37,6 +37,15 @@ SEVERITY_ORDER = {"warning": 0, "watch": 1, "info": 2}
 RISK_ORDER = ["low", "moderate", "high", "severe"]
 RISK_SEVERITY = {"moderate": "info", "high": "watch", "severe": "warning"}
 DEDUP_HOURS = 6
+WARD_HIGH_WINDOW_H = 24  # hysteresis: a ward alert needs a level above the highest alerted for it in the last 24 h
+
+
+def ward_min_population() -> int:
+    """Minimum population_exposed for a ward alert (TWINGUARD_V3_ALERT_MIN_POPULATION, default 500)."""
+    try:
+        return max(0, int(os.environ.get("TWINGUARD_V3_ALERT_MIN_POPULATION", "500")))
+    except ValueError:
+        return 500
 PER_CYCLE = 20
 PER_HOUR = 40
 CORRIDOR_CLASSES = ("motorway", "trunk", "primary")
@@ -191,11 +200,19 @@ def _alert(rule: str, severity: str, subject: dict, title: str, message: str, ru
 def rule_ward_risk(doc: dict, state: dict, now: datetime, ward_rows) -> list[dict]:
     rows = ward_rows(doc)
     previous = state.get("ward_levels") or {}
+    since = now - timedelta(hours=WARD_HIGH_WINDOW_H)
+    alerted = {w: [h for h in hist if (_parse(h.get("at")) or now) > since]
+               for w, hist in (state.get("ward_alerted") or {}).items()}
+    min_pop = ward_min_population()
     out = []
     for row in rows:
         wid, level = str(row["ward_id"]), row["risk_level"]
         before = previous.get(wid)
-        if before is not None and RISK_ORDER.index(level) > RISK_ORDER.index(before) and level in RISK_SEVERITY:
+        high = max((RISK_ORDER.index(h["level"]) for h in alerted.get(wid, [])), default=-1)
+        rises = before is not None and RISK_ORDER.index(level) > RISK_ORDER.index(before)
+        new_high = RISK_ORDER.index(level) > high  # hysteresis: forecast noise between cycles does not re-alert
+        if rises and new_high and level in RISK_SEVERITY and (row.get("population_exposed") or 0) >= min_pop:
+            alerted.setdefault(wid, []).append({"level": level, "at": iso(now)})
             out.append(_alert("ward_risk_change", RISK_SEVERITY[level],
                               {"type": "ward", "id": wid, "name": row.get("ward_name")},
                               f"Ward {row.get('ward_name') or wid}: modelled risk {before} -> {level}",
@@ -206,6 +223,7 @@ def rule_ward_risk(doc: dict, state: dict, now: datetime, ward_rows) -> list[dic
                                                    "flooded_fraction": row.get("flooded_fraction"),
                                                    "population_exposed": row.get("population_exposed")}, "SIMULATED", level))
     state["ward_levels"] = {str(r["ward_id"]): r["risk_level"] for r in rows}
+    state["ward_alerted"] = {w: h for w, h in alerted.items() if h}
     return out
 
 
@@ -411,7 +429,10 @@ def list_alerts(since: str | None = None, rule: str | None = None, run_id: str |
 def status() -> dict:
     state = load_state()
     return {"enabled": enabled(), "disclaimer": DISCLAIMER,
-            "rules": [{"rule": "ward_risk_change", "enabled": True, "thresholds": {"levels": RISK_ORDER[1:]}},
+            "rules": [{"rule": "ward_risk_change", "enabled": True,
+                       "thresholds": {"levels": RISK_ORDER[1:], "min_population_exposed": ward_min_population(),
+                                      "hysteresis": f"level must rise above the previous headline and above the highest "
+                                                    f"level alerted for the ward in the last {WARD_HIGH_WINDOW_H} h"}},
                       {"rule": "corridor_blocked", "enabled": True,
                        "thresholds": {"min_km": CORRIDOR_MIN_KM, "warning_km": CORRIDOR_WARNING_KM,
                                       "classes": list(CORRIDOR_CLASSES),

@@ -19,6 +19,15 @@ from . import device as device_mod
 from . import frames as frames_mod
 
 
+def _frame_stats(run_dir: Path, grid, req: dict) -> None:
+    """B78: full-resolution per-frame max depth and wet area, from the stored frames. A failure (for example a missing
+    display mask) leaves the stats absent, so the API reports null; it never fails the run."""
+    try:
+        frames_mod.write_stats(run_dir, grid, req.get("grid_version"))
+    except Exception:  # noqa: BLE001
+        (run_dir / frames_mod.STATS_FILE).unlink(missing_ok=True)
+
+
 def _write(path: Path, doc: dict, best_effort: bool = False) -> None:
     """Atomic write. On Windows os.replace fails while the API process is reading the target, so retry briefly;
     best-effort writes (progress) are skipped instead of failing the run."""
@@ -82,6 +91,7 @@ def execute(run_dir: Path) -> dict:
     times = analysis.frame_times(out["frame_start"], n_frames, req["frame_interval_minutes"])
     frames_mod.write(run_dir, out["depth_mean"], {k: out[k] for k in ("depth_p05", "depth_p95", "velocity_mps")})
     forcing.save(run_dir / "forcing.npz")
+    _frame_stats(run_dir, grid, req)
     try:
         product = static.product()
     except static.StaticUnavailable:
@@ -202,6 +212,7 @@ def _execute_a25(run_dir: Path, job: dict, progress) -> dict:
     summary = analysis.summary(grid, product, {"depth_mean": depth}, times)
     layer_names = sorted(frames)
     del frames, depth, cm  # release the memory-mapped stack before writing results (Windows file locks)
+    _frame_stats(run_dir, grid, req)
     provenance = doc.get("provenance") or {}
     inputs = list(provenance.get("inputs") or []) + [
         {"name": "model grid", "source": _grid_source(grid), "source_mode": "STATIC_REFERENCE", "fetched_at": None, "sha256": None}]

@@ -430,6 +430,45 @@ def public(doc: dict) -> dict:
     out["limitations"] = config.limitations_for(doc.get("_engine", "a06"), (doc.get("request") or {}).get("resolution", "citywide"),
                                                 (doc.get("grid") or {}).get("cell_size_m"))
     out["frames_available"], out["frames_removed_reason"] = frames_status(doc)  # B79
+    if isinstance(out.get("frames"), list):
+        out["frames"] = with_frame_stats(doc, out["frames"], out["frames_available"])  # B78
+    return out
+
+
+STAT_KEYS = ("max_depth_m", "wet_cells", "wet_area_km2")
+_STATS_CACHE: dict[str, tuple[int, dict | None]] = {}
+
+
+def _stats_doc(run_id: str) -> dict | None:
+    """frame_stats.json of a run, re-read only when the file changes (a backfill is picked up without a restart)."""
+    from . import frames as frames_mod
+    path = MANAGER.run_dir(run_id) / frames_mod.STATS_FILE
+    try:
+        stamp = path.stat().st_mtime_ns
+    except OSError:
+        _STATS_CACHE.pop(run_id, None)
+        return None
+    hit = _STATS_CACHE.get(run_id)
+    if hit and hit[0] == stamp:
+        return hit[1]
+    doc = frames_mod.read_stats(path.parent)
+    _STATS_CACHE[run_id] = (stamp, doc)
+    while len(_STATS_CACHE) > 256:
+        _STATS_CACHE.pop(next(iter(_STATS_CACHE)))
+    return doc
+
+
+def with_frame_stats(doc: dict, frames: list, available: bool) -> list:
+    """B78: add Frame.max_depth_m, wet_cells and wet_area_km2 (full resolution, display mask applied). All null when
+    the run's frames are not available (B79) or the stats were not computed, or they do not match the frame list."""
+    stats = _stats_doc(doc["run_id"]) if available else None
+    rows = (stats or {}).get("frames") or []
+    if len(rows) != len(frames):
+        rows = []
+    out = []
+    for k, frame in enumerate(frames):
+        row = rows[k] if rows and isinstance(frame, dict) and rows[k].get("index") == frame.get("index", k) else {}
+        out.append({**frame, **{key: row.get(key) for key in STAT_KEYS}} if isinstance(frame, dict) else frame)
     return out
 
 

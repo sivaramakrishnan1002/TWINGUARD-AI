@@ -335,3 +335,67 @@ def load(run_dir: Path) -> dict:
                 if key not in layers:
                     layers[key] = FloatStack(z[key])
     return layers
+
+
+# ------------------------------------------------------------------------------------------------ B78 frame stats
+STATS_FILE = "frame_stats.json"
+WET_CM = 10  # wet means depth >= 0.10 m
+MASK_CLASSES_COUNTED = (0,)  # A31/A32 class 0 (plausible flood); water bodies, channels, quarries, DEM artefacts excluded
+
+
+def stats_include(grid, grid_version: str | None) -> tuple[np.ndarray, dict | None]:
+    """(cells counted [R, C] bool, mask basis or None). The citywide 30 m grid uses its own display mask (A31 for v1,
+    A32 for v2), class 0 only; grids without a mask count every active cell. Raises when a 30 m mask is missing."""
+    from . import config
+    active = np.asarray(grid.active, bool)
+    by_name = {name: v for v, name in config.GRID_30M.items()}
+    if grid.directory.name not in by_name:
+        return active, None
+    version = by_name[grid.directory.name]  # the grid actually used decides the mask (grid_version is only a check)
+    if grid_version and grid_version != version:
+        raise ValueError(f"grid {grid.directory.name} is not grid_version {grid_version}")
+    path = config.display_mask_path(version)
+    import hashlib
+    raw = path.read_bytes()
+    with np.load(path, allow_pickle=False) as z:
+        cls = np.asarray(z["cell_class"], np.uint8)
+    if cls.shape != active.shape:
+        raise ValueError(f"display mask {cls.shape} does not match grid {active.shape}")
+    include = active & np.isin(cls, MASK_CLASSES_COUNTED)
+    return include, {"grid_version": version, "file": path.name, "sha256": hashlib.sha256(raw).hexdigest(),
+                     "classes_counted": list(MASK_CLASSES_COUNTED)}
+
+
+def frame_stats(stack, include: np.ndarray, cell_size_m: float) -> list[dict]:
+    """Full-resolution stats of every frame of a depth stack (DepthStack or FloatStack; read one frame at a time)."""
+    km2 = float(cell_size_m) ** 2 / 1e6
+    idx = np.flatnonzero(np.asarray(include, bool).ravel())
+    out = []
+    for i in range(len(stack)):
+        cm = np.asarray(stack.cm(i)).ravel()[idx]
+        cm = cm[cm != NODATA_CM]
+        wet = int(np.count_nonzero(cm >= WET_CM))
+        out.append({"index": i, "max_depth_m": round(int(cm.max()) / 100.0, 2) if cm.size else 0.0,
+                    "wet_cells": wet, "wet_area_km2": round(wet * km2, 6)})
+    return out
+
+
+def write_stats(run_dir: Path, grid, grid_version: str | None) -> dict:
+    """Compute and save ``frame_stats.json`` for a run's stored depth frames (B78). Returns the document."""
+    run_dir = Path(run_dir)
+    include, mask = stats_include(grid, grid_version)
+    stack = load(run_dir)["depth_mean"]
+    doc = {"version": 1, "wet_threshold_m": WET_CM / 100.0, "cell_size_m": float(grid.cell_size_m), "mask": mask,
+           "cells_counted": int(include.sum()), "frames": frame_stats(stack, include, grid.cell_size_m)}
+    del stack
+    tmp = run_dir / (STATS_FILE + ".tmp")
+    tmp.write_text(json.dumps(doc), encoding="utf-8")
+    tmp.replace(run_dir / STATS_FILE)
+    return doc
+
+
+def read_stats(run_dir: Path) -> dict | None:
+    try:
+        return json.loads((Path(run_dir) / STATS_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None

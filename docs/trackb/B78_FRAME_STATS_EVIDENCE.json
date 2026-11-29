@@ -1,0 +1,978 @@
+{
+ "task": "B78",
+ "store": "D:\\TIWNGUARD\\data\\features\\v3\\runs",
+ "targets": [
+  "evt-20261116T122337Z-8844d4fa",
+  "evt-20261124T040247Z-1cdb5d3e",
+  "evt-20261124T125827Z-2ea578e2",
+  "sim-20261128T030056Z-8f451ef0",
+  "sim-20261128T030303Z-3639f892",
+  "sim-20261128T031354Z-d08a4196",
+  "sim-20261128T033032Z-b74d7fb4",
+  "sim-20261128T033229Z-112da7c9",
+  "sim-20261128T063321Z-f1e966cf",
+  "sim-20261128T064634Z-7d2cff96",
+  "sim-20261128T064857Z-bdbd8f27",
+  "sim-20261129T075540Z-5a23b1f5",
+  "sim-20261129T080940Z-42e777cc",
+  "sim-20261129T091322Z-ce8da6a7",
+  "sim-20261129T092554Z-bf147d55"
+ ],
+ "backfill": [
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "evt-20261124T040247Z-1cdb5d3e",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "evt-20261124T125827Z-2ea578e2",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "sim-20261128T030056Z-8f451ef0",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "sim-20261128T030303Z-3639f892",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "sim-20261128T031354Z-d08a4196",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "sim-20261128T033032Z-b74d7fb4",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "sim-20261128T033229Z-112da7c9",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "sim-20261128T063321Z-f1e966cf",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "sim-20261128T064634Z-7d2cff96",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "sim-20261128T064857Z-bdbd8f27",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "sim-20261129T075540Z-5a23b1f5",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "sim-20261129T080940Z-42e777cc",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "sim-20261129T091322Z-ce8da6a7",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "sim-20261129T092554Z-bf147d55",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  }
+ ],
+ "definition": {
+  "wet_threshold_m": 0.1,
+  "mask_classes_counted": [
+   0
+  ],
+  "note": "citywide 30 m: own grid's display mask (A31 v1 / A32 v2), class 0 only; other grids: all active cells"
+ },
+ "verify": [
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "mode": "event",
+   "event": null,
+   "grid": "citywide_30m_v2",
+   "frames": 97,
+   "mismatched_frames": 0,
+   "mask": {
+    "grid_version": "v2",
+    "file": "display_mask_citywide_30m_v2.npz",
+    "sha256": "145ad2ee6a68d88b7a63995a9999666a486ac3824eb75274b35128054e8dc1be",
+    "classes_counted": [
+     0
+    ]
+   },
+   "cells_counted": 1063296,
+   "peak_frame": 96,
+   "peak_frame_max_depth_m": 7.49,
+   "max_wet_area_km2": 373.9419,
+   "peak_extent_frame": 96,
+   "summary_flooded_area_km2": 416.32,
+   "peak_extent_vs_summary_flooded": 0.898,
+   "largest_full_minus_stride4_gap_m": 1.65,
+   "summary_max_depth_m": 12.41,
+   "frames_sample": [
+    {
+     "index": 0,
+     "max_depth_m": 0.0,
+     "ref_max_depth_m": 0.0,
+     "wet_cells": 0,
+     "ref_wet_cells": 0,
+     "wet_area_km2": 0.0,
+     "stride4_sample_max_m": 0.0
+    },
+    {
+     "index": 48,
+     "max_depth_m": 2.62,
+     "ref_max_depth_m": 2.62,
+     "wet_cells": 126906,
+     "ref_wet_cells": 126906,
+     "wet_area_km2": 114.2154,
+     "stride4_sample_max_m": 2.3
+    },
+    {
+     "index": 96,
+     "max_depth_m": 7.49,
+     "ref_max_depth_m": 7.49,
+     "wet_cells": 415491,
+     "ref_wet_cells": 415491,
+     "wet_area_km2": 373.9419,
+     "stride4_sample_max_m": 6.09
+    }
+   ]
+  },
+  {
+   "run_id": "evt-20261124T040247Z-1cdb5d3e",
+   "mode": "event",
+   "event": null,
+   "grid": "citywide_30m_v2",
+   "frames": 97,
+   "mismatched_frames": 0,
+   "mask": {
+    "grid_version": "v2",
+    "file": "display_mask_citywide_30m_v2.npz",
+    "sha256": "145ad2ee6a68d88b7a63995a9999666a486ac3824eb75274b35128054e8dc1be",
+    "classes_counted": [
+     0
+    ]
+   },
+   "cells_counted": 1063296,
+   "peak_frame": 81,
+   "peak_frame_max_depth_m": 5.8,
+   "max_wet_area_km2": 226.0215,
+   "peak_extent_frame": 48,
+   "summary_flooded_area_km2": 258.41,
+   "peak_extent_vs_summary_flooded": 0.875,
+   "largest_full_minus_stride4_gap_m": 1.76,
+   "summary_max_depth_m": 9.91,
+   "frames_sample": [
+    {
+     "index": 0,
+     "max_depth_m": 0.0,
+     "ref_max_depth_m": 0.0,
+     "wet_cells": 0,
+     "ref_wet_cells": 0,
+     "wet_area_km2": 0.0,
+     "stride4_sample_max_m": 0.0
+    },
+    {
+     "index": 48,
+     "max_depth_m": 3.94,
+     "ref_max_depth_m": 3.94,
+     "wet_cells": 251135,
+     "ref_wet_cells": 251135,
+     "wet_area_km2": 226.0215,
+     "stride4_sample_max_m": 3.72
+    },
+    {
+     "index": 81,
+     "max_depth_m": 5.8,
+     "ref_max_depth_m": 5.8,
+     "wet_cells": 217622,
+     "ref_wet_cells": 217622,
+     "wet_area_km2": 195.8598,
+     "stride4_sample_max_m": 4.05
+    },
+    {
+     "index": 96,
+     "max_depth_m": 5.8,
+     "ref_max_depth_m": 5.8,
+     "wet_cells": 206656,
+     "ref_wet_cells": 206656,
+     "wet_area_km2": 185.9904,
+     "stride4_sample_max_m": 4.04
+    }
+   ]
+  },
+  {
+   "run_id": "evt-20261124T125827Z-2ea578e2",
+   "mode": "event",
+   "event": null,
+   "grid": "citywide_30m_v2",
+   "frames": 97,
+   "mismatched_frames": 0,
+   "mask": {
+    "grid_version": "v2",
+    "file": "display_mask_citywide_30m_v2.npz",
+    "sha256": "145ad2ee6a68d88b7a63995a9999666a486ac3824eb75274b35128054e8dc1be",
+    "classes_counted": [
+     0
+    ]
+   },
+   "cells_counted": 1063296,
+   "peak_frame": 96,
+   "peak_frame_max_depth_m": 4.01,
+   "max_wet_area_km2": 234.6966,
+   "peak_extent_frame": 96,
+   "summary_flooded_area_km2": 252.39,
+   "peak_extent_vs_summary_flooded": 0.93,
+   "largest_full_minus_stride4_gap_m": 0.61,
+   "summary_max_depth_m": 7.07,
+   "frames_sample": [
+    {
+     "index": 0,
+     "max_depth_m": 0.0,
+     "ref_max_depth_m": 0.0,
+     "wet_cells": 0,
+     "ref_wet_cells": 0,
+     "wet_area_km2": 0.0,
+     "stride4_sample_max_m": 0.0
+    },
+    {
+     "index": 48,
+     "max_depth_m": 1.35,
+     "ref_max_depth_m": 1.35,
+     "wet_cells": 17284,
+     "ref_wet_cells": 17284,
+     "wet_area_km2": 15.5556,
+     "stride4_sample_max_m": 1.35
+    },
+    {
+     "index": 96,
+     "max_depth_m": 4.01,
+     "ref_max_depth_m": 4.01,
+     "wet_cells": 260774,
+     "ref_wet_cells": 260774,
+     "wet_area_km2": 234.6966,
+     "stride4_sample_max_m": 3.73
+    }
+   ]
+  },
+  {
+   "run_id": "sim-20261128T030056Z-8f451ef0",
+   "mode": "live",
+   "event": null,
+   "grid": "citywide_60m",
+   "frames": 145,
+   "mismatched_frames": 0,
+   "mask": null,
+   "cells_counted": 302653,
+   "peak_frame": 1,
+   "peak_frame_max_depth_m": 2.16,
+   "max_wet_area_km2": 0.1116,
+   "peak_extent_frame": 1,
+   "summary_flooded_area_km2": 0.02,
+   "peak_extent_vs_summary_flooded": 5.58,
+   "largest_full_minus_stride4_gap_m": 0.06,
+   "summary_max_depth_m": 2.16,
+   "frames_sample": [
+    {
+     "index": 0,
+     "max_depth_m": 0.0,
+     "ref_max_depth_m": 0.0,
+     "wet_cells": 0,
+     "ref_wet_cells": 0,
+     "wet_area_km2": 0.0,
+     "stride4_sample_max_m": 0.0
+    },
+    {
+     "index": 1,
+     "max_depth_m": 2.16,
+     "ref_max_depth_m": 2.16,
+     "wet_cells": 31,
+     "ref_wet_cells": 31,
+     "wet_area_km2": 0.1116,
+     "stride4_sample_max_m": 2.1
+    },
+    {
+     "index": 72,
+     "max_depth_m": 2.0,
+     "ref_max_depth_m": 2.0,
+     "wet_cells": 30,
+     "ref_wet_cells": 30,
+     "wet_area_km2": 0.108,
+     "stride4_sample_max_m": 2.0
+    },
+    {
+     "index": 144,
+     "max_depth_m": 2.0,
+     "ref_max_depth_m": 2.0,
+     "wet_cells": 30,
+     "ref_wet_cells": 30,
+     "wet_area_km2": 0.108,
+     "stride4_sample_max_m": 2.0
+    }
+   ]
+  },
+  {
+   "run_id": "sim-20261128T030303Z-3639f892",
+   "mode": "live",
+   "event": null,
+   "grid": "citywide_60m",
+   "frames": 145,
+   "mismatched_frames": 0,
+   "mask": null,
+   "cells_counted": 302653,
+   "peak_frame": 1,
+   "peak_frame_max_depth_m": 2.16,
+   "max_wet_area_km2": 0.1116,
+   "peak_extent_frame": 1,
+   "summary_flooded_area_km2": 0.02,
+   "peak_extent_vs_summary_flooded": 5.58,
+   "largest_full_minus_stride4_gap_m": 0.06,
+   "summary_max_depth_m": 2.16,
+   "frames_sample": [
+    {
+     "index": 0,
+     "max_depth_m": 0.0,
+     "ref_max_depth_m": 0.0,
+     "wet_cells": 0,
+     "ref_wet_cells": 0,
+     "wet_area_km2": 0.0,
+     "stride4_sample_max_m": 0.0
+    },
+    {
+     "index": 1,
+     "max_depth_m": 2.16,
+     "ref_max_depth_m": 2.16,
+     "wet_cells": 31,
+     "ref_wet_cells": 31,
+     "wet_area_km2": 0.1116,
+     "stride4_sample_max_m": 2.1
+    },
+    {
+     "index": 72,
+     "max_depth_m": 2.0,
+     "ref_max_depth_m": 2.0,
+     "wet_cells": 30,
+     "ref_wet_cells": 30,
+     "wet_area_km2": 0.108,
+     "stride4_sample_max_m": 2.0
+    },
+    {
+     "index": 144,
+     "max_depth_m": 2.0,
+     "ref_max_depth_m": 2.0,
+     "wet_cells": 30,
+     "ref_wet_cells": 30,
+     "wet_area_km2": 0.108,
+     "stride4_sample_max_m": 2.0
+    }
+   ]
+  },
+  {
+   "run_id": "sim-20261128T031354Z-d08a4196",
+   "mode": "live",
+   "event": null,
+   "grid": "citywide_30m_v2",
+   "frames": 145,
+   "mismatched_frames": 0,
+   "mask": {
+    "grid_version": "v2",
+    "file": "display_mask_citywide_30m_v2.npz",
+    "sha256": "145ad2ee6a68d88b7a63995a9999666a486ac3824eb75274b35128054e8dc1be",
+    "classes_counted": [
+     0
+    ]
+   },
+   "cells_counted": 1063296,
+   "peak_frame": 17,
+   "peak_frame_max_depth_m": 0.17,
+   "max_wet_area_km2": 0.0279,
+   "peak_extent_frame": 32,
+   "summary_flooded_area_km2": 0.05,
+   "peak_extent_vs_summary_flooded": 0.558,
+   "largest_full_minus_stride4_gap_m": 0.05,
+   "summary_max_depth_m": 2.95,
+   "frames_sample": [
+    {
+     "index": 0,
+     "max_depth_m": 0.0,
+     "ref_max_depth_m": 0.0,
+     "wet_cells": 0,
+     "ref_wet_cells": 0,
+     "wet_area_km2": 0.0,
+     "stride4_sample_max_m": 0.0
+    },
+    {
+     "index": 17,
+     "max_depth_m": 0.17,
+     "ref_max_depth_m": 0.17,
+     "wet_cells": 16,
+     "ref_wet_cells": 16,
+     "wet_area_km2": 0.0144,
+     "stride4_sample_max_m": 0.12
+    },
+    {
+     "index": 72,
+     "max_depth_m": 0.16,
+     "ref_max_depth_m": 0.16,
+     "wet_cells": 23,
+     "ref_wet_cells": 23,
+     "wet_area_km2": 0.0207,
+     "stride4_sample_max_m": 0.12
+    },
+    {
+     "index": 144,
+     "max_depth_m": 0.16,
+     "ref_max_depth_m": 0.16,
+     "wet_cells": 13,
+     "ref_wet_cells": 13,
+     "wet_area_km2": 0.0117,
+     "stride4_sample_max_m": 0.12
+    }
+   ]
+  },
+  {
+   "run_id": "sim-20261128T033032Z-b74d7fb4",
+   "mode": "live",
+   "event": null,
+   "grid": "citywide_60m",
+   "frames": 145,
+   "mismatched_frames": 0,
+   "mask": null,
+   "cells_counted": 302653,
+   "peak_frame": 1,
+   "peak_frame_max_depth_m": 2.16,
+   "max_wet_area_km2": 0.1116,
+   "peak_extent_frame": 1,
+   "summary_flooded_area_km2": 0.02,
+   "peak_extent_vs_summary_flooded": 5.58,
+   "largest_full_minus_stride4_gap_m": 0.06,
+   "summary_max_depth_m": 2.16,
+   "frames_sample": [
+    {
+     "index": 0,
+     "max_depth_m": 0.0,
+     "ref_max_depth_m": 0.0,
+     "wet_cells": 0,
+     "ref_wet_cells": 0,
+     "wet_area_km2": 0.0,
+     "stride4_sample_max_m": 0.0
+    },
+    {
+     "index": 1,
+     "max_depth_m": 2.16,
+     "ref_max_depth_m": 2.16,
+     "wet_cells": 31,
+     "ref_wet_cells": 31,
+     "wet_area_km2": 0.1116,
+     "stride4_sample_max_m": 2.1
+    },
+    {
+     "index": 72,
+     "max_depth_m": 2.0,
+     "ref_max_depth_m": 2.0,
+     "wet_cells": 30,
+     "ref_wet_cells": 30,
+     "wet_area_km2": 0.108,
+     "stride4_sample_max_m": 2.0
+    },
+    {
+     "index": 144,
+     "max_depth_m": 2.0,
+     "ref_max_depth_m": 2.0,
+     "wet_cells": 30,
+     "ref_wet_cells": 30,
+     "wet_area_km2": 0.108,
+     "stride4_sample_max_m": 2.0
+    }
+   ]
+  },
+  {
+   "run_id": "sim-20261128T033229Z-112da7c9",
+   "mode": "live",
+   "event": null,
+   "grid": "citywide_60m",
+   "frames": 145,
+   "mismatched_frames": 0,
+   "mask": null,
+   "cells_counted": 302653,
+   "peak_frame": 1,
+   "peak_frame_max_depth_m": 2.16,
+   "max_wet_area_km2": 0.1116,
+   "peak_extent_frame": 1,
+   "summary_flooded_area_km2": 0.02,
+   "peak_extent_vs_summary_flooded": 5.58,
+   "largest_full_minus_stride4_gap_m": 0.06,
+   "summary_max_depth_m": 2.16,
+   "frames_sample": [
+    {
+     "index": 0,
+     "max_depth_m": 0.0,
+     "ref_max_depth_m": 0.0,
+     "wet_cells": 0,
+     "ref_wet_cells": 0,
+     "wet_area_km2": 0.0,
+     "stride4_sample_max_m": 0.0
+    },
+    {
+     "index": 1,
+     "max_depth_m": 2.16,
+     "ref_max_depth_m": 2.16,
+     "wet_cells": 31,
+     "ref_wet_cells": 31,
+     "wet_area_km2": 0.1116,
+     "stride4_sample_max_m": 2.1
+    },
+    {
+     "index": 72,
+     "max_depth_m": 2.0,
+     "ref_max_depth_m": 2.0,
+     "wet_cells": 30,
+     "ref_wet_cells": 30,
+     "wet_area_km2": 0.108,
+     "stride4_sample_max_m": 2.0
+    },
+    {
+     "index": 144,
+     "max_depth_m": 2.0,
+     "ref_max_depth_m": 2.0,
+     "wet_cells": 30,
+     "ref_wet_cells": 30,
+     "wet_area_km2": 0.108,
+     "stride4_sample_max_m": 2.0
+    }
+   ]
+  },
+  {
+   "run_id": "sim-20261128T063321Z-f1e966cf",
+   "mode": "live",
+   "event": null,
+   "grid": "citywide_30m_v2",
+   "frames": 145,
+   "mismatched_frames": 0,
+   "mask": {
+    "grid_version": "v2",
+    "file": "display_mask_citywide_30m_v2.npz",
+    "sha256": "145ad2ee6a68d88b7a63995a9999666a486ac3824eb75274b35128054e8dc1be",
+    "classes_counted": [
+     0
+    ]
+   },
+   "cells_counted": 1063296,
+   "peak_frame": 10,
+   "peak_frame_max_depth_m": 0.17,
+   "max_wet_area_km2": 0.0279,
+   "peak_extent_frame": 26,
+   "summary_flooded_area_km2": 0.05,
+   "peak_extent_vs_summary_flooded": 0.558,
+   "largest_full_minus_stride4_gap_m": 0.05,
+   "summary_max_depth_m": 3.01,
+   "frames_sample": [
+    {
+     "index": 0,
+     "max_depth_m": 0.0,
+     "ref_max_depth_m": 0.0,
+     "wet_cells": 0,
+     "ref_wet_cells": 0,
+     "wet_area_km2": 0.0,
+     "stride4_sample_max_m": 0.0
+    },
+    {
+     "index": 10,
+     "max_depth_m": 0.17,
+     "ref_max_depth_m": 0.17,
+     "wet_cells": 13,
+     "ref_wet_cells": 13,
+     "wet_area_km2": 0.0117,
+     "stride4_sample_max_m": 0.12
+    },
+    {
+     "index": 72,
+     "max_depth_m": 0.16,
+     "ref_max_depth_m": 0.16,
+     "wet_cells": 22,
+     "ref_wet_cells": 22,
+     "wet_area_km2": 0.0198,
+     "stride4_sample_max_m": 0.12
+    },
+    {
+     "index": 144,
+     "max_depth_m": 0.17,
+     "ref_max_depth_m": 0.17,
+     "wet_cells": 14,
+     "ref_wet_cells": 14,
+     "wet_area_km2": 0.0126,
+     "stride4_sample_max_m": 0.12
+    }
+   ]
+  },
+  {
+   "run_id": "sim-20261128T064634Z-7d2cff96",
+   "mode": "live",
+   "event": null,
+   "grid": "citywide_60m",
+   "frames": 145,
+   "mismatched_frames": 0,
+   "mask": null,
+   "cells_counted": 302653,
+   "peak_frame": 1,
+   "peak_frame_max_depth_m": 2.16,
+   "max_wet_area_km2": 0.1116,
+   "peak_extent_frame": 1,
+   "summary_flooded_area_km2": 0.02,
+   "peak_extent_vs_summary_flooded": 5.58,
+   "largest_full_minus_stride4_gap_m": 0.06,
+   "summary_max_depth_m": 2.16,
+   "frames_sample": [
+    {
+     "index": 0,
+     "max_depth_m": 0.0,
+     "ref_max_depth_m": 0.0,
+     "wet_cells": 0,
+     "ref_wet_cells": 0,
+     "wet_area_km2": 0.0,
+     "stride4_sample_max_m": 0.0
+    },
+    {
+     "index": 1,
+     "max_depth_m": 2.16,
+     "ref_max_depth_m": 2.16,
+     "wet_cells": 31,
+     "ref_wet_cells": 31,
+     "wet_area_km2": 0.1116,
+     "stride4_sample_max_m": 2.1
+    },
+    {
+     "index": 72,
+     "max_depth_m": 2.0,
+     "ref_max_depth_m": 2.0,
+     "wet_cells": 30,
+     "ref_wet_cells": 30,
+     "wet_area_km2": 0.108,
+     "stride4_sample_max_m": 2.0
+    },
+    {
+     "index": 144,
+     "max_depth_m": 2.0,
+     "ref_max_depth_m": 2.0,
+     "wet_cells": 30,
+     "ref_wet_cells": 30,
+     "wet_area_km2": 0.108,
+     "stride4_sample_max_m": 2.0
+    }
+   ]
+  },
+  {
+   "run_id": "sim-20261128T064857Z-bdbd8f27",
+   "mode": "live",
+   "event": null,
+   "grid": "citywide_60m",
+   "frames": 145,
+   "mismatched_frames": 0,
+   "mask": null,
+   "cells_counted": 302653,
+   "peak_frame": 1,
+   "peak_frame_max_depth_m": 2.16,
+   "max_wet_area_km2": 0.1116,
+   "peak_extent_frame": 1,
+   "summary_flooded_area_km2": 0.02,
+   "peak_extent_vs_summary_flooded": 5.58,
+   "largest_full_minus_stride4_gap_m": 0.06,
+   "summary_max_depth_m": 2.16,
+   "frames_sample": [
+    {
+     "index": 0,
+     "max_depth_m": 0.0,
+     "ref_max_depth_m": 0.0,
+     "wet_cells": 0,
+     "ref_wet_cells": 0,
+     "wet_area_km2": 0.0,
+     "stride4_sample_max_m": 0.0
+    },
+    {
+     "index": 1,
+     "max_depth_m": 2.16,
+     "ref_max_depth_m": 2.16,
+     "wet_cells": 31,
+     "ref_wet_cells": 31,
+     "wet_area_km2": 0.1116,
+     "stride4_sample_max_m": 2.1
+    },
+    {
+     "index": 72,
+     "max_depth_m": 2.0,
+     "ref_max_depth_m": 2.0,
+     "wet_cells": 30,
+     "ref_wet_cells": 30,
+     "wet_area_km2": 0.108,
+     "stride4_sample_max_m": 2.0
+    },
+    {
+     "index": 144,
+     "max_depth_m": 2.0,
+     "ref_max_depth_m": 2.0,
+     "wet_cells": 30,
+     "ref_wet_cells": 30,
+     "wet_area_km2": 0.108,
+     "stride4_sample_max_m": 2.0
+    }
+   ]
+  },
+  {
+   "run_id": "sim-20261129T075540Z-5a23b1f5",
+   "mode": "live",
+   "event": null,
+   "grid": "citywide_30m_v2",
+   "frames": 145,
+   "mismatched_frames": 0,
+   "mask": {
+    "grid_version": "v2",
+    "file": "display_mask_citywide_30m_v2.npz",
+    "sha256": "145ad2ee6a68d88b7a63995a9999666a486ac3824eb75274b35128054e8dc1be",
+    "classes_counted": [
+     0
+    ]
+   },
+   "cells_counted": 1063296,
+   "peak_frame": 138,
+   "peak_frame_max_depth_m": 0.3,
+   "max_wet_area_km2": 0.1269,
+   "peak_extent_frame": 144,
+   "summary_flooded_area_km2": 0.12,
+   "peak_extent_vs_summary_flooded": 1.058,
+   "largest_full_minus_stride4_gap_m": 0.18,
+   "summary_max_depth_m": 3.01,
+   "frames_sample": [
+    {
+     "index": 0,
+     "max_depth_m": 0.0,
+     "ref_max_depth_m": 0.0,
+     "wet_cells": 0,
+     "ref_wet_cells": 0,
+     "wet_area_km2": 0.0,
+     "stride4_sample_max_m": 0.0
+    },
+    {
+     "index": 72,
+     "max_depth_m": 0.04,
+     "ref_max_depth_m": 0.04,
+     "wet_cells": 0,
+     "ref_wet_cells": 0,
+     "wet_area_km2": 0.0,
+     "stride4_sample_max_m": 0.02
+    },
+    {
+     "index": 138,
+     "max_depth_m": 0.3,
+     "ref_max_depth_m": 0.3,
+     "wet_cells": 129,
+     "ref_wet_cells": 129,
+     "wet_area_km2": 0.1161,
+     "stride4_sample_max_m": 0.18
+    },
+    {
+     "index": 144,
+     "max_depth_m": 0.3,
+     "ref_max_depth_m": 0.3,
+     "wet_cells": 141,
+     "ref_wet_cells": 141,
+     "wet_area_km2": 0.1269,
+     "stride4_sample_max_m": 0.18
+    }
+   ]
+  },
+  {
+   "run_id": "sim-20261129T080940Z-42e777cc",
+   "mode": "live",
+   "event": null,
+   "grid": "citywide_60m",
+   "frames": 145,
+   "mismatched_frames": 0,
+   "mask": null,
+   "cells_counted": 302653,
+   "peak_frame": 1,
+   "peak_frame_max_depth_m": 2.16,
+   "max_wet_area_km2": 0.3744,
+   "peak_extent_frame": 142,
+   "summary_flooded_area_km2": 0.08,
+   "peak_extent_vs_summary_flooded": 4.68,
+   "largest_full_minus_stride4_gap_m": 0.06,
+   "summary_max_depth_m": 2.16,
+   "frames_sample": [
+    {
+     "index": 0,
+     "max_depth_m": 0.0,
+     "ref_max_depth_m": 0.0,
+     "wet_cells": 0,
+     "ref_wet_cells": 0,
+     "wet_area_km2": 0.0,
+     "stride4_sample_max_m": 0.0
+    },
+    {
+     "index": 1,
+     "max_depth_m": 2.16,
+     "ref_max_depth_m": 2.16,
+     "wet_cells": 31,
+     "ref_wet_cells": 31,
+     "wet_area_km2": 0.1116,
+     "stride4_sample_max_m": 2.1
+    },
+    {
+     "index": 72,
+     "max_depth_m": 2.0,
+     "ref_max_depth_m": 2.0,
+     "wet_cells": 30,
+     "ref_wet_cells": 30,
+     "wet_area_km2": 0.108,
+     "stride4_sample_max_m": 2.0
+    },
+    {
+     "index": 144,
+     "max_depth_m": 2.0,
+     "ref_max_depth_m": 2.0,
+     "wet_cells": 102,
+     "ref_wet_cells": 102,
+     "wet_area_km2": 0.3672,
+     "stride4_sample_max_m": 2.0
+    }
+   ]
+  },
+  {
+   "run_id": "sim-20261129T091322Z-ce8da6a7",
+   "mode": "live",
+   "event": null,
+   "grid": "citywide_30m_v2",
+   "frames": 145,
+   "mismatched_frames": 0,
+   "mask": {
+    "grid_version": "v2",
+    "file": "display_mask_citywide_30m_v2.npz",
+    "sha256": "145ad2ee6a68d88b7a63995a9999666a486ac3824eb75274b35128054e8dc1be",
+    "classes_counted": [
+     0
+    ]
+   },
+   "cells_counted": 1063296,
+   "peak_frame": 134,
+   "peak_frame_max_depth_m": 0.3,
+   "max_wet_area_km2": 0.1287,
+   "peak_extent_frame": 142,
+   "summary_flooded_area_km2": 0.12,
+   "peak_extent_vs_summary_flooded": 1.073,
+   "largest_full_minus_stride4_gap_m": 0.18,
+   "summary_max_depth_m": 2.65,
+   "frames_sample": [
+    {
+     "index": 0,
+     "max_depth_m": 0.0,
+     "ref_max_depth_m": 0.0,
+     "wet_cells": 0,
+     "ref_wet_cells": 0,
+     "wet_area_km2": 0.0,
+     "stride4_sample_max_m": 0.0
+    },
+    {
+     "index": 72,
+     "max_depth_m": 0.04,
+     "ref_max_depth_m": 0.04,
+     "wet_cells": 0,
+     "ref_wet_cells": 0,
+     "wet_area_km2": 0.0,
+     "stride4_sample_max_m": 0.02
+    },
+    {
+     "index": 134,
+     "max_depth_m": 0.3,
+     "ref_max_depth_m": 0.3,
+     "wet_cells": 130,
+     "ref_wet_cells": 130,
+     "wet_area_km2": 0.117,
+     "stride4_sample_max_m": 0.18
+    },
+    {
+     "index": 144,
+     "max_depth_m": 0.3,
+     "ref_max_depth_m": 0.3,
+     "wet_cells": 142,
+     "ref_wet_cells": 142,
+     "wet_area_km2": 0.1278,
+     "stride4_sample_max_m": 0.18
+    }
+   ]
+  },
+  {
+   "run_id": "sim-20261129T092554Z-bf147d55",
+   "mode": "live",
+   "event": null,
+   "grid": "citywide_60m",
+   "frames": 145,
+   "mismatched_frames": 0,
+   "mask": null,
+   "cells_counted": 302653,
+   "peak_frame": 1,
+   "peak_frame_max_depth_m": 2.16,
+   "max_wet_area_km2": 0.3708,
+   "peak_extent_frame": 138,
+   "summary_flooded_area_km2": 0.08,
+   "peak_extent_vs_summary_flooded": 4.635,
+   "largest_full_minus_stride4_gap_m": 0.06,
+   "summary_max_depth_m": 2.16,
+   "frames_sample": [
+    {
+     "index": 0,
+     "max_depth_m": 0.0,
+     "ref_max_depth_m": 0.0,
+     "wet_cells": 0,
+     "ref_wet_cells": 0,
+     "wet_area_km2": 0.0,
+     "stride4_sample_max_m": 0.0
+    },
+    {
+     "index": 1,
+     "max_depth_m": 2.16,
+     "ref_max_depth_m": 2.16,
+     "wet_cells": 31,
+     "ref_wet_cells": 31,
+     "wet_area_km2": 0.1116,
+     "stride4_sample_max_m": 2.1
+    },
+    {
+     "index": 72,
+     "max_depth_m": 2.0,
+     "ref_max_depth_m": 2.0,
+     "wet_cells": 30,
+     "ref_wet_cells": 30,
+     "wet_area_km2": 0.108,
+     "stride4_sample_max_m": 2.0
+    },
+    {
+     "index": 144,
+     "max_depth_m": 2.0,
+     "ref_max_depth_m": 2.0,
+     "wet_cells": 102,
+     "ref_wet_cells": 102,
+     "wet_area_km2": 0.3672,
+     "stride4_sample_max_m": 2.0
+    }
+   ]
+  }
+ ]
+}

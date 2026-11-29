@@ -1,0 +1,368 @@
+{
+ "task": "B81",
+ "mode": "in-process",
+ "checked_at": "2026-11-29T10:11:11Z",
+ "road_network": {
+  "status": 200,
+  "network_version": "cma_drive_v1",
+  "edge_count": 493112,
+  "classes": [
+   "motorway",
+   "motorway_link",
+   "trunk",
+   "trunk_link",
+   "primary",
+   "primary_link",
+   "secondary",
+   "secondary_link",
+   "tertiary",
+   "tertiary_link",
+   "residential",
+   "living_street",
+   "unclassified",
+   "road",
+   "service"
+  ],
+  "tiles": {
+   "url_template": "/v3/static/road-tiles/{z}/{x}/{y}.pbf",
+   "minzoom": 10,
+   "maxzoom": 16,
+   "layer": "roads",
+   "id_property": "edge_index"
+  },
+  "bbox_wgs84": [
+   80.00547,
+   12.851624,
+   80.339394,
+   13.292607
+  ],
+  "source": "OpenStreetMap contributors (ODbL)"
+ },
+ "tiles": {
+  "sample": [
+   {
+    "z": 10,
+    "x": 739,
+    "y": 473,
+    "status": 200,
+    "bytes": 2537,
+    "index_bytes": 2537,
+    "content_type": "application/vnd.mapbox-vector-tile"
+   },
+   {
+    "z": 11,
+    "x": 1479,
+    "y": 947,
+    "status": 200,
+    "bytes": 2597,
+    "index_bytes": 2597,
+    "content_type": "application/vnd.mapbox-vector-tile"
+   },
+   {
+    "z": 12,
+    "x": 2958,
+    "y": 1896,
+    "status": 200,
+    "bytes": 17035,
+    "index_bytes": 17035,
+    "content_type": "application/vnd.mapbox-vector-tile"
+   },
+   {
+    "z": 13,
+    "x": 5916,
+    "y": 3793,
+    "status": 200,
+    "bytes": 199,
+    "index_bytes": 199,
+    "content_type": "application/vnd.mapbox-vector-tile"
+   },
+   {
+    "z": 14,
+    "x": 11833,
+    "y": 7587,
+    "status": 200,
+    "bytes": 199,
+    "index_bytes": 199,
+    "content_type": "application/vnd.mapbox-vector-tile"
+   },
+   {
+    "z": 15,
+    "x": 23666,
+    "y": 15177,
+    "status": 200,
+    "bytes": 463,
+    "index_bytes": 463,
+    "content_type": "application/vnd.mapbox-vector-tile"
+   },
+   {
+    "z": 16,
+    "x": 47332,
+    "y": 30363,
+    "status": 200,
+    "bytes": 422,
+    "index_bytes": 422,
+    "content_type": "application/vnd.mapbox-vector-tile"
+   }
+  ],
+  "empty_in_range_status": 204,
+  "out_of_range_status": 404
+ },
+ "cleared_run": {
+  "run_id": "sim-20261128T024711Z-215d4e95",
+  "status": 503
+ },
+ "runs": [
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "role": "canonical_event",
+   "mode": "event",
+   "grid": "citywide_30m_v2",
+   "status": 200,
+   "seconds": 0.79,
+   "bytes": 1479800,
+   "gzip_bytes": 402218,
+   "counts": {
+    "ASSESSED_PASSABLE": 356081,
+    "ASSESSED_BLOCKED": 122568,
+    "UNKNOWN": 3207,
+    "NOT_IN_RUN_DOMAIN": 11256
+   },
+   "edge_order_ok": true,
+   "vs_json_roads_velachery": {
+    "features": 16640,
+    "agree": 15942,
+    "differ": 0,
+    "not_in_network": 698
+   }
+  },
+  {
+   "run_id": "evt-20261124T040247Z-1cdb5d3e",
+   "role": "canonical_event",
+   "mode": "event",
+   "grid": "citywide_30m_v2",
+   "status": 200,
+   "seconds": 0.09,
+   "bytes": 1479800,
+   "gzip_bytes": 302782,
+   "counts": {
+    "ASSESSED_PASSABLE": 422152,
+    "ASSESSED_BLOCKED": 56497,
+    "UNKNOWN": 3207,
+    "NOT_IN_RUN_DOMAIN": 11256
+   },
+   "edge_order_ok": true,
+   "vs_json_roads_velachery": {
+    "features": 16640,
+    "agree": 15942,
+    "differ": 0,
+    "not_in_network": 698
+   }
+  },
+  {
+   "run_id": "evt-20261124T125827Z-2ea578e2",
+   "role": "canonical_event",
+   "mode": "event",
+   "grid": "citywide_30m_v2",
+   "status": 200,
+   "seconds": 0.09,
+   "bytes": 1479800,
+   "gzip_bytes": 311131,
+   "counts": {
+    "ASSESSED_PASSABLE": 425221,
+    "ASSESSED_BLOCKED": 53428,
+    "UNKNOWN": 3207,
+    "NOT_IN_RUN_DOMAIN": 11256
+   },
+   "edge_order_ok": true,
+   "vs_json_roads_velachery": {
+    "features": 16640,
+    "agree": 15942,
+    "differ": 0,
+    "not_in_network": 698
+   }
+  },
+  {
+   "run_id": "whatif-20261129T083734Z-777abed4",
+   "role": "recent_user",
+   "mode": "what_if",
+   "grid": "citywide_30m_v2",
+   "status": 200,
+   "seconds": 0.11,
+   "bytes": 1479800,
+   "gzip_bytes": 428422,
+   "counts": {
+    "ASSESSED_PASSABLE": 334212,
+    "ASSESSED_BLOCKED": 144437,
+    "UNKNOWN": 3207,
+    "NOT_IN_RUN_DOMAIN": 11256
+   },
+   "edge_order_ok": true,
+   "vs_json_roads_velachery": {
+    "features": 16640,
+    "agree": 15942,
+    "differ": 0,
+    "not_in_network": 698
+   }
+  },
+  {
+   "run_id": "sim-20261129T091322Z-ce8da6a7",
+   "role": "live_30m_headline",
+   "mode": "live",
+   "grid": "citywide_30m_v2",
+   "status": 200,
+   "seconds": 0.14,
+   "bytes": 1479792,
+   "gzip_bytes": 77453,
+   "counts": {
+    "ASSESSED_PASSABLE": 478645,
+    "ASSESSED_BLOCKED": 4,
+    "UNKNOWN": 3207,
+    "NOT_IN_RUN_DOMAIN": 11256
+   },
+   "edge_order_ok": true,
+   "vs_json_roads_velachery": {
+    "features": 16640,
+    "agree": 15942,
+    "differ": 0,
+    "not_in_network": 698
+   }
+  },
+  {
+   "run_id": "sim-20261129T092554Z-bf147d55",
+   "role": "live_60m",
+   "mode": "live",
+   "grid": "citywide_60m",
+   "status": 200,
+   "seconds": 0.28,
+   "bytes": 1479792,
+   "gzip_bytes": 31905,
+   "counts": {
+    "ASSESSED_PASSABLE": 486807,
+    "ASSESSED_BLOCKED": 0,
+    "UNKNOWN": 3854,
+    "NOT_IN_RUN_DOMAIN": 2451
+   },
+   "edge_order_ok": true,
+   "vs_json_roads_velachery": {
+    "features": 16640,
+    "agree": 15942,
+    "differ": 0,
+    "not_in_network": 698
+   }
+  }
+ ],
+ "routing": [
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "role": "canonical_event",
+   "frame_index": null,
+   "pairs": 20,
+   "first_request_s": 2.48,
+   "p50_s": 0.113,
+   "p95_s": 0.122,
+   "statuses": {
+    "no_route": 12,
+    "destination_unreachable": 6,
+    "origin_unreachable": 2
+   },
+   "route_km_median": null
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "role": "canonical_event",
+   "frame_index": 0,
+   "pairs": 20,
+   "first_request_s": 2.0,
+   "p50_s": 0.248,
+   "p95_s": 0.265,
+   "statuses": {
+    "found": 20
+   },
+   "route_km_median": 19.2
+  },
+  {
+   "run_id": "evt-20261124T040247Z-1cdb5d3e",
+   "role": "canonical_event",
+   "frame_index": null,
+   "pairs": 20,
+   "first_request_s": 1.88,
+   "p50_s": 0.197,
+   "p95_s": 0.218,
+   "statuses": {
+    "no_route": 7,
+    "found": 9,
+    "destination_unreachable": 3,
+    "origin_unreachable": 1
+   },
+   "route_km_median": 33.7
+  },
+  {
+   "run_id": "evt-20261124T040247Z-1cdb5d3e",
+   "role": "canonical_event",
+   "frame_index": 0,
+   "pairs": 20,
+   "first_request_s": 2.15,
+   "p50_s": 0.261,
+   "p95_s": 0.271,
+   "statuses": {
+    "found": 20
+   },
+   "route_km_median": 19.2
+  },
+  {
+   "run_id": "evt-20261124T125827Z-2ea578e2",
+   "role": "canonical_event",
+   "frame_index": null,
+   "pairs": 20,
+   "first_request_s": 1.96,
+   "p50_s": 0.186,
+   "p95_s": 0.214,
+   "statuses": {
+    "no_route": 6,
+    "found": 11,
+    "destination_unreachable": 2,
+    "origin_unreachable": 1
+   },
+   "route_km_median": 28.1
+  },
+  {
+   "run_id": "evt-20261124T125827Z-2ea578e2",
+   "role": "canonical_event",
+   "frame_index": 0,
+   "pairs": 20,
+   "first_request_s": 2.1,
+   "p50_s": 0.234,
+   "p95_s": 0.266,
+   "statuses": {
+    "found": 20
+   },
+   "route_km_median": 19.2
+  },
+  {
+   "run_id": "sim-20261129T091322Z-ce8da6a7",
+   "role": "live_30m_headline",
+   "frame_index": null,
+   "pairs": 20,
+   "first_request_s": 2.02,
+   "p50_s": 0.258,
+   "p95_s": 0.27,
+   "statuses": {
+    "found": 20
+   },
+   "route_km_median": 19.2
+  },
+  {
+   "run_id": "sim-20261129T091322Z-ce8da6a7",
+   "role": "live_30m_headline",
+   "frame_index": 0,
+   "pairs": 20,
+   "first_request_s": 2.25,
+   "p50_s": 0.287,
+   "p95_s": 0.298,
+   "statuses": {
+    "found": 20
+   },
+   "route_km_median": 19.2
+  }
+ ]
+}

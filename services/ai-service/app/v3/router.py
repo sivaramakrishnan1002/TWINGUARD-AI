@@ -19,7 +19,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from . import analysis, config, device, live, resources, static, weather
+from . import analysis, config, device, live, resources, roads_city, static, weather
 from . import binary as binfmt
 from .runs import MANAGER, QueueFull, TooSoon, public
 
@@ -1181,6 +1181,60 @@ def get_display_mask_tile(level: int, ty: int, tx: int, request: Request, cell_m
 
 
 # ------------------------------------------------------------------------------------------------ B74 additions
+# ------------------------------------------------------------------------------------------------ citywide roads (B81, R1)
+def _road_network():
+    try:
+        return roads_city.network()
+    except (roads_city.Unavailable, OSError, KeyError, ValueError):
+        raise V3Error(503, "The citywide road network (A37) is not installed.") from None
+
+
+@router.get("/static/road-network", operation_id="v3GetRoadNetwork", responses=errors(503))
+def get_road_network(response: Response) -> dict:
+    """RoadNetworkInfo of the A37 citywide drivable network; edge order = roads.bin order."""
+    info = _road_network().info()
+    response.headers["Cache-Control"] = "public, max-age=3600"
+    return info
+
+
+@router.get("/static/road-tiles/{z}/{x}/{y}.pbf", operation_id="v3GetRoadTile", responses=errors(404))
+def get_road_tile(z: int, x: int, y: int):
+    """A37 MVT tile as stored (layer 'roads', feature id = edge_index). 204 when the tile has no roads."""
+    net = _road_network()
+    path, in_range = roads_city.tile_path(z, x, y)
+    if not in_range:
+        raise V3Error(404, "Tile outside the road network's zoom range or tile lattice.")
+    cache = {"Cache-Control": "public, max-age=86400, immutable", "ETag": f'"{net.version}-{z}-{x}-{y}"'}
+    if path is None:
+        return Response(status_code=204, headers=cache)
+    return Response(content=path.read_bytes(), media_type="application/vnd.mapbox-vector-tile", headers=cache)
+
+
+@router.get("/simulations/{run_id}/roads.bin", operation_id="v3GetRoadStatesBinary", responses=errors(404, 422, 503))
+def get_road_states_binary(run_id: str, request: Request, frame_index: int | None = Query(default=None, ge=0),
+                           blocked_depth_threshold_m: float = Query(default=0.3, ge=0.1, le=1.0)):
+    """State and depth of every citywide edge at one frame (peak when frame_index is omitted), TGR1."""
+    doc = _run(run_id)
+    frame_index = _frame_index(doc, frame_index)
+    net = _road_network()
+    depth = _depth(doc, frame_index)  # 503 when the frames were removed (frames_available=false)
+    product, grid = _product(), _grid_doc(doc)
+    try:
+        state, cm, counts = roads_city.edge_states(product, grid, depth, blocked_depth_threshold_m)
+    except roads_city.Unavailable as error:
+        raise V3Error(503, str(error)) from None
+    header = {"format": "TGR1", "network_version": net.version, "edge_count": net.edge_count, "run_id": run_id,
+              "frame_index": frame_index,
+              "valid_time_utc": doc["frames"][frame_index]["valid_time_utc"] if frame_index is not None else None,
+              "blocked_depth_threshold_m": blocked_depth_threshold_m, "states": roads_city.STATES,
+              "grid_name": grid.directory.name, "counts": counts, "depth_nodata": roads_city.DEPTH_NULL,
+              "source_mode": "SIMULATED"}
+    raw = roads_city.pack(header, state, cm)
+    body, extra = binfmt.maybe_gzip(request.headers.get("accept-encoding", ""), raw)
+    return Response(content=body, media_type="application/octet-stream",
+                    headers={"Cache-Control": "no-store", "Vary": "Accept-Encoding", **extra})
+
+
 @router.get("/simulations/{run_id}/wards/{ward_id}/series", operation_id="v3GetWardSeries", responses=errors(404, 503))
 def get_ward_series(run_id: str, ward_id: int, response: Response) -> dict:
     """Per-frame max depth, mean flooded depth and flooded area of one ward (same rules as GET .../wards)."""

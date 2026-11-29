@@ -62,6 +62,11 @@ services:
         source: ./data/features/simulation/a31_deep_cells_v1
         target: /app/data/features/simulation/a31_deep_cells_v1
         read_only: true
+      # B81: A37 citywide drivable road network (road-network, road-tiles, roads.bin), read-only.
+      - type: bind
+        source: ./data/features/v3/roads_citywide_v1
+        target: /app/data/features/v3/roads_citywide_v1
+        read_only: true
       # Writable C4 v3 run store (runs, weather cache, scenario resources); git-ignored host folder.
       - type: bind
         source: ./data/features/v3/runs

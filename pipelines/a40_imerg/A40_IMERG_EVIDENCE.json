@@ -1,0 +1,193 @@
+{
+  "task": "A40",
+  "source_mode": "OBSERVED_SATELLITE",
+  "collection": "NASA/GPM_L3/IMERG_V07",
+  "band": "precipitation (mm/h half-hour mean)",
+  "comparison_target": "shared/events.json values_mm: IMERG daily CMA mean with ERA5 hourly shape (A06 method), hourly mm",
+  "imerg_area_mean": "EE reduceRegion mean over the CMA boundary at native 0.1 deg (area-weighted)",
+  "events": {
+    "2015-12-01": {
+      "window_utc": [
+        "2015-11-30T00:00:00Z",
+        "2015-12-03T00:00:00Z"
+      ],
+      "run": "Final (permanent)",
+      "status_counts": {
+        "permanent": 144
+      },
+      "half_hours_with_data": 144,
+      "lattice_points": 30,
+      "total_72h_mm": {
+        "imerg_v07_cma_mean": 353.1,
+        "event_input": 351.5,
+        "ratio_imerg_to_input": 1.004
+      },
+      "first_48h_mm (model window)": {
+        "imerg_v07": 316.6,
+        "event_input": 314.8
+      },
+      "daily": [
+        {
+          "day": 0,
+          "imerg_v07_mm": 49.1,
+          "event_input_mm": 50.1
+        },
+        {
+          "day": 1,
+          "imerg_v07_mm": 267.4,
+          "event_input_mm": 264.8
+        },
+        {
+          "day": 2,
+          "imerg_v07_mm": 36.5,
+          "event_input_mm": 36.7
+        }
+      ],
+      "hourly_correlation": 0.479,
+      "peak_hour_index": {
+        "imerg_v07": 37,
+        "event_input": 47
+      },
+      "peak_hour_mm": {
+        "imerg_v07": 25.8,
+        "event_input": 27.0
+      },
+      "lattice_72h_total_mm": {
+        "min": 319.8,
+        "max": 420.7
+      },
+      "file": "data/features/v3/imerg/event_2015-12-01.npz",
+      "sha256": "285cbb3f8d614b7b5c0dc59a0628d6cd891fda3ac719796f3194949755c768c4"
+    },
+    "2021-11-11": {
+      "window_utc": [
+        "2021-11-10T00:00:00Z",
+        "2021-11-13T00:00:00Z"
+      ],
+      "run": "Final (permanent)",
+      "status_counts": {
+        "permanent": 144
+      },
+      "half_hours_with_data": 144,
+      "lattice_points": 30,
+      "total_72h_mm": {
+        "imerg_v07_cma_mean": 127.5,
+        "event_input": 125.9,
+        "ratio_imerg_to_input": 1.013
+      },
+      "first_48h_mm (model window)": {
+        "imerg_v07": 126.1,
+        "event_input": 124.5
+      },
+      "daily": [
+        {
+          "day": 0,
+          "imerg_v07_mm": 106.5,
+          "event_input_mm": 104.6
+        },
+        {
+          "day": 1,
+          "imerg_v07_mm": 19.6,
+          "event_input_mm": 19.9
+        },
+        {
+          "day": 2,
+          "imerg_v07_mm": 1.4,
+          "event_input_mm": 1.4
+        }
+      ],
+      "hourly_correlation": 0.934,
+      "peak_hour_index": {
+        "imerg_v07": 19,
+        "event_input": 21
+      },
+      "peak_hour_mm": {
+        "imerg_v07": 11.3,
+        "event_input": 7.7
+      },
+      "lattice_72h_total_mm": {
+        "min": 97.0,
+        "max": 225.6
+      },
+      "file": "data/features/v3/imerg/event_2021-11-11.npz",
+      "sha256": "64fb1b9bf72444d075200d754aba892ea6880b03f76f845672a695f99733571f"
+    },
+    "2023-12-03": {
+      "window_utc": [
+        "2023-12-02T00:00:00Z",
+        "2023-12-05T00:00:00Z"
+      ],
+      "run": "Final (permanent)",
+      "status_counts": {
+        "permanent": 144
+      },
+      "half_hours_with_data": 144,
+      "lattice_points": 30,
+      "total_72h_mm": {
+        "imerg_v07_cma_mean": 279.3,
+        "event_input": 279.1,
+        "ratio_imerg_to_input": 1.001
+      },
+      "first_48h_mm (model window)": {
+        "imerg_v07": 129.9,
+        "event_input": 129.4
+      },
+      "daily": [
+        {
+          "day": 0,
+          "imerg_v07_mm": 23.0,
+          "event_input_mm": 23.7
+        },
+        {
+          "day": 1,
+          "imerg_v07_mm": 106.9,
+          "event_input_mm": 105.7
+        },
+        {
+          "day": 2,
+          "imerg_v07_mm": 149.4,
+          "event_input_mm": 149.7
+        }
+      ],
+      "hourly_correlation": 0.694,
+      "peak_hour_index": {
+        "imerg_v07": 45,
+        "event_input": 44
+      },
+      "peak_hour_mm": {
+        "imerg_v07": 15.0,
+        "event_input": 11.9
+      },
+      "lattice_72h_total_mm": {
+        "min": 212.9,
+        "max": 313.3
+      },
+      "file": "data/features/v3/imerg/event_2023-12-03.npz",
+      "sha256": "9bc00e9165e971b37f9ca03036ab8652dcf0e7c370efb89d20f6722675f9f6b7"
+    }
+  },
+  "live_last72h": {
+    "window_utc": [
+      "2026-11-25T04:00:00Z",
+      "2026-11-28T04:00:00Z"
+    ],
+    "images": 130,
+    "half_hours_with_data": 130,
+    "status_counts": {
+      "provisional": 130
+    },
+    "run": "includes provisional near-real-time images",
+    "extracted_at_utc": "2026-11-29T14:16:22Z",
+    "newest_image_start_utc": "2026-11-28T03:30:00Z",
+    "newest_image_age_h": 34.3,
+    "expected_half_hours": 144,
+    "missing_half_hours": 14,
+    "total_mm_cma_mean": 4.3,
+    "file": "data/features/v3/imerg/live_last72h.npz",
+    "sha256": "119c13b3dc3efbb342ceb97fe2e2c34f1dada60539b46b7096bbc0985fc5b5f5"
+  },
+  "ee_runs": {
+    "permanent": "IMERG Final run; in EE up to 2025-09-30T23:30Z (checked 2026-11-29)",
+    "provisional": "near-real-time images from 2025-10-01; the newest found was ingested about 20 h after its start time"
+  }
+}

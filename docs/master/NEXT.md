@@ -12,7 +12,7 @@
 
 ## Ready tasks by lane B
 
-- **B80 — What-if tab: handle baselines without frames, plus an e2e case (post-v1.1) - ui session** (ready)
+- None.
 
 ## Ready tasks by lane I
 

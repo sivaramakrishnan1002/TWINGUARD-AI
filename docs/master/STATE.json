@@ -8446,19 +8446,11 @@
       "phase": "B",
       "prerequisites": [],
       "evidence": [
-        "frontend/src/ui/product/tabs9c.tsx; frontend/src/ui/product/runs.ts (framesOk",
-        "framesGoneText",
-        "pickWhatIf)",
-        "tests/ui/product/runs.test.mjs B80 test; UI unit tests 55/55",
-        "tests/e2e/ui_7tabs_e2e.mjs step 10 (stale what-if whatif-20261124T130223Z-ec8b82d6",
-        "baseline frames removed by live_retention): no cleared-run depth/tile/comparison request",
-        "note",
-        "summary table",
-        "re-run action",
-        "0 console errors",
-        "full e2e 109/109 on Iris Xe and 109/109 on RTX 3050 (29 Nov)",
-        "0 console errors; heap at check 256 / 348 MB",
-        "docs/ui/B72_NINE_TABS.md (B80 section)"
+        "frontend/src/ui/product/runs.ts",
+        "frontend/src/ui/product/tabs9c.tsx",
+        "tests/ui/product/runs.test.mjs",
+        "tests/e2e/ui_7tabs_e2e.mjs",
+        "docs/ui/B72_NINE_TABS.md"
       ],
       "session": "ui",
       "claimed_at": "2026-11-29T13:47:37+0530",
@@ -8495,7 +8487,8 @@
         "2026-11-29 Integrator: B79 is verified and the fields are mounted, so B80 is ready for the UI session. Semantics: queued, running and failed runs report false/null, so check frames_available rather than only the reason.",
         "Requests are gated on frames_available on the what-if and on its baseline; the clean-up note only when frames_removed_reason is live_retention (Integrator rule); other cases say the run state.",
         "Also fixed: a stale what-if used to become the builder baseline, so Run What-if resubmitted the cached stale run; the builder now never takes a frameless baseline. Added ?scenario=<run_id>.",
-        "Test note: the first RTX full run failed only 'what-if: run completes' after 601 s. The e2e what-if on the Dec 2015 30 m citywide replay took longer than the e2e's 600 s limit on the server (not a UI fault). It finished afterwards, and the Intel run and the RTX rerun completed it from cache in 2 s, both 109/109."
+        "Test note: the first RTX full run failed only 'what-if: run completes' after 601 s. The e2e what-if on the Dec 2015 30 m citywide replay took longer than the e2e's 600 s limit on the server (not a UI fault). It finished afterwards, and the Intel run and the RTX rerun completed it from cache in 2 s, both 109/109.",
+        "2026-11-29 Integrator verified 15a0a41 (UI files, tests and the B72 doc only; no tokens). UI unit tests pass 55/55 (rerun). framesOk gates the depth, tile and /comparison requests for the what-if and its baseline. The clean-up note appears only for live_retention; queued, running and failed runs get \"no flood frames yet\" / \"not available\". pickWhatIf prefers a scenario whose own and baseline frames are intact. The builder never takes a frameless baseline. The ?scenario deep link is regex-checked. UI reports e2e 109/109 with 0 console errors on Iris Xe and RTX 3050 (heap 256 / 348 MB). Harness note, not a product fault: the e2e's own what-if on the Dec 2015 30 m replay can exceed the 600 s e2e limit on a cold cache, and the rerun takes 2 s from cache. Evidence rewritten as paths (finish.py had split free text on commas, a verify_state drift)."
       ]
     }
   ],

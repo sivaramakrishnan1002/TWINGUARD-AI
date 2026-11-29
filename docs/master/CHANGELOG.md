@@ -1033,3 +1033,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-29 13:47:37 Claimed B80 by ui
 
 - 2026-11-29 14:36:03 Finished B80: done
+
+- 2026-11-29 14:39:58 B80 verified (15a0a41); evidence normalised to paths.

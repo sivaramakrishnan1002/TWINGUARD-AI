@@ -8655,7 +8655,8 @@
         "Overview and Simulation show frames[i].max_depth_m / wet_area_km2 (B78, full resolution); the labelled 1-in-4 lower bound only where they are null. Inundation Growth uses per-frame wet area without depth downloads.",
         "Full e2e 29 Nov: Iris Xe 111/111; RTX 3050 111/111 on rerun (0 console errors, heap 282 MB). The first RTX run failed only the mask-colour corner check, because the shared Vite dev server showed its own overlay ('Soft-invalidated module tabs9.tsx should not have existing transform result') over the canvas: a dev-server cache glitch, not a UI fault.",
         "e2e step 11 (null-stats run) is not exercised on :8000 today: every run without B78 stats also has frames cleared; the null path is covered by frame_stats.test.mjs.",
-        "UI unit tests 56/56."
+        "UI unit tests 56/56.",
+        "2026-11-29 Integrator verified b059e4d (UI types, tabs.tsx, ProductExperience.tsx, tests and the B72 doc; no tokens). UI unit tests 56/56 (rerun). Live :8000 2015 frame 50 = 2.63 m / 155.56 km2, matching the UI. Labelled lower bound only when the fields are null. UI reports full e2e 111/111 on Iris Xe and RTX 3050 (rerun), 0 console errors. The first RTX failure was a Vite dev-server error overlay (a stale module transform), not app code."
       ]
     },
     {

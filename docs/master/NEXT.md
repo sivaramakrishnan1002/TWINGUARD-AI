@@ -49,7 +49,6 @@
 ## Running tasks
 
 - **A37 — R1: citywide drivable road network, per-grid edge cells and road vector tiles** (running)
-- **B83 — True per-frame max depth and wet area in the UI (B78) - ui session** (running)
 
 ## Next gate
 

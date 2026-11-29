@@ -76,3 +76,31 @@ test('B75 run catalogue: today live forecast + members, one canonical run per pa
     await vite.close();
   }
 });
+
+test('B80: stale what-if baselines (frames_available=false) are not picked when a viewable what-if exists', async () => {
+  const vite = await createServer({ configFile: path.join(frontendRoot, 'vite.config.ts'), root: frontendRoot, appType: 'custom', logLevel: 'silent', server: { middlewareMode: true, hmr: false, watch: { ignored: () => true } }, envDir: path.join(frontendRoot, 'node_modules/.tg-test-env') });
+  try {
+    const R = await vite.ssrLoadModule('/src/ui/product/runs.ts');
+    const live = (id, ok) => ({ ...run(id, 'completed', { mode: 'live' }, '2026-11-24T12:46:05Z'), run_kind: 'LIVE_FORECAST', frames_available: ok, frames_removed_reason: ok ? null : 'live_retention' });
+    const wi = (id, base, pct, created) => ({ ...run(id, 'completed', { mode: 'what_if', what_if: { base_run_id: base, rainfall_scale_pct: pct } }, created), run_kind: 'WHAT_IF', frames_available: true, frames_removed_reason: null });
+    const staleBase = live('sim-stale', false); const freshBase = live('sim-fresh', true);
+    const staleWi = wi('whatif-new', 'sim-stale', 130, '2026-11-24T13:02:23Z');
+    const okWi = wi('whatif-old', 'sim-fresh', 120, '2026-11-20T10:00:00Z');
+    const all = [staleBase, freshBase, staleWi, okWi];
+    assert.equal(R.framesOk(staleBase), false);
+    assert.equal(R.framesOk(freshBase), true);
+    assert.equal(R.framesOk({ ...freshBase, frames_available: undefined }), true, 'older API without the flag: assume frames exist');
+    assert.equal(R.pickWhatIf([], [staleWi, okWi], all)?.run_id, 'whatif-old', 'prefers a what-if whose baseline still has frames');
+    assert.equal(R.pickWhatIf([], [staleWi], all)?.run_id, 'whatif-new', 'with only stale ones, still shows one (summary comparison)');
+    assert.equal(R.pickWhatIf([], [], all), null);
+    assert.match(R.framesGoneText(staleBase, 'Baseline'), /cleared by the automatic clean-up \(only the newest 4 live forecasts keep them\)/);
+    assert.equal(R.framesGoneText(freshBase, 'Baseline'), '');
+    // Integrator rule: queued / running / failed runs also report frames_available=false, but with reason null
+    const running = { ...freshBase, state: 'running', frames_available: false, frames_removed_reason: null };
+    assert.equal(R.framesOk(running), false, 'requests are gated on frames_available');
+    assert.doesNotMatch(R.framesGoneText(running, 'Baseline'), /clean-up/, 'the clean-up note only for live_retention');
+    assert.match(R.framesGoneText(running, 'Baseline'), /running/);
+  } finally {
+    await vite.close();
+  }
+});

@@ -74,3 +74,14 @@ Header on every tab (unchanged, already matched the reference): logo, Chennai, r
 - Overview "this frame" max depth: 30 m citywide frames are read as a 1-in-4 cell sample (`depth.bin` stride 4), so the value is shown as "≥ X m (1-in-4 cell sample)", a lower bound. The peak value comes from the run summary. A true per-frame max in the TGV3 header has been requested as an API contract item.
 - What-if: an older what-if (none in the last 24 h) is compared with the run it was built on, not with today's live run. The three panel areas use one definition (peak frame, cells ≥ 0.10 m, a sample estimate for 30 m runs). The run summaries stay in Impact Comparison.
 - Reservoirs: every mapped reservoir has a card. Kannankottai-Thervoy Kandigai shows "—" because it is not in `/v3/reservoirs`. History loads once when the tab opens (no polling).
+
+## B80: what-if whose flood frames were cleared (29 Nov)
+
+Live retention keeps flood frames only for the newest 4 live forecasts. A what-if built on an older live run can therefore lose its baseline's frames, and `depth.bin`, tiles and `/comparison` then answer 503. Since B79, every `SimulationRun` carries `frames_available` and `frames_removed_reason`.
+
+- The tab checks the flag on the what-if **and** on its baseline. For a run without frames it requests no depth, tiles or comparison, so there are no 503s and no console errors.
+- The panel shows a labelled note, for example "Baseline flood frames were cleared by the automatic clean-up (only the newest 4 live forecasts keep them); summary comparison below". The affected panels say "frames cleared" instead of a bare "—". The Impact Comparison table (run summaries) stays.
+- **Run this scenario on today's forecast** re-runs the same modifiers (rainfall, release, tide, duration) with today's default baseline (`default_baseline_run_id`).
+- Default choice (`pickWhatIf` in `runs.ts`): recent scenarios first, then older ones. Within each group, a what-if whose own and baseline frames are both available wins.
+- `?tab=what-if&scenario=<run_id>` opens a specific what-if.
+- Tests: a unit test in `tests/ui/product/runs.test.mjs` (stale baseline not picked when a viewable one exists, plus the note text), and e2e step 10, which opens a stale what-if from the API and checks no cleared-run requests, the note, the table, the re-run action and 0 console errors.

@@ -388,6 +388,31 @@ try {
       await shot(`layout_${w}x${h}_${String(TABS.findIndex((t) => t[0] === id) + 1).padStart(2, '0')}_${id.replace('-', '_')}`);
     }
   }
+  /* 10. B80: a what-if whose own or baseline flood frames were cleared (live retention): no frame / comparison requests
+     for the cleared runs (they answer 503), a labelled note, the summary table, a re-run on today's forecast, 0 errors */
+  {
+    const stale = await b.evaluate(`(async () => { const all = []; let cur = null;
+      for (let i = 0; i < 20; i += 1) { const j = await fetch('/api/ai/v3/simulations?view=all' + (cur ? '&cursor=' + cur : '')).then((r) => r.ok ? r.json() : null); if (!j) break; for (const r of j.runs) all.push({ id: r.run_id, kind: r.run_kind, state: r.state, ok: r.frames_available, base: r.request?.what_if?.base_run_id ?? null }); cur = j.next_cursor; if (!cur) break; }
+      const by = new Map(all.map((r) => [r.id, r]));
+      const w = all.filter((r) => r.kind === 'WHAT_IF' && r.state === 'completed').find((r) => r.ok === false || by.get(r.base)?.ok === false);
+      return w ? { id: w.id, ok: w.ok, base: w.base, baseOk: by.get(w.base)?.ok ?? null } : null; })()`);
+    if (!stale) check('B80 stale what-if: none on this API (case not exercised)', true, 'no what-if with frames_available=false on itself or its baseline');
+    else {
+      const n = b.errors.length; const r0 = b.requests.length;
+      await b.goto(`${BASE}?tab=what-if&scenario=${stale.id}`);
+      await b.waitFor(`/DATA: C4 v3 API/.test(document.body.innerText) && document.querySelectorAll('.tg-tri figure').length === 3 && !!document.querySelector('.tg-note--stale')`, 90000).catch(() => null);
+      await sleep(8000);
+      const v = await b.evaluate(`(() => ({ note: document.querySelector('.tg-note--stale')?.innerText ?? '', table: [...document.querySelectorAll('.tg-table tbody tr')].map((r) => r.innerText.replace(/\\s+/g, ' ')).slice(0, 2), rerun: !![...document.querySelectorAll('button')].find((x) => /Run this scenario on today's forecast/.test(x.textContent)) }))()`);
+      const cleared = [stale.ok === false ? stale.id : null, stale.baseOk === false ? stale.base : null].filter(Boolean);
+      const bad = b.requests.slice(r0).map((r) => r.url).filter((u) => cleared.some((id) => u.includes(id)) && /\/(depth(\.bin)?|tiles|comparison)\b/.test(u) || /\/comparison\b/.test(u) && u.includes(stale.id));
+      check('B80 stale what-if: no depth / tile / comparison request for the cleared runs', bad.length === 0, `${stale.id} (own frames ${stale.ok}, baseline ${stale.base} frames ${stale.baseOk})${bad.length ? ' · ' + bad.join(' | ') : ''}`);
+      check('B80 stale what-if: labelled note (automatic clean-up) with a summary comparison', /cleared by the automatic clean-up|no longer available/.test(v.note) && /summary comparison below/.test(v.note), v.note.replace(/\s+/g, ' '));
+      check('B80 stale what-if: Impact Comparison table kept (run summaries)', v.table.some((x) => /[+-]\d+%/.test(x)), v.table.join(' / '));
+      check('B80 stale what-if: "Run this scenario on today\'s forecast" offered', v.rerun, String(v.rerun));
+      check('B80 stale what-if: 0 console errors', errorsSince(n).length === 0, errorsSince(n).join(' | '));
+      await shot('b80_stale_whatif');
+    }
+  }
   results.consoleErrors = b.errors;
   results.tokenInApiRequests = b.requests.filter((r) => r.url.includes('/api/ai')).some((r) => /eyJhbGciOi|AIza/.test(r.url + JSON.stringify(r.headers) + r.body));
   check('no Cesium/Google key in any /api/ai request', !results.tokenInApiRequests);

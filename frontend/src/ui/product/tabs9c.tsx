@@ -14,7 +14,7 @@ import { LOD, perfController, type Quality } from '../twin/mapbox/quality';
 import { LineChart } from './Charts';
 import { CMA_BBOX, FlatLegend, FlatMap, depthRgba, dot, drawRaster, fillGeom, strokeGeom, type BBox } from './flatmap';
 import { DEFAULT_LAYERS, Icon, LAYER_LABELS, MapStage, RunOptions, Timeline } from './ProductExperience';
-import { runCatalogue, runKindOf, runTitle } from './runs';
+import { framesGoneText, framesOk, pickWhatIf, runCatalogue, runKindOf, runTitle } from './runs';
 import { frameArea } from './state';
 import { Panel, PickCard, RunSelect, errText, fmtN, lakh, waitForRun, type TabProps } from './tabs';
 
@@ -32,11 +32,11 @@ function peakIndex(r: T.SimulationRun | null): number | null {
 function usePeakDepth(api: T.TwinGuardApi | null, run: T.SimulationRun | null) {
   const [d, setD] = useState<T.DepthFrame | null>(null);
   useEffect(() => {
-    if (!api || !run) { setD(null); return; }
+    if (!api || !run || !framesOk(run)) { setD(null); return; }
     let on = true;
     api.depth(run.run_id, peakIndex(run)).then((x) => on && setD(x)).catch(() => on && setD(null));
     return () => { on = false; };
-  }, [api, run?.run_id]);
+  }, [api, run?.run_id, run?.frames_available]);
   return d;
 }
 /** Depth of frame `f` at a UTM point (null outside its grid). */
@@ -51,10 +51,13 @@ export function WhatIfTab({ data }: TabProps) {
   const done = data.runs.filter((r) => r.state === 'completed');
   // B75: baselines are today's live forecast or a past flood; saved scenarios are the user's recent what-if runs
   const cat = useMemo(() => runCatalogue(data.runs, data.liveRunId, data.live, data.catalogue), [data.runs, data.liveRunId, data.live, data.catalogue]);
-  const [scenarioId, setScenarioId] = useState<string | null>(null);
+  // ?scenario=<run_id> opens a specific what-if (deep link; also how the e2e opens a stale-baseline what-if)
+  const [scenarioId, setScenarioId] = useState<string | null>(() => {
+    try { const q = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('scenario') : null; return q && /^whatif-[0-9TZ]+-[a-f0-9]+$/.test(q) ? q : null; } catch { return null; }
+  });
   // a scenario is compared with the run it was built on (an older what-if keeps its own, older baseline)
   const scenBase = done.find((r) => r.run_id === scenarioId)?.request?.what_if?.base_run_id ?? null;
-  const baseOk = (id: string) => cat.live.some((r) => r.run_id === id) || cat.events.some((e) => e.run.run_id === id) || (id === scenBase && done.some((r) => r.run_id === id));
+  const baseOk = (id: string) => cat.live.some((r) => r.run_id === id) || cat.events.some((e) => e.run.run_id === id) || (id === scenBase && done.some((r) => r.run_id === id && framesOk(r)));
   const [baseId, setBaseId] = useState(data.runId);
   useEffect(() => {
     if (baseOk(baseId)) return;
@@ -72,7 +75,9 @@ export function WhatIfTab({ data }: TabProps) {
   const [cmp, setCmp] = useState<T.Comparison | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const base = done.find((r) => r.run_id === baseId) ?? null;
+  const builderBase = done.find((r) => r.run_id === baseId) ?? null;
+  // B80: compare with the run the scenario was built on; the builder never offers a baseline without frames
+  const base = (scenBase ? done.find((r) => r.run_id === scenBase) : null) ?? builderBase;
   const scen = done.find((r) => r.run_id === scenarioId) ?? null;
   // default: the newest wetter-than-baseline scenario (the Difference panel then shows newly flooded areas)
   // default: the newest wetter-than-baseline recent scenario; with none in the last 24 h, the newest completed what-if of
@@ -80,23 +85,30 @@ export function WhatIfTab({ data }: TabProps) {
   const older = useMemo(() => done.filter((r) => runKindOf(r) === 'WHAT_IF' && !saved.includes(r)).sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? '')), [data.runs, saved]);
   useEffect(() => {
     if (scenarioId) return;
-    const pick = saved.find((r) => (r.request?.what_if?.rainfall_scale_pct ?? 0) > 100) ?? saved[0] ?? older.find((r) => (r.request?.what_if?.rainfall_scale_pct ?? 0) > 100) ?? older[0];
+    // B80: prefer a what-if whose own and baseline frames still exist (live retention clears old live runs' frames)
+    const pick = pickWhatIf(saved, older, data.runs);
     if (pick) setScenarioId(pick.run_id);
-  }, [saved, older, scenarioId]);
+  }, [saved, older, scenarioId, data.runs]);
   useEffect(() => {
     if (!data.api || !scen) { setCmp(null); return; }
     const b = scen.request?.what_if?.base_run_id ?? baseId;
-    if (scen.request?.what_if?.base_run_id && scen.request.what_if.base_run_id !== baseId && done.some((r) => r.run_id === scen.request!.what_if!.base_run_id)) setBaseId(scen.request.what_if.base_run_id);
+    if (scen.request?.what_if?.base_run_id && scen.request.what_if.base_run_id !== baseId && done.some((r) => r.run_id === scen.request!.what_if!.base_run_id && framesOk(r))) setBaseId(scen.request.what_if.base_run_id);
+    // B80: /comparison reads both runs' frames: skip it when either was cleared (it would answer 503)
+    const bRun = data.runs.find((r) => r.run_id === b);
+    if (!framesOk(scen) || (bRun && !framesOk(bRun))) { setCmp(null); return; }
     data.api.comparison(scen.run_id, b).then(setCmp).catch(() => setCmp(null));
-  }, [data.api, scen?.run_id]);
+  }, [data.api, scen?.run_id, data.runs]);
   const bd = usePeakDepth(data.api, base);
   const sd = usePeakDepth(data.api, scen);
-  const run = async () => {
+  const run = async (again?: { base: string; what_if: NonNullable<T.SimulationRequest['what_if']>; duration_hours?: number }) => {
     if (!data.api) return;
     setBusy(true); setStatus('Submitting what-if…');
     try {
       const rel = Object.fromEntries(Object.entries(release).filter(([, v]) => v > 0)) as Partial<Record<T.ReservoirKey, number>>;
-      const acc = await data.api.createSimulation({ mode: 'what_if', what_if: { base_run_id: baseId, rainfall_scale_pct: rainPct, reservoir_release_m3s: rel, tide_offset_m: tide }, duration_hours: duration, ...(cell !== 'base' ? { cell_m: cell } : {}) } as T.SimulationRequest);
+      const req = again
+        ? { mode: 'what_if', what_if: { ...again.what_if, base_run_id: again.base }, duration_hours: again.duration_hours ?? duration }
+        : { mode: 'what_if', what_if: { base_run_id: baseId, rainfall_scale_pct: rainPct, reservoir_release_m3s: rel, tide_offset_m: tide }, duration_hours: duration, ...(cell !== 'base' ? { cell_m: cell } : {}) };
+      const acc = await data.api.createSimulation(req as T.SimulationRequest);
       const out = acc.state === 'cached' ? await data.api.getSimulation(acc.run_id) : await waitForRun(data.api, acc, (p) => setStatus(`Running: ${p}`));
       await data.refreshRuns();
       setScenarioId(out.run_id);
@@ -110,6 +122,10 @@ export function WhatIfTab({ data }: TabProps) {
     ['People exposed', (s) => s?.population_exposed, (v) => lakh(v)], ['Roads blocked', (s) => s?.roads_blocked_km, (v) => `${fmtN(v, 0)} km`],
   ];
   const mods = scen?.request?.what_if;
+  // B80: frames cleared by live retention: say so, show the summaries only, and offer a re-run on today's forecast
+  const stale = [framesGoneText(base, 'Baseline'), framesGoneText(scen, 'What-if')].filter(Boolean);
+  const today = data.catalogue?.default_baseline_run_id ?? cat.live[0]?.run_id ?? null;
+  const gone = (r: T.SimulationRun | null) => (r && !framesOk(r) ? (r.frames_removed_reason === 'live_retention' ? 'frames cleared' : 'no frames') : '—');
   const newly = bd && sd ? (() => { let n = 0; for (let r = 0; r < sd.rows; r += 1) for (let c = 0; c < sd.cols; c += 1) { const v = sd.values[r][c]; if (v == null || v < 0.1) continue; const g = sd.grid; const x = g.origin_x_m + (c + 0.5) * g.cell_size_m; const y = g.origin_y_m - (r + 0.5) * g.cell_size_m; const b = depthAtUtm(bd, x, y); if (b == null || b < 0.1) n += 1; } return (n * sd.grid.cell_size_m ** 2) / 1e6; })() : null;
   const extent = (d: T.DepthFrame | null, key: string, colour?: (v: number | null, r: number, c: number) => [number, number, number, number] | null) => (
     <FlatMap label={`${key} flood extent`} minHeight={380} controls={false} deps={[d, colour ? bd : null]} draw={(ctx, p) => { if (d) drawRaster(ctx, p, d, colour, colour ? { d, key } : d); }} />
@@ -133,7 +149,7 @@ export function WhatIfTab({ data }: TabProps) {
             <label className="tg-field"><span>Duration</span><select aria-label="What-if duration" value={duration} onChange={(e) => setDuration(Number(e.target.value))}>{[24, 48, 72].map((h) => <option key={h} value={h}>{h} hours</option>)}</select></label>
             <label className="tg-field"><span>Grid size</span><select aria-label="What-if grid size" value={cell} onChange={(e) => setCell(e.target.value === 'base' ? 'base' : Number(e.target.value))}><option value="base">As baseline</option>{[30, 60, 120].map((m) => <option key={m} value={m}>{m} m</option>)}</select></label>
           </div>
-          <button type="button" className="tg-btn tg-btn--primary tg-btn--wide" onClick={run} disabled={busy || !data.api}><Icon name="play" />Run What-if</button>
+          <button type="button" className="tg-btn tg-btn--primary tg-btn--wide" onClick={() => run()} disabled={busy || !data.api}><Icon name="play" />Run What-if</button>
           {status && <p className="tg-status" role="status">{status}</p>}
         </Panel>
         <Panel title="Saved Scenarios" icon="layers">
@@ -145,10 +161,14 @@ export function WhatIfTab({ data }: TabProps) {
       </div>
       <div className="tg-col tg-col--map">
         <Panel title="Scenario Comparison – Flood Extent (Chennai CMA)" icon="waves" className="tg-panel--map">
+          {(stale.length > 0) && <div className="tg-note tg-note--stale" role="note">
+            <p><Icon name="alert" /> {stale.join('; ')}; summary comparison below.</p>
+            {scen && today && today !== scen.request?.what_if?.base_run_id && <button type="button" className="tg-btn" disabled={busy || !data.api} onClick={() => run({ base: today, what_if: { ...scen.request!.what_if! }, duration_hours: scen.request?.duration_hours })}><Icon name="play" />Run this scenario on today's forecast</button>}
+          </div>}
           <div className="tg-tri">
-            <figure><figcaption>Baseline<small>{base ? runTitle(base) : '—'}</small></figcaption>{extent(bd, 'Baseline')}<strong title="Cells ≥ 0.10 m in the peak frame shown (the run summary is in Impact Comparison)">{bd ? `${fmtN(frameArea(bd), 1)} km²` : '—'}</strong></figure>
-            <figure><figcaption>What-if{mods?.rainfall_scale_pct != null ? `: ${mods.rainfall_scale_pct - 100 >= 0 ? '+' : ''}${mods.rainfall_scale_pct - 100}% rainfall` : ''}<small>{scen ? runTitle(scen) : 'run or pick a scenario'}</small></figcaption>{extent(sd, 'What-if')}<strong title="Cells ≥ 0.10 m in the peak frame shown (the run summary is in Impact Comparison)">{scen && sd ? `${fmtN(frameArea(sd), 1)} km²` : '—'}</strong></figure>
-            <figure><figcaption>Difference<small>newly flooded in red</small></figcaption>{extent(sd, 'Difference', diffColour)}<strong className="is-bad">{newly != null ? `+${fmtN(newly, 1)} km²` : '—'}</strong></figure>
+            <figure><figcaption>Baseline<small>{base ? runTitle(base) : '—'}</small></figcaption>{extent(bd, 'Baseline')}<strong title="Cells ≥ 0.10 m in the peak frame shown (the run summary is in Impact Comparison)">{bd ? `${fmtN(frameArea(bd), 1)} km²` : gone(base)}</strong></figure>
+            <figure><figcaption>What-if{mods?.rainfall_scale_pct != null ? `: ${mods.rainfall_scale_pct - 100 >= 0 ? '+' : ''}${mods.rainfall_scale_pct - 100}% rainfall` : ''}<small>{scen ? runTitle(scen) : 'run or pick a scenario'}</small></figcaption>{extent(sd, 'What-if')}<strong title="Cells ≥ 0.10 m in the peak frame shown (the run summary is in Impact Comparison)">{scen && sd ? `${fmtN(frameArea(sd), 1)} km²` : scen ? gone(scen) : '—'}</strong></figure>
+            <figure><figcaption>Difference<small>newly flooded in red</small></figcaption>{extent(sd, 'Difference', diffColour)}<strong className={newly != null ? 'is-bad' : 'tg-muted'}>{newly != null ? `+${fmtN(newly, 1)} km²` : stale.length ? 'needs both runs’ frames' : '—'}</strong></figure>
           </div>
           <p className="tg-source">Peak frame of each run, cells ≥ 0.10 m{(sd?.display_stride ?? bd?.display_stride ?? 1) > 1 ? ` (30 m runs read as a 1-in-${sd?.display_stride ?? bd?.display_stride} cell sample; areas are estimates)` : ''} · SIMULATED · the what-if keeps the baseline's terrain and inputs except the listed modifiers.</p>
         </Panel>

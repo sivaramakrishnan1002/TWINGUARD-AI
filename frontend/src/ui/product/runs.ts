@@ -151,3 +151,30 @@ export function catalogueLabel(r: T.SimulationRun, cat: RunCatalogue): string {
   if (runKindOf(r) === 'LIVE_FORECAST') return cat.live[0]?.run_id === r.run_id ? `Live forecast (today) · ${istTime(r.created_at)} IST${grid}` : `Live member · ${cat.members.get(r.run_id) ?? r.label ?? r.run_id}${grid}`;
   return runTitle(r);
 }
+
+/** B80: a run's flood frames are readable (absent flag = older API: assume yes). */
+export const framesOk = (r: T.SimulationRun | null | undefined) => !!r && r.frames_available !== false;
+/** B80: the baseline a what-if was built on (or null). */
+export const whatIfBase = (r: T.SimulationRun | null | undefined) => r?.request?.what_if?.base_run_id ?? null;
+/** B80: plain-language reason a run's frames are gone ("" when they are available). */
+export function framesGoneText(r: T.SimulationRun | null | undefined, role: 'Baseline' | 'What-if'): string {
+  if (!r || framesOk(r)) return '';
+  return r.frames_removed_reason === 'live_retention'
+    ? `${role} flood frames were cleared by the automatic clean-up (only the newest 4 live forecasts keep them)`
+    : r.state !== 'completed' ? `${role} run is ${r.state}: no flood frames yet` : `${role} flood frames are not available on the server`;
+}
+/**
+ * B80: the default what-if to show. Recent scenarios (last 24 h) first, then older ones; within each, a scenario whose
+ * own frames and whose baseline's frames are both available wins, then the wetter-than-baseline one, then the newest.
+ */
+export function pickWhatIf(recent: T.SimulationRun[], older: T.SimulationRun[], all: T.SimulationRun[]): T.SimulationRun | null {
+  const byId = new Map(all.map((r) => [r.run_id, r]));
+  const viewable = (r: T.SimulationRun) => framesOk(r) && (!whatIfBase(r) || framesOk(byId.get(whatIfBase(r)!) ?? null));
+  const wetter = (r: T.SimulationRun) => (r.request?.what_if?.rainfall_scale_pct ?? 0) > 100;
+  for (const group of [recent, older]) {
+    const ok = group.filter(viewable);
+    const pick = ok.find(wetter) ?? ok[0];
+    if (pick) return pick;
+  }
+  return recent.find(wetter) ?? recent[0] ?? older.find(wetter) ?? older[0] ?? null;
+}

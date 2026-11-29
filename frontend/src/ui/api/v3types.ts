@@ -103,6 +103,10 @@ export interface LiveRefreshAccepted { accepted: boolean; state: 'started' | 'al
 
 export interface SimulationRun {
   run_id: string;
+  /** B79: false when the run's flood frames were removed (depth, tiles and /comparison then return 503). */
+  frames_available?: boolean;
+  /** B79: why the frames are gone; "live_retention" = only the newest live forecasts keep their frames. */
+  frames_removed_reason?: 'live_retention' | string | null;
   run_kind?: RunKind;
   state: 'queued' | 'running' | 'completed' | 'failed';
   mode: SimMode;

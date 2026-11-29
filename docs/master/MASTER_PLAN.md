@@ -248,7 +248,7 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | A37 | R1: citywide drivable road network, per-grid edge cells and road vector tiles | A | — | running |
 | B81 | R1: serve citywide road states (roads.bin, road network, road tiles) and citywide routing | B | A37 | not_started |
 | B82 | R1: citywide road states and routing in the UI - ui session | B | B81 | not_started |
-| B83 | True per-frame max depth and wet area in the UI (B78) - ui session | B | B78 | not_started |
+| B83 | True per-frame max depth and wet area in the UI (B78) - ui session | B | B78 | ready |
 | A38 | Engine worker peak private memory below 2 GB (v1.1 limitation 3) | A | — | not_started |
 | A39 | Validation against Sentinel-1 SAR flood extents (Dec 2015, Nov 2021, Nov 2023) | A | — | not_started |
 | A40 | GPM IMERG V07 rainfall extraction via Earth Engine (events and live window) | A | — | not_started |

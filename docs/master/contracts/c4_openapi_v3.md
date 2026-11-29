@@ -179,3 +179,8 @@ B47 moves an operation from `x-c4-v3-product-api.paths` into the top-level `path
   - **Definitions:** depth_cm >= 10 counts as wet; area = wet_cells x cell^2.
   - **Storage:** a `frame_stats.json` sidecar per run, with its basis recorded.
   - **Consequence:** the frame max can be lower than the summary peak, and the description says so.
+- **2026-11-29 B78 mounted:** frame stats checked on :8000 after the 15:05 IST restart.
+  - **Runs with stats:** canonical 2015 has 97/97 frames (max 7.49 m, peak wet 373.9 km2); all 3 canonical runs and the live headline and member are complete.
+  - **Cleared run:** sim-20261124T124605Z-5f3d1c7e (frames_available=false) reports null.
+  - **Gap:** user runs completed before B78 have null until Lane B backfills them.
+  - **Status:** promoted from DRAFT to mounted.

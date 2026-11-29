@@ -283,3 +283,13 @@ See [CR-014](CR-014_OPEN_METEO_WEATHER_CONTEXT.md) for endpoint fields, timestam
 - M11: a cloud account and its cost;
 - M12: MoUs with GCC, TNSDMA and IMD;
 - M13: IMD station data access.
+
+## OD-2026-11-29b — CFM-DSS outflow: not read (M14 answered NO) (recorded 2026-11-29)
+
+**Decision-maker:** the coordinator, under the owner's delegation ("choose best decision").
+
+**Decision:** no session calls the CFM-DSS dashboard route `/Master/GetHistoricalDataForReservoir`. It is undocumented, gated by a token taken from the page, and has no published terms.
+- A28 stays as the labelled ASSUMPTION for reservoir releases.
+- B87 closes as done_with_caveats, recording that published outflow is not ingested.
+- M14 is closed.
+- **Future source:** "request official outflow data access from WRD / CFM-DSS" is added to the owner-only data items (M13; M12 covers MoUs).

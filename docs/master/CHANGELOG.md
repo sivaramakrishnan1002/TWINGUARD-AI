@@ -1063,3 +1063,9 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-29 15:35:50 Finished A37: done
 
 - 2026-11-29 15:36:37 A37 verified (d34d040); B81 ready.
+
+- 2026-11-29 15:36:46 Claimed A39 by Lane A
+
+- 2026-11-29 15:36:49 Claimed B81 by Lane B
+
+- 2026-11-29 19:31:14 OD-2026-11-29b: CFM-DSS route not read; B87 done_with_caveats; M14 closed; WRD/CFM-DSS access added to M13.

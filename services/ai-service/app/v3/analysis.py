@@ -174,6 +174,16 @@ class Router:
         mx, my = _metric(roads["node_lon"][self.nodes], roads["node_lat"][self.nodes])
         self.tree = cKDTree(np.column_stack([mx, my]))
 
+    def nbytes(self) -> int:
+        """Memory held, including the per-policy matrices and the KD tree that are built after creation (B81): a used
+        30 m router is about 140 MB, three times its size when first cached."""
+        total = sum(int(v.nbytes) for v in vars(self).values() if isinstance(v, np.ndarray))
+        for matrix, keys, arcs in self._matrices.values():
+            total += int(matrix.data.nbytes + matrix.indices.nbytes + matrix.indptr.nbytes + keys.nbytes + arcs.nbytes)
+        tree = self.tree
+        total += 2 * int(tree.data.nbytes + tree.indices.nbytes)  # data, indices, plus node arrays (approximate)
+        return total
+
     def snap(self, lon: float, lat: float) -> tuple[int, float]:
         dist, idx = self.tree.query(list(_metric(lon, lat)))
         return int(self.nodes[idx]), float(dist)

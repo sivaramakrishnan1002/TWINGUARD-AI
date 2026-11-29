@@ -281,6 +281,8 @@ def _nbytes(value, depth: int = 0) -> int:
     own array attributes (not shared references such as the Product)."""
     if isinstance(value, np.ndarray):
         return int(value.nbytes)
+    if callable(getattr(value, "nbytes", None)):  # objects that know their size (analysis.Router, B81)
+        return int(value.nbytes())
     if depth > 3:
         return 64
     if isinstance(value, dict):
@@ -302,20 +304,32 @@ class _Lru:
         with self.lock:
             if key in self.data:
                 self.data.move_to_end(key)
-                return self.data[key]
+                value = self.data[key]
+                if self.max_bytes:  # B81: entries can grow after insertion (lazy router matrices): re-measure on use
+                    self.sizes[key] = _nbytes(value)
+                    self._evict()
+                return value
         value = factory()
         with self.lock:
             self.data[key] = value
             self.data.move_to_end(key)
             self.sizes[key] = _nbytes(value) if self.max_bytes else 0
-            while len(self.data) > 1 and (len(self.data) > self.size or
-                                          (self.max_bytes and sum(self.sizes.values()) > self.max_bytes)):
-                old, _ = self.data.popitem(last=False)
-                self.sizes.pop(old, None)
+            self._evict()
         return value
 
+    def _evict(self) -> None:
+        while len(self.data) > 1 and (len(self.data) > self.size or
+                                      (self.max_bytes and sum(self.sizes.values()) > self.max_bytes)):
+            old, _ = self.data.popitem(last=False)
+            self.sizes.pop(old, None)
 
-ROUTERS = _Lru(6, max_bytes=192 * 2**20)   # B71: a 30 m run's walk + vehicle routers are ~60 MB
+    def stats(self) -> dict:
+        with self.lock:
+            return {"entries": len(self.data), "bytes": int(sum(self.sizes.values())), "max_entries": self.size,
+                    "max_bytes": self.max_bytes}
+
+
+ROUTERS = _Lru(6, max_bytes=384 * 2**20)   # B81: measured honestly, a used 30 m router is ~140 MB, the dry one ~75 MB
 DERIVED = _Lru(32, max_bytes=96 * 2**20)   # shelters, incidents, plans, building depths
 
 

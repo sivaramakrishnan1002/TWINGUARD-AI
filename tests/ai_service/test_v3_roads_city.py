@@ -164,3 +164,23 @@ def test_network_missing_or_unmapped_grid_is_503(env, tmp_path, monkeypatch):
     roads_city.clear_cache()
     assert c.get("/v3/static/road-network").status_code == 503
     assert c.get("/v3/static/road-tiles/12/2913/1876.pbf").status_code == 503
+
+
+def test_router_cache_counts_growth_after_insert():
+    """B81: a router builds its policy matrices after it is cached; the LRU re-measures on use and evicts."""
+    from app.v3.router import _Lru
+
+    class Grows:
+        def __init__(self):
+            self.size = 10
+
+        def nbytes(self):
+            return self.size
+
+    cache = _Lru(6, max_bytes=100)
+    a = cache.get("a", Grows)
+    cache.get("b", Grows)
+    assert cache.stats()["entries"] == 2 and cache.stats()["bytes"] == 20
+    a.size = 95  # grew after insertion
+    cache.get("a", Grows)  # hit: re-measured; "b" (oldest) evicted to stay within the budget
+    assert set(cache.data) == {"a"} and cache.stats()["bytes"] == 95

@@ -1,0 +1,160 @@
+{
+ "task": "B81",
+ "measured_at": "2026-11-29T14:27:39Z",
+ "steps": [
+  {
+   "step": "start",
+   "ws_mb": 103,
+   "private_mb": 80,
+   "peak_ws_mb": 103
+  },
+  {
+   "step": "evt-20261116T122337Z-8844d4fa",
+   "ws_mb": 548,
+   "private_mb": 533,
+   "peak_ws_mb": 580,
+   "routers": {
+    "entries": 2,
+    "bytes": 265899450,
+    "max_entries": 6,
+    "max_bytes": 402653184
+   },
+   "derived": {
+    "entries": 0,
+    "bytes": 0,
+    "max_entries": 32,
+    "max_bytes": 100663296
+   }
+  },
+  {
+   "step": "evt-20261124T040247Z-1cdb5d3e",
+   "ws_mb": 572,
+   "private_mb": 557,
+   "peak_ws_mb": 752,
+   "routers": {
+    "entries": 2,
+    "bytes": 265899450,
+    "max_entries": 6,
+    "max_bytes": 402653184
+   },
+   "derived": {
+    "entries": 0,
+    "bytes": 0,
+    "max_entries": 32,
+    "max_bytes": 100663296
+   }
+  },
+  {
+   "step": "evt-20261124T125827Z-2ea578e2",
+   "ws_mb": 595,
+   "private_mb": 580,
+   "peak_ws_mb": 777,
+   "routers": {
+    "entries": 2,
+    "bytes": 265899450,
+    "max_entries": 6,
+    "max_bytes": 402653184
+   },
+   "derived": {
+    "entries": 0,
+    "bytes": 0,
+    "max_entries": 32,
+    "max_bytes": 100663296
+   }
+  },
+  {
+   "step": "sim-20261129T140135Z-1c0e84a6",
+   "ws_mb": 618,
+   "private_mb": 603,
+   "peak_ws_mb": 800,
+   "routers": {
+    "entries": 2,
+    "bytes": 265899450,
+    "max_entries": 6,
+    "max_bytes": 402653184
+   },
+   "derived": {
+    "entries": 0,
+    "bytes": 0,
+    "max_entries": 32,
+    "max_bytes": 100663296
+   }
+  },
+  {
+   "step": "sim-20261129T141706Z-be5c589d",
+   "ws_mb": 637,
+   "private_mb": 623,
+   "peak_ws_mb": 818,
+   "routers": {
+    "entries": 2,
+    "bytes": 266776186,
+    "max_entries": 6,
+    "max_bytes": 402653184
+   },
+   "derived": {
+    "entries": 0,
+    "bytes": 0,
+    "max_entries": 32,
+    "max_bytes": 100663296
+   }
+  },
+  {
+   "step": "evt-20261116T122337Z-8844d4fa",
+   "ws_mb": 636,
+   "private_mb": 622,
+   "peak_ws_mb": 818,
+   "routers": {
+    "entries": 2,
+    "bytes": 265899450,
+    "max_entries": 6,
+    "max_bytes": 402653184
+   },
+   "derived": {
+    "entries": 0,
+    "bytes": 0,
+    "max_entries": 32,
+    "max_bytes": 100663296
+   }
+  },
+  {
+   "step": "evt-20261124T040247Z-1cdb5d3e",
+   "ws_mb": 637,
+   "private_mb": 622,
+   "peak_ws_mb": 818,
+   "routers": {
+    "entries": 2,
+    "bytes": 265899450,
+    "max_entries": 6,
+    "max_bytes": 402653184
+   },
+   "derived": {
+    "entries": 0,
+    "bytes": 0,
+    "max_entries": 32,
+    "max_bytes": 100663296
+   }
+  },
+  {
+   "step": "evt-20261124T125827Z-2ea578e2",
+   "ws_mb": 636,
+   "private_mb": 622,
+   "peak_ws_mb": 818,
+   "routers": {
+    "entries": 2,
+    "bytes": 265899450,
+    "max_entries": 6,
+    "max_bytes": 402653184
+   },
+   "derived": {
+    "entries": 0,
+    "bytes": 0,
+    "max_entries": 32,
+    "max_bytes": 100663296
+   }
+  }
+ ],
+ "router_cache_bound": {
+  "max_entries": 6,
+  "max_bytes": 402653184
+ }
+}

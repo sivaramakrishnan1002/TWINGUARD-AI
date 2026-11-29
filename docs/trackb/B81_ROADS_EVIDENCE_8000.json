@@ -1,0 +1,391 @@
+{
+ "task": "B81",
+ "mode": "http://127.0.0.1:8000",
+ "checked_at": "2026-11-29T14:20:26Z",
+ "road_network": {
+  "status": 200,
+  "network_version": "cma_drive_v1",
+  "edge_count": 493112,
+  "classes": [
+   "motorway",
+   "motorway_link",
+   "trunk",
+   "trunk_link",
+   "primary",
+   "primary_link",
+   "secondary",
+   "secondary_link",
+   "tertiary",
+   "tertiary_link",
+   "residential",
+   "living_street",
+   "unclassified",
+   "road",
+   "service"
+  ],
+  "tiles": {
+   "url_template": "/v3/static/road-tiles/{z}/{x}/{y}.pbf",
+   "minzoom": 10,
+   "maxzoom": 16,
+   "layer": "roads",
+   "id_property": "edge_index"
+  },
+  "bbox_wgs84": [
+   80.00547,
+   12.851624,
+   80.339394,
+   13.292607
+  ],
+  "source": "OpenStreetMap contributors (ODbL)"
+ },
+ "tiles": {
+  "sample": [
+   {
+    "z": 10,
+    "x": 739,
+    "y": 473,
+    "status": 200,
+    "bytes": 2537,
+    "index_bytes": 2537,
+    "content_type": "application/vnd.mapbox-vector-tile"
+   },
+   {
+    "z": 11,
+    "x": 1479,
+    "y": 947,
+    "status": 200,
+    "bytes": 2597,
+    "index_bytes": 2597,
+    "content_type": "application/vnd.mapbox-vector-tile"
+   },
+   {
+    "z": 12,
+    "x": 2958,
+    "y": 1896,
+    "status": 200,
+    "bytes": 17035,
+    "index_bytes": 17035,
+    "content_type": "application/vnd.mapbox-vector-tile"
+   },
+   {
+    "z": 13,
+    "x": 5916,
+    "y": 3793,
+    "status": 200,
+    "bytes": 199,
+    "index_bytes": 199,
+    "content_type": "application/vnd.mapbox-vector-tile"
+   },
+   {
+    "z": 14,
+    "x": 11833,
+    "y": 7587,
+    "status": 200,
+    "bytes": 199,
+    "index_bytes": 199,
+    "content_type": "application/vnd.mapbox-vector-tile"
+   },
+   {
+    "z": 15,
+    "x": 23666,
+    "y": 15177,
+    "status": 200,
+    "bytes": 463,
+    "index_bytes": 463,
+    "content_type": "application/vnd.mapbox-vector-tile"
+   },
+   {
+    "z": 16,
+    "x": 47332,
+    "y": 30363,
+    "status": 200,
+    "bytes": 422,
+    "index_bytes": 422,
+    "content_type": "application/vnd.mapbox-vector-tile"
+   }
+  ],
+  "empty_in_range_status": 204,
+  "out_of_range_status": 404
+ },
+ "cleared_run": {
+  "run_id": "sim-20261128T031354Z-d08a4196",
+  "status": 503
+ },
+ "runs": [
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "role": "canonical_event",
+   "mode": "event",
+   "grid": "citywide_30m_v2",
+   "status": 200,
+   "seconds": 0.09,
+   "bytes": 1479800,
+   "gzip_bytes": 402218,
+   "counts": {
+    "ASSESSED_PASSABLE": 356081,
+    "ASSESSED_BLOCKED": 122568,
+    "UNKNOWN": 3207,
+    "NOT_IN_RUN_DOMAIN": 11256
+   },
+   "edge_order_ok": true,
+   "vs_json_roads_velachery": {
+    "features": 16640,
+    "agree": 15942,
+    "differ": 0,
+    "not_in_network": 698
+   }
+  },
+  {
+   "run_id": "evt-20261124T040247Z-1cdb5d3e",
+   "role": "canonical_event",
+   "mode": "event",
+   "grid": "citywide_30m_v2",
+   "status": 200,
+   "seconds": 0.21,
+   "bytes": 1479800,
+   "gzip_bytes": 302782,
+   "counts": {
+    "ASSESSED_PASSABLE": 422152,
+    "ASSESSED_BLOCKED": 56497,
+    "UNKNOWN": 3207,
+    "NOT_IN_RUN_DOMAIN": 11256
+   },
+   "edge_order_ok": true,
+   "vs_json_roads_velachery": {
+    "features": 16640,
+    "agree": 15942,
+    "differ": 0,
+    "not_in_network": 698
+   }
+  },
+  {
+   "run_id": "evt-20261124T125827Z-2ea578e2",
+   "role": "canonical_event",
+   "mode": "event",
+   "grid": "citywide_30m_v2",
+   "status": 200,
+   "seconds": 0.22,
+   "bytes": 1479800,
+   "gzip_bytes": 311131,
+   "counts": {
+    "ASSESSED_PASSABLE": 425221,
+    "ASSESSED_BLOCKED": 53428,
+    "UNKNOWN": 3207,
+    "NOT_IN_RUN_DOMAIN": 11256
+   },
+   "edge_order_ok": true,
+   "vs_json_roads_velachery": {
+    "features": 16640,
+    "agree": 15942,
+    "differ": 0,
+    "not_in_network": 698
+   }
+  },
+  {
+   "run_id": "sim-20261129T140135Z-1c0e84a6",
+   "role": "live_latest",
+   "mode": "live",
+   "grid": "citywide_30m_v2",
+   "status": 200,
+   "seconds": 0.09,
+   "bytes": 1479792,
+   "gzip_bytes": 164182,
+   "counts": {
+    "ASSESSED_PASSABLE": 478137,
+    "ASSESSED_BLOCKED": 512,
+    "UNKNOWN": 3207,
+    "NOT_IN_RUN_DOMAIN": 11256
+   },
+   "edge_order_ok": true,
+   "vs_json_roads_velachery": {
+    "features": 16640,
+    "agree": 15942,
+    "differ": 0,
+    "not_in_network": 698
+   }
+  },
+  {
+   "run_id": "sim-20261129T141454Z-ff47fa4c",
+   "role": "live_member",
+   "mode": "live",
+   "grid": "citywide_60m",
+   "status": 200,
+   "seconds": 0.39,
+   "bytes": 1479792,
+   "gzip_bytes": 28619,
+   "counts": {
+    "ASSESSED_PASSABLE": 486807,
+    "ASSESSED_BLOCKED": 0,
+    "UNKNOWN": 3854,
+    "NOT_IN_RUN_DOMAIN": 2451
+   },
+   "edge_order_ok": true,
+   "vs_json_roads_velachery": {
+    "features": 16640,
+    "agree": 15942,
+    "differ": 0,
+    "not_in_network": 698
+   }
+  },
+  {
+   "run_id": "sim-20261129T141706Z-be5c589d",
+   "role": "live_member",
+   "mode": "live",
+   "grid": "citywide_60m",
+   "status": 200,
+   "seconds": 0.13,
+   "bytes": 1479792,
+   "gzip_bytes": 69309,
+   "counts": {
+    "ASSESSED_PASSABLE": 486806,
+    "ASSESSED_BLOCKED": 1,
+    "UNKNOWN": 3854,
+    "NOT_IN_RUN_DOMAIN": 2451
+   },
+   "edge_order_ok": true,
+   "vs_json_roads_velachery": {
+    "features": 16640,
+    "agree": 15942,
+    "differ": 0,
+    "not_in_network": 698
+   }
+  },
+  {
+   "run_id": "whatif-20261129T083734Z-777abed4",
+   "role": "recent_user",
+   "mode": "what_if",
+   "grid": "citywide_30m_v2",
+   "status": 200,
+   "seconds": 0.2,
+   "bytes": 1479800,
+   "gzip_bytes": 428422,
+   "counts": {
+    "ASSESSED_PASSABLE": 334212,
+    "ASSESSED_BLOCKED": 144437,
+    "UNKNOWN": 3207,
+    "NOT_IN_RUN_DOMAIN": 11256
+   },
+   "edge_order_ok": true,
+   "vs_json_roads_velachery": {
+    "features": 16640,
+    "agree": 15942,
+    "differ": 0,
+    "not_in_network": 698
+   }
+  }
+ ],
+ "routing": [
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "role": "canonical_event",
+   "frame_index": null,
+   "pairs": 20,
+   "first_request_s": 2.64,
+   "p50_s": 0.18,
+   "p95_s": 0.205,
+   "statuses": {
+    "no_route": 12,
+    "destination_unreachable": 6,
+    "origin_unreachable": 2
+   },
+   "route_km_median": null
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "role": "canonical_event",
+   "frame_index": 0,
+   "pairs": 20,
+   "first_request_s": 3.15,
+   "p50_s": 0.396,
+   "p95_s": 0.422,
+   "statuses": {
+    "found": 20
+   },
+   "route_km_median": 19.2
+  },
+  {
+   "run_id": "evt-20261124T040247Z-1cdb5d3e",
+   "role": "canonical_event",
+   "frame_index": null,
+   "pairs": 20,
+   "first_request_s": 2.94,
+   "p50_s": 0.281,
+   "p95_s": 0.312,
+   "statuses": {
+    "no_route": 7,
+    "found": 9,
+    "destination_unreachable": 3,
+    "origin_unreachable": 1
+   },
+   "route_km_median": 33.7
+  },
+  {
+   "run_id": "evt-20261124T040247Z-1cdb5d3e",
+   "role": "canonical_event",
+   "frame_index": 0,
+   "pairs": 20,
+   "first_request_s": 3.15,
+   "p50_s": 0.409,
+   "p95_s": 0.748,
+   "statuses": {
+    "found": 20
+   },
+   "route_km_median": 19.2
+  },
+  {
+   "run_id": "evt-20261124T125827Z-2ea578e2",
+   "role": "canonical_event",
+   "frame_index": null,
+   "pairs": 20,
+   "first_request_s": 5.28,
+   "p50_s": 0.363,
+   "p95_s": 0.528,
+   "statuses": {
+    "no_route": 6,
+    "found": 11,
+    "destination_unreachable": 2,
+    "origin_unreachable": 1
+   },
+   "route_km_median": 28.1
+  },
+  {
+   "run_id": "evt-20261124T125827Z-2ea578e2",
+   "role": "canonical_event",
+   "frame_index": 0,
+   "pairs": 20,
+   "first_request_s": 6.48,
+   "p50_s": 0.531,
+   "p95_s": 0.736,
+   "statuses": {
+    "found": 20
+   },
+   "route_km_median": 19.2
+  },
+  {
+   "run_id": "sim-20261129T140135Z-1c0e84a6",
+   "role": "live_latest",
+   "frame_index": null,
+   "pairs": 20,
+   "first_request_s": 4.66,
+   "p50_s": 0.455,
+   "p95_s": 0.802,
+   "statuses": {
+    "found": 20
+   },
+   "route_km_median": 19.2
+  },
+  {
+   "run_id": "sim-20261129T140135Z-1c0e84a6",
+   "role": "live_latest",
+   "frame_index": 0,
+   "pairs": 20,
+   "first_request_s": 3.87,
+   "p50_s": 0.471,
+   "p95_s": 0.814,
+   "statuses": {
+    "found": 20
+   },
+   "route_km_median": 19.2
+  }
+ ]
+}

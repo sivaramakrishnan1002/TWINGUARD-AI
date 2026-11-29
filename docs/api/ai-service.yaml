@@ -3305,7 +3305,7 @@
     "/v3/static/road-tiles/{z}/{x}/{y}.pbf": {
       "get": {
         "operationId": "v3GetRoadTile",
-        "summary": "Mapbox Vector Tile of drivable road geometry: layer 'roads', properties edge_index and road_class_index, feature id = edge_index. Immutable per network_version (Cache-Control immutable, ETag). 204 = no roads in a tile inside the zoom range and lattice; 404 = outside the zoom range or lattice. (B81, R1; mounted ee19f34.) Note: 204 (no roads in an in-range tile) is served but not yet declared in the runtime OpenAPI (B81 follow-up); it will be re-added to responses when declared.",
+        "summary": "Mapbox Vector Tile of drivable road geometry: layer 'roads', properties edge_index and road_class_index, feature id = edge_index. Immutable per network_version (Cache-Control immutable, ETag). 204 = no roads in a tile inside the zoom range and lattice; 404 = outside the zoom range or lattice. (B81, R1; mounted ee19f34.)",
         "tags": [
           "c4-v3",
           "binary"
@@ -3360,6 +3360,9 @@
                 }
               }
             }
+          },
+          "204": {
+            "description": "No roads in this tile"
           }
         }
       }
@@ -9608,7 +9611,7 @@
       "/v3/static/road-tiles/{z}/{x}/{y}.pbf": {
         "get": {
           "operationId": "v3GetRoadTile",
-          "summary": "Mapbox Vector Tile of drivable road geometry: layer 'roads', properties edge_index and road_class_index, feature id = edge_index. Immutable per network_version (Cache-Control immutable, ETag). 204 = no roads in a tile inside the zoom range and lattice; 404 = outside the zoom range or lattice. (B81, R1; mounted ee19f34.) Note: 204 (no roads in an in-range tile) is served but not yet declared in the runtime OpenAPI (B81 follow-up); it will be re-added to responses when declared.",
+          "summary": "Mapbox Vector Tile of drivable road geometry: layer 'roads', properties edge_index and road_class_index, feature id = edge_index. Immutable per network_version (Cache-Control immutable, ETag). 204 = no roads in a tile inside the zoom range and lattice; 404 = outside the zoom range or lattice. (B81, R1; mounted ee19f34.)",
           "tags": [
             "c4-v3",
             "binary"
@@ -9663,6 +9666,9 @@
                   }
                 }
               }
+            },
+            "204": {
+              "description": "No roads in this tile"
             }
           }
         }

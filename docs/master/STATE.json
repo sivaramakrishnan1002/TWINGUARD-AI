@@ -8603,7 +8603,7 @@
       "lane": "B",
       "title": "R1: citywide road states and routing in the UI - ui session",
       "phase": "v1.2-P0",
-      "status": "ready",
+      "status": "running",
       "depends_on": [
         "B81"
       ],
@@ -8622,8 +8622,8 @@
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
       "evidence": [],
-      "session": null,
-      "claimed_at": null,
+      "session": "UI",
+      "claimed_at": "2026-11-29T20:15:59+0530",
       "finished_at": null,
       "commit": null,
       "heavy": false,
@@ -8801,7 +8801,7 @@
       "lane": "B",
       "title": "Observed satellite rainfall (IMERG) in replays and as \"observed so far\" in live mode",
       "phase": "v1.2-P1",
-      "status": "ready",
+      "status": "running",
       "depends_on": [
         "A40"
       ],
@@ -8817,8 +8817,8 @@
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
       "evidence": [],
-      "session": null,
-      "claimed_at": null,
+      "session": "Lane B",
+      "claimed_at": "2026-11-29T20:15:56+0530",
       "finished_at": null,
       "commit": null,
       "heavy": false,
@@ -9225,7 +9225,9 @@
       "target_day": null,
       "notes": [
         "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
-        "Built to the accepted draft (7e891f8) and its refinements: alr- ids; reservoir rule only for CFM-DSS source_date <= 48 h (else skipped, reason in status); https-only webhook, no redirects, 5 s, one attempt, URL never shown or logged; constant disclaimer; severities info/watch/warning. Tests 11 (dedup 6 h, per-cycle and per-hour limits keep highest severity, first cycle no ward alerts, SMS/WhatsApp hard-disabled, webhook off by default, no URL in responses/logs/outbox, contract validation). Suite 265 passed. Dry run on real runs: 1 forecast_disagreement, then 20 ward_risk_change (cap), 2015 replay 19 corridor warnings + 398 rate-suppressed. Also declares 204 on v3GetRoadTile. Live check after General's restart."
+        "Built to the accepted draft (7e891f8) and its refinements: alr- ids; reservoir rule only for CFM-DSS source_date <= 48 h (else skipped, reason in status); https-only webhook, no redirects, 5 s, one attempt, URL never shown or logged; constant disclaimer; severities info/watch/warning. Tests 11 (dedup 6 h, per-cycle and per-hour limits keep highest severity, first cycle no ward alerts, SMS/WhatsApp hard-disabled, webhook off by default, no URL in responses/logs/outbox, contract validation). Suite 265 passed. Dry run on real runs: 1 forecast_disagreement, then 20 ward_risk_change (cap), 2015 replay 19 corridor warnings + 398 rate-suppressed. Also declares 204 on v3GetRoadTile. Live check after General's restart.",
+        "2026-11-29 Integrator verified 3363040 and 5bd7725 in code: alerts.py, plus hooks in live.py, roads_city.py and router.py; README; 11 tests (schema-validated against the draft); dry-run evidence. No tokens, no URLs. All 4 refinements are built (stale reservoir skip, https-only no-redirect webhook, constant disclaimer, no \"critical\"). Suite 265. The live check after the coordinator restart is pending, then promotion. Product note: the second live headline raised 20 ward_risk_change (the per-cycle cap) from one cycle to the next, which is alert fatigue. Hysteresis is requested as a B91 follow-up.",
+        "2026-11-29 Bookkeeping: UI commit 9575920 also included the claim.py/finish.py STATE entries for A47 (claimed) and B91 (finished), unchanged. Nothing is lost."
       ]
     },
     {
@@ -9362,7 +9364,8 @@
         "2026-11-29 Registered by Integrator (split from B95 at the coordinator's request; UI idle while B81 lands). Does not change data or contracts.",
         "Mobile e2e (375x812 and 390x844, mobile + touch emulation) 117/117 on RTX 3050 and Iris Xe: no horizontal scroll, one-row tab bar, header/badge/disclaimer visible, dominant view first, twin pan/pinch/twist, 2D pan/pinch without page scroll, 0 console errors, heap 103 / 82 MB.",
         "Caveat 1: mobile emulation paces frames at a 60 Hz display; playback measured 58.6 / 59.2 FPS (p95 ~17 ms, no frame > 50 ms) and touch pan 120 FPS. The check judges against 60 FPS or the measured display cap.",
-        "Caveat 2: desktop full e2e after the change: Iris Xe 111/111; RTX 110/111, the one failure being a server HTTP 500 from POST /v3/routes during the Routing layout pass, right after B81 went live (not a layout change). The laptop was on battery (display 60 Hz) during these runs."
+        "Caveat 2: desktop full e2e after the change: Iris Xe 111/111; RTX 110/111, the one failure being a server HTTP 500 from POST /v3/routes during the Routing layout pass, right after B81 went live (not a layout change). The laptop was on battery (display 60 Hz) during these runs.",
+        "2026-11-29 Integrator verified 7b9450f (ProductExperience.tsx, flatmap.tsx pinch, mobile.css, mobile e2e and screenshots; MapboxTwin.tsx and state.ts untouched). UI unit tests rerun. Mobile e2e 117/117 on RTX 3050 and Iris Xe at 375x812 and 390x844 (touch emulation); no horizontal scroll; heap 103 / 82 MB; 0 console errors. Caveat: mobile emulation and the on-battery display run at 60 Hz (playback 58.6-59.2 FPS). The desktop full e2e afterwards: Iris 111/111, RTX 110/111. The one failure was HTTP 500 from POST /v3/routes on :8000 (d202b86, before the router fix), sent to Lane B to reproduce."
       ]
     },
     {
@@ -9637,7 +9640,8 @@
       "target_day": null,
       "notes": [
         "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
-        "Owner-only, tracked but NOT a v1.2 blocker (OD-2026-11-29)."
+        "Owner-only, tracked but NOT a v1.2 blocker (OD-2026-11-29).",
+        "2026-11-29 UI ran the desktop e2e ON BATTERY on Iris Xe (32 %, display 60 Hz) on 29 Nov ~20:00 IST: 111/111, pan 119.9 FPS, playback 59.3, idle 59.6 (display cap), all above the >= 30 target. M9 closes once the results file is committed under docs/ui/ as evidence (UI asked)."
       ]
     },
     {

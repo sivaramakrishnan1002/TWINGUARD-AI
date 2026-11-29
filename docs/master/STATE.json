@@ -9034,6 +9034,7 @@
         "docs/PAPER_DRAFT.md"
       ],
       "acceptance": [
+        "M9 closed (8647ef6): replace the v1.1 limitation \"on-battery Iris Xe measurement is still open\" with the measured on-battery result (111/111; 60 Hz cap; pan 119.9, playback 59.3 FPS).",
         "OD-2026-11-29c: replace every citation of the 2023 canonical run evt-20261124T125827Z-2ea578e2 and its numbers with the A47 72 h run (report, paper, handbook; screenshots showing 2023 recaptured or captioned), and say the 48 h run is superseded.",
         "Add the SAR validation scores (with limits), observed rainfall, forecast skill, drainage and tide (and whether they are switched on), citywide roads, and the memory result. Update Limitations. Links, commits and run IDs checked.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
@@ -9081,6 +9082,7 @@
         "docs/handbook/"
       ],
       "acceptance": [
+        "M9 closed (8647ef6): replace the v1.1 limitation \"on-battery Iris Xe measurement is still open\" with the measured on-battery result (111/111; 60 Hz cap; pan 119.9, playback 59.3 FPS).",
         "OD-2026-11-29c: replace every citation of the 2023 canonical run evt-20261124T125827Z-2ea578e2 and its numbers with the A47 72 h run (report, paper, handbook; screenshots showing 2023 recaptured or captioned), and say the 48 h run is superseded.",
         "User guide, architecture, runbook and references (IMERG, Sentinel-1, tide constituents, CFM-DSS). Master and DOCX rebuilt; links resolve; no tokens.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
@@ -9625,7 +9627,7 @@
       "lane": "M",
       "title": "On-battery Iris Xe performance measurement",
       "phase": "v1.2-owner",
-      "status": "blocked_manual",
+      "status": "done",
       "depends_on": [],
       "prerequisites": [
         "human action required"
@@ -9633,11 +9635,14 @@
       "inputs": [],
       "outputs": [],
       "acceptance": [],
-      "evidence": [],
+      "evidence": [
+        "docs/ui/B72_ON_BATTERY_IRIS_20261129.json",
+        "docs/ui/B72_ON_BATTERY_IRIS_20261129.md"
+      ],
       "session": null,
       "claimed_at": null,
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-29T20:33:11+0530",
+      "commit": "8647ef6",
       "heavy": false,
       "manual": true,
       "estimate_days": null,
@@ -9645,7 +9650,8 @@
       "notes": [
         "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
         "Owner-only, tracked but NOT a v1.2 blocker (OD-2026-11-29).",
-        "2026-11-29 UI ran the desktop e2e ON BATTERY on Iris Xe (32 %, display 60 Hz) on 29 Nov ~20:00 IST: 111/111, pan 119.9 FPS, playback 59.3, idle 59.6 (display cap), all above the >= 30 target. M9 closes once the results file is committed under docs/ui/ as evidence (UI asked)."
+        "2026-11-29 UI ran the desktop e2e ON BATTERY on Iris Xe (32 %, display 60 Hz) on 29 Nov ~20:00 IST: 111/111, pan 119.9 FPS, playback 59.3, idle 59.6 (display cap), all above the >= 30 target. M9 closes once the results file is committed under docs/ui/ as evidence (UI asked).",
+        "2026-11-29 CLOSED by Integrator on UI evidence 8647ef6 (no tokens): desktop e2e on Iris Xe ON BATTERY (discharging, 32 % after the run, 60 Hz display), 29 Nov 20:06-20:14 IST. 111/111, 0 console errors, heap 247 MB; FPS idle 59.6, pan 119.9, playback 59.3, 30 m street playback 59.6, tab switch 54.0 (p95 about 16.8 ms). All above the >= 30 target; the 60 Hz cap limits rAF. This resolves the v1.1 limitation \"on-battery Iris Xe measurement open\" (A43 and B88 must update it). Measured by the UI session; the owner did not need to act."
       ]
     },
     {

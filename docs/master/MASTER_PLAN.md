@@ -275,7 +275,7 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | A45 | v1.2 Phase 2: final report and paper update | A | B89, B90, B91, B92, B93, B94, A44, B96, B97, I30, B95a, B95b | not_started |
 | B98 | v1.2 Phase 2: handbook update | B | B89, B90, B91, B92, B93, B94, A44, B96, B97, I30, B95a, B95b | not_started |
 | I31 | v1.2 release (gate G8): final checks, secret scan, local tag v1.2 | I | A45, B98 | not_started |
-| M9 | On-battery Iris Xe performance measurement | M | — | blocked_manual |
+| M9 | On-battery Iris Xe performance measurement | M | — | done |
 | M10 | SMS / WhatsApp provider account for alert delivery (B91 adapters stay disabled until then) | M | — | blocked_manual |
 | M11 | Cloud account and hosting cost decision (B97 guide) | M | — | blocked_manual |
 | M12 | MoUs with GCC, TNSDMA and IMD | M | — | blocked_manual |

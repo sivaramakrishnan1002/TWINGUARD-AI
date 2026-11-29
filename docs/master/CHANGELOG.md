@@ -1111,3 +1111,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-29 20:28:24 Finished A48: done
 
 - 2026-11-29 20:28:50 A48 verified (016aedf); B85 can use the IMERG archive.
+
+- 2026-11-29 20:33:11 M9 closed: on-battery Iris Xe measured (8647ef6).

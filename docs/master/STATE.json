@@ -9895,7 +9895,7 @@
       "lane": "A",
       "title": "IMERG verification window extraction (17-28 Nov and onward) for B85 forecast skill",
       "phase": "v1.2-P1",
-      "status": "ready",
+      "status": "done",
       "depends_on": [
         "A40"
       ],
@@ -9912,17 +9912,24 @@
         "Idempotent and appendable (later runs fill new half-hours only). Data under data/features/v3/imerg/ (git-ignored). Tests.",
         "Keep the live 3 h cycle and the canonical runs working. No hard deletes, no tokens. finish.py --evidence takes existing paths only."
       ],
-      "evidence": [],
+      "evidence": [
+        "pipelines/a40_imerg/A48_ARCHIVE_EVIDENCE.json",
+        "pipelines/a40_imerg/extract.py",
+        "pipelines/a40_imerg/README.md",
+        "tests/flood_engine/test_a40_imerg.py"
+      ],
       "session": null,
       "claimed_at": null,
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-29T20:28:24+0530",
+      "commit": "016aedf",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator at Lane B's request (B85 needs IMERG for every archived live cycle). Small: after A47, before A38 resumes."
+        "2026-11-29 Registered by Integrator at Lane B's request (B85 needs IMERG for every archived live cycle). Small: after A47, before A38 resumes.",
+        "IMERG daily archive data/features/v3/imerg/archive (git-ignored, index.json per day: half-hours, coverage, run, status counts; sha256 in evidence). 2026-11-17..2026-11-28T04Z: 520/536 half-hours, all provisional near-real-time; 17-23 Nov 48/48, 24 Nov 46, 25 Nov 38, 26 Nov 45, 27 Nov 47, 28 Nov 8 (to newest image, ~35 h old). Idempotent: re-run fetched 0. Tests 8/8. Not pushed.",
+        "2026-11-29 Integrator verified 016aedf (A40 extractor window mode, evidence, tests; no secrets; data git-ignored). Tests in test_a40_imerg.py rerun (the planned test_a48_window.py name was not used; the tests are in the A40 file). Archive 2026-11-17 00Z to 2026-11-28 04Z: 520/536 half-hours, all provisional; idempotent (re-run fetched 0); --refresh-provisional for Final. B85 rule: verify a cycle only once its 72 h horizon is at least ~2 days old."
       ]
     }
   ],

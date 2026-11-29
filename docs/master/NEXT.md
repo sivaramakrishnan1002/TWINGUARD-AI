@@ -21,10 +21,10 @@
 - **A41 — Storm-drainage sink (parameterised, ASSUMPTION), calibrated on 2015** (not_started)
 - **A44 — City-agnostic pipeline: Chennai constants moved into a city config** (not_started)
 - **A46 — Optional: Dec 2023 extent check with cloud-screened Sentinel-2 MNDWI (labelled, not SAR)** (not_started)
-- **A48 — IMERG verification window extraction (17-28 Nov and onward) for B85 forecast skill** (ready)
 
 ## Ready tasks by lane B
 
+- **B85 — Per-model forecast skill table (ECMWF, UKMO, ICON vs IMERG and Open-Meteo archive)** (ready)
 - **B89 — Evacuation planner: capacity vs exposure per ward, time-dependent safe routes, evacuation order** (not_started)
 - **B92 — Alert log panel in the UI - ui session** (not_started)
 - **B93 — Citizen flood reports: POST, local store, moderation, map layer, model comparison** (not_started)

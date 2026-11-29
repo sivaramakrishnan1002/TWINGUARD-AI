@@ -25,7 +25,6 @@
 
 ## Ready tasks by lane B
 
-- **B83 — True per-frame max depth and wet area in the UI (B78) - ui session** (ready)
 - **B87 — Reservoir releases: ingest CFM-DSS outflow or surplus if published, else keep the labelled A28 rule** (not_started)
 - **B91 — Alert rule engine with an outbox and pluggable notifiers** (not_started)
 - **B93 — Citizen flood reports: POST, local store, moderation, map layer, model comparison** (not_started)
@@ -47,6 +46,7 @@
 ## Running tasks
 
 - **A37 — R1: citywide drivable road network, per-grid edge cells and road vector tiles** (running)
+- **B83 — True per-frame max depth and wet area in the UI (B78) - ui session** (running)
 
 ## Next gate
 

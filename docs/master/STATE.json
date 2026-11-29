@@ -8391,7 +8391,9 @@
         "docs/trackb/B78_FRAME_STATS_EVIDENCE.json",
         "tests/ai_service/test_v3_frame_stats.py",
         "tests/e2e/b78_backfill.py",
-        "services/ai-service/app/v3/frame_stats.py"
+        "services/ai-service/app/v3/frame_stats.py",
+        "docs/trackb/B78_BACKFILL_ALL.json",
+        "docs/trackb/B78_BACKFILL_ALL_VERIFY.json"
       ],
       "session": null,
       "claimed_at": null,
@@ -8406,7 +8408,8 @@
         "2026-11-29 Unparked by Integrator under OD-2026-11-29 (v1.2 Phase 1). Contract drafted in Frame (frame list only).",
         "Frame stats per the confirmed definitions (Integrator 57e3ce5): class 0 of the own-grid mask on citywide 30 m, all active cells elsewhere, wet = depth_cm >= 10, area = cells x cell^2/1e6; sidecar frame_stats.json written by the worker before completion (running runs have empty frames[], so never partial); null when frames_available=false or no sidecar. Backfilled 15 runs (3 canonical + 12 retained live, incl. headlines sim-20261129T091322Z-ce8da6a7 and sim-20261129T075540Z-5a23b1f5), 0 mismatched frames against an independent float read. Canonical peak-extent wet area vs summary flooded area: 373.94/416.32 (0.898), 226.02/258.41 (0.875), 234.70/252.39 (0.930). Full-res frame max exceeds the 1-in-4 sample by up to 1.76 m. Suite 244 passed before the plausibility test; test_v3_frame_stats 9 passed. TGV3 header unchanged. Not yet served on :8000: needs a restart (asked via Integrator).",
         "2026-11-29 Integrator verified 45003b8: ai-service v3 code, README, a test, the e2e backfill script and evidence; also worker.py (beyond the listed outputs, no conflict). No tokens, no deletes. test_v3_frame_stats plus test_api: 36 passed. Backfill: 15 runs (3 canonical plus 12 retained live), 0 frames mismatched against a full-resolution float read. Peak frame wet area against the summary flooded area: 2015 373.94/416.32, 2021 226.02/258.41, 2023 234.70/252.39 (0.875-0.930). Frame max is below the summary peak as expected (2015 7.49 vs 12.41 m). The fields stay DRAFT in the contract until the :8000 check after the coordinator restarts it; then B83 (UI) is unblocked.",
-        "2026-11-29 Integrator live check on :8000 (restarted 15:05:33 IST from 550bac9): canonical runs 97/97 frames with stats (2015 max 7.49 m, 373.94 km2), live headline and member 145/145, cleared run null. whatif-20261129T083734Z-777abed4 (catalogue, completed before B78) is null; Lane B asked to backfill all runs with frames. Fields promoted to mounted."
+        "2026-11-29 Integrator live check on :8000 (restarted 15:05:33 IST from 550bac9): canonical runs 97/97 frames with stats (2015 max 7.49 m, 373.94 km2), live headline and member 145/145, cleared run null. whatif-20261129T083734Z-777abed4 (catalogue, completed before B78) is null; Lane B asked to backfill all runs with frames. Fields promoted to mounted.",
+        "2026-11-29 Integrator: the follow-up 9143ffa (backfill --all) is verified. 17 runs with frames all carry stats (2 user what-ifs newly written, 0 mismatches); the 31 frameless runs report null. Spot check on :8000: the first list page has 12/12 runs with frames and complete stats."
       ]
     },
     {
@@ -8616,7 +8619,7 @@
       "lane": "B",
       "title": "True per-frame max depth and wet area in the UI (B78) - ui session",
       "phase": "v1.2-P1",
-      "status": "ready",
+      "status": "running",
       "depends_on": [
         "B78"
       ],
@@ -8632,8 +8635,8 @@
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
       "evidence": [],
-      "session": null,
-      "claimed_at": null,
+      "session": "ui",
+      "claimed_at": "2026-11-29T15:06:54+0530",
       "finished_at": null,
       "commit": null,
       "heavy": false,

@@ -1045,3 +1045,7 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-29 15:05:18 B78 verified (45003b8); awaiting :8000 restart for the live check and promotion.
 
 - 2026-11-29 15:06:29 B78 mounted after the live check; B83 ready.
+
+- 2026-11-29 15:06:54 Claimed B83 by ui
+
+- 2026-11-29 15:08:20 B78 backfill --all verified (9143ffa).

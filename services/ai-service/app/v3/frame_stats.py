@@ -3,6 +3,7 @@
 New runs get the file at write time (worker.py). This CLI fills it in for runs written before B78:
 
     python -m app.v3.frame_stats backfill            # canonical replays + live runs that still have frames
+    python -m app.v3.frame_stats backfill --all       # every completed run that still has frames (user runs too)
     python -m app.v3.frame_stats backfill --run-id <id> [--run-id <id> ...] [--force]
     python -m app.v3.frame_stats verify --out <evidence.json> [--run-id ...]
 
@@ -142,13 +143,15 @@ def main(argv: list[str] | None = None) -> int:
     for name in ("backfill", "verify"):
         p = sub.add_parser(name)
         p.add_argument("--run-id", action="append", default=[])
+        p.add_argument("--all", action="store_true", help="every completed run that still has frames")
         if name == "backfill":
             p.add_argument("--force", action="store_true")
         else:
             p.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
     root = config.runs_dir()
-    targets = args.run_id or default_targets(root, _docs(root))
+    docs = _docs(root)
+    targets = args.run_id or ([r for r, d in docs.items() if _has_frames(root, d)] if args.all else default_targets(root, docs))
     if args.cmd == "backfill":
         result = {"store": str(root), "targets": targets, "runs": backfill(targets, args.force)}
     else:

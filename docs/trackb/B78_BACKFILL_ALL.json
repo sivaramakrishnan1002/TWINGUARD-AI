@@ -1,0 +1,129 @@
+{
+ "store": "D:\\TIWNGUARD\\data\\features\\v3\\runs",
+ "targets": [
+  "evt-20261116T122337Z-8844d4fa",
+  "evt-20261124T040247Z-1cdb5d3e",
+  "evt-20261124T125827Z-2ea578e2",
+  "sim-20261128T030056Z-8f451ef0",
+  "sim-20261128T030303Z-3639f892",
+  "sim-20261128T031354Z-d08a4196",
+  "sim-20261128T033032Z-b74d7fb4",
+  "sim-20261128T033229Z-112da7c9",
+  "sim-20261128T063321Z-f1e966cf",
+  "sim-20261128T064634Z-7d2cff96",
+  "sim-20261128T064857Z-bdbd8f27",
+  "sim-20261129T075540Z-5a23b1f5",
+  "sim-20261129T080940Z-42e777cc",
+  "sim-20261129T091322Z-ce8da6a7",
+  "sim-20261129T092554Z-bf147d55",
+  "whatif-20261124T130223Z-ec8b82d6",
+  "whatif-20261129T083734Z-777abed4"
+ ],
+ "runs": [
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "evt-20261124T040247Z-1cdb5d3e",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "evt-20261124T125827Z-2ea578e2",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "sim-20261128T030056Z-8f451ef0",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "sim-20261128T030303Z-3639f892",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "sim-20261128T031354Z-d08a4196",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "sim-20261128T033032Z-b74d7fb4",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "sim-20261128T033229Z-112da7c9",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "sim-20261128T063321Z-f1e966cf",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "sim-20261128T064634Z-7d2cff96",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "sim-20261128T064857Z-bdbd8f27",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "sim-20261129T075540Z-5a23b1f5",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "sim-20261129T080940Z-42e777cc",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "sim-20261129T091322Z-ce8da6a7",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "sim-20261129T092554Z-bf147d55",
+   "result": "skipped",
+   "reason": "already has frame_stats.json"
+  },
+  {
+   "run_id": "whatif-20261124T130223Z-ec8b82d6",
+   "result": "written",
+   "frames": 145,
+   "seconds": 7.0,
+   "mask": {
+    "grid_version": "v2",
+    "file": "display_mask_citywide_30m_v2.npz",
+    "sha256": "145ad2ee6a68d88b7a63995a9999666a486ac3824eb75274b35128054e8dc1be",
+    "classes_counted": [
+     0
+    ]
+   },
+   "cells_counted": 1063296
+  },
+  {
+   "run_id": "whatif-20261129T083734Z-777abed4",
+   "result": "written",
+   "frames": 97,
+   "seconds": 3.2,
+   "mask": {
+    "grid_version": "v2",
+    "file": "display_mask_citywide_30m_v2.npz",
+    "sha256": "145ad2ee6a68d88b7a63995a9999666a486ac3824eb75274b35128054e8dc1be",
+    "classes_counted": [
+     0
+    ]
+   },
+   "cells_counted": 1063296
+  }
+ ]
+}

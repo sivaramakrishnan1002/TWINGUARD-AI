@@ -1,0 +1,129 @@
+{
+ "store": "D:\\TIWNGUARD\\data\\features\\v3\\runs",
+ "checked_at": "2026-11-29T09:37:10Z",
+ "definition": {
+  "wet_threshold_m": 0.1,
+  "mask_classes_counted": [
+   0
+  ]
+ },
+ "runs": [
+  {
+   "run_id": "whatif-20261124T130223Z-ec8b82d6",
+   "mode": "what_if",
+   "event": null,
+   "grid": "citywide_30m_v2",
+   "frames": 145,
+   "mismatched_frames": 0,
+   "mask": {
+    "grid_version": "v2",
+    "file": "display_mask_citywide_30m_v2.npz",
+    "sha256": "145ad2ee6a68d88b7a63995a9999666a486ac3824eb75274b35128054e8dc1be",
+    "classes_counted": [
+     0
+    ]
+   },
+   "cells_counted": 1063296,
+   "peak_frame": 57,
+   "peak_frame_max_depth_m": 1.58,
+   "max_wet_area_km2": 14.7411,
+   "peak_extent_frame": 49,
+   "summary_flooded_area_km2": 9.42,
+   "peak_extent_vs_summary_flooded": 1.565,
+   "largest_full_minus_stride4_gap_m": 0.58,
+   "summary_max_depth_m": 3.0,
+   "frames_sample": [
+    {
+     "index": 0,
+     "max_depth_m": 0.0,
+     "ref_max_depth_m": 0.0,
+     "wet_cells": 0,
+     "ref_wet_cells": 0,
+     "wet_area_km2": 0.0,
+     "stride4_sample_max_m": 0.0
+    },
+    {
+     "index": 57,
+     "max_depth_m": 1.58,
+     "ref_max_depth_m": 1.58,
+     "wet_cells": 15807,
+     "ref_wet_cells": 15807,
+     "wet_area_km2": 14.2263,
+     "stride4_sample_max_m": 1.08
+    },
+    {
+     "index": 72,
+     "max_depth_m": 1.57,
+     "ref_max_depth_m": 1.57,
+     "wet_cells": 14619,
+     "ref_wet_cells": 14619,
+     "wet_area_km2": 13.1571,
+     "stride4_sample_max_m": 1.17
+    },
+    {
+     "index": 144,
+     "max_depth_m": 1.57,
+     "ref_max_depth_m": 1.57,
+     "wet_cells": 14072,
+     "ref_wet_cells": 14072,
+     "wet_area_km2": 12.6648,
+     "stride4_sample_max_m": 1.26
+    }
+   ]
+  },
+  {
+   "run_id": "whatif-20261129T083734Z-777abed4",
+   "mode": "what_if",
+   "event": null,
+   "grid": "citywide_30m_v2",
+   "frames": 97,
+   "mismatched_frames": 0,
+   "mask": {
+    "grid_version": "v2",
+    "file": "display_mask_citywide_30m_v2.npz",
+    "sha256": "145ad2ee6a68d88b7a63995a9999666a486ac3824eb75274b35128054e8dc1be",
+    "classes_counted": [
+     0
+    ]
+   },
+   "cells_counted": 1063296,
+   "peak_frame": 96,
+   "peak_frame_max_depth_m": 8.18,
+   "max_wet_area_km2": 415.4229,
+   "peak_extent_frame": 96,
+   "summary_flooded_area_km2": 464.46,
+   "peak_extent_vs_summary_flooded": 0.894,
+   "largest_full_minus_stride4_gap_m": 1.66,
+   "summary_max_depth_m": 13.27,
+   "frames_sample": [
+    {
+     "index": 0,
+     "max_depth_m": 0.0,
+     "ref_max_depth_m": 0.0,
+     "wet_cells": 0,
+     "ref_wet_cells": 0,
+     "wet_area_km2": 0.0,
+     "stride4_sample_max_m": 0.0
+    },
+    {
+     "index": 48,
+     "max_depth_m": 2.82,
+     "ref_max_depth_m": 2.82,
+     "wet_cells": 186215,
+     "ref_wet_cells": 186215,
+     "wet_area_km2": 167.5935,
+     "stride4_sample_max_m": 2.62
+    },
+    {
+     "index": 96,
+     "max_depth_m": 8.18,
+     "ref_max_depth_m": 8.18,
+     "wet_cells": 461581,
+     "ref_wet_cells": 461581,
+     "wet_area_km2": 415.4229,
+     "stride4_sample_max_m": 6.52
+    }
+   ]
+  }
+ ]
+}

@@ -89,6 +89,17 @@ export function focusStats(focus: FocusFile | null, depth: T.DepthFrame | null) 
   return { counts, total: focus?.buildings.length ?? 0, osmLevels, affected: counts['0_15_to_0_5'] + counts['0_5_to_1_0'] + counts.gt_1_0 };
 }
 /** Inundated area (>= 0.10 m) for up to 12 evenly sampled frames of a run; labels match the sampled frames. */
+/**
+ * B83: the current frame's max depth and wet area. The API's full-resolution per-frame values (B78) when present
+ * ("exact"); otherwise the loaded raster, which for 30 m citywide runs is a 1-in-N cell sample (a lower bound for the
+ * max, an estimate for the area) and must be labelled as such.
+ */
+export function frameStats(run: T.SimulationRun | null | undefined, frameIndex: number, depth: T.DepthFrame | null | undefined): { max: number | null; area: number | null; exact: boolean; stride: number } {
+  const f = run?.frames.find((x) => x.index === frameIndex);
+  if (f && f.max_depth_m != null && f.wet_area_km2 != null) return { max: f.max_depth_m, area: f.wet_area_km2, exact: true, stride: 1 };
+  return { max: depth?.max_value ?? null, area: frameArea(depth ?? null), exact: false, stride: depth?.display_stride ?? 1 };
+}
+
 function useFrameAreas(data: TwinData, runId: string | null) {
   const [state, setState] = useState<{ idx: number[]; labels: string[]; areas: (number | null)[] }>({ idx: [], labels: [], areas: [] });
   useEffect(() => {
@@ -97,6 +108,7 @@ function useFrameAreas(data: TwinData, runId: string | null) {
     let live = true;
     const idx = sampleFrames(run.frames.length, 12);
     const labels = idx.map((i) => `T+${Math.round((run.frames[i].elapsed_minutes ?? 0) / 60)}h`);
+    if (idx.every((i) => run.frames[i].wet_area_km2 != null)) { setState({ idx, labels, areas: idx.map((i) => run.frames[i].wet_area_km2 as number) }); return () => { live = false; }; }
     Promise.all(idx.map((i) => data.api!.depth(run.run_id, run.frames[i].index).then((d) => frameArea(d, 0.1)).catch(() => null))).then((a) => live && setState({ idx, labels, areas: a }));
     return () => { live = false; };
   }, [data.api, data.runs, runId]);
@@ -229,6 +241,7 @@ const lakh = (v: number | null | undefined) => (v == null ? '—' : v >= 1e5 ? `
 
 export function OverviewTab({ data, go }: TabProps) {
   const s = data.run?.summary;
+  const fs = frameStats(data.run, data.frameIndex, data.depth);
   const { level, counts } = cityRisk(data.wards);
   const gaz = useGazetteer();
   const groups = useMemo(() => groupAlerts(data.incidents, gaz?.places ?? []), [data.incidents, gaz]);
@@ -247,8 +260,8 @@ export function OverviewTab({ data, go }: TabProps) {
           </div>
         </Panel>
         <div className="tg-kpis">
-          <Stat icon="waves" label="Max Depth" value={fmtN(s?.max_depth_m ?? data.depth?.max_value, 2)} unit="m" note={(data.depth?.display_stride ?? 1) > 1 ? `this frame ≥ ${fmtN(data.depth?.max_value, 2)} m (1-in-${data.depth?.display_stride} cell sample)` : `this frame ${fmtN(data.depth?.max_value, 2)} m`} tone="violet" />
-          <Stat icon="pin" label="Flooded Area" value={fmtN(s?.flooded_area_km2, 1)} unit="km²" note={`this frame ${fmtN(frameArea(data.depth), 1)} km²`} tone="cyan" />
+          <Stat icon="waves" label="Max Depth" value={fmtN(s?.max_depth_m ?? fs.max, 2)} unit="m" note={fs.exact ? `this frame ${fmtN(fs.max, 2)} m` : fs.stride > 1 ? `this frame ≥ ${fmtN(fs.max, 2)} m (1-in-${fs.stride} cell sample)` : `this frame ${fmtN(fs.max, 2)} m`} tone="violet" />
+          <Stat icon="pin" label="Flooded Area" value={fmtN(s?.flooded_area_km2, 1)} unit="km²" note={fs.exact || fs.stride <= 1 ? `this frame ${fmtN(fs.area, 1)} km²` : `this frame ~${fmtN(fs.area, 1)} km² (1-in-${fs.stride} cell sample)`} tone="cyan" />
           <Stat icon="building" label="Wards Affected" value={<>{fmtN(s?.wards_affected ?? affected, 0)}<small> / {data.wards.length || 200}</small></>} note="peak of the run" tone="amber" />
           <Stat icon="people" label="People Exposed" value={lakh(s?.population_exposed)} note="WorldPop, peak" tone="red" />
         </div>
@@ -288,6 +301,7 @@ export function istStamp(iso?: string | null) {
 /* ───────── 2 · Flood simulation ───────── */
 
 export function SimulationTab({ data }: TabProps) {
+  const fs = frameStats(data.run, data.frameIndex, data.depth);
   const [mode, setMode] = useState<T.SimMode>('event');
   const [events, setEvents] = useState<T.ApiEvent[]>([]);
   const [eventKey, setEventKey] = useState('2015-12-02');
@@ -364,8 +378,8 @@ export function SimulationTab({ data }: TabProps) {
       <div className="tg-col">
         <Panel title="Flood Extent (Current)" icon="waves">
           <ul className="tg-fresh tg-fresh--tight">
-            <li><span>Flooded area</span><b>{fmtN(frameArea(data.depth), 1)} km²</b><small>≥ 0.10 m · peak {fmtN(s?.flooded_area_km2, 1)} km²</small></li>
-            <li><span>Max depth</span><b>{fmtN(data.depth?.max_value, 2)} m</b><small>peak {fmtN(s?.max_depth_m, 2)} m</small></li>
+            <li><span>Flooded area</span><b>{fs.exact || fs.stride <= 1 ? '' : '~'}{fmtN(fs.area, 1)} km²</b><small>≥ 0.10 m{fs.exact || fs.stride <= 1 ? '' : ` · 1-in-${fs.stride} sample`} · peak {fmtN(s?.flooded_area_km2, 1)} km²</small></li>
+            <li><span>Max depth</span><b>{fs.exact || fs.stride <= 1 ? '' : '≥ '}{fmtN(fs.max, 2)} m</b><small>peak {fmtN(s?.max_depth_m, 2)} m</small></li>
             <li><span>Wards affected</span><b>{data.wards.filter((w) => (w.max_depth_m ?? 0) >= 0.1).length} / {data.wards.length || 200}</b></li>
           </ul>
         </Panel>

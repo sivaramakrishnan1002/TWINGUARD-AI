@@ -158,13 +158,24 @@ try {
     const [depth, wards, run] = await Promise.all([apiPick(`/simulations/${replayId}/depth?frame_index=50&layer=depth_mean`, ['max_value']), api(`/simulations/${replayId}/wards?frame_index=50`), api(`/simulations/${replayId}`)]);
     // the frame's depth may still be loading (slow API during a live cycle): wait for the panel to show it
     const frameMax = `(() => { const s = [...document.querySelectorAll('.tg-stat')].find((x) => x.querySelector('.tg-stat__label')?.textContent.trim() === 'Max Depth'); const m = (s?.querySelector('.tg-stat__note')?.textContent ?? '').match(/this frame (?:≥ )?([\\d.]+) m/); return m ? parseFloat(m[1]) : NaN; })()`;
-    // 30 m citywide frames are read 1-in-4 (depth.bin stride): the UI then shows a labelled lower bound of the frame max
-    const sampledJs = `/1-in-\\d+ cell sample/.test(document.body.innerText)`;
-    const want = depth?.max_value ?? -99;
-    await b.waitFor(`(() => { const v = ${frameMax}; return Number.isFinite(v) && (Math.abs(v - ${want}) < 0.006 || (${sampledJs} && v > 0 && v <= ${want} + 0.006)); })()`, 30000).catch(() => null);
-    const shownMax = await b.evaluate(frameMax);
-    const isSample = await b.evaluate(sampledJs);
-    check(isSample ? 'overview Max depth (this frame, 1-in-4 sample, labelled ≥) ≤ /v3 depth max_value (frame 51)' : 'overview Max depth (this frame) = /v3 depth max_value (frame 51)', depth && (isSample ? shownMax > 0 && shownMax <= depth.max_value + 0.006 : Math.abs(shownMax - depth.max_value) < 0.006), `UI ${isSample ? '≥ ' : ''}${shownMax} m, API ${depth?.max_value}`);
+    const noteOf = (label) => `(() => { const s = [...document.querySelectorAll('.tg-stat')].find((x) => x.querySelector('.tg-stat__label')?.textContent.trim() === ${JSON.stringify(label)}); return s?.querySelector('.tg-stat__note')?.textContent ?? ''; })()`;
+    // B83: the API's full-resolution per-frame values (B78) when present; the labelled 1-in-4 lower bound only when null
+    const f50 = run?.frames?.find((f) => f.index === 50);
+    if (f50?.max_depth_m != null && f50?.wet_area_km2 != null) {
+      await b.waitFor(`(() => { const v = ${frameMax}; return Math.abs(v - ${f50.max_depth_m}) < 0.006; })()`, 30000).catch(() => null);
+      const shownMax = await b.evaluate(frameMax); const maxNote = await b.evaluate(noteOf('Max Depth')); const areaNote = await b.evaluate(noteOf('Flooded Area'));
+      const shownArea = parseFloat((areaNote.match(/this frame ~?([\d.]+) km²/) ?? [])[1]);
+      check('B83 overview Max depth (this frame) = /v3 frames[50].max_depth_m (full resolution, no sample label)', Math.abs(shownMax - f50.max_depth_m) < 0.006 && !/sample|≥/.test(maxNote), `UI "${maxNote}", API ${f50.max_depth_m} m (raster max ${depth?.max_value} m)`);
+      check('B83 overview Flooded area (this frame) = /v3 frames[50].wet_area_km2', Math.abs(shownArea - f50.wet_area_km2) < 0.051 && !/sample|~/.test(areaNote), `UI "${areaNote}", API ${f50.wet_area_km2} km² (${f50.wet_cells} wet cells)`);
+    } else {
+      // 30 m citywide frames are read 1-in-4 (depth.bin stride): the UI then shows a labelled lower bound of the frame max
+      const sampledJs = `/1-in-\d+ cell sample/.test(document.body.innerText)`;
+      const want = depth?.max_value ?? -99;
+      await b.waitFor(`(() => { const v = ${frameMax}; return Number.isFinite(v) && (Math.abs(v - ${want}) < 0.006 || (${sampledJs} && v > 0 && v <= ${want} + 0.006)); })()`, 30000).catch(() => null);
+      const shownMax = await b.evaluate(frameMax);
+      const isSample = await b.evaluate(sampledJs);
+      check(isSample ? 'overview Max depth (this frame, 1-in-4 sample, labelled ≥) ≤ /v3 depth max_value (frame 51; no B78 frame stats)' : 'overview Max depth (this frame) = /v3 depth max_value (frame 51; no B78 frame stats)', depth && (isSample ? shownMax > 0 && shownMax <= depth.max_value + 0.006 : Math.abs(shownMax - depth.max_value) < 0.006), `UI ${isSample ? '≥ ' : ''}${shownMax} m, API ${depth?.max_value}`);
+    }
     const shownPeak = parseFloat(await statValue('Max Depth'));
     check('overview Max depth (peak) = /v3 summary.max_depth_m', run?.summary && Math.abs(shownPeak - run.summary.max_depth_m) < 0.006, `UI ${shownPeak} m, API ${run?.summary?.max_depth_m}`);
     const shownWards = await statValue('Wards Affected');
@@ -411,6 +422,22 @@ try {
       check('B80 stale what-if: "Run this scenario on today\'s forecast" offered', v.rerun, String(v.rerun));
       check('B80 stale what-if: 0 console errors', errorsSince(n).length === 0, errorsSince(n).join(' | '));
       await shot('b80_stale_whatif');
+    }
+  }
+  /* 11. B83: a run whose B78 frame stats are null (user runs from before B78, until the backfill) keeps the labelled
+     1-in-N lower bound on the overview (30 m citywide) instead of presenting the sample as the frame max */
+  {
+    const nul = await b.evaluate(`(async () => { for (let i = 0, cur = null; i < 20; i += 1) { const j = await fetch('/api/ai/v3/simulations?view=all' + (cur ? '&cursor=' + cur : '')).then((r) => r.ok ? r.json() : null); if (!j) break;
+      const r = j.runs.find((x) => x.state === 'completed' && x.frames_available !== false && x.grid && x.grid.rows * x.grid.cols > 1e6 && x.frames?.length && x.frames.every((f) => f.max_depth_m == null));
+      if (r) return { id: r.run_id, frame: r.frames[Math.min(50, r.frames.length - 1)].index }; cur = j.next_cursor; if (!cur) break; } return null; })()`);
+    if (!nul) check('B83 null frame stats: no 30 m run without B78 stats on this API (case not exercised)', true, 'all runs carry frame stats');
+    else {
+      const n = b.errors.length;
+      await b.goto(`${BASE}?tab=overview&run=${nul.id}&frame=${nul.frame}`);
+      await b.waitFor(`/DATA: C4 v3 API/.test(document.body.innerText) && /this frame ≥ [\\d.]+ m \\(1-in-\\d+ cell sample\\)/.test(document.body.innerText)`, 60000).catch(() => null);
+      const note = await b.evaluate(`[...document.querySelectorAll('.tg-stat')].find((x) => x.querySelector('.tg-stat__label')?.textContent.trim() === 'Max Depth')?.querySelector('.tg-stat__note')?.textContent ?? ''`);
+      check('B83 null frame stats: overview keeps the labelled lower bound (≥ X m, 1-in-N cell sample)', /this frame ≥ [\d.]+ m \(1-in-\d+ cell sample\)/.test(note), `${nul.id} frame ${nul.frame}: "${note}"`);
+      check('B83 null frame stats: 0 console errors', errorsSince(n).length === 0, errorsSince(n).join(' | '));
     }
   }
   results.consoleErrors = b.errors;

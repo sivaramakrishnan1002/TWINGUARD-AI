@@ -71,7 +71,7 @@ Header on every tab (unchanged, already matched the reference): logo, Chennai, r
 
 ## Honesty notes (27 Nov polish)
 
-- Overview "this frame" max depth: 30 m citywide frames are read as a 1-in-4 cell sample (`depth.bin` stride 4), so the value is shown as "≥ X m (1-in-4 cell sample)", a lower bound. The peak value comes from the run summary. A true per-frame max in the TGV3 header has been requested as an API contract item.
+- Overview / Simulation "this frame" max depth and flooded area (B83, 29 Nov): the API's full-resolution per-frame values (`frames[i].max_depth_m`, `wet_area_km2`, B78). On 30 m grids these count display-mask class 0 only, so a frame max can be below the summary peak (2015 frame 50: 2.63 m, against a 3.11 m raster max). The Inundation Growth chart uses them too, with no depth downloads. Only when the fields are null (runs from before B78 whose frames were cleared) does the UI fall back to the loaded raster, labelled "≥ X m (1-in-4 cell sample)" or "~X km²".
 - What-if: an older what-if (none in the last 24 h) is compared with the run it was built on, not with today's live run. The three panel areas use one definition (peak frame, cells ≥ 0.10 m, a sample estimate for 30 m runs). The run summaries stay in Impact Comparison.
 - Reservoirs: every mapped reservoir has a card. Kannankottai-Thervoy Kandigai shows "—" because it is not in `/v3/reservoirs`. History loads once when the tab opens (no polling).
 

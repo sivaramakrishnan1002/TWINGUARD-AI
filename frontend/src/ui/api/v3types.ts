@@ -18,7 +18,14 @@ export interface Provenance { engine_version: string; run_id: string; forcing_sh
 export interface GridSpec { crs: 'EPSG:32644'; origin_x_m: number; origin_y_m: number; cell_size_m: number; rows: number; cols: number; bbox_wgs84: [number, number, number, number];
   /** B61 (contract 3c57c2f): citywide 30 m runs name their grid; stored 30 m runs without it are v1. */
   grid_name?: string | null; grid_version?: 'v1' | 'v2' | null }
-export interface Frame { index: number; valid_time_utc: string; elapsed_minutes?: number }
+export interface Frame {
+  index: number; valid_time_utc: string; elapsed_minutes?: number;
+  /** B78: over the full-resolution grid (30 m grids: display-mask class 0 only); null for cleared runs and older user runs. */
+  max_depth_m?: number | null;
+  /** B78: cells >= 0.10 m on the same basis. */
+  wet_cells?: number | null;
+  wet_area_km2?: number | null;
+}
 
 export type SimMode = 'event' | 'custom' | 'forecast' | 'what_if';
 export type FocusArea = 'VELACHERY' | 'ADYAR' | 'T_NAGAR' | 'PORUR';

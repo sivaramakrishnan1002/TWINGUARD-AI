@@ -345,8 +345,10 @@ export function MapStage({ data, title, layersInit, layers: controlled, onLayers
 /** T+0 / dry frames: tell the viewer why the map is dry and when this run floods (from the run itself, never assumed). */
 function NoFloodHint({ data }: { data: TwinData }) {
   const run = data.run;
-  const area = frameArea(data.depth, 0.1);
-  if (!run || !data.depth || area == null || area >= 0.05 || data.playing) return null;
+  // B83: the frame's full-resolution wet area when the API has it (the loaded raster may be a 1-in-4 sample)
+  const exact = run?.frames.find((f) => f.index === data.frameIndex)?.wet_area_km2;
+  const area = exact ?? frameArea(data.depth, 0.1);
+  if (!run || (exact == null && !data.depth) || area == null || area >= 0.05 || data.playing) return null;
   const f0 = run.frames[0];
   const hoursFrom = (iso?: string | null) => (iso && f0 ? Math.round((Date.parse(iso) - Date.parse(f0.valid_time_utc)) / 36e5) : null);
   const rain = run.request?.custom_rainfall;

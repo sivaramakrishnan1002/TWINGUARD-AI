@@ -293,3 +293,15 @@ See [CR-014](CR-014_OPEN_METEO_WEATHER_CONTEXT.md) for endpoint fields, timestam
 - B87 closes as done_with_caveats, recording that published outflow is not ingested.
 - M14 is closed.
 - **Future source:** "request official outflow data access from WRD / CFM-DSS" is added to the owner-only data items (M13; M12 covers MoUs).
+
+## OD-2026-11-29c — New 72 h canonical 2023 replay (recorded 2026-11-29)
+
+**Decision-maker:** the coordinator, under the owner's delegation.
+
+**Reason:** the canonical 2023 run `evt-20261124T125827Z-2ea578e2` is 48 h (2 Dec 00Z – 4 Dec 00Z). It holds 129.4 of the 279.1 mm event and misses Michaung's heaviest UTC day, 4 Dec, with 149.7 mm (A40 finding).
+
+**Decision:**
+- **A47 (Lane A):** a NEW 72 h Dec 2023 replay on `citywide_30m_v2` covering 4 Dec, submitted through the API between live cycles, with no restart.
+- **B99 (Lane B):** sets the new run as canonical (`catalogue set-canonical`). The old run is kept and never rewritten, and it is labelled superseded.
+- **Phase 1 docs (A43, B88):** update every citation of the 2023 run ID and its numbers in the report, paper and handbook, and any screenshots that show 2023.
+- **A39:** 2023 is re-scored only if a Sentinel-1 scene falls inside the new window. A39 found none between 2023-12-01 and 2024-01-15, so this is expected to be noted rather than re-scored.

@@ -10,8 +10,8 @@ Build an auditable flood digital twin for the Chennai Metropolitan Area. Current
 
 - G0: `ready`; C1-C8: frozen at v0.
 - Gate status: G0 `ready` ([report](GATE_G0_REPORT.md)); G1 `ready` ([report](GATE_G1_REPORT.md)); G2 `ready` ([report](GATE_G2_REPORT.md)); G3 `ready` ([report](GATE_G3_REPORT.md)); G4 `ready` ([report](GATE_G4_REPORT.md)); G5 `ready` ([report](GATE_G5_REPORT.md)); G6 `ready` ([report](GATE_G6_REPORT.md)); G7 `not_started`; G8 `not_started`.
-- Running tasks: B95a.
-- Selector-ready tasks: A: A38, A41, A44, A46; B: B82, B84, B85, B89, B91, B93, B97; I: none.
+- Running tasks: A38, B95a.
+- Selector-ready tasks: A: A41, A44, A46, A47; B: B82, B84, B85, B89, B91, B93, B97; I: none.
 
 <!-- CURRENT STATE END -->
 
@@ -249,7 +249,7 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | B81 | R1: serve citywide road states (roads.bin, road network, road tiles) and citywide routing | B | A37 | done |
 | B82 | R1: citywide road states and routing in the UI - ui session | B | B81 | ready |
 | B83 | True per-frame max depth and wet area in the UI (B78) - ui session | B | B78 | done |
-| A38 | Engine worker peak private memory below 2 GB (v1.1 limitation 3) | A | — | not_started |
+| A38 | Engine worker peak private memory below 2 GB (v1.1 limitation 3) | A | — | running |
 | A39 | Validation against Sentinel-1 SAR flood extents (Dec 2015, Nov 2021, Nov 2023) | A | — | done_with_caveats |
 | A40 | GPM IMERG V07 rainfall extraction via Earth Engine (events and live window) | A | — | done |
 | B84 | Observed satellite rainfall (IMERG) in replays and as "observed so far" in live mode | B | A40 | ready |
@@ -258,8 +258,8 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | A41 | Storm-drainage sink (parameterised, ASSUMPTION), calibrated on 2015 | A | A39 | not_started |
 | A42 | Astronomical tide boundary at the Adyar, Cooum, Ennore and Kovalam outlets | A | A41 | not_started |
 | B87 | Reservoir releases: ingest CFM-DSS outflow or surplus if published, else keep the labelled A28 rule | B | — | done_with_caveats |
-| A43 | v1.2 Phase 1: final report and paper update | A | A37, B81, B82, B78, B83, A38, A39, A40, B84, B85, B86, A41, A42, B87 | not_started |
-| B88 | v1.2 Phase 1: handbook update | B | A37, B81, B82, B78, B83, A38, A39, A40, B84, B85, B86, A41, A42, B87 | not_started |
+| A43 | v1.2 Phase 1: final report and paper update | A | A37, A38, A39, A40, A41, A42, A47, B78, B81, B82, B83, B84, B85, B86, B87, B99 | not_started |
+| B88 | v1.2 Phase 1: handbook update | B | A37, A38, A39, A40, A41, A42, A47, B78, B81, B82, B83, B84, B85, B86, B87, B99 | not_started |
 | I30 | v1.2 Phase 1 closeout (gate G7): full e2e, pytest, secret scan, docs review | I | A43, B88 | not_started |
 | B89 | Evacuation planner: capacity vs exposure per ward, time-dependent safe routes, evacuation order | B | B81 | not_started |
 | B90 | Evacuation planner in the UI - ui session | B | B89, B82 | not_started |
@@ -282,5 +282,7 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | M13 | Official data access: IMD station (gauge) data beyond IMERG, and WRD / CFM-DSS reservoir outflow data | M | — | blocked_manual |
 | M14 | CFM-DSS outflow: allow a once-daily read of the dashboard history route, and confirm what 'Total Outflow' means | M | — | parked |
 | A46 | Optional: Dec 2023 extent check with cloud-screened Sentinel-2 MNDWI (labelled, not SAR) | A | A39 | not_started |
+| A47 | New 72 h Dec 2023 canonical replay on citywide_30m_v2 (OD-2026-11-29c) | A | A40 | ready |
+| B99 | Switch the 2023 canonical to the A47 72 h run; label 2ea578e2 superseded (OD-2026-11-29c) | B | A47 | not_started |
 
 <!-- TASK TABLE END -->

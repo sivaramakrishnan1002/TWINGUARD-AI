@@ -1085,3 +1085,7 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-29 19:50:09 Finished A40: done
 
 - 2026-11-29 19:56:13 B81 live-checked and promoted; B82 ready. A40 verified; B84/B85 ready; 2023 canonical window finding raised.
+
+- 2026-11-29 19:56:54 Claimed A38 by Lane A
+
+- 2026-11-29 19:57:21 OD-2026-11-29c: A47 (new 72 h 2023 replay) and B99 (canonical switch, old run superseded) registered; A43/B88 extended.

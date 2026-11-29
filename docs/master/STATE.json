@@ -8682,7 +8682,7 @@
       "lane": "A",
       "title": "Engine worker peak private memory below 2 GB (v1.1 limitation 3)",
       "phase": "v1.2-P1",
-      "status": "not_started",
+      "status": "running",
       "depends_on": [],
       "prerequisites": [],
       "inputs": [],
@@ -8697,8 +8697,8 @@
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
       "evidence": [],
-      "session": null,
-      "claimed_at": null,
+      "session": "Lane A",
+      "claimed_at": "2026-11-29T19:56:54+0530",
       "finished_at": null,
       "commit": null,
       "heavy": false,
@@ -8749,7 +8749,8 @@
         "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
         "BASELINE (main score, outside built-up, model frame nearest SAR = last frame, SAR ~96 h later, wet >= 0.10 m): 2015 CSI 0.049 (POD 0.888, FAR 0.951, bias 18.1); 2021 CSI 0.016 (POD 0.522, FAR 0.984, bias 32.6). 2023 not scored: no Sentinel-1 scene over the CMA 2023-12-01..2024-01-15. FAR >= 0.92 across SAR and model threshold sensitivity. SAR classification cached in data/features/simulation/a39_sar_v1 (git-ignored, sha256 in evidence). Extent only. Tests 3/3; Lane A 64 passed; raw audit 157/157. Not pushed.",
         "2026-11-29 Integrator verified dab3099 (A39 pipeline, tests, evidence and two maps; no secrets; the SAR cache is git-ignored) and bc2cd7a (A37 note: the service rule is authoritative). Baseline, main score outside built-up land: 2015 POD 0.888 / FAR 0.951 / CSI 0.049; 2021 0.522 / 0.984 / 0.016. 2023 is NOT scored (no S1 scene over the CMA from 2023-12-01 to 2024-01-15).",
-        "2026-11-29 Integrator reading, for the report: this is a TIMING-LIMITED extent comparison. The SAR passes are about 96 h after the last model frame (the runs end before the passes) and no scene exists near any peak, so FAR is high for every threshold variant (>= 0.92). It must be reported as such: not peak skill, not depth validation. \"Must not worsen\" for A41 and A42 = main-score CSI >= 0.049 (2015) and >= 0.016 (2021), with the same run.py. A more informative check (extending the event runs to the SAR pass time with drainage recession) belongs in A41. 2023 coverage: optional A46 (Sentinel-2 MNDWI, labelled; not SAR)."
+        "2026-11-29 Integrator reading, for the report: this is a TIMING-LIMITED extent comparison. The SAR passes are about 96 h after the last model frame (the runs end before the passes) and no scene exists near any peak, so FAR is high for every threshold variant (>= 0.92). It must be reported as such: not peak skill, not depth validation. \"Must not worsen\" for A41 and A42 = main-score CSI >= 0.049 (2015) and >= 0.016 (2021), with the same run.py. A more informative check (extending the event runs to the SAR pass time with drainage recession) belongs in A41. 2023 coverage: optional A46 (Sentinel-2 MNDWI, labelled; not SAR).",
+        "2026-11-29 OD-2026-11-29c: 2023 is re-scored only if an S1 scene falls inside the A47 window (none expected); otherwise noted."
       ]
     },
     {
@@ -9004,19 +9005,21 @@
       "status": "not_started",
       "depends_on": [
         "A37",
-        "B81",
-        "B82",
-        "B78",
-        "B83",
         "A38",
         "A39",
         "A40",
+        "A41",
+        "A42",
+        "A47",
+        "B78",
+        "B81",
+        "B82",
+        "B83",
         "B84",
         "B85",
         "B86",
-        "A41",
-        "A42",
-        "B87"
+        "B87",
+        "B99"
       ],
       "prerequisites": [],
       "inputs": [],
@@ -9025,6 +9028,7 @@
         "docs/PAPER_DRAFT.md"
       ],
       "acceptance": [
+        "OD-2026-11-29c: replace every citation of the 2023 canonical run evt-20261124T125827Z-2ea578e2 and its numbers with the A47 72 h run (report, paper, handbook; screenshots showing 2023 recaptured or captioned), and say the 48 h run is superseded.",
         "Add the SAR validation scores (with limits), observed rainfall, forecast skill, drainage and tide (and whether they are switched on), citywide roads, and the memory result. Update Limitations. Links, commits and run IDs checked.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
@@ -9049,19 +9053,21 @@
       "status": "not_started",
       "depends_on": [
         "A37",
-        "B81",
-        "B82",
-        "B78",
-        "B83",
         "A38",
         "A39",
         "A40",
+        "A41",
+        "A42",
+        "A47",
+        "B78",
+        "B81",
+        "B82",
+        "B83",
         "B84",
         "B85",
         "B86",
-        "A41",
-        "A42",
-        "B87"
+        "B87",
+        "B99"
       ],
       "prerequisites": [],
       "inputs": [],
@@ -9069,6 +9075,7 @@
         "docs/handbook/"
       ],
       "acceptance": [
+        "OD-2026-11-29c: replace every citation of the 2023 canonical run evt-20261124T125827Z-2ea578e2 and its numbers with the A47 72 h run (report, paper, handbook; screenshots showing 2023 recaptured or captioned), and say the 48 h run is superseded.",
         "User guide, architecture, runbook and references (IMERG, Sentinel-1, tide constituents, CFM-DSS). Master and DOCX rebuilt; links resolve; no tokens.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
@@ -9788,6 +9795,75 @@
       "notes": [
         "2026-11-29 Registered by Integrator from A39 (2023 has no SAR scene). Optional, low priority: after A40, A38, A41 and A42. Not in G7."
       ]
+    },
+    {
+      "phase": "v1.2-P1",
+      "prerequisites": [],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "id": "A47",
+      "lane": "A",
+      "title": "New 72 h Dec 2023 canonical replay on citywide_30m_v2 (OD-2026-11-29c)",
+      "status": "ready",
+      "depends_on": [
+        "A40"
+      ],
+      "inputs": [
+        "pipelines/a40_imerg/A40_IMERG_EVIDENCE.json"
+      ],
+      "outputs": [
+        "pipelines/a47_2023_72h/"
+      ],
+      "acceptance": [
+        "Submit a 72 h Dec 2023 event replay (window covering 4 Dec UTC, e.g. 2 Dec 00Z - 5 Dec 00Z; document the choice and the rain share captured vs the 279.1 mm event) on citywide_30m_v2 through POST /v3/simulations, between live cycles (check /v3/live/status). No restart, and the old 2ea578e2 run untouched.",
+        "Evidence: run_id, window, rain captured, cycle time, VRAM, mass balance, summary (max depth, flooded km2, exposed) next to the 48 h run, B78 frame stats present, frames_available true. Note whether any Sentinel-1 scene falls inside the window (A39 found none from 2023-12-01 to 2024-01-15); re-score with A39 run.py only if one does.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only."
+      ],
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29c (coordinator)."
+      ]
+    },
+    {
+      "phase": "v1.2-P1",
+      "prerequisites": [],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "id": "B99",
+      "lane": "B",
+      "title": "Switch the 2023 canonical to the A47 72 h run; label 2ea578e2 superseded (OD-2026-11-29c)",
+      "status": "not_started",
+      "depends_on": [
+        "A47"
+      ],
+      "inputs": [
+        "pipelines/a47_2023_72h/"
+      ],
+      "outputs": [
+        "services/ai-service/app/v3/catalogue.py",
+        "tests/ai_service/test_v3_catalogue_superseded.py"
+      ],
+      "acceptance": [
+        "python -m app.v3.catalogue set-canonical <A47 run> (no restart needed if the catalogue is read per request; otherwise ask). The old 2ea578e2 stays retrievable and is labelled superseded (e.g. a label or featured_label \"Dec 2023 (48 h, superseded)\"). If a new field is needed, draft it first to the Integrator.",
+        "Catalogue view shows the new run for 2023-12-03; default responses otherwise unchanged; archive rules (B77) never move a superseded canonical run without the coordinator's word. Tests and :8000 evidence.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only."
+      ],
+      "notes": [
+        "2026-11-29 Registered by Integrator under OD-2026-11-29c."
+      ]
     }
   ],
   "gates": [
@@ -9883,7 +9959,9 @@
         "B87",
         "A43",
         "B88",
-        "I30"
+        "I30",
+        "A47",
+        "B99"
       ],
       "tests": [],
       "target_day": null,

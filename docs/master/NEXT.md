@@ -18,10 +18,10 @@
 
 ## Ready tasks by lane A
 
-- **A38 — Engine worker peak private memory below 2 GB (v1.1 limitation 3)** (not_started)
 - **A41 — Storm-drainage sink (parameterised, ASSUMPTION), calibrated on 2015** (not_started)
 - **A44 — City-agnostic pipeline: Chennai constants moved into a city config** (not_started)
 - **A46 — Optional: Dec 2023 extent check with cloud-screened Sentinel-2 MNDWI (labelled, not SAR)** (not_started)
+- **A47 — New 72 h Dec 2023 canonical replay on citywide_30m_v2 (OD-2026-11-29c)** (ready)
 
 ## Ready tasks by lane B
 
@@ -48,6 +48,7 @@
 
 ## Running tasks
 
+- **A38 — Engine worker peak private memory below 2 GB (v1.1 limitation 3)** (running)
 - **B95a — Phone layout (375 px) for the existing 9 tabs - ui session** (running)
 
 ## Next gate

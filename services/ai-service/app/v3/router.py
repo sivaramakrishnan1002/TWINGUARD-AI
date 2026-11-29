@@ -1195,6 +1195,31 @@ def get_display_mask_tile(level: int, ty: int, tx: int, request: Request, cell_m
 
 
 # ------------------------------------------------------------------------------------------------ B74 additions
+# ------------------------------------------------------------------------------------------------ alerts (B91)
+ALERT_RULE = Literal["ward_risk_change", "corridor_blocked", "reservoir_storage", "forecast_disagreement"]
+
+
+@router.get("/alerts", operation_id="v3ListAlerts", responses=errors(400, 422))
+def list_alerts(response: Response, since: str | None = Query(default=None), rule: ALERT_RULE | None = Query(default=None),
+                run_id: str | None = Query(default=None, pattern=config.RUN_ID_PATTERN),
+                limit: int = Query(default=50, ge=1, le=200), cursor: str | None = Query(default=None)) -> dict:
+    """Generated alerts from the outbox, newest first. Every alert is model output, not an official warning."""
+    from . import alerts
+    _no_store(response)
+    if since is not None and alerts._parse(since) is None:
+        raise V3Error(422, "since must be an RFC 3339 date-time.")
+    rows, nxt = alerts.list_alerts(since, rule, run_id, limit, _cursor(cursor))
+    return {"alerts": rows, "next_cursor": str(nxt) if nxt is not None else None, "disclaimer": alerts.DISCLAIMER}
+
+
+@router.get("/alerts/status", operation_id="v3GetAlertStatus")
+def get_alert_status(response: Response) -> dict:
+    """Rules, thresholds, notifier states (the webhook URL is never shown), counts and the last evaluation."""
+    from . import alerts
+    _no_store(response)
+    return alerts.status()
+
+
 # ------------------------------------------------------------------------------------------------ citywide roads (B81, R1)
 def _road_network():
     try:
@@ -1211,7 +1236,8 @@ def get_road_network(response: Response) -> dict:
     return info
 
 
-@router.get("/static/road-tiles/{z}/{x}/{y}.pbf", operation_id="v3GetRoadTile", responses=errors(404))
+@router.get("/static/road-tiles/{z}/{x}/{y}.pbf", operation_id="v3GetRoadTile",
+            responses={204: {"description": "No roads in this tile"}, **errors(404)})
 def get_road_tile(z: int, x: int, y: int):
     """A37 MVT tile as stored (layer 'roads', feature id = edge_index). 204 when the tile has no roads."""
     net = _road_network()

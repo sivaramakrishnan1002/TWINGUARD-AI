@@ -63,7 +63,16 @@ class _Network:
             raise Unavailable("road network manifest does not match network.npz")
         self.stamp = (path.stat().st_mtime_ns, manifest.stat().st_mtime_ns)
         self._cells: OrderedDict[str, np.ndarray] = OrderedDict()
+        self._columns: dict[str, np.ndarray] = {}
         self._lock = threading.Lock()
+
+    def column(self, name: str) -> np.ndarray:
+        """A network.npz column (length_m, road_class_index, ward_id, osmid), loaded once on first use (B91)."""
+        with self._lock:
+            if name not in self._columns:
+                with np.load(self.directory / "network.npz", allow_pickle=False) as z:
+                    self._columns[name] = np.asarray(z[name])
+            return self._columns[name]
 
     def edge_cell(self, grid_name: str, shape: tuple[int, int]) -> np.ndarray:
         with self._lock:

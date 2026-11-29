@@ -489,6 +489,12 @@ class LiveScheduler:
             st["last_good_run_id"] = run_id
             st["last_error"] = None
             self.save(st)
+        # B91 alerts on the published headline (members never trigger them); a failure never affects the cycle
+        try:
+            from . import alerts
+            alerts.evaluate(MANAGER.get(run_id) or {"run_id": run_id})
+        except Exception:  # noqa: BLE001
+            log.exception("live alerts failed")
         # 6 CR-023 members (after the headline is published, so they never delay or endanger it)
         if engine == "a25" and members_enabled():
             try:

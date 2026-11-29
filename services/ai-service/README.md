@@ -105,3 +105,11 @@ A service started from a Claude session (the app's preview runner or a session's
   - `GET /v3/simulations/{id}/roads.bin`: TGR1, the state and depth of every edge in network order at one frame or the peak. That is 3 bytes per edge, about 1.5 MB raw and 0.03–0.43 MB gzip. States follow JSON `/roads` and routing (`analysis.segment_states`: tunnels at half the threshold, bridges UNKNOWN), with NOT_IN_RUN_DOMAIN for edges outside the run grid (`edge_cells/<grid>.npz`). 503 when the run's frames are gone or the grid has no edge cells.
   - JSON `/roads` (bbox, 20,000 cap) is unchanged.
   - Routing already uses the whole graph: 20 random CMA OD pairs take p50 0.1–0.3 s after the first request per run (2–2.5 s, which builds and caches the router). Evidence: `tests/e2e/b81_roads_check.py`.
+
+- **Alerts (B91):** after each live headline run is published, four rules compare it with the previous state:
+  - `ward_risk_change`: a ward's peak risk level rises compared with the previous headline (the first cycle raises none);
+  - `corridor_blocked`: at least 0.5 km of motorway, trunk or primary road per ward is blocked, or of the owner's named corridors (`TWINGUARD_V3_ALERT_CORRIDORS`, a JSON list of `{corridor_id, name, osmids}`);
+  - `reservoir_storage`: CFM-DSS storage % on the A28 nominal capacity (an assumption) crosses 90 % or 100 % upward. Skipped when the snapshot's `source_date` is more than 48 h old;
+  - `forecast_disagreement`: the forecast models start to disagree.
+
+  Alerts are deduplicated for 6 h (rule + subject + level) and rate-limited to 20 per cycle and 40 per hour, highest severity first. They go to an append-only outbox `<runs>/_alerts/outbox-YYYY-MM.jsonl`, plus console and, only if the owner sets `TWINGUARD_V3_ALERT_WEBHOOK_URL`, an https webhook (one attempt, 5 s, no redirects; the URL is never shown or logged). SMS and WhatsApp are hard-disabled (M10). Every alert says "Generated from the model, not an official warning". `GET /v3/alerts` (since, rule, run_id, paging) and `GET /v3/alerts/status`. `TWINGUARD_V3_ALERTS=0` turns the engine off.

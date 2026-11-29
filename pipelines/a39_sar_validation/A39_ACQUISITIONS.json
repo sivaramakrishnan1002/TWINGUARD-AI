@@ -1,0 +1,466 @@
+{
+  "2015-12-01": {
+    "run_id": "evt-20261116T122337Z-8844d4fa",
+    "window": [
+      "2015-11-30T00:00:00Z",
+      "2015-12-02T00:00:00Z"
+    ],
+    "acquisitions": [
+      {
+        "aoi_cover": 1,
+        "id": "S1A_IW_GRDH_1SDV_20151019T003131_20151019T003200_008214_00B8EF_82E0",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2015-10-19T00:31:31Z",
+        "hours_from_window_end": -1055.5
+      },
+      {
+        "aoi_cover": 1,
+        "id": "S1A_IW_GRDH_1SDV_20151031T003131_20151031T003200_008389_00BD95_33F3",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2015-10-31T00:31:31Z",
+        "hours_from_window_end": -767.5
+      },
+      {
+        "aoi_cover": 1,
+        "id": "S1A_IW_GRDH_1SDV_20151112T003120_20151112T003149_008564_00C241_37E8",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2015-11-12T00:31:20Z",
+        "hours_from_window_end": -479.5
+      },
+      {
+        "aoi_cover": 1,
+        "id": "S1A_IW_GRDH_1SDV_20151124T003120_20151124T003149_008739_00C723_AB80",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2015-11-24T00:31:20Z",
+        "hours_from_window_end": -191.5
+      },
+      {
+        "aoi_cover": 1,
+        "id": "S1A_IW_GRDH_1SDV_20151206T003120_20151206T003149_008914_00CC1F_BEF9",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2015-12-06T00:31:20Z",
+        "hours_from_window_end": 96.5
+      }
+    ]
+  },
+  "2021-11-11": {
+    "run_id": "evt-20261124T040247Z-1cdb5d3e",
+    "window": [
+      "2021-11-10T00:00:00Z",
+      "2021-11-12T00:00:00Z"
+    ],
+    "acquisitions": [
+      {
+        "aoi_cover": 0.277,
+        "id": "S1A_IW_GRDH_1SDV_20210905T003146_20210905T003211_039539_04AC43_4AED",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2021-09-05T00:31:46Z",
+        "hours_from_window_end": -1631.5
+      },
+      {
+        "aoi_cover": 0.724,
+        "id": "S1A_IW_GRDH_1SDV_20210905T003211_20210905T003236_039539_04AC43_CA87",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2021-09-05T00:32:11Z",
+        "hours_from_window_end": -1631.5
+      },
+      {
+        "aoi_cover": 0.277,
+        "id": "S1A_IW_GRDH_1SDV_20210917T003147_20210917T003212_039714_04B23D_553F",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2021-09-17T00:31:47Z",
+        "hours_from_window_end": -1343.5
+      },
+      {
+        "aoi_cover": 0.724,
+        "id": "S1A_IW_GRDH_1SDV_20210917T003212_20210917T003237_039714_04B23D_C7DA",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2021-09-17T00:32:12Z",
+        "hours_from_window_end": -1343.5
+      },
+      {
+        "aoi_cover": 0.277,
+        "id": "S1A_IW_GRDH_1SDV_20210929T003147_20210929T003212_039889_04B840_8883",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2021-09-29T00:31:47Z",
+        "hours_from_window_end": -1055.5
+      },
+      {
+        "aoi_cover": 0.724,
+        "id": "S1A_IW_GRDH_1SDV_20210929T003212_20210929T003237_039889_04B840_42A5",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2021-09-29T00:32:12Z",
+        "hours_from_window_end": -1055.5
+      },
+      {
+        "aoi_cover": 0.277,
+        "id": "S1A_IW_GRDH_1SDV_20211011T003147_20211011T003212_040064_04BE46_7E21",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2021-10-11T00:31:47Z",
+        "hours_from_window_end": -767.5
+      },
+      {
+        "aoi_cover": 0.724,
+        "id": "S1A_IW_GRDH_1SDV_20211011T003212_20211011T003237_040064_04BE46_0608",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2021-10-11T00:32:12Z",
+        "hours_from_window_end": -767.5
+      },
+      {
+        "aoi_cover": 0.277,
+        "id": "S1A_IW_GRDH_1SDV_20211023T003148_20211023T003213_040239_04C461_42A6",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2021-10-23T00:31:48Z",
+        "hours_from_window_end": -479.5
+      },
+      {
+        "aoi_cover": 0.724,
+        "id": "S1A_IW_GRDH_1SDV_20211023T003213_20211023T003238_040239_04C461_000E",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2021-10-23T00:32:13Z",
+        "hours_from_window_end": -479.5
+      },
+      {
+        "aoi_cover": 0.277,
+        "id": "S1A_IW_GRDH_1SDV_20211104T003147_20211104T003212_040414_04CA78_AD56",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2021-11-04T00:31:47Z",
+        "hours_from_window_end": -191.5
+      },
+      {
+        "aoi_cover": 0.724,
+        "id": "S1A_IW_GRDH_1SDV_20211104T003212_20211104T003237_040414_04CA78_20F6",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2021-11-04T00:32:12Z",
+        "hours_from_window_end": -191.5
+      },
+      {
+        "aoi_cover": 0.277,
+        "id": "S1A_IW_GRDH_1SDV_20211116T003147_20211116T003212_040589_04D094_DB41",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2021-11-16T00:31:47Z",
+        "hours_from_window_end": 96.5
+      },
+      {
+        "aoi_cover": 0.724,
+        "id": "S1A_IW_GRDH_1SDV_20211116T003212_20211116T003237_040589_04D094_B07B",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2021-11-16T00:32:12Z",
+        "hours_from_window_end": 96.5
+      }
+    ]
+  },
+  "2023-12-03": {
+    "run_id": "evt-20261124T125827Z-2ea578e2",
+    "window": [
+      "2023-12-02T00:00:00Z",
+      "2023-12-04T00:00:00Z"
+    ],
+    "acquisitions": [
+      {
+        "aoi_cover": 0.865,
+        "id": "S1A_IW_GRDH_1SDV_20230919T003202_20230919T003227_050389_06113A_CECE",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2023-09-19T00:32:02Z",
+        "hours_from_window_end": -1823.5
+      },
+      {
+        "aoi_cover": 0.135,
+        "id": "S1A_IW_GRDH_1SDV_20230919T003227_20230919T003252_050389_06113A_4135",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2023-09-19T00:32:27Z",
+        "hours_from_window_end": -1823.5
+      },
+      {
+        "aoi_cover": 0.865,
+        "id": "S1A_IW_GRDH_1SDV_20231001T003202_20231001T003227_050564_061735_F954",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2023-10-01T00:32:02Z",
+        "hours_from_window_end": -1535.5
+      },
+      {
+        "aoi_cover": 0.135,
+        "id": "S1A_IW_GRDH_1SDV_20231001T003227_20231001T003252_050564_061735_5BA4",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2023-10-01T00:32:27Z",
+        "hours_from_window_end": -1535.5
+      },
+      {
+        "aoi_cover": 0.864,
+        "id": "S1A_IW_GRDH_1SDV_20231013T003202_20231013T003227_050739_061D35_8492",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2023-10-13T00:32:02Z",
+        "hours_from_window_end": -1247.5
+      },
+      {
+        "aoi_cover": 0.137,
+        "id": "S1A_IW_GRDH_1SDV_20231013T003227_20231013T003252_050739_061D35_3834",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2023-10-13T00:32:27Z",
+        "hours_from_window_end": -1247.5
+      },
+      {
+        "aoi_cover": 0.865,
+        "id": "S1A_IW_GRDH_1SDV_20231025T003202_20231025T003227_050914_06232E_E1E6",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2023-10-25T00:32:02Z",
+        "hours_from_window_end": -959.5
+      },
+      {
+        "aoi_cover": 0.136,
+        "id": "S1A_IW_GRDH_1SDV_20231025T003227_20231025T003252_050914_06232E_06EA",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2023-10-25T00:32:27Z",
+        "hours_from_window_end": -959.5
+      },
+      {
+        "aoi_cover": 0.865,
+        "id": "S1A_IW_GRDH_1SDV_20231106T003202_20231106T003227_051089_06292B_8863",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2023-11-06T00:32:02Z",
+        "hours_from_window_end": -671.5
+      },
+      {
+        "aoi_cover": 0.136,
+        "id": "S1A_IW_GRDH_1SDV_20231106T003227_20231106T003252_051089_06292B_05EB",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2023-11-06T00:32:27Z",
+        "hours_from_window_end": -671.5
+      },
+      {
+        "aoi_cover": 0.865,
+        "id": "S1A_IW_GRDH_1SDV_20231118T003202_20231118T003227_051264_062F3A_F481",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2023-11-18T00:32:02Z",
+        "hours_from_window_end": -383.5
+      },
+      {
+        "aoi_cover": 0.135,
+        "id": "S1A_IW_GRDH_1SDV_20231118T003227_20231118T003252_051264_062F3A_94DE",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2023-11-18T00:32:27Z",
+        "hours_from_window_end": -383.5
+      },
+      {
+        "aoi_cover": 0.865,
+        "id": "S1A_IW_GRDH_1SDV_20231130T003201_20231130T003226_051439_06353D_343D",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2023-11-30T00:32:01Z",
+        "hours_from_window_end": -95.5
+      },
+      {
+        "aoi_cover": 0.136,
+        "id": "S1A_IW_GRDH_1SDV_20231130T003226_20231130T003251_051439_06353D_9270",
+        "orbit": "DESCENDING",
+        "platform": "A",
+        "pols": [
+          "VV",
+          "VH"
+        ],
+        "relorbit": 92,
+        "time": "2023-11-30T00:32:26Z",
+        "hours_from_window_end": -95.5
+      }
+    ]
+  },
+  "_meta": {
+    "collection": "COPERNICUS/S1_GRD (IW, VV)",
+    "search_days": [
+      75,
+      14
+    ],
+    "listed_at": "2026-11-29T10:07:51+00:00"
+  }
+}

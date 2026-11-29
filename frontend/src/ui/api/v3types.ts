@@ -212,6 +212,13 @@ export interface RoadFeature {
   geometry: LineStringGeom;
   properties: { edge_id: string; state: EdgeState; unknown_reason?: string | null; depth_m?: number | null; speed_factor?: number | null; road_class?: string | null };
 }
+/** B82 (contract B81): GET /v3/static/road-network */
+export interface RoadNetwork {
+  network_version: string; edge_count: number; classes: string[];
+  tiles: { url_template: string; minzoom: number; maxzoom: number; layer: string; id_property: string };
+  bbox_wgs84?: [number, number, number, number]; source?: string;
+}
+export type { RoadStates, RoadStatesHeader } from './tgr1';
 export interface RoadFeatureCollection { type: 'FeatureCollection'; run_id?: string; frame_index?: number | null; features: RoadFeature[] }
 
 export type RoutePolicy = 'avoid_blocked' | 'avoid_blocked_and_unknown' | 'shortest_dry';
@@ -357,6 +364,10 @@ export interface TwinGuardApi {
   buildings(runId: string, frameIndex: number | null, bbox: [number, number, number, number]): Promise<BuildingDepthPage>;
   wards(runId: string, frameIndex: number | null): Promise<WardSummaryList>;
   roads(runId: string, frameIndex: number | null, bbox: [number, number, number, number], threshold?: number): Promise<RoadFeatureCollection>;
+  /** B82: the static citywide road network (edge order, vector tiles). */
+  roadNetwork(): Promise<RoadNetwork>;
+  /** B82: per-edge states of a run frame (TGR1; 503 when the run's frames were cleared). */
+  roadStates(runId: string, frameIndex: number | null, signal?: AbortSignal): Promise<import('./tgr1').RoadStates>;
   shelters(runId: string, frameIndex: number | null, capacityFactor?: 0.5 | 1 | 2): Promise<ShelterReport>;
   incidents(runId: string, frameIndex: number | null, minSeverity?: Severity): Promise<IncidentList>;
   emergencyPlan(runId: string, frameIndex: number | null): Promise<EmergencyPlan>;

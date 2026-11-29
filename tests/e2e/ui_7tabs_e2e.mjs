@@ -285,6 +285,25 @@ try {
       return st; })()`);
     check('display mask applied: water / channel cells drawn as river water, never as flood', mask.water > 0 && mask.waterAsFlood === 0 && mask.quarryDrawn === 0 && mask.pitShallow === 0, JSON.stringify(mask));
     await shot('30m_adyar_mask_river_water');
+    /* 6c. B82: road states are citywide (road tiles + roads.bin feature-state), not limited to a focus box: away from
+       Velachery the rendered edges carry the frame's roads.bin state, and flooded roads are coloured there too */
+    {
+      const rs = await b.waitFor(`window.__tgRoads && window.__tgRoads.key.startsWith(${JSON.stringify(run30)}) && window.__tgRoads`, 30000).catch(() => null);
+      check('B82 road states loaded from roads.bin for the 30 m run (all edges)', !!rs && !!rs.counts, rs ? JSON.stringify(rs.counts) : 'no roads.bin states');
+      let blockedAway = 0;
+      for (const [name, c] of [['Ambattur', [80.155, 13.115]], ['Tambaram', [80.117, 12.925]], ['Tiruvottiyur', [80.30, 13.16]]]) {
+        // z12.8, top-down: below the building zoom, so the check does not spend the heap budget on building tiles
+        await b.evaluate(`window.__tgMap.jumpTo({ center: ${JSON.stringify(c)}, zoom: 12.8, pitch: 0, bearing: 0 }), 1`);
+        await b.waitFor(`!window.__tgMap.isMoving() && window.__tgMap.areTilesLoaded()`, 30000).catch(() => null);
+        await sleep(2500);
+        const r = await b.evaluate(`(() => { const fs = window.__tgMap.queryRenderedFeatures({ layers: ['tg-roads'] }); const by = [0, 0, 0, 0]; let mism = 0, n = 0; const seen = new Set();
+          for (const f of fs) { if (seen.has(f.id)) continue; seen.add(f.id); n += 1; const st = f.state?.s ?? window.__tgRoads.base; if (st >= 0) by[st] += 1; if (window.__tgRoads.stateOf(f.id) !== st) mism += 1; }
+          return { edges: n, passable: by[0], blocked: by[1], unknown: by[2], notInDomain: by[3], mismatches: mism }; })()`);
+        blockedAway += r.blocked;
+        check(`B82 ${name}: road edges coloured from roads.bin (rendered state = roads.bin state)`, r.edges > 50 && r.mismatches === 0 && r.passable + r.blocked + r.unknown > 0, JSON.stringify(r));
+      }
+      check('B82 flooded (blocked) roads coloured outside Velachery on the Dec 2015 frame', blockedAway > 0, `${blockedAway} blocked edges in view at Ambattur, Tambaram and Tiruvottiyur`);
+    }
     results.fps.city30 = await measure(async () => { await b.click(`${q('button.tg-play')}`); await sleep(8000); await b.click(`${q('button.tg-play[aria-pressed="true"]')}`); });
     check('30 m run playback ≥ 30 fps (street level)', results.fps.city30.fps >= 30, `${results.fps.city30.fps} fps, p95 ${results.fps.city30.p95ms} ms`);
     await clickText('.tg-tools button', 'Whole city view');
@@ -423,6 +442,20 @@ try {
       check('B80 stale what-if: 0 console errors', errorsSince(n).length === 0, errorsSince(n).join(' | '));
       await shot('b80_stale_whatif');
     }
+  }
+  /* 12. B82: a cross-city route (Ambattur -> Tambaram) on the live run from the Routing tab's quick picks */
+  {
+    const n = b.errors.length;
+    await b.goto(`${BASE}?tab=routing`);
+    await b.waitFor(`/DATA: C4 v3 API/.test(document.body.innerText) && !!document.querySelector('.tg-routecmp__card') && /^LIVE FORECAST/.test(document.querySelector('.tg-top .tg-badge')?.textContent ?? '')`, 90000).catch(() => null);
+    await sleep(3000);
+    const picked = await b.evaluate(`(() => { const x = [...document.querySelectorAll('.tg-quick button')].find((y) => /Ambattur → Tambaram/.test(y.textContent)); x?.click(); return !!x; })()`);
+    await b.waitFor(`/Ambattur/.test(document.querySelector('.tg-place')?.textContent ?? '') && !/Searching/.test(document.querySelector('.tg-status')?.textContent ?? '') && /km/.test(document.querySelector('.tg-routecmp__card.is-safe')?.textContent ?? '')`, 90000).catch(() => null);
+    const rr = await b.evaluate(`(() => ({ badge: document.querySelector('.tg-top .tg-badge')?.textContent, status: document.querySelector('.tg-status')?.textContent ?? null, safe: document.querySelector('.tg-routecmp__card.is-safe')?.innerText.replace(/\s+/g, ' ') ?? '', src: [...document.querySelectorAll('.tg-source')].map((x) => x.textContent).find((t) => /cma_drive_v1/.test(t)) ?? '' }))()`);
+    const kmv = parseFloat((rr.safe.match(/([\d.]+) km/) ?? [])[1]);
+    check('B82 cross-city route Ambattur → Tambaram found on the live run (Routing tab)', picked && Number.isFinite(kmv) && kmv > 15 && !/No route/.test(rr.safe), `${rr.badge} · ${rr.safe}${rr.status ? ` · status: ${rr.status}` : ''}`);
+    check('B82 Routing map draws citywide road states (tiles + roads.bin, labelled)', /States citywide for this run frame/.test(rr.src), rr.src);
+    check('B82 Routing: 0 console errors', errorsSince(n).length === 0, errorsSince(n).join(' | '));
   }
   /* 11. B83: a run whose B78 frame stats are null (user runs from before B78, until the backfill) keeps the labelled
      1-in-N lower bound on the overview (30 m citywide) instead of presenting the sample as the frame max */

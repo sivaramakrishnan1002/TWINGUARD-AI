@@ -30,6 +30,10 @@ export interface TwinData {
   /** B70: ask for the focus-area building file (loaded on demand). */
   requireFocus: () => void;
   roads: T.RoadFeatureCollection | null;
+  /** B82: the static citywide road network (tiles, edge order); null without the live API */
+  roadNet: T.RoadNetwork | null;
+  /** B82: per-edge states of the current run frame (roads.bin); null while loading, for cleared runs or without the API */
+  roadStates: T.RoadStates | null;
   /** Ask for three-state road colours in this WGS84 view (null = the default focus/run box). */
   setRoadView: (bbox: [number, number, number, number] | null) => void;
   /** For a 30 m focus run: the citywide run used as faded context outside the focus box, and its nearest frame. */
@@ -114,6 +118,8 @@ export function useTwinData(): TwinData {
   const [focusArea, setFocusArea] = useState<T.FocusArea>('VELACHERY');
   const [focus, setFocus] = useState<FocusFile | null>(null);
   const [roads, setRoads] = useState<T.RoadFeatureCollection | null>(null);
+  const [roadNet, setRoadNet] = useState<T.RoadNetwork | null>(null);
+  const [roadStates, setRoadStates] = useState<T.RoadStates | null>(null);
   const [roadView, setRoadViewRaw] = useState<[number, number, number, number] | null>(null);
   const setRoadView = useCallback((b: [number, number, number, number] | null) => {
     // round to ~1 km so small camera moves do not refetch
@@ -310,6 +316,28 @@ export function useTwinData(): TwinData {
     return () => { live = false; };
   }, [focusArea, focusNeeded]);
 
+  // B82: citywide road states from roads.bin (one compact payload for all 493k edges), for every run with frames.
+  // The previous frame's states stay on screen until the new ones arrive; a newer frame cancels an older request.
+  useEffect(() => {
+    if (!api || api.kind !== 'api') return;
+    let on = true;
+    api.roadNetwork().then((n) => on && setRoadNet(n)).catch(() => on && setRoadNet(null));
+    return () => { on = false; };
+  }, [api]);
+  useEffect(() => {
+    if (!api || api.kind !== 'api' || !runKnown || !run) return;
+    if (run.frames_available === false) { setRoadStates(null); return; }
+    const ctl = new AbortController();
+    const t = window.setTimeout(() => {
+      api.roadStates(run.run_id, frameIndex, ctl.signal)
+        .then((r) => { if (!ctl.signal.aborted) setRoadStates(r); })
+        .catch(() => { if (!ctl.signal.aborted) setRoadStates((cur) => (cur && cur.header.run_id === run.run_id ? cur : null)); });
+    }, playing ? 150 : 0);
+    return () => { window.clearTimeout(t); ctl.abort(); };
+  }, [api, run?.run_id, run?.frames_available, frameIndex, runKnown, playing]);
+  // states of another run are never shown for this one
+  useEffect(() => { setRoadStates((cur) => (cur && cur.header.run_id !== runId ? null : cur)); }, [runId]);
+
   useEffect(() => {
     if (!api || !runKnown) return;
     let live = true;
@@ -358,7 +386,7 @@ export function useTwinData(): TwinData {
 
   return {
     api, apiKind: api ? api.kind : 'connecting', runs, run, runId, setRunId: selectRun, frameIndex, setFrameIndex, playing, setPlaying,
-    depth, flow, contextRun, contextDepth, setRoadView, wards, wardShapes, incidents, shelters, focusArea, setFocusArea, focus, requireFocus, roads, terrain, weather, weatherError, refreshWeather,
+    depth, flow, contextRun, contextDepth, setRoadView, wards, wardShapes, incidents, shelters, focusArea, setFocusArea, focus, requireFocus, roads, roadNet, roadStates, terrain, weather, weatherError, refreshWeather,
     error, reload: () => setNonce((n) => n + 1), refreshRuns, catalogue, live, liveRunId, pinned, followLive, refreshLive,
   };
 }

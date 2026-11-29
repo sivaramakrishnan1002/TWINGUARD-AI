@@ -326,7 +326,7 @@ export function MapStage({ data, title, layersInit, layers: controlled, onLayers
       </div>
       <div className="tg-stage__map">
         <Suspense fallback={<div className="tg-twin tg-twin--loading" role="status">Loading 3D city…</div>}>
-          {MAPBOX_TWIN && mode !== 'satellite' ? <MapboxTwin mode={mode} layers={layers} frame={layers.water ? data.depth : null} gridVersion={gridVersion(data.run)} focusBox={focusBox} roads={data.roads} wards={layers.wards ? data.wardShapes : null} wardShapes={data.wardShapes} highlightWard={highlight}
+          {MAPBOX_TWIN && mode !== 'satellite' ? <MapboxTwin mode={mode} layers={layers} frame={layers.water ? data.depth : null} gridVersion={gridVersion(data.run)} focusBox={focusBox} roadStates={data.roadStates} wards={layers.wards ? data.wardShapes : null} wardShapes={data.wardShapes} highlightWard={highlight}
             shelters={data.shelters?.shelters ?? null} incidents={mapIncidents} route={route} flyTo={fly} command={cmd} onCamera={onCam} onPick={onPick} onMapClick={onMapClick} /> :
           <Twin3D mode={mode} layers={layers} terrain={data.terrain} frame={layers.water || layers.buildings ? data.depth : null} flow={layers.water ? data.flow : null} contextFrame={layers.water ? data.contextDepth : null} focusBox={focusBox} focus={data.focus} roads={data.roads} wards={layers.wards ? data.wardShapes : null} wardShapes={data.wardShapes} highlightWard={highlight}
             shelters={data.shelters?.shelters ?? null} incidents={mapIncidents} route={route} flyTo={fly} command={cmd} onCamera={onCam} onPick={onPick} onMapClick={onMapClick} />}

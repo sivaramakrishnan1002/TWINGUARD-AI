@@ -359,6 +359,9 @@ export async function createFixtureApi(): Promise<T.TwinGuardApi> {
       for (const s of await shelterList(runId, frame)) if (s.reachable && s.ward_id) reach.set(s.ward_id, (reach.get(s.ward_id) ?? 0) + 1);
       return { run_id: runId, frame_index: frame, source_mode: 'SIMULATED', wards: wardSummaries(mm, reach) };
     },
+    /* B82: the citywide road network and per-edge states need the live API (saved-results mode: none) */
+    async roadNetwork() { throw new Error('road network needs the C4 v3 API'); },
+    async roadStates() { throw new Error('road states need the C4 v3 API'); },
     async roads(runId, frame, bbox, threshold = 0.3) {
       const { k, g } = await grids(runId);
       const mm = depthMm(g, k.scenario, frame);

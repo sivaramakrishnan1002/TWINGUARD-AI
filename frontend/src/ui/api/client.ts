@@ -3,6 +3,7 @@ import type * as T from './v3types';
 import { parseTgv3 } from '../twin/mapbox/tgv3';
 
 /** Same-origin C4 v3 base (nginx and the Vite dev proxy forward /api/ai/v3/ to the AI service). */
+import { parseTgr1 } from './tgr1';
 export const V3_BASE = '/api/ai/v3';
 type Fetcher = typeof fetch;
 
@@ -100,6 +101,16 @@ export function createHttpApi(fetcher: Fetcher = fetch): TwinGuardApi {
     flow: (id, frame, stride = 4) => get<T.FlowFrame>(`/simulations/${encodeURIComponent(id)}/flow${q({ frame_index: frame, stride })}`),
     buildings: (id, frame, bbox) => get<T.BuildingDepthPage>(`/simulations/${encodeURIComponent(id)}/buildings${q({ frame_index: frame, bbox: bboxParam(bbox), limit: 5000 })}`),
     wards: (id, frame) => get<T.WardSummaryList>(`/simulations/${encodeURIComponent(id)}/wards${q({ frame_index: frame })}`),
+    roadNetwork: () => get<T.RoadNetwork>('/static/road-network'),
+    roadStates: async (id, frame, signal) => {
+      const res = await fetcher(`${V3_BASE}/simulations/${encodeURIComponent(id)}/roads.bin${q({ frame_index: frame })}`, { headers: { Accept: 'application/octet-stream' }, signal });
+      if (!res.ok) {
+        let body: ApiError | null = null;
+        try { body = (await res.json()) as ApiError; } catch { body = null; }
+        throw new ApiRequestError(res.status, body);
+      }
+      return parseTgr1(await res.arrayBuffer());
+    },
     roads: (id, frame, bbox, threshold) => get<T.RoadFeatureCollection>(`/simulations/${encodeURIComponent(id)}/roads${q({ frame_index: frame, bbox: bboxParam(bbox), blocked_depth_threshold_m: threshold })}`),
     shelters: (id, frame, factor) => get<T.ShelterReport>(`/simulations/${encodeURIComponent(id)}/shelters${q({ frame_index: frame, capacity_factor: factor })}`),
     // big grids generate tens of thousands of watch-level incidents per frame: ask for warning and above

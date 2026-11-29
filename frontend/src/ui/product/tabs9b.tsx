@@ -3,27 +3,101 @@
  * vs normal route) and Emergency & Shelters (shelters, incidents and access on a 2D map, demand, resources and the
  * B74 evacuation plan). All values come from the C4 v3 API; incidents are generated, resources are SCENARIO_INPUT.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FOCUS_AREAS } from '../api/fixtures';
 import { haversineM } from '../api/geo';
 import type * as T from '../api/v3types';
 import { EDGE_STYLE } from '../twin/constants';
-import { FlatLegend, FlatMap, GCC_BBOX, dot, drawCityRoads, pin, strokeGeom, useCityRoads, type BBox } from './flatmap';
+import { FlatLegend, FlatMap, GCC_BBOX, dot, drawCityRoads, pin, strokeGeom, useCityRoads, type BBox, type Proj } from './flatmap';
+import { decodeRoadTile, tilesFor, type RoadTile } from './mvt';
+import { V3_BASE } from '../api/client';
 import { Icon, useGazetteer } from './ProductExperience';
 import { IncidentRow, Panel, RoadDonut, SEV_RANK, Stat, errText, fmtN, fmtTime, incidentTitle, localityFinder, roadShares, sevTone, type TabProps } from './tabs';
 import { PLACE_PILLS } from './tabs9';
 
 const SEV_COLOR: Record<T.Severity, string> = { critical: '#ff3b5c', warning: '#ffb020', watch: '#22d3ff', info: '#3ddc84' };
 const km = (m?: number | null) => (m == null ? '—' : m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1)} km`);
-/** Opening view of the routing map: the Adyar – Anna Nagar corridor (three-state colours load for this box). */
-const ROUTE_BBOX: BBox = [80.165, 12.975, 80.29, 13.105];
+/** B82: the routing map opens on the city (road states are citywide); the old corridor box is the zoomed-in default. */
+const ROUTE_BBOX: BBox = [80.1, 12.88, 80.33, 13.2];
 const mins = (s?: number | null) => (s == null ? '—' : `${Math.round(s / 60)} min`);
 
 /* ───────── 5 · Road network & routing ───────── */
 
-const QUICK: [string, string][] = [['Adyar', 'Anna Nagar'], ['Velachery', 'T. Nagar'], ['Guindy', 'Royapuram'], ['Porur', 'Tambaram']];
+// B82: routes work across the city: cross-city quick picks next to the corridor ones
+const QUICK: [string, string][] = [['Adyar', 'Anna Nagar'], ['Ambattur', 'Tambaram'], ['Tiruvottiyur', 'Velachery'], ['Velachery', 'T. Nagar'], ['Guindy', 'Royapuram'], ['Porur', 'Tambaram']];
+/** route end points beyond the map pills: approximate locality centres (used only as the route's start or end) */
+const ROUTE_PLACES = [...PLACE_PILLS, { text: 'Ambattur', lon: 80.1548, lat: 13.1143 }, { text: 'Tiruvottiyur', lon: 80.3001, lat: 13.16 }];
 type Place = { label: string; lon: number; lat: number };
-const placeOf = (name: string): Place => { const p = PLACE_PILLS.find((x) => x.text === name)!; return { label: name, lon: p.lon, lat: p.lat }; };
+const placeOf = (name: string): Place => { const p = ROUTE_PLACES.find((x) => x.text === name)!; return { label: name, lon: p.lon, lat: p.lat }; };
+
+/* B82: citywide road tiles for the 2D map (decoded once, small LRU), coloured by the run frame's roads.bin states */
+const ROAD_TILE_CACHE = new Map<string, Promise<RoadTile | null>>();
+function roadTile(z: number, x: number, y: number): Promise<RoadTile | null> {
+  const k = `${z}/${x}/${y}`;
+  let t = ROAD_TILE_CACHE.get(k);
+  if (!t) {
+    t = fetch(`${V3_BASE}/static/road-tiles/${k}.pbf`).then(async (r) => (r.status === 200 ? decodeRoadTile(await r.arrayBuffer(), z, x, y) : null)).catch(() => { ROAD_TILE_CACHE.delete(k); return null; });
+    ROAD_TILE_CACHE.set(k, t);
+    while (ROAD_TILE_CACHE.size > 40) ROAD_TILE_CACHE.delete(ROAD_TILE_CACHE.keys().next().value as string);
+  } else { ROAD_TILE_CACHE.delete(k); ROAD_TILE_CACHE.set(k, t); }
+  return t;
+}
+/** tile zoom for a view width (degrees): about 2-3 tiles across, z11 citywide .. z14 street level */
+const tileZoom = (w: number) => Math.max(11, Math.min(14, Math.floor(Math.log2(360 / w)) + 1));
+function useRoadTiles(view: BBox, on: boolean) {
+  const [tiles, setTiles] = useState<RoadTile[]>([]);
+  const want = useRef('');
+  useEffect(() => {
+    if (!on) { setTiles([]); return; }
+    const z = tileZoom(view[2] - view[0]);
+    const list = tilesFor(view, z);
+    const key = list.map((t) => t.join('/')).join(',');
+    want.current = key;
+    const t = window.setTimeout(() => {
+      Promise.all(list.map(([a, b, c]) => roadTile(a, b, c))).then((r) => { if (want.current === key) setTiles(r.filter((x): x is RoadTile => !!x)); });
+    }, 120);
+    return () => window.clearTimeout(t);
+  }, [on, view[0], view[1], view[2], view[3]]);
+  return tiles;
+}
+const ROAD_STYLE: [string, number, number[] | undefined][] = [
+  [EDGE_STYLE.ASSESSED_PASSABLE.color, 1, undefined], [EDGE_STYLE.ASSESSED_BLOCKED.color, 2.2, undefined], [EDGE_STYLE.UNKNOWN.color, 1.2, [3, 3]], ['#5c6e80', 0.8, undefined],
+];
+const KX_R = Math.cos((13 * Math.PI) / 180);
+/** road paths in projected units (lon * cos 13°, -lat), rebuilt only when the tiles, the states or the class mode change */
+let ROAD_PATHS: { tiles: RoadTile[]; states: Uint8Array | null; all: boolean; paths: Path2D[]; minor: Path2D } | null = null;
+function roadPaths(tiles: RoadTile[], states: Uint8Array | null, all: boolean) {
+  if (ROAD_PATHS && ROAD_PATHS.tiles === tiles && ROAD_PATHS.states === states && ROAD_PATHS.all === all) return ROAD_PATHS;
+  const paths = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+  const minor = new Path2D();
+  for (const t of tiles) {
+    const n = t.partEdge.length;
+    for (let i = 0; i < n; i += 1) {
+      const e = t.partEdge[i];
+      const s = states && e >= 0 && e < states.length ? states[e] : 3;
+      const major = t.partCls[i] <= 9;
+      if (!major && !all && s !== 1) continue;
+      const path = s === 0 && !major ? minor : paths[s] ?? paths[3];
+      const a = t.partStart[i]; const b = t.partStart[i + 1];
+      for (let k = a; k < b; k += 1) { const u = t.coords[2 * k] * KX_R; const v = -t.coords[2 * k + 1]; if (k === a) path.moveTo(u, v); else path.lineTo(u, v); }
+    }
+  }
+  ROAD_PATHS = { tiles, states, all, paths, minor };
+  return ROAD_PATHS;
+}
+/** draw the decoded road tiles: one path per state; at city zoom only major classes, blocked minor roads always.
+ *  The FlatMap projection is a uniform scale k plus an offset in (lon * cos 13°, -lat), so panning only re-strokes. */
+function drawRoadTiles(ctx: CanvasRenderingContext2D, p: Proj, tiles: RoadTile[], states: Uint8Array | null, w: number) {
+  const { paths, minor } = roadPaths(tiles, states, w < 0.07);
+  const [x0, y0] = p(0, 0);
+  const k = p.k;
+  ctx.save();
+  ctx.transform(k, 0, 0, k, x0, y0);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.globalAlpha = 0.45; ctx.strokeStyle = EDGE_STYLE.ASSESSED_PASSABLE.color; ctx.lineWidth = 0.6 / k; ctx.stroke(minor);
+  for (const s of [3, 0, 2, 1]) { const [c, lw, dash] = ROAD_STYLE[s]; ctx.globalAlpha = s === 0 ? 0.7 : s === 3 ? 0.5 : 1; ctx.strokeStyle = c; ctx.lineWidth = lw / k; ctx.setLineDash((dash ?? []).map((d) => d / k)); ctx.stroke(paths[s]); }
+  ctx.restore();
+}
 
 export function RoutingTab({ data }: TabProps) {
   const area = FOCUS_AREAS.find((a) => a.id === data.focusArea)!;
@@ -39,8 +113,12 @@ export function RoutingTab({ data }: TabProps) {
   const [result, setResult] = useState<T.RouteResponse | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [view, setView] = useState<BBox>(ROUTE_BBOX);
-  // three-state colours for the roads in view (the API serves a bounded box; whole-city views use the default box)
+  // B82: map colours are citywide (road tiles + roads.bin); the per-edge JSON (/roads) is read only for the
+  // blocked-roads list and the in-view shares, for the box in view when zoomed in
   useEffect(() => { const w = view[2] - view[0]; data.setRoadView(w < 0.2 ? view : null); }, [view, data.setRoadView]);
+  const tiled = data.apiKind === 'api' && !!data.roadNet;
+  const roadTiles = useRoadTiles(view, tiled);
+  const states = data.roadStates && data.roadStates.header.run_id === data.runId ? data.roadStates.state : null;
   const find = async (a = from, b = to) => {
     if (!data.api) return;
     setStatus('Searching…');
@@ -82,18 +160,18 @@ export function RoutingTab({ data }: TabProps) {
       <div className="tg-col tg-col--map">
         <Panel title="Road Network (Live Forecast)" icon="route" sub="· three-state roads: passable / blocked / unknown" className="tg-panel--map">
           <FlatMap label="Road network with three-state road status and the computed routes" bbox={ROUTE_BBOX} minHeight={560} onView={setView}
-            deps={[city, data.roads, result, from, to]} pills={[{ ...from, text: from.label, tone: 'green' }, { ...to, text: to.label, tone: 'red' }]}
+            deps={[city, roadTiles, states, result, from, to]} pills={[{ ...from, text: from.label, tone: 'green' }, { ...to, text: to.label, tone: 'red' }]}
             onPick={(lon, lat) => { if (!pickFor) return; const p = { label: near(lon, lat) || `${lat.toFixed(4)}, ${lon.toFixed(4)}`, lon, lat }; if (pickFor === 'from') setFrom(p); else setTo(p); setPickFor(null); }}
             draw={(ctx, p) => {
-              drawCityRoads(ctx, p, city);
-              for (const f of data.roads?.features ?? []) strokeGeom(ctx, p, f.geometry, EDGE_STYLE[f.properties.state].color, f.properties.state === 'UNKNOWN' ? 1 : 1.6, f.properties.state === 'UNKNOWN' ? [3, 3] : undefined);
+              if (tiled) drawRoadTiles(ctx, p, roadTiles, states, view[2] - view[0]);
+              else { drawCityRoads(ctx, p, city); for (const f of data.roads?.features ?? []) strokeGeom(ctx, p, f.geometry, EDGE_STYLE[f.properties.state].color, f.properties.state === 'UNKNOWN' ? 1 : 1.6, f.properties.state === 'UNKNOWN' ? [3, 3] : undefined); }
               if (normal?.geometry) strokeGeom(ctx, p, normal.geometry, '#ffb020', 4, [8, 5]);
               if (safe?.geometry) { strokeGeom(ctx, p, safe.geometry, '#3ddc8455', 10); strokeGeom(ctx, p, safe.geometry, '#3ddc84', 4.5); }
               pin(ctx, p, from.lon, from.lat, '#3ddc84'); pin(ctx, p, to.lon, to.lat, '#ff3b5c');
             }}
             overlay={<FlatLegend className="tg-flatlegend--br" title="Road State" items={[...(Object.keys(EDGE_STYLE) as T.EdgeState[]).map((k) => ({ label: k === 'ASSESSED_PASSABLE' ? 'Passable' : k === 'ASSESSED_BLOCKED' ? 'Blocked' : 'Unknown', color: EDGE_STYLE[k].color, kind: 'line' as const })),
               { label: `Safe route${safe?.distance_m != null ? ` (${km(safe.distance_m)})` : ''}`, color: '#3ddc84', kind: 'line' as const }, { label: `Normal route${normal?.distance_m != null ? ` (${km(normal.distance_m)})` : ''}`, color: '#ffb020', kind: 'line' as const }]} />} />
-          <p className="tg-source">{pickFor ? `Click the map to set ${pickFor === 'from' ? 'the start' : 'the destination'}.` : `Major roads: OSM (ODbL). Three-state colours for ${view[2] - view[0] < 0.2 ? 'the roads in view' : `the default box (${area.label}); zoom in to colour other areas`}.`}</p>
+          <p className="tg-source">{pickFor ? `Click the map to set ${pickFor === 'from' ? 'the start' : 'the destination'}.` : tiled ? `Roads: OSM (ODbL), cma_drive_v1. States citywide for this run frame (roads.bin, SIMULATED; ${states ? 'grey = not in the run’s model domain' : 'no road states for this run'}). ${view[2] - view[0] < 0.07 ? 'All road classes.' : 'Major roads; zoom in for all streets (blocked streets always shown).'}` : `Major roads: OSM (ODbL). Three-state colours for ${view[2] - view[0] < 0.2 ? 'the roads in view' : `the default box (${area.label}); zoom in to colour other areas`}.`}</p>
         </Panel>
       </div>
       <div className="tg-col">

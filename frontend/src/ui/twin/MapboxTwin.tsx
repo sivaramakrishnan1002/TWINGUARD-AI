@@ -17,6 +17,7 @@ import type { DepthFrame, FlowFrame, Incident, LonLat, RoadFeatureCollection, Ro
 import type { FocusFile } from '../api/fixtures';
 import type { CameraInfo, PickInfo, TwinCommand, TwinLayers, ViewMode } from './Twin3D';
 import { EDGE_STYLE } from './constants';
+import type { RoadStates } from '../api/tgr1';
 import { FloodWaterLayer, loadDisplayMask } from './mapbox/waterLayer';
 import { LOD, perfController, type Quality } from './mapbox/quality';
 
@@ -35,6 +36,82 @@ const fc = (features: GeoJSON.Feature[]): GeoJSON.FeatureCollection => ({ type: 
 
 interface Shared { map: mapboxgl.Map; el: HTMLDivElement; water: FloodWaterLayer; quality: Quality; ready: Promise<void> }
 let SHARED: Shared | null = null;
+
+/* ───────── B82: citywide road states (vector tiles + roads.bin feature-state) ───────── */
+const ROAD_TILES = '/api/ai/v3/static/road-tiles/{z}/{x}/{y}.pbf';
+/** contract class order (road_class_index) */
+export const ROAD_CLASSES = ['motorway', 'motorway_link', 'trunk', 'trunk_link', 'primary', 'primary_link', 'secondary', 'secondary_link', 'tertiary', 'tertiary_link', 'residential', 'living_street', 'unclassified', 'road', 'service'];
+const NEUTRAL = '#6b7d8f';
+/** the effective state of an edge: its feature-state, else the frame's majority state (base); -1 = no states loaded */
+const roadState = (base: number) => ['coalesce', ['feature-state', 's'], base];
+function roadPaint(base: number): Record<string, unknown> {
+  const st = roadState(base);
+  const major = ['<=', ['get', 'road_class_index'], 9];
+  return {
+    'line-color': ['match', st, 0, EDGE_STYLE.ASSESSED_PASSABLE.color, 1, EDGE_STYLE.ASSESSED_BLOCKED.color, 2, EDGE_STYLE.UNKNOWN.color, NEUTRAL],
+    // major roads read at city zoom; blocked roads always carry the message
+    'line-width': ['interpolate', ['linear'], ['zoom'],
+      10, ['case', ['==', st, 1], 1.6, major, 0.7, 0.25],
+      13, ['case', ['==', st, 1], 2.6, major, 1.4, 0.6],
+      16, ['case', ['==', st, 1], 4.4, major, 3.0, 1.8]],
+    'line-opacity': ['match', st, 1, 0.95, 2, 0.8, 0, ['case', major, 0.5, 0.32], 0.22],
+    'line-emissive-strength': 1,
+  };
+}
+/** what the map currently shows: the states, the default (majority) state and the per-edge state applied */
+const ROADS: { st: RoadStates | null; base: number; applied: Uint8Array | null; job: number; key: string } = { st: null, base: -1, applied: null, job: 0, key: '' };
+/**
+ * Apply a frame's states as feature-state. The majority state is the layer default (paint), so only the other edges
+ * get a feature-state (~15-30k of 493k on a citywide run); between frames only edges whose state changed are touched.
+ * Work is chunked so a frame never blocks the main thread.
+ */
+function applyRoadStates(map: mapboxgl.Map, st: RoadStates | null) {
+  const key = st ? `${st.header.run_id}/${st.header.frame_index}` : '';
+  if (key === ROADS.key) return;
+  ROADS.key = key;
+  const my = ++ROADS.job;
+  const src = { source: 'tg-roads', sourceLayer: 'roads' };
+  if (!st) {
+    ROADS.st = null; ROADS.applied = null;
+    if (map.getSource('tg-roads')) map.removeFeatureState(src);
+    if (ROADS.base !== -1 && map.getLayer('tg-roads')) for (const [k, v] of Object.entries(roadPaint(-1))) map.setPaintProperty('tg-roads', k as 'line-color', v as never);
+    ROADS.base = -1;
+    publishRoads();
+    return;
+  }
+  const n = st.state.length;
+  const c = [0, 0, 0, 0];
+  for (let i = 0; i < n; i += 1) c[st.state[i] & 3] += 1;
+  const base = c.indexOf(Math.max(...c));
+  const fresh = base !== ROADS.base || !ROADS.applied || ROADS.applied.length !== n;
+  if (fresh) {
+    map.removeFeatureState(src);
+    for (const [k, v] of Object.entries(roadPaint(base))) map.setPaintProperty('tg-roads', k as 'line-color', v as never);
+    ROADS.applied = new Uint8Array(n).fill(base);
+    ROADS.base = base;
+  }
+  ROADS.st = st;
+  const applied = ROADS.applied!;
+  let i = 0;
+  const step = () => {
+    if (my !== ROADS.job) return;
+    const end = Math.min(n, i + 20000);
+    for (; i < end; i += 1) {
+      const v = st.state[i];
+      if (v === applied[i]) continue;
+      if (v === base) map.removeFeatureState({ ...src, id: i }, 's'); else map.setFeatureState({ ...src, id: i }, { s: v });
+      applied[i] = v;
+    }
+    if (i < n) { window.setTimeout(step, 0); return; }
+    publishRoads();
+  };
+  step();
+}
+function publishRoads() {
+  if (!import.meta.env.DEV) return;
+  const st = ROADS.st;
+  (window as unknown as { __tgRoads?: unknown }).__tgRoads = { key: ROADS.key, base: ROADS.base, done: ROADS.key !== '' || !st, counts: st?.header.counts ?? null, stateOf: (id: number) => (st ? st.state[id] : null), at: Date.now() };
+}
 /** B72 Studio: Mapbox Standard light preset (Day / Dusk / Night / Dawn); dusk is the default look. */
 export type LightPreset = 'day' | 'dusk' | 'night' | 'dawn';
 let LIGHT: LightPreset = 'dusk';
@@ -233,15 +310,13 @@ function addLayers(map: mapboxgl.Map, water: FloodWaterLayer, quality: Quality) 
   } as mapboxgl.AnyLayer);
   map.addLayer(water as unknown as mapboxgl.AnyLayer);
   const empty = fc([]);
-  for (const id of ['tg-roads', 'tg-wards', 'tg-shelters', 'tg-incidents', 'tg-route', 'tg-focus']) map.addSource(id, { type: 'geojson', data: empty });
+  for (const id of ['tg-wards', 'tg-shelters', 'tg-incidents', 'tg-route', 'tg-focus']) map.addSource(id, { type: 'geojson', data: empty });
+  // B82: every drivable edge of the CMA (A37 / B81 vector tiles); its state per run frame comes from roads.bin as
+  // feature-state "s" keyed by edge_index (promoteId), so colours cover the whole city without any bbox limit
+  map.addSource('tg-roads', { type: 'vector', tiles: [`${location.origin}${ROAD_TILES}`], minzoom: 10, maxzoom: 16, promoteId: 'edge_index', bounds: CMA_BOUNDS } as mapboxgl.VectorSourceSpecification);
   map.addLayer({ id: 'tg-wards-line', type: 'line', source: 'tg-wards', slot: 'middle', paint: { 'line-color': '#7fd8ff', 'line-width': 1, 'line-opacity': 0.55 } } as mapboxgl.AnyLayer);
   map.addLayer({ id: 'tg-wards-hl', type: 'line', source: 'tg-wards', slot: 'middle', filter: ['==', ['get', 'hl'], 1], paint: { 'line-color': '#ffe066', 'line-width': 3.2, 'line-emissive-strength': 1 } } as mapboxgl.AnyLayer);
-  map.addLayer({
-    id: 'tg-roads', type: 'line', source: 'tg-roads', slot: 'middle', layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: { 'line-color': ['match', ['get', 'state'], 'ASSESSED_BLOCKED', EDGE_STYLE.ASSESSED_BLOCKED.color, 'UNKNOWN', EDGE_STYLE.UNKNOWN.color, EDGE_STYLE.ASSESSED_PASSABLE.color], 'line-width': ['interpolate', ['linear'], ['zoom'], 11, ['match', ['get', 'state'], 'ASSESSED_BLOCKED', 2, 0.7], 15, ['match', ['get', 'state'], 'ASSESSED_BLOCKED', 4.2, 'UNKNOWN', 2.4, 1.6]],
-      // passable roads are quiet context; blocked (and unknown) roads carry the message
-      'line-opacity': ['match', ['get', 'state'], 'ASSESSED_BLOCKED', 0.95, 'UNKNOWN', 0.75, 0.38], 'line-emissive-strength': 1 },
-  } as mapboxgl.AnyLayer);
+  map.addLayer({ id: 'tg-roads', type: 'line', source: 'tg-roads', 'source-layer': 'roads', slot: 'middle', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: roadPaint(-1) } as mapboxgl.AnyLayer);
   map.addLayer({ id: 'tg-route-casing', type: 'line', source: 'tg-route', slot: 'top', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#04101c', 'line-width': 9, 'line-opacity': 0.8 } } as mapboxgl.AnyLayer);
   map.addLayer({
     id: 'tg-route', type: 'line', source: 'tg-route', slot: 'top', layout: { 'line-cap': 'round', 'line-join': 'round' },
@@ -263,7 +338,7 @@ const PICK_LAYERS = ['tg-incidents', 'tg-shelters', 'tg-route', 'tg-roads', 'tg-
 const MASKS = new Map<string, Promise<Awaited<ReturnType<typeof loadDisplayMask>>>>();
 const maskFor = (v: 'v1' | 'v2') => { let p = MASKS.get(v); if (!p) { p = loadDisplayMask(v).catch(() => null); MASKS.set(v, p); } return p; };
 
-export function MapboxTwin({ mode, layers, frame, gridVersion = null, focusBox = null, roads, wards, highlightWard, shelters, incidents, route, flyTo, command, onCamera, onPick, onMapClick, className = '' }: {
+export function MapboxTwin({ mode, layers, frame, gridVersion = null, focusBox = null, roadStates = null, wards, highlightWard, shelters, incidents, route, flyTo, command, onCamera, onPick, onMapClick, className = '' }: {
   mode: ViewMode;
   layers: TwinLayers;
   terrain?: unknown;
@@ -275,6 +350,8 @@ export function MapboxTwin({ mode, layers, frame, gridVersion = null, focusBox =
   focusBox?: { bbox: [number, number, number, number]; label: string } | null;
   focus?: FocusFile | null;
   roads?: RoadFeatureCollection | null;
+  /** B82: per-edge states of the current frame (roads.bin) for the citywide road tiles */
+  roadStates?: RoadStates | null;
   wards?: StaticFeatureCollection | null;
   wardShapes?: StaticFeatureCollection | null;
   highlightWard?: number | null;
@@ -362,7 +439,7 @@ export function MapboxTwin({ mode, layers, frame, gridVersion = null, focusBox =
   /* overlays */
   const setData = (id: string, data: GeoJSON.FeatureCollection) => { const src = shared()?.map.getSource(id) as mapboxgl.GeoJSONSource | undefined; src?.setData(data); };
   const vis = (id: string, on: boolean) => { const m = shared()?.map; if (m?.getLayer(id)) m.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'); };
-  useEffect(() => { if (!ok) return; setData('tg-roads', fc((roads?.features ?? []) as unknown as GeoJSON.Feature[])); vis('tg-roads', layers.roads); }, [roads, ok, layers.roads]);
+  useEffect(() => { const m = shared()?.map; if (!ok || !m) return; applyRoadStates(m, roadStates); vis('tg-roads', layers.roads); }, [roadStates, ok, layers.roads]);
   useEffect(() => {
     if (!ok) return;
     setData('tg-wards', fc((wards?.features ?? []).map((f) => ({ type: 'Feature', geometry: f.geometry as GeoJSON.Geometry, properties: { ...f.properties, hl: Number(f.properties.ward_id) === highlightWard ? 1 : 0 } }))));
@@ -413,7 +490,14 @@ function pickFrom(f: mapboxgl.MapboxGeoJSONFeature, at: LonLat): PickInfo {
   const id = f.layer?.id ?? '';
   if (id === 'tg-incidents') return { kind: 'incident', title: String(p.title), location: at, lines: [['Severity', String(p.severity).toUpperCase()], ['Type', String(p.type).replace(/_/g, ' ')], ['Source', 'generated from the simulation']] };
   if (id === 'tg-shelters') return { kind: 'shelter', title: String(p.name), location: at, lines: [['Status', p.reachable ? 'Reachable (site dry)' : 'Not reachable'], ['Capacity', `${p.capacity} (${p.source})`], ['Site depth', p.depth == null ? 'Unknown' : `${Number(p.depth).toFixed(2)} m`]] };
-  if (id === 'tg-roads') return { kind: 'road', title: String(p.road_class ?? 'Road segment'), location: at, lines: [['State', EDGE_STYLE[(p.state as keyof typeof EDGE_STYLE)]?.label ?? String(p.state)], ['Depth', p.depth_m == null ? 'Unknown' : `${Number(p.depth_m).toFixed(2)} m`], ...(p.unknown_reason ? [['Reason', String(p.unknown_reason)] as [string, string]] : [])] };
+  if (id === 'tg-roads') {
+    const e = Number(f.id ?? p.edge_index); const st = ROADS.st;
+    const s = (f.state as { s?: number } | undefined)?.s ?? (st ? st.state[e] : ROADS.base);
+    const name = (['ASSESSED_PASSABLE', 'ASSESSED_BLOCKED', 'UNKNOWN', 'NOT_IN_RUN_DOMAIN'] as const)[s] ?? null;
+    const cm = st && e >= 0 && e < st.depthCm.length ? st.depthCm[e] : 65535;
+    const label = name === 'NOT_IN_RUN_DOMAIN' ? 'Not in this run’s model domain' : name ? EDGE_STYLE[name].label : 'No road states for this run';
+    return { kind: 'road', title: `${(ROAD_CLASSES[Number(p.road_class_index)] ?? 'road').replace(/_/g, ' ')} · edge ${e}`, location: at, lines: [['State', label], ['Depth', cm === 65535 ? 'Unknown' : `${(cm / 100).toFixed(2)} m`], ['Source', 'SIMULATED · roads.bin (same rule as /roads and /routes)']] };
+  }
   if (id === 'tg-route') return { kind: 'road', title: `Route (${String(p.policy).replace(/_/g, ' ')})`, location: at, lines: [['Status', String(p.status)], ['Distance', p.km != null ? `${Number(p.km).toFixed(1)} km` : '—']] };
   if (id === 'tg-buildings') return { kind: 'building', title: 'Building', location: at, lines: [['Height', `${Number(p.h).toFixed(1)} m (Open Buildings 2.5D)`]] };
   return { kind: 'ward', title: String(p.ward_name ?? `Ward ${p.ward_id}`), location: at, lines: [['Zone', String(p.zone ?? '—')]] };

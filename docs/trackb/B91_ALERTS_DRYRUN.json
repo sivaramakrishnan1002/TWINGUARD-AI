@@ -1,0 +1,107 @@
+{
+ "task": "B91",
+ "kind": "dry run on the local store (outbox written to a scratch folder, not the service store), before mounting",
+ "sequence": [
+  "sim-20261129T091322Z-ce8da6a7 (live 30 m)",
+  "sim-20261129T140135Z-1c0e84a6 (next live 30 m)",
+  "evt-20261116T122337Z-8844d4fa (2015 replay, as a stress case)"
+ ],
+ "alerts": [
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "rule": "corridor_blocked",
+   "severity": "warning",
+   "count": 19
+  },
+  {
+   "run_id": "sim-20261129T091322Z-ce8da6a7",
+   "rule": "forecast_disagreement",
+   "severity": "info",
+   "count": 1
+  },
+  {
+   "run_id": "sim-20261129T140135Z-1c0e84a6",
+   "rule": "ward_risk_change",
+   "severity": "warning",
+   "count": 2
+  },
+  {
+   "run_id": "sim-20261129T140135Z-1c0e84a6",
+   "rule": "ward_risk_change",
+   "severity": "watch",
+   "count": 18
+  }
+ ],
+ "counts": {
+  "sent": 40,
+  "suppressed_duplicate": 0,
+  "suppressed_rate": 398
+ },
+ "rule_errors": {},
+ "sample": [
+  {
+   "alert_id": "alr-20261129T143517Z-5ff744d5",
+   "rule": "forecast_disagreement",
+   "severity": "info",
+   "subject": {
+    "type": "forecast",
+    "id": "open_meteo",
+    "name": "Forecast models"
+   },
+   "title": "Forecast models disagree on the next 72 h of rain",
+   "message": "The weather models used by the live forecast differ widely on rainfall; the flood forecast is driven by one of them, so treat it as one possible outcome. Generated from the model, not an official warning.",
+   "source_mode": "MODEL_FORECAST",
+   "generated": true,
+   "disclaimer": "Generated from the model, not an official warning",
+   "delivery": {
+    "console": "sent",
+    "webhook": "disabled",
+    "file": "sent"
+   }
+  },
+  {
+   "alert_id": "alr-20261129T143524Z-d79a75f5",
+   "rule": "ward_risk_change",
+   "severity": "warning",
+   "subject": {
+    "type": "ward",
+    "id": "55",
+    "name": "Ward 55"
+   },
+   "title": "Ward Ward 55: modelled risk moderate -> severe",
+   "message": "The latest live forecast raises ward Ward 55 from moderate to severe risk (peak depth 1.26 m, 3 % of cells flooded). Generated from the model, not an official warning.",
+   "source_mode": "SIMULATED",
+   "generated": true,
+   "disclaimer": "Generated from the model, not an official warning",
+   "delivery": {
+    "console": "sent",
+    "webhook": "disabled",
+    "file": "sent"
+   }
+  },
+  {
+   "alert_id": "alr-20261129T143524Z-04d04065",
+   "rule": "ward_risk_change",
+   "severity": "warning",
+   "subject": {
+    "type": "ward",
+    "id": "60",
+    "name": "Ward 60"
+   },
+   "title": "Ward Ward 60: modelled risk high -> severe",
+   "message": "The latest live forecast raises ward Ward 60 from high to severe risk (peak depth 1.03 m, 2 % of cells flooded). Generated from the model, not an official warning.",
+   "source_mode": "SIMULATED",
+   "generated": true,
+   "disclaimer": "Generated from the model, not an official warning",
+   "delivery": {
+    "console": "sent",
+    "webhook": "disabled",
+    "file": "sent"
+   }
+  }
+ ],
+ "notes": [
+  "First evaluation: no ward alerts (no previous headline).",
+  "2015 replay: the hourly cap (40) held back 398 corridor alerts; counts record them."
+ ]
+}

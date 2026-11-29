@@ -1023,3 +1023,9 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-29 13:35:55 B79 (frames_available, Lane B) ready and B80 (What-if stale baseline, UI) registered; contract drafted.
 
 - 2026-11-29 13:36:08 B79 outputs corrected to existing files.
+
+- 2026-11-29 13:37:46 Claimed B79 by Lane B
+
+- 2026-11-29 13:42:26 Finished B79: done
+
+- 2026-11-29 13:45:22 B79 verified; frames_available/frames_removed_reason promoted to mounted (f21f54c); B80 ready.

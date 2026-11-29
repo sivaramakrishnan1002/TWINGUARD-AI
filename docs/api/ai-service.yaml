@@ -10210,7 +10210,7 @@
             },
             "frames_available": {
               "type": "boolean",
-              "description": "DRAFT (B79, post-v1.1; not yet mounted). true when this run's per-frame outputs (depth/flow frames and their B63 serving caches) are on disk, so /depth, /depth.bin, /depth-tiles, /flow*, /wards?frame_index, /roads and /comparison can be served. false when the frames were removed, e.g. by CR-022 retention (only the newest 4 live runs keep frames); the run document and summary stay available. Present in EVERY SimulationRun response (detail, list view=all and view=catalogue) and computed from the store at request time. Clients must check it before requesting frame data."
+              "description": "true when this run's per-frame outputs are on disk (completed run with depth_cm.tgzs, depth_cm.npy or frames.npz), so /depth, /depth.bin, /depth-tiles, /flow*, /wards?frame_index, /roads and /comparison can be served. false when frames were removed (see frames_removed_reason) or the run is not completed (queued, running or failed: false with reason null). The run document and summary stay available. Present in EVERY SimulationRun response (detail, list view=all and view=catalogue), computed from the store per request. Clients check it before requesting frame data; frame operations on a run without frames still return 503 unavailable. (B79, post-v1.1; mounted f21f54c.)"
             },
             "frames_removed_reason": {
               "type": [
@@ -10221,7 +10221,7 @@
                 "live_retention",
                 null
               ],
-              "description": "DRAFT (B79, post-v1.1; not yet mounted). Why frames_available is false: live_retention = removed by CR-022 size-based retention (newest 4 live runs keep frames). null when frames_available is true. The enum may only grow additively. Runs moved to runs_archive (B77) are not served at all (404), so they need no value."
+              "description": "Why frames_available is false when the frames were removed: live_retention = trimmed by CR-022 size-based retention (newest 4 live runs keep frames). null otherwise, including queued, running and failed runs. The enum may only grow additively. Runs moved to runs_archive (B77) are not served at all (404). (B79, post-v1.1; mounted f21f54c.)"
             }
           },
           "example": {

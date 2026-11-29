@@ -12,7 +12,7 @@
 
 ## Ready tasks by lane B
 
-- **B79 — Serve SimulationRun.frames_available / frames_removed_reason (post-v1.1)** (ready)
+- **B80 — What-if tab: handle baselines without frames, plus an e2e case (post-v1.1) - ui session** (ready)
 
 ## Ready tasks by lane I
 
@@ -21,7 +21,6 @@
 ## Blocked tasks
 
 - **M4 — Create GitHub repo/push** (blocked_manual)
-- **B80 — What-if tab: handle baselines without frames, plus an e2e case (post-v1.1) - ui session** (blocked_prerequisite)
 
 ## Running tasks
 

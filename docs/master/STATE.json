@@ -8403,11 +8403,14 @@
     {
       "phase": "B",
       "prerequisites": [],
-      "evidence": [],
-      "session": null,
-      "claimed_at": null,
-      "finished_at": null,
-      "commit": null,
+      "evidence": [
+        "services/ai-service/app/v3/runs.py",
+        "tests/ai_service/test_v3_live.py"
+      ],
+      "session": "Lane B",
+      "claimed_at": "2026-11-29T13:37:46+0530",
+      "finished_at": "2026-11-29T13:42:26+0530",
+      "commit": "f21f54c",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
@@ -8415,7 +8418,7 @@
       "id": "B79",
       "lane": "B",
       "title": "Serve SimulationRun.frames_available / frames_removed_reason (post-v1.1)",
-      "status": "ready",
+      "status": "done",
       "depends_on": [],
       "inputs": [
         "docs/api/ai-service.yaml",
@@ -8433,7 +8436,10 @@
         "Runtime OpenAPI parity: the Integrator promotes the fields from DRAFT to mounted after checking. On :8000, sim-20261124T124605Z-5f3d1c7e reports false/live_retention."
       ],
       "notes": [
-        "2026-11-29 Registered by Integrator (post-v1.1 fix) from the coordinator's full e2e recheck on 7d420d2: 99/104 on RTX 3050, and all 5 failures are on the What-if tab. The fallback what-if whatif-20261124T130223Z-ec8b82d6 has baseline sim-20261124T124605Z-5f3d1c7e, whose frames CR-022 retention removed, so depth.bin and /comparison return 503 \"unavailable\" and the panels show \"\u2014\" with no reason. Contract drafted in docs/api/ai-service.yaml (SimulationRun.frames_available, frames_removed_reason) and c4_openapi_v3.md."
+        "2026-11-29 Registered by Integrator (post-v1.1 fix) from the coordinator's full e2e recheck on 7d420d2: 99/104 on RTX 3050, and all 5 failures are on the What-if tab. The fallback what-if whatif-20261124T130223Z-ec8b82d6 has baseline sim-20261124T124605Z-5f3d1c7e, whose frames CR-022 retention removed, so depth.bin and /comparison return 503 \"unavailable\" and the panels show \"\u2014\" with no reason. Contract drafted in docs/api/ai-service.yaml (SimulationRun.frames_available, frames_removed_reason) and c4_openapi_v3.md.",
+        "B79 (f21f54c): frames_available / frames_removed_reason on every SimulationRun (detail, view=all, view=catalogue), computed from the store per request; contract draft 4ccfda0. Gate suite 281 pass.",
+        "Acceptance on :8000 (restarted 13:41:44 IST): sim-20261124T124605Z-5f3d1c7e -> false / live_retention; its what-if whatif-20261124T130223Z-ec8b82d6 and canonical evt-20261116T122337Z-8844d4fa -> true / null; all 5 catalogue rows true / null; list of 50: 16 true, 30 false / live_retention.",
+        "2026-11-29 Integrator verified f21f54c. Scope: runs.py and test_v3_live.py only; no tokens; no delete calls in code (the one unlink is test-state cleanup). public() adds both fields from frames_status(): _slimmed gives false/live_retention; not completed gives false/null; completed gives the presence of depth_cm.tgzs, depth_cm.npy or frames.npz. Tests test_v3_live, test_v3_api and test_api: 81 passed. Live :8000 (restarted 13:41 IST): sim-20261124T124605Z-5f3d1c7e false/live_retention, and its depth.bin still returns 503; whatif-20261124T130223Z-ec8b82d6 true/null; all 5 catalogue rows true/null. Runtime OpenAPI leaves run bodies untyped (as for B75 catalogue_role), so field parity was checked on live responses. Fields promoted DRAFT -> mounted in the contract."
       ]
     },
     {
@@ -8451,7 +8457,7 @@
       "id": "B80",
       "lane": "B",
       "title": "What-if tab: handle baselines without frames, plus an e2e case (post-v1.1) - ui session",
-      "status": "blocked_prerequisite",
+      "status": "ready",
       "depends_on": [
         "B79"
       ],
@@ -8471,7 +8477,8 @@
         "Unit test plus an e2e case for the stale-baseline what-if. Full e2e 104/104 (or more) on RTX 3050 with 0 console errors."
       ],
       "notes": [
-        "2026-11-29 Registered by Integrator (post-v1.1 fix) from the coordinator's full e2e recheck on 7d420d2: 99/104 on RTX 3050, and all 5 failures are on the What-if tab. The fallback what-if whatif-20261124T130223Z-ec8b82d6 has baseline sim-20261124T124605Z-5f3d1c7e, whose frames CR-022 retention removed, so depth.bin and /comparison return 503 \"unavailable\" and the panels show \"\u2014\" with no reason. Contract drafted in docs/api/ai-service.yaml (SimulationRun.frames_available, frames_removed_reason) and c4_openapi_v3.md."
+        "2026-11-29 Registered by Integrator (post-v1.1 fix) from the coordinator's full e2e recheck on 7d420d2: 99/104 on RTX 3050, and all 5 failures are on the What-if tab. The fallback what-if whatif-20261124T130223Z-ec8b82d6 has baseline sim-20261124T124605Z-5f3d1c7e, whose frames CR-022 retention removed, so depth.bin and /comparison return 503 \"unavailable\" and the panels show \"\u2014\" with no reason. Contract drafted in docs/api/ai-service.yaml (SimulationRun.frames_available, frames_removed_reason) and c4_openapi_v3.md.",
+        "2026-11-29 Integrator: B79 is verified and the fields are mounted, so B80 is ready for the UI session. Semantics: queued, running and failed runs report false/null, so check frames_available rather than only the reason."
       ]
     }
   ],

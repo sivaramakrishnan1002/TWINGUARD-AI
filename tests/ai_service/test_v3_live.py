@@ -335,3 +335,29 @@ def test_state_read_survives_a_concurrent_save(env, monkeypatch):
     monkeypatch.setattr(Path, "read_text", real)
     (sched._dir() / "state.json").unlink()
     assert sched.load()["runs"] == []  # no state yet: immediate default, no retries
+
+
+def test_frames_available_reports_retention(env, monkeypatch):
+    """B79: every SimulationRun says whether its frames are on disk; retention-trimmed live runs say why not."""
+    client, sched, clock = env["client"], env["sched"], env["clock"]
+    monkeypatch.setattr(live, "KEEP_LAST", 5)
+    monkeypatch.setattr(live, "KEEP_HEAVY", 1)
+    ids = []
+    for _ in range(2):
+        ids.append(sched.run_cycle("scheduled"))
+        clock.advance(hours=3)
+    old, new = ids
+    o = assert_contract(client.get(f"/v3/simulations/{old}"), "/v3/simulations/{run_id}")
+    n = assert_contract(client.get(f"/v3/simulations/{new}"), "/v3/simulations/{run_id}")
+    assert (o["frames_available"], o["frames_removed_reason"]) == (False, "live_retention")
+    assert (n["frames_available"], n["frames_removed_reason"]) == (True, None)
+    listed = {r["run_id"]: r for r in assert_contract(client.get("/v3/simulations", params={"limit": 50}), "/v3/simulations")["runs"]}
+    assert (listed[old]["frames_available"], listed[old]["frames_removed_reason"]) == (False, "live_retention")
+    assert listed[new]["frames_available"] is True
+    cat = client.get("/v3/simulations", params={"view": "catalogue"}).json()
+    assert all("frames_available" in r and "frames_removed_reason" in r for r in cat["runs"])
+    # the UI's failure mode: a frame request on a trimmed run answers 503 - the flag lets it avoid asking
+    assert client.get(f"/v3/simulations/{old}/depth.bin", params={"frame_index": 0}).status_code == 503
+    failed = dict(MANAGER.get(new), state="failed")
+    from app.v3.runs import frames_status
+    assert frames_status(failed) == (False, None)

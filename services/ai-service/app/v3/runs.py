@@ -429,4 +429,20 @@ def public(doc: dict) -> dict:
     # Limitations follow the engine and grid actually used (also corrects runs stored before this fix).
     out["limitations"] = config.limitations_for(doc.get("_engine", "a06"), (doc.get("request") or {}).get("resolution", "citywide"),
                                                 (doc.get("grid") or {}).get("cell_size_m"))
+    out["frames_available"], out["frames_removed_reason"] = frames_status(doc)  # B79
     return out
+
+
+FRAME_FILES = ("depth_cm.tgzs", "depth_cm.npy", "frames.npz")
+
+
+def frames_status(doc: dict) -> tuple[bool, str | None]:
+    """B79: whether this run's per-frame outputs are on disk, and why not. Computed from the store on each request:
+    (True, None) completed with frames; (False, 'live_retention') frames removed by CR-022 retention; (False, None)
+    not completed, or no frame files for another reason."""
+    if doc.get("_slimmed"):
+        return False, "live_retention"
+    if doc.get("state") != "completed":
+        return False, None
+    run_dir = MANAGER.run_dir(doc["run_id"])
+    return any((run_dir / name).exists() for name in FRAME_FILES), None

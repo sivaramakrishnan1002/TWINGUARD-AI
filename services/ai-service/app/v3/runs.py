@@ -432,6 +432,14 @@ def public(doc: dict) -> dict:
     out["frames_available"], out["frames_removed_reason"] = frames_status(doc)  # B79
     if isinstance(out.get("frames"), list):
         out["frames"] = with_frame_stats(doc, out["frames"], out["frames_available"])  # B78
+    out["observed_rainfall"] = None  # B84: IMERG next to the forcing, event replays only
+    try:
+        from . import observed
+        out["observed_rainfall"] = observed.replay(doc)
+        if doc.get("mode") == "live" and isinstance(out.get("live"), dict):
+            out["live"] = {**out["live"], "observed_so_far": observed.so_far(doc)}
+    except Exception:  # noqa: BLE001 - observed rainfall is context; never break a run document
+        log.warning("observed rainfall unavailable for %s", doc.get("run_id"))
     return out
 
 

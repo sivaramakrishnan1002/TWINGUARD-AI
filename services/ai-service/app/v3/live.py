@@ -165,6 +165,16 @@ def estimated_forecast_calls(bounds) -> int:
     return int(len(lat)) * len(fm.MODELS)
 
 
+def _observed_so_far(doc: dict):
+    """B84: IMERG observed since the forecast window started (usually unavailable for the newest cycle)."""
+    try:
+        from . import observed
+        return observed.so_far(doc)
+    except Exception:  # noqa: BLE001
+        log.warning("observed rainfall unavailable")
+        return None
+
+
 class LiveScheduler:
     def __init__(self, clock: Callable[[], datetime] | None = None, fetch_forecast=None, fetch_reservoir=None,
                  forecast_calls: Callable[[list], int] | None = None, reservoir_calls: int = 2):
@@ -614,7 +624,7 @@ class LiveScheduler:
                 "forecast_valid_from": live.get("forecast_valid_from"), "forecast_valid_to": live.get("forecast_valid_to"),
                 "horizon_hours": HORIZON_HOURS, "summary": doc.get("summary"), "inputs": inputs,
                 "device": (prov.get("device") or {}).get("used"), "forecast_spread": live.get("forecast_spread"),
-                "members": live.get("members"),
+                "members": live.get("members"), "observed_so_far": _observed_so_far(doc),
                 "disclaimer": DISCLAIMER}
 
     def status(self) -> dict:

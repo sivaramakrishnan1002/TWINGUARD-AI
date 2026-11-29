@@ -19,6 +19,7 @@ SERVICE = ROOT / "services" / "ai-service"
 DEFAULTS = {
     "TWINGUARD_V3_RUNS": ROOT / "data/features/v3/runs",
     "TWINGUARD_V3_PRODUCT_STATIC": ROOT / "data/features/v3/product_static_v1",
+    "TWINGUARD_V3_IMERG": ROOT / "data/features/v3/imerg",  # B84: A40 IMERG files (read only; no Earth Engine calls)
     "TWINGUARD_V3_ROADS_CITY": ROOT / "data/features/v3/roads_citywide_v1",  # B81: A37 citywide roads
     "TWINGUARD_LIVE_STATIC": ROOT / "data/features/live/a06_live_static_v1",
     "TWINGUARD_V3_A25_STATIC": ROOT / "data/features/live/a25_static_v1",

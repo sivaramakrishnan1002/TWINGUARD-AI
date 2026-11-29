@@ -14001,7 +14001,7 @@
       "/v3/static/road-tiles/{z}/{x}/{y}.pbf": {
         "get": {
           "operationId": "v3GetRoadTile",
-          "summary": "DRAFT (B81). Mapbox Vector Tile of drivable road geometry: layer 'roads', properties edge_index and road_class_index, feature id = edge_index. Immutable per network_version (long cache). Tiles without roads return 204.",
+          "summary": "DRAFT (B81). Mapbox Vector Tile of drivable road geometry: layer 'roads', properties edge_index and road_class_index, feature id = edge_index. Immutable per network_version (Cache-Control immutable, ETag). 204 = no roads in a tile inside the zoom range and lattice; 404 = outside the zoom range or lattice.",
           "tags": [
             "c4-v3",
             "binary"
@@ -14104,7 +14104,7 @@
           ],
           "responses": {
             "200": {
-              "description": "TGR1 binary: magic 'TGR1', uint8 version (1), 3 reserved bytes, uint32 header length H, H bytes of UTF-8 header JSON {network_version, edge_count, run_id, frame_index, blocked_depth_threshold_m, states: [ASSESSED_PASSABLE, ASSESSED_BLOCKED, UNKNOWN, NOT_IN_RUN_DOMAIN]}, zero padding to a multiple of 8, then uint8 state[edge_count] (0 passable, 1 blocked, 2 unknown, 3 not in the run's model domain), then uint16 depth_cm[edge_count] little-endian (65535 = null). Content-Encoding gzip when accepted. 503 unavailable when the run's frames were removed (frames_available=false).",
+              "description": "TGR1 binary: magic 'TGR1', uint8 version (1), 3 reserved bytes, uint32 header length H, H bytes of UTF-8 header JSON, zero padding to a multiple of 8, then uint8 state[edge_count] (0 passable, 1 blocked, 2 unknown, 3 not in the run's model domain), then uint16 depth_cm[edge_count] little-endian (depth_nodata 65535 = null). Header keys: format 'TGR1', network_version, edge_count, run_id, frame_index, valid_time_utc (null for peak), grid_name (run grid whose edge cells were used), blocked_depth_threshold_m, states [ASSESSED_PASSABLE, ASSESSED_BLOCKED, UNKNOWN, NOT_IN_RUN_DOMAIN], counts {state: edges}, depth_nodata 65535, source_mode 'SIMULATED'. State rule = the service's A21/A08 segment rule used by JSON /roads and POST /routes (tunnels blocked at half the threshold; bridges and flyovers UNKNOWN), so map colours, road lists and routes agree. Content-Encoding gzip when accepted. 503 unavailable when the run's frames were removed (frames_available=false) or no edge-cell file exists for the run's grid (the reason is given).",
               "content": {
                 "application/octet-stream": {
                   "schema": {

@@ -184,3 +184,9 @@ B47 moves an operation from `x-c4-v3-product-api.paths` into the top-level `path
   - **Cleared run:** sim-20261124T124605Z-5f3d1c7e (frames_available=false) reports null.
   - **Gap:** user runs completed before B78 have null until Lane B backfills them.
   - **Status:** promoted from DRAFT to mounted.
+- **2026-11-29 B81 draft refinements agreed (Lane B):**
+  - **TGR1 header:** gains format, valid_time_utc, grid_name, counts, depth_nodata and source_mode. The layout is unchanged.
+  - **RoadNetworkInfo:** contract fields only.
+  - **State rule:** the service's /roads and /routes segment rule (tunnels at half the threshold; bridges and flyovers UNKNOWN), not A37's structure flag, so map, list and routes agree. On the Velachery bbox, 15,942/15,942 drivable edges agree with JSON /roads on 6 runs.
+  - **Grids:** 60 m members use citywide_60m; a grid without an edge-cell file gives 503 with the reason.
+  - **Tiles:** immutable plus ETag; 204 inside the range with no roads, 404 outside.

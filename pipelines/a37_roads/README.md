@@ -33,6 +33,7 @@ Small evidence (committed): `A37_ROADS_EVIDENCE.json`.
 - **Fixed edge order:** ascending `shared/roads.npz` index. `product_static_v1/roads.npz` has the same segment order (lengths, offsets, coordinates and classes are identical), so `source_index` also indexes Lane B's segments, and the old `/roads` `e:<i>` ids.
 - **Depth sampling:** each edge reads the depth of its midpoint cell. That cell is the engine's own `road_cell` (`build_static.cell_index` on `mid_x/mid_y`), so states computed from a frame with `edge_cell` equal the engine's A21 `road_states` for the same edges. The test checks this on 30 m v2, 60 m and 120 m.
   - **Unknown:** structures (bridges and flyovers) are UNKNOWN, as in A21.
+  - **Served states:** the service's segment rule is authoritative (`analysis.segment_states`, as used by `/roads`, `/routes` and B81's roads.bin), not `network.structure` with the engine rule. They differ in two ways: the service blocks the 241 tunnels at half the depth threshold, where `network.structure` marks them UNKNOWN; and the service treats the product's 19 extra bridges (`seg_structure` 2) as structures, which `network.structure` misses. `edge_cell` (the depth cell) is the same in both.
   - **Outside the domain:** `edge_cell = -1` maps to NOT_IN_RUN_DOMAIN in TGR1.
 - **Tile zooms by class:** a class first appears at:
   - z10: motorway, trunk, primary (and links);

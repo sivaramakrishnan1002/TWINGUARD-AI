@@ -104,7 +104,9 @@ def test_edge_cells_equal_engine_road_cell_and_states(grid):
     with np.load(STATIC / grid / "static.npz", allow_pickle=False) as s:
         rc, active = s["road_cell"], s["active"]
     np.testing.assert_array_equal(ec, rc[src])
-    # roads.bin from any frame = the engine's A21 states for the same edges
+    # roads.bin from any frame = the engine's A21 states for the same edges (engine rule). The service segment rule
+    # (analysis.segment_states: tunnels blocked at half threshold, product bridges seg_structure 2) is authoritative for
+    # served states; only edge_cell is shared, see pipelines/a37_roads/README.md
     rng = np.random.default_rng(37)
     frame = np.where(active, rng.integers(0, 80, active.shape), hires.NODATA_CM).astype(np.uint16)
     with np.load(STATIC / "shared/roads.npz", allow_pickle=False) as r:

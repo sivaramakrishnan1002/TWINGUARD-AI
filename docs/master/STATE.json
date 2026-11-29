@@ -9197,7 +9197,7 @@
       "lane": "B",
       "title": "Alert rule engine with an outbox and pluggable notifiers",
       "phase": "v1.2-P2",
-      "status": "running",
+      "status": "done",
       "depends_on": [],
       "prerequisites": [],
       "inputs": [],
@@ -9210,17 +9210,22 @@
         "Adapters: console, file outbox, and webhook (OFF by default; the URL comes only from an owner-set env variable). SMS and WhatsApp adapters exist but are hard-disabled until the owner provides an account (M10). Every alert says \"generated from the model, not an official warning\". Tests.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
-      "evidence": [],
+      "evidence": [
+        "services/ai-service/app/v3/alerts.py",
+        "tests/ai_service/test_v3_alerts.py",
+        "docs/trackb/B91_ALERTS_DRYRUN.json"
+      ],
       "session": "Lane B",
       "claimed_at": "2026-11-29T20:02:02+0530",
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-29T20:15:31+0530",
+      "commit": "3363040",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "Built to the accepted draft (7e891f8) and its refinements: alr- ids; reservoir rule only for CFM-DSS source_date <= 48 h (else skipped, reason in status); https-only webhook, no redirects, 5 s, one attempt, URL never shown or logged; constant disclaimer; severities info/watch/warning. Tests 11 (dedup 6 h, per-cycle and per-hour limits keep highest severity, first cycle no ward alerts, SMS/WhatsApp hard-disabled, webhook off by default, no URL in responses/logs/outbox, contract validation). Suite 265 passed. Dry run on real runs: 1 forecast_disagreement, then 20 ward_risk_change (cap), 2015 replay 19 corridor warnings + 398 rate-suppressed. Also declares 204 on v3GetRoadTile. Live check after General's restart."
       ]
     },
     {
@@ -9323,7 +9328,7 @@
       "lane": "B",
       "title": "Phone layout (375 px) for the existing 9 tabs - ui session",
       "phase": "v1.2-P2",
-      "status": "running",
+      "status": "done_with_caveats",
       "depends_on": [],
       "prerequisites": [],
       "inputs": [],
@@ -9338,17 +9343,26 @@
         "e2e at the mobile viewport: per-tab checks (dominant view visible, no overflow, 0 console errors), plus screenshots in docs/ui/screenshots/b95a_mobile/.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
-      "evidence": [],
+      "evidence": [
+        "frontend/src/ui/product/mobile.css",
+        "frontend/src/ui/product/flatmap.tsx",
+        "frontend/src/ui/product/ProductExperience.tsx",
+        "tests/e2e/ui_mobile_e2e.mjs",
+        "docs/ui/screenshots/b95a_mobile"
+      ],
       "session": "UI",
       "claimed_at": "2026-11-29T19:37:49+0530",
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-29T20:15:36+0530",
+      "commit": "7b9450f",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator (split from B95 at the coordinator's request; UI idle while B81 lands). Does not change data or contracts."
+        "2026-11-29 Registered by Integrator (split from B95 at the coordinator's request; UI idle while B81 lands). Does not change data or contracts.",
+        "Mobile e2e (375x812 and 390x844, mobile + touch emulation) 117/117 on RTX 3050 and Iris Xe: no horizontal scroll, one-row tab bar, header/badge/disclaimer visible, dominant view first, twin pan/pinch/twist, 2D pan/pinch without page scroll, 0 console errors, heap 103 / 82 MB.",
+        "Caveat 1: mobile emulation paces frames at a 60 Hz display; playback measured 58.6 / 59.2 FPS (p95 ~17 ms, no frame > 50 ms) and touch pan 120 FPS. The check judges against 60 FPS or the measured display cap.",
+        "Caveat 2: desktop full e2e after the change: Iris Xe 111/111; RTX 110/111, the one failure being a server HTTP 500 from POST /v3/routes during the Routing layout pass, right after B81 went live (not a layout change). The laptop was on battery (display 60 Hz) during these runs."
       ]
     },
     {
@@ -9803,8 +9817,8 @@
       "phase": "v1.2-P1",
       "prerequisites": [],
       "evidence": [],
-      "session": null,
-      "claimed_at": null,
+      "session": "Lane A",
+      "claimed_at": "2026-11-29T20:06:11+0530",
       "finished_at": null,
       "commit": null,
       "heavy": false,
@@ -9814,7 +9828,7 @@
       "id": "A47",
       "lane": "A",
       "title": "New 72 h Dec 2023 canonical replay on citywide_30m_v2 (OD-2026-11-29c)",
-      "status": "ready",
+      "status": "running",
       "depends_on": [
         "A40"
       ],

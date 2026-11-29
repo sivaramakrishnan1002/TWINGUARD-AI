@@ -9716,7 +9716,7 @@
                 "null"
               ],
               "minimum": 0,
-              "description": "DRAFT (B78, v1.2; not yet mounted). Maximum modelled depth in this frame over the FULL-resolution grid (not a stride sample), in m, with the per-grid display mask applied (A31/A32 class 4 excluded), so it matches what the map can show. null when the run's frames are not available or the stats were not computed."
+              "description": "DRAFT (B78, v1.2; not yet mounted). Maximum modelled depth in this frame over the FULL-resolution grid (not a stride sample), m = max(depth_cm)/100. Cells counted: display-mask class 0 (plausible flood) only on grids with a display mask (citywide 30 m v1: A31; citywide_30m_v2: A32), which excludes water bodies, channels (drawn as water features), quarries, DEM-artefact class 4 and outside cells; all active cells on grids without a display mask (60/90/120 m, focus areas). Computed from the stored lossless uint16 cm frames at write time (sidecar frame_stats.json, with its basis: mask sha256, classes, threshold, cell area); backfilled for canonical and retained live runs. null when frames_available is false or no stats exist. Because water features are excluded, this can be lower than the run summary's peak depth, which uses its own basis."
             },
             "wet_cells": {
               "type": [
@@ -9724,7 +9724,7 @@
                 "null"
               ],
               "minimum": 0,
-              "description": "DRAFT (B78). Full-resolution cells with depth >= 0.10 m in this frame (display mask applied)."
+              "description": "DRAFT (B78). Full-resolution counted cells with depth_cm >= 10 (0.10 m) in this frame. Same cell basis as max_depth_m."
             },
             "wet_area_km2": {
               "type": [
@@ -9732,7 +9732,7 @@
                 "null"
               ],
               "minimum": 0,
-              "description": "DRAFT (B78). wet_cells x cell area, in km2."
+              "description": "DRAFT (B78). wet_cells x cell_size_m^2 / 1e6. Same cell basis as max_depth_m."
             }
           }
         },

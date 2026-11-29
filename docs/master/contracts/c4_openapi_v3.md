@@ -174,3 +174,8 @@ B47 moves an operation from `x-c4-v3-product-api.paths` into the top-level `path
     - Lane B may refine the draft before mounting and sends the changes to the Integrator.
   - **B78 frame stats:** `Frame.max_depth_m`, `wet_cells` and `wet_area_km2` cover the full-resolution frame with the display mask applied. They sit in the frame list only; the TGV3 header is unchanged.
   - **Drafts Lane B writes and sends before mounting:** observed rainfall (B84), forecast skill (B85), reservoir releases (B87, only if data exists), the evacuation planner (B89), alerts and outbox (B91) and citizen reports (B93).
+- **2026-11-29 B78 basis agreed with Lane B:**
+  - **Cells counted:** class 0 only on grids with a display mask (A31 for v1, A32 for v2), which excludes water bodies, channels, quarries, class 4 and outside cells. All active cells count on grids without a mask.
+  - **Definitions:** depth_cm >= 10 counts as wet; area = wet_cells x cell^2.
+  - **Storage:** a `frame_stats.json` sidecar per run, with its basis recorded.
+  - **Consequence:** the frame max can be lower than the summary peak, and the description says so.

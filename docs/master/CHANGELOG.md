@@ -1105,3 +1105,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-29 20:15:59 Claimed B82 by UI
 
 - 2026-11-29 20:17:09 B91 code verified (live pending); B95a verified; on-battery Iris Xe measured by UI (M9 closes on evidence); /v3/routes 500 sent to Lane B.
+
+- 2026-11-29 20:19:24 B91 promoted after the live check; B84/B85 drafts recorded; A48 (IMERG verification window) registered.

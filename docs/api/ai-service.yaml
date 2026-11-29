@@ -3450,6 +3450,110 @@
           }
         }
       }
+    },
+    "/v3/alerts": {
+      "get": {
+        "operationId": "v3ListAlerts",
+        "summary": "Generated alerts from the local outbox, newest first. Rules run after each live headline is published (members do not trigger them); there is no POST. (B91; mounted 3363040.)",
+        "tags": [
+          "c4-v3"
+        ],
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "rule",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ward_risk_change",
+                "corridor_blocked",
+                "reservoir_storage",
+                "forecast_disagreement"
+              ]
+            }
+          },
+          {
+            "name": "run_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Alert list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/AlertList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v3/alerts/status": {
+      "get": {
+        "operationId": "v3GetAlertStatus",
+        "summary": "Alert engine, rules, notifiers, counts, rate limits. (B91; mounted 3363040.)",
+        "tags": [
+          "c4-v3"
+        ],
+        "responses": {
+          "200": {
+            "description": "Alert status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/AlertStatus"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -9756,6 +9860,110 @@
             }
           }
         }
+      },
+      "/v3/alerts": {
+        "get": {
+          "operationId": "v3ListAlerts",
+          "summary": "Generated alerts from the local outbox, newest first. Rules run after each live headline is published (members do not trigger them); there is no POST. (B91; mounted 3363040.)",
+          "tags": [
+            "c4-v3"
+          ],
+          "parameters": [
+            {
+              "name": "since",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            {
+              "name": "rule",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "ward_risk_change",
+                  "corridor_blocked",
+                  "reservoir_storage",
+                  "forecast_disagreement"
+                ]
+              }
+            },
+            {
+              "name": "run_id",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "limit",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200,
+                "default": 50
+              }
+            },
+            {
+              "name": "cursor",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Alert list",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/AlertList"
+                  }
+                }
+              }
+            },
+            "422": {
+              "description": "Invalid",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v3/alerts/status": {
+        "get": {
+          "operationId": "v3GetAlertStatus",
+          "summary": "Alert engine, rules, notifiers, counts, rate limits. (B91; mounted 3363040.)",
+          "tags": [
+            "c4-v3"
+          ],
+          "responses": {
+            "200": {
+              "description": "Alert status",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/AlertStatus"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "components": {
@@ -9768,9 +9976,12 @@
             "PUBLISHED_SNAPSHOT",
             "SCENARIO_INPUT",
             "REPLAY",
-            "STATIC_REFERENCE"
+            "STATIC_REFERENCE",
+            "OBSERVED_SATELLITE",
+            "REANALYSIS",
+            "DERIVED"
           ],
-          "description": "SIMULATED = flood-engine output; MODEL_FORECAST = Open-Meteo numerical weather model; PUBLISHED_SNAPSHOT = CFM-DSS public dashboard read; SCENARIO_INPUT = owner-set value; REPLAY = archived historical record; STATIC_REFERENCE = OSM/ward/boundary data. No value with a non-observed mode may be shown as observed."
+          "description": "SIMULATED = flood-engine output; MODEL_FORECAST = Open-Meteo numerical weather model; PUBLISHED_SNAPSHOT = CFM-DSS public dashboard read; SCENARIO_INPUT = owner-set value; REPLAY = archived historical record; STATIC_REFERENCE = OSM/ward/boundary data. No value with a non-observed mode may be shown as observed. OBSERVED_SATELLITE = satellite precipitation estimate (GPM IMERG; not gauges); REANALYSIS = ERA5 reanalysis (Open-Meteo archive; model-assimilated, not an observation); DERIVED = statistics computed by TwinGuard from other sources. (B84/B85, v1.2.)"
         },
         "LonLat": {
           "type": "object",
@@ -10568,6 +10779,17 @@
                       "type": "string"
                     }
                   }
+                },
+                "observed_so_far": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/x-c4-v3-product-api/components/schemas/ObservedSoFar"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "DRAFT (B84). Computed when read."
                 }
               }
             },
@@ -10606,6 +10828,17 @@
                 null
               ],
               "description": "Why frames_available is false when the frames were removed: live_retention = trimmed by CR-022 size-based retention (newest 4 live runs keep frames). null otherwise, including queued, running and failed runs. The enum may only grow additively. Runs moved to runs_archive (B77) are not served at all (404). (B79, post-v1.1; mounted f21f54c.)"
+            },
+            "observed_rainfall": {
+              "anyOf": [
+                {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/ObservedRainfall"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "DRAFT (B84). Event replays with an IMERG file; null otherwise."
             }
           },
           "example": {
@@ -12936,6 +13169,17 @@
                 "$ref": "#/x-c4-v3-product-api/components/schemas/LiveMember"
               },
               "description": "Copied from the headline run (so LiveStatus.latest has it too). /v3/live/latest still returns the headline."
+            },
+            "observed_so_far": {
+              "anyOf": [
+                {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/ObservedSoFar"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "DRAFT (B84). Also present as SimulationRun.live.observed_so_far on live runs, computed when read (not stored)."
             }
           },
           "example": {
@@ -14332,7 +14576,7 @@
         },
         "Alert": {
           "type": "object",
-          "description": "DRAFT (B91, v1.2; not yet mounted). One generated alert from the outbox. Never an official warning.",
+          "description": "(B91, v1.2; mounted 3363040.) One generated alert from the outbox. Never an official warning.",
           "required": [
             "alert_id",
             "rule",
@@ -14464,7 +14708,7 @@
             "alerts",
             "disclaimer"
           ],
-          "description": "DRAFT (B91). Newest first.",
+          "description": "(B91; mounted 3363040.) Newest first.",
           "properties": {
             "alerts": {
               "type": "array",
@@ -14491,7 +14735,7 @@
             "notifiers",
             "counts"
           ],
-          "description": "DRAFT (B91). Engine, rule and notifier state. Never exposes the webhook URL, tokens or personal data.",
+          "description": "(B91; mounted 3363040.) Engine, rule and notifier state. Never exposes the webhook URL, tokens or personal data.",
           "properties": {
             "enabled": {
               "type": "boolean",
@@ -14611,6 +14855,401 @@
               "type": "number"
             }
           }
+        },
+        "ObservedRainfall": {
+          "type": "object",
+          "description": "DRAFT (B84, v1.2; not yet mounted). IMERG rainfall over a replay's own simulated window, beside the forcing it used. Read from A40 files; no Earth Engine call at request time.",
+          "required": [
+            "source_mode",
+            "product",
+            "run",
+            "window_utc",
+            "cma_total_mm",
+            "forcing_total_mm",
+            "coverage",
+            "attribution"
+          ],
+          "properties": {
+            "source_mode": {
+              "const": "OBSERVED_SATELLITE"
+            },
+            "product": {
+              "type": "string",
+              "description": "'GPM IMERG V07 (NASA/GPM_L3/IMERG_V07)'."
+            },
+            "run": {
+              "type": "string",
+              "enum": [
+                "permanent",
+                "provisional",
+                "mixed"
+              ],
+              "description": "IMERG Final (permanent) or near-real-time (provisional)."
+            },
+            "window_utc": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "cma_total_mm": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "CMA area-weighted mean over the window (sum of rate x 0.5 h)."
+            },
+            "forcing_total_mm": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "The run's own rainfall forcing over the same window (event input)."
+            },
+            "ratio_observed_over_forcing": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "coverage": {
+              "type": "object",
+              "required": [
+                "half_hours_present",
+                "half_hours_expected"
+              ],
+              "properties": {
+                "half_hours_present": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "half_hours_expected": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "hourly_mm": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "peak_hour_utc": {
+              "type": "object",
+              "properties": {
+                "observed": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "forcing": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              }
+            },
+            "event_total_72h_mm": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "IMERG over the event's full 72 h (shows how much of the event the run window holds)."
+            },
+            "note": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "attribution": {
+              "const": "NASA GPM IMERG V07 via Google Earth Engine"
+            }
+          }
+        },
+        "ObservedSoFar": {
+          "type": "object",
+          "description": "DRAFT (B84, v1.2; not yet mounted). IMERG observed rain since the live run's forecast window start, compared with the driving model over the same hours. Usually unavailable for the newest cycle: IMERG in Earth Engine lags ~20-34 h.",
+          "required": [
+            "available",
+            "source_mode"
+          ],
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "When false: e.g. 'IMERG lags 20-34 h behind real time', 'no IMERG file', 'coverage below 80 %'."
+            },
+            "window_utc": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "newest_image_start_utc": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "latency_h": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "coverage": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "half_hours_present",
+                    "half_hours_expected"
+                  ],
+                  "properties": {
+                    "half_hours_present": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "half_hours_expected": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "cma_total_mm": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "forecast_same_window_mm": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "Driving model's domain mean over the same hours (forecast_spread hourly_mm)."
+            },
+            "run": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "permanent",
+                "provisional",
+                "mixed",
+                null
+              ]
+            },
+            "source_mode": {
+              "const": "OBSERVED_SATELLITE"
+            }
+          }
+        },
+        "ForecastSkill": {
+          "type": "object",
+          "description": "DRAFT (B85, v1.2; not yet mounted). Per-model 72 h domain-mean forecast totals of past live headlines compared with a reference. Small sample; NOT a validated skill score.",
+          "required": [
+            "n_cycles",
+            "window_hours",
+            "models",
+            "reference",
+            "small_sample_note",
+            "computed_at",
+            "source_mode"
+          ],
+          "properties": {
+            "n_cycles": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "window_hours": {
+              "const": 72
+            },
+            "cycles_considered": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cycles_skipped": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "run_id": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "event_threshold_mm": {
+              "type": "number",
+              "description": "72 h domain-mean total that counts as an event (default 50)."
+            },
+            "models": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "model",
+                  "n"
+                ],
+                "properties": {
+                  "model": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "n": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "bias_mm": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "mae_mm": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "hit": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "miss": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "false_alarm": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "correct_negative": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "per_cycle": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "run_id": {
+                          "type": "string"
+                        },
+                        "window_utc": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "forecast_mm": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "reference_mm": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "reference": {
+              "type": "object",
+              "required": [
+                "kind",
+                "source_mode"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "imerg",
+                    "era5"
+                  ]
+                },
+                "source_mode": {
+                  "type": "string",
+                  "enum": [
+                    "OBSERVED_SATELLITE",
+                    "REANALYSIS"
+                  ]
+                },
+                "coverage_threshold": {
+                  "type": "number"
+                },
+                "domain": {
+                  "type": "string",
+                  "description": "Same citywide_120m active cells as forecast_spread (nearest reference point)."
+                }
+              }
+            },
+            "events_in_sample": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Cycles whose reference total reached event_threshold_mm."
+            },
+            "small_sample_note": {
+              "type": "string",
+              "description": "Computed from the sample, e.g. 'n = 12 cycles, 0 reached 50 mm: not a validated skill score'."
+            },
+            "computed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "source_mode": {
+              "const": "DERIVED"
+            }
+          }
         }
       }
     },
@@ -14618,72 +15257,35 @@
     "proposed_paths_rule": "Stages. (0) `draft_paths`: approved, recorded contract that is not mounted yet; no test reads it. (1) `planned_paths` and (2) `proposed_paths`: B47's tests read both and require the operations to be mounted, so only mounted operations may sit there. (3) `paths` plus top-level `paths`: promoted by the Integrator after the parity tests pass. When a lane mounts a draft operation, it tells the Integrator, who moves it from `draft_paths` straight to `paths` after a runtime-parity check.",
     "planned_paths": {},
     "draft_paths": {
-      "/v3/alerts": {
+      "/v3/forecast-skill": {
         "get": {
-          "operationId": "v3ListAlerts",
-          "summary": "DRAFT (B91). Generated alerts from the local outbox, newest first. Rules run after each live headline is published (members do not trigger them); there is no POST.",
+          "operationId": "v3GetForecastSkill",
+          "summary": "DRAFT (B85). Per-model forecast skill table for past live cycles against IMERG (OBSERVED_SATELLITE) or ERA5 (REANALYSIS).",
           "tags": [
             "c4-v3"
           ],
           "parameters": [
             {
-              "name": "since",
-              "in": "query",
-              "required": false,
-              "schema": {
-                "type": "string",
-                "format": "date-time"
-              }
-            },
-            {
-              "name": "rule",
+              "name": "reference",
               "in": "query",
               "required": false,
               "schema": {
                 "type": "string",
                 "enum": [
-                  "ward_risk_change",
-                  "corridor_blocked",
-                  "reservoir_storage",
-                  "forecast_disagreement"
-                ]
-              }
-            },
-            {
-              "name": "run_id",
-              "in": "query",
-              "required": false,
-              "schema": {
-                "type": "string"
-              }
-            },
-            {
-              "name": "limit",
-              "in": "query",
-              "required": false,
-              "schema": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 200,
-                "default": 50
-              }
-            },
-            {
-              "name": "cursor",
-              "in": "query",
-              "required": false,
-              "schema": {
-                "type": "string"
+                  "imerg",
+                  "era5"
+                ],
+                "default": "imerg"
               }
             }
           ],
           "responses": {
             "200": {
-              "description": "Alert list",
+              "description": "Forecast skill",
               "content": {
                 "application/json": {
                   "schema": {
-                    "$ref": "#/x-c4-v3-product-api/components/schemas/AlertList"
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ForecastSkill"
                   }
                 }
               }
@@ -14697,24 +15299,13 @@
                   }
                 }
               }
-            }
-          }
-        }
-      },
-      "/v3/alerts/status": {
-        "get": {
-          "operationId": "v3GetAlertStatus",
-          "summary": "DRAFT (B91). Alert engine, rules, notifiers, counts, rate limits.",
-          "tags": [
-            "c4-v3"
-          ],
-          "responses": {
-            "200": {
-              "description": "Alert status",
+            },
+            "503": {
+              "description": "Unavailable",
               "content": {
                 "application/json": {
                   "schema": {
-                    "$ref": "#/x-c4-v3-product-api/components/schemas/AlertStatus"
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
                   }
                 }
               }

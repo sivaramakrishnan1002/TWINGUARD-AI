@@ -203,3 +203,17 @@ B47 moves an operation from `x-c4-v3-product-api.paths` into the top-level `path
     2. **Webhook:** https URLs only, no redirects, 5 s timeout, one attempt, and the URL is never logged or returned.
     3. **Disclaimer:** a constant on every alert and list; severity has no 'critical'.
     4. **UI:** B92 already exists for the alert log panel; /v3/alerts is not API-only.
+- **2026-11-29 B91 promoted:** `v3ListAlerts` and `v3GetAlertStatus` moved to `paths` after the :8000 check (restart 20:15 IST from 9575920).
+  - **Status endpoint:** enabled; console and file enabled; webhook disabled and not configured; SMS and WhatsApp hard_disabled.
+  - **List endpoint:** returns an empty list with the disclaimer; a malformed `since` gives 422. No cycle had run since the restart.
+- **2026-11-29 B84/B85 drafted (Lane B proposal, Integrator review):**
+  - **SourceMode** gains three values:
+    - `OBSERVED_SATELLITE` (IMERG, not gauges);
+    - `REANALYSIS` (ERA5 via the Open-Meteo archive; never shown as observed);
+    - `DERIVED`.
+  - **B84:** new `ObservedRainfall` on `SimulationRun.observed_rainfall`, for replays with an IMERG file. New `ObservedSoFar` on `LiveLatest.observed_so_far` and `SimulationRun.live.observed_so_far`, computed when read. The service reads only A40 files and never calls Earth Engine.
+  - **B85:** `v3GetForecastSkill` `GET /v3/forecast-skill?reference=imerg|era5` returns `ForecastSkill`.
+  - **Integrator corrections:**
+    1. **ERA5 labelling:** the ERA5 reference is `REANALYSIS`, not an observation.
+    2. **Computed caveat:** `small_sample_note` is computed from the sample (n and events reached), not a fixed "windows were dry". `events_in_sample` and `event_threshold_mm` are added.
+    3. **Archive calls:** ERA5 archive calls are cached forever, capped at one batch a day and counted in the existing budget.

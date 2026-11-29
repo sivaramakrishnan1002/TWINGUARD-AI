@@ -8826,7 +8826,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "2026-11-29 Contract drafted (ObservedRainfall, ObservedSoFar, SourceMode OBSERVED_SATELLITE)."
       ]
     },
     {
@@ -8836,7 +8837,8 @@
       "phase": "v1.2-P1",
       "status": "ready",
       "depends_on": [
-        "A40"
+        "A40",
+        "A48"
       ],
       "prerequisites": [],
       "inputs": [],
@@ -8860,7 +8862,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "2026-11-29 Contract drafted (ForecastSkill, v3GetForecastSkill). The ERA5 reference is REANALYSIS; small_sample_note is computed. Depends on A48 for full IMERG coverage."
       ]
     },
     {
@@ -9227,7 +9230,8 @@
         "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
         "Built to the accepted draft (7e891f8) and its refinements: alr- ids; reservoir rule only for CFM-DSS source_date <= 48 h (else skipped, reason in status); https-only webhook, no redirects, 5 s, one attempt, URL never shown or logged; constant disclaimer; severities info/watch/warning. Tests 11 (dedup 6 h, per-cycle and per-hour limits keep highest severity, first cycle no ward alerts, SMS/WhatsApp hard-disabled, webhook off by default, no URL in responses/logs/outbox, contract validation). Suite 265 passed. Dry run on real runs: 1 forecast_disagreement, then 20 ward_risk_change (cap), 2015 replay 19 corridor warnings + 398 rate-suppressed. Also declares 204 on v3GetRoadTile. Live check after General's restart.",
         "2026-11-29 Integrator verified 3363040 and 5bd7725 in code: alerts.py, plus hooks in live.py, roads_city.py and router.py; README; 11 tests (schema-validated against the draft); dry-run evidence. No tokens, no URLs. All 4 refinements are built (stale reservoir skip, https-only no-redirect webhook, constant disclaimer, no \"critical\"). Suite 265. The live check after the coordinator restart is pending, then promotion. Product note: the second live headline raised 20 ward_risk_change (the per-cycle cap) from one cycle to the next, which is alert fatigue. Hysteresis is requested as a B91 follow-up.",
-        "2026-11-29 Bookkeeping: UI commit 9575920 also included the claim.py/finish.py STATE entries for A47 (claimed) and B91 (finished), unchanged. Nothing is lost."
+        "2026-11-29 Bookkeeping: UI commit 9575920 also included the claim.py/finish.py STATE entries for A47 (claimed) and B91 (finished), unchanged. Nothing is lost.",
+        "2026-11-29 Integrator live check (:8000 restarted 20:15 IST from 9575920): /v3/alerts/status enabled; console and file enabled; webhook disabled; sms and whatsapp hard_disabled; counts 0. /v3/alerts is empty with the disclaimer; since=bad gives 422. The runtime declares 204 on road tiles. PROMOTED (50 paths / 52 operations). First rule evaluations come at the 17:01Z cycle (ward changes from 20:01Z). The hysteresis follow-up is still requested."
       ]
     },
     {
@@ -9884,6 +9888,41 @@
       ],
       "notes": [
         "2026-11-29 Registered by Integrator under OD-2026-11-29c."
+      ]
+    },
+    {
+      "id": "A48",
+      "lane": "A",
+      "title": "IMERG verification window extraction (17-28 Nov and onward) for B85 forecast skill",
+      "phase": "v1.2-P1",
+      "status": "ready",
+      "depends_on": [
+        "A40"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "pipelines/a40_imerg/"
+      ],
+      "outputs": [
+        "pipelines/a40_imerg/extract.py",
+        "tests/flood_engine/test_a48_window.py"
+      ],
+      "acceptance": [
+        "Add `extract window --start --end` to the A40 extractor (same format, lattice and labels), and extract 2026-11-17 to the newest available image, so every archived live cycle since B66 and B74 has IMERG coverage. Record per-file coverage and the IMERG run (permanent or provisional).",
+        "Idempotent and appendable (later runs fill new half-hours only). Data under data/features/v3/imerg/ (git-ignored). Tests.",
+        "Keep the live 3 h cycle and the canonical runs working. No hard deletes, no tokens. finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator at Lane B's request (B85 needs IMERG for every archived live cycle). Small: after A47, before A38 resumes."
       ]
     }
   ],

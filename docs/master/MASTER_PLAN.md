@@ -11,7 +11,7 @@ Build an auditable flood digital twin for the Chennai Metropolitan Area. Current
 - G0: `ready`; C1-C8: frozen at v0.
 - Gate status: G0 `ready` ([report](GATE_G0_REPORT.md)); G1 `ready` ([report](GATE_G1_REPORT.md)); G2 `ready` ([report](GATE_G2_REPORT.md)); G3 `ready` ([report](GATE_G3_REPORT.md)); G4 `ready` ([report](GATE_G4_REPORT.md)); G5 `ready` ([report](GATE_G5_REPORT.md)); G6 `ready` ([report](GATE_G6_REPORT.md)); G7 `not_started`; G8 `not_started`.
 - Running tasks: B82, A38, B84, A47.
-- Selector-ready tasks: A: A41, A44, A46; B: B85, B89, B92, B93, B97; I: none.
+- Selector-ready tasks: A: A41, A44, A46, A48; B: B89, B92, B93, B97; I: none.
 
 <!-- CURRENT STATE END -->
 
@@ -253,7 +253,7 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | A39 | Validation against Sentinel-1 SAR flood extents (Dec 2015, Nov 2021, Nov 2023) | A | — | done_with_caveats |
 | A40 | GPM IMERG V07 rainfall extraction via Earth Engine (events and live window) | A | — | done |
 | B84 | Observed satellite rainfall (IMERG) in replays and as "observed so far" in live mode | B | A40 | running |
-| B85 | Per-model forecast skill table (ECMWF, UKMO, ICON vs IMERG and Open-Meteo archive) | B | A40 | ready |
+| B85 | Per-model forecast skill table (ECMWF, UKMO, ICON vs IMERG and Open-Meteo archive) | B | A40, A48 | ready |
 | B86 | Observed rainfall and forecast skill in the UI - ui session | B | B84, B85 | not_started |
 | A41 | Storm-drainage sink (parameterised, ASSUMPTION), calibrated on 2015 | A | A39 | not_started |
 | A42 | Astronomical tide boundary at the Adyar, Cooum, Ennore and Kovalam outlets | A | A41 | not_started |
@@ -284,5 +284,6 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | A46 | Optional: Dec 2023 extent check with cloud-screened Sentinel-2 MNDWI (labelled, not SAR) | A | A39 | not_started |
 | A47 | New 72 h Dec 2023 canonical replay on citywide_30m_v2 (OD-2026-11-29c) | A | A40 | running |
 | B99 | Switch the 2023 canonical to the A47 72 h run; label 2ea578e2 superseded (OD-2026-11-29c) | B | A47 | not_started |
+| A48 | IMERG verification window extraction (17-28 Nov and onward) for B85 forecast skill | A | A40 | ready |
 
 <!-- TASK TABLE END -->

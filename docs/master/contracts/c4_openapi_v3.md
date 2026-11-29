@@ -154,3 +154,11 @@ B47 moves an operation from `x-c4-v3-product-api.paths` into the top-level `path
   - **SimulationList:** gains `canonical` {event_key: run_id} and `default_baseline_run_id`.
   - **Catalogue contents:** 3 canonical 30 m v2 event replays, the latest live headline and its completed members, and up to 5 of the user's completed runs from the last 24 h.
   - **What-if baseline:** stays required. The UI picks defaults from `canonical` and `default_baseline_run_id`.
+- **2026-11-29 frame availability (B79/B80, post-v1.1), additive; drafted before mounting:**
+  - **Finding** (coordinator's full e2e recheck on 7d420d2: 99/104 on RTX 3050, all 5 failures on the What-if tab):
+    - with no what-if in the last 24 h, the tab falls back to `whatif-20261124T130223Z-ec8b82d6`;
+    - its baseline, live run `sim-20261124T124605Z-5f3d1c7e`, lost its frames to CR-022 retention;
+    - `depth.bin` and `/comparison` therefore return 503 `unavailable`, and the panels show "—" with no reason. The summary Impact table still works.
+  - **SimulationRun** gains `frames_available` (boolean) and `frames_removed_reason` (`live_retention` | null). Both are present in every SimulationRun response: detail, `view=all` and `view=catalogue`. This deliberately relaxes B75's byte-identical default-list rule for these two fields only.
+  - **Unchanged:** every operation, the 503 `unavailable` for frame requests on a run without frames, and the required what-if baseline.
+  - **Client rule (B80):** when the what-if run or its baseline has `frames_available=false`, do not request frame data or `/comparison`. Show a labelled reason and the summary comparison. Prefer a fallback what-if whose baseline still has frames, and offer "Run this scenario on today's forecast" (`POST /v3/simulations`, mode what_if, same modifiers, baseline = `default_baseline_run_id`).

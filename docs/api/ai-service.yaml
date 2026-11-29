@@ -10207,6 +10207,21 @@
                 "null"
               ],
               "description": "Display label in the catalogue view, e.g. 'Chennai floods \u00b7 Dec 2015', 'Live forecast \u00b7 <issued HH:MM IST>'. Omitted outside the catalogue view. (B75, OD-2026-11-20; mounted 4a93d65.)"
+            },
+            "frames_available": {
+              "type": "boolean",
+              "description": "DRAFT (B79, post-v1.1; not yet mounted). true when this run's per-frame outputs (depth/flow frames and their B63 serving caches) are on disk, so /depth, /depth.bin, /depth-tiles, /flow*, /wards?frame_index, /roads and /comparison can be served. false when the frames were removed, e.g. by CR-022 retention (only the newest 4 live runs keep frames); the run document and summary stay available. Present in EVERY SimulationRun response (detail, list view=all and view=catalogue) and computed from the store at request time. Clients must check it before requesting frame data."
+            },
+            "frames_removed_reason": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "live_retention",
+                null
+              ],
+              "description": "DRAFT (B79, post-v1.1; not yet mounted). Why frames_available is false: live_retention = removed by CR-022 size-based retention (newest 4 live runs keep frames). null when frames_available is true. The enum may only grow additively. Runs moved to runs_archive (B77) are not served at all (404), so they need no value."
             }
           },
           "example": {

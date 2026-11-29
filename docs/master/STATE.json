@@ -8399,6 +8399,79 @@
       "notes": [
         "2026-11-28 Registered PARKED (future list, after v1.1) by the Integrator on UI's B72 caveat (b), as the coordinator preferred. Not a v1.1 prerequisite. Unpark only on the coordinator's word."
       ]
+    },
+    {
+      "phase": "B",
+      "prerequisites": [],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "id": "B79",
+      "lane": "B",
+      "title": "Serve SimulationRun.frames_available / frames_removed_reason (post-v1.1)",
+      "status": "ready",
+      "depends_on": [],
+      "inputs": [
+        "docs/api/ai-service.yaml",
+        "docs/master/contracts/c4_openapi_v3.md"
+      ],
+      "outputs": [
+        "services/ai-service/app/v3/runs.py",
+        "services/ai-service/app/v3/models.py",
+        "tests/ai_service/test_v3_frames_available.py"
+      ],
+      "acceptance": [
+        "Mount the drafted fields on every SimulationRun response: GET /v3/simulations/{run_id}, and list view=all and view=catalogue. frames_available is computed from the store (frames or B63 caches present), and frames_removed_reason is live_retention when CR-022 retention removed them, otherwise null.",
+        "Tests: a completed run with frames gives true/null; a live run pruned by retention gives false/live_retention, and its frame operations still return 503 unavailable (unchanged); queued and running runs are defined and documented (true only once frames exist).",
+        "Runtime OpenAPI parity: the Integrator promotes the fields from DRAFT to mounted after checking. On :8000, sim-20261124T124605Z-5f3d1c7e reports false/live_retention."
+      ],
+      "notes": [
+        "2026-11-29 Registered by Integrator (post-v1.1 fix) from the coordinator's full e2e recheck on 7d420d2: 99/104 on RTX 3050, and all 5 failures are on the What-if tab. The fallback what-if whatif-20261124T130223Z-ec8b82d6 has baseline sim-20261124T124605Z-5f3d1c7e, whose frames CR-022 retention removed, so depth.bin and /comparison return 503 \"unavailable\" and the panels show \"\u2014\" with no reason. Contract drafted in docs/api/ai-service.yaml (SimulationRun.frames_available, frames_removed_reason) and c4_openapi_v3.md."
+      ]
+    },
+    {
+      "phase": "B",
+      "prerequisites": [],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "id": "B80",
+      "lane": "B",
+      "title": "What-if tab: handle baselines without frames, plus an e2e case (post-v1.1) - ui session",
+      "status": "blocked_prerequisite",
+      "depends_on": [
+        "B79"
+      ],
+      "inputs": [
+        "docs/master/contracts/c4_openapi_v3.md",
+        "docs/ui/B72_NINE_TABS.md"
+      ],
+      "outputs": [
+        "frontend/src/ui/product/tabs9c.tsx",
+        "tests/ui/product/",
+        "tests/e2e/ui_7tabs_e2e.mjs",
+        "docs/ui/B72_NINE_TABS.md"
+      ],
+      "acceptance": [
+        "When the what-if run or its baseline has frames_available=false, request no depth.bin, depth tiles or /comparison (no 503s, so no console errors). Show a labelled note such as: 'Baseline flood frames were cleared by the automatic clean-up (only the newest 4 live forecasts keep them); summary comparison below'. Keep the summary Impact table.",
+        "Fallback choice: prefer the newest what-if whose own and baseline frames are available. Offer 'Run this scenario on today's forecast' (POST /v3/simulations, mode what_if, same modifiers, baseline = default_baseline_run_id).",
+        "Unit test plus an e2e case for the stale-baseline what-if. Full e2e 104/104 (or more) on RTX 3050 with 0 console errors."
+      ],
+      "notes": [
+        "2026-11-29 Registered by Integrator (post-v1.1 fix) from the coordinator's full e2e recheck on 7d420d2: 99/104 on RTX 3050, and all 5 failures are on the What-if tab. The fallback what-if whatif-20261124T130223Z-ec8b82d6 has baseline sim-20261124T124605Z-5f3d1c7e, whose frames CR-022 retention removed, so depth.bin and /comparison return 503 \"unavailable\" and the panels show \"\u2014\" with no reason. Contract drafted in docs/api/ai-service.yaml (SimulationRun.frames_available, frames_removed_reason) and c4_openapi_v3.md."
+      ]
     }
   ],
   "gates": [

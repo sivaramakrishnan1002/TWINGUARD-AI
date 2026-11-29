@@ -8916,7 +8916,7 @@
       "lane": "B",
       "title": "Reservoir releases: ingest CFM-DSS outflow or surplus if published, else keep the labelled A28 rule",
       "phase": "v1.2-P1",
-      "status": "not_started",
+      "status": "blocked_manual",
       "depends_on": [],
       "prerequisites": [],
       "inputs": [],
@@ -8929,17 +8929,21 @@
         "Check whether CFM-DSS publishes outflow, surplus or release figures. Document the finding with dates. If they are published: a contract draft first, then ingest as observed (source and freshness labelled) and use them in live inflow, with no polling beyond the current budget. If not: keep A28 and record why. Tests.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
-      "evidence": [],
-      "session": null,
-      "claimed_at": null,
+      "evidence": [
+        "docs/trackb/B87_RESERVOIR_RELEASES.md"
+      ],
+      "session": "Lane B",
+      "claimed_at": "2026-11-29T15:08:50+0530",
       "finished_at": null,
-      "commit": null,
+      "commit": "9d7a3ca",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "CFM-DSS dashboard (read once 29 Nov 2026 09:40 GMT) shows Total Inflow/Total Outflow (cusec) per reservoir via the undocumented /Master/GetHistoricalDataForReservoir route; meaning (release vs spill vs total discharge), timing and terms unknown. Route not called: reading it needs an owner decision (automated call refused in the Lane B session). A28 ASSUMPTION kept; no code or API change. Owner items: permission to read the route at most daily, and the meaning of Total Outflow.",
+        "2026-11-29 Integrator: the blocked_manual outcome is accepted. Lane B rightly did not call the undocumented route /Master/GetHistoricalDataForReservoir, which uses a token scraped from the page, and this is not to be routed to another session. The A28 rule stays as the labelled ASSUMPTION. Owner item M14 is registered. If the owner has not decided by the Phase 1 closeout (I30), B87 closes done_with_caveats (\"A28 kept; published outflow not ingested pending the owner\") so that G7 is not held."
       ]
     },
     {
@@ -9631,6 +9635,34 @@
       "notes": [
         "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
         "Owner-only, tracked but NOT a v1.2 blocker (OD-2026-11-29)."
+      ]
+    },
+    {
+      "id": "M14",
+      "lane": "M",
+      "title": "CFM-DSS outflow: allow a once-daily read of the dashboard history route, and confirm what 'Total Outflow' means",
+      "phase": "v1.2-owner",
+      "status": "blocked_manual",
+      "depends_on": [],
+      "prerequisites": [
+        "human action required"
+      ],
+      "inputs": [
+        "docs/trackb/B87_RESERVOIR_RELEASES.md"
+      ],
+      "outputs": [],
+      "acceptance": [],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": true,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator from B87. The owner decides: (1) whether the system may read the undocumented CFM-DSS route /Master/GetHistoricalDataForReservoir (it needs a token taken from the public page) at most once a day within the CFM-DSS budget; and (2) whether 'Total Outflow' (cusec) means release, spill or total discharge, or else accept the label 'published outflow (meaning unconfirmed)'. If both are answered, Lane B sends a ReservoirOutflow contract draft before any ingest. Not a v1.2 blocker."
       ]
     }
   ],

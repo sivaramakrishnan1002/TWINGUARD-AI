@@ -11,7 +11,7 @@ Build an auditable flood digital twin for the Chennai Metropolitan Area. Current
 - G0: `ready`; C1-C8: frozen at v0.
 - Gate status: G0 `ready` ([report](GATE_G0_REPORT.md)); G1 `ready` ([report](GATE_G1_REPORT.md)); G2 `ready` ([report](GATE_G2_REPORT.md)); G3 `ready` ([report](GATE_G3_REPORT.md)); G4 `ready` ([report](GATE_G4_REPORT.md)); G5 `ready` ([report](GATE_G5_REPORT.md)); G6 `ready` ([report](GATE_G6_REPORT.md)); G7 `not_started`; G8 `not_started`.
 - Running tasks: A37, B83.
-- Selector-ready tasks: A: A38, A39, A40, A44; B: B87, B91, B93, B97; I: none.
+- Selector-ready tasks: A: A38, A39, A40, A44; B: B91, B93, B97; I: none.
 
 <!-- CURRENT STATE END -->
 
@@ -257,7 +257,7 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | B86 | Observed rainfall and forecast skill in the UI - ui session | B | B84, B85 | not_started |
 | A41 | Storm-drainage sink (parameterised, ASSUMPTION), calibrated on 2015 | A | A39 | not_started |
 | A42 | Astronomical tide boundary at the Adyar, Cooum, Ennore and Kovalam outlets | A | A41 | not_started |
-| B87 | Reservoir releases: ingest CFM-DSS outflow or surplus if published, else keep the labelled A28 rule | B | — | not_started |
+| B87 | Reservoir releases: ingest CFM-DSS outflow or surplus if published, else keep the labelled A28 rule | B | — | blocked_manual |
 | A43 | v1.2 Phase 1: final report and paper update | A | A37, B81, B82, B78, B83, A38, A39, A40, B84, B85, B86, A41, A42, B87 | not_started |
 | B88 | v1.2 Phase 1: handbook update | B | A37, B81, B82, B78, B83, A38, A39, A40, B84, B85, B86, A41, A42, B87 | not_started |
 | I30 | v1.2 Phase 1 closeout (gate G7): full e2e, pytest, secret scan, docs review | I | A43, B88 | not_started |
@@ -279,5 +279,6 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | M11 | Cloud account and hosting cost decision (B97 guide) | M | — | blocked_manual |
 | M12 | MoUs with GCC, TNSDMA and IMD | M | — | blocked_manual |
 | M13 | IMD station (gauge) data access beyond IMERG | M | — | blocked_manual |
+| M14 | CFM-DSS outflow: allow a once-daily read of the dashboard history route, and confirm what 'Total Outflow' means | M | — | blocked_manual |
 
 <!-- TASK TABLE END -->

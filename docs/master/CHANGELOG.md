@@ -1069,3 +1069,9 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-29 15:36:49 Claimed B81 by Lane B
 
 - 2026-11-29 19:31:14 OD-2026-11-29b: CFM-DSS route not read; B87 done_with_caveats; M14 closed; WRD/CFM-DSS access added to M13.
+
+- 2026-11-29 19:37:17 Finished B81: done
+
+- 2026-11-29 19:37:27 B95 split into B95a (phone layout, ready) and B95b (field features).
+
+- 2026-11-29 19:37:37 Finished A39: done

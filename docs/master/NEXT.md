@@ -24,8 +24,11 @@
 
 ## Ready tasks by lane B
 
+- **B82 — R1: citywide road states and routing in the UI - ui session** (not_started)
+- **B89 — Evacuation planner: capacity vs exposure per ward, time-dependent safe routes, evacuation order** (not_started)
 - **B91 — Alert rule engine with an outbox and pluggable notifiers** (not_started)
 - **B93 — Citizen flood reports: POST, local store, moderation, map layer, model comparison** (not_started)
+- **B95a — Phone layout (375 px) for the existing 9 tabs - ui session** (ready)
 - **B97 — Deployment readiness: GPU Docker image and a cloud deployment guide** (not_started)
 
 ## Ready tasks by lane I
@@ -43,7 +46,6 @@
 
 ## Running tasks
 
-- **B81 — R1: serve citywide road states (roads.bin, road network, road tiles) and citywide routing** (running)
 - **A39 — Validation against Sentinel-1 SAR flood extents (Dec 2015, Nov 2021, Nov 2023)** (running)
 
 ## Next gate

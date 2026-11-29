@@ -8551,7 +8551,7 @@
       "lane": "B",
       "title": "R1: serve citywide road states (roads.bin, road network, road tiles) and citywide routing",
       "phase": "v1.2-P0",
-      "status": "running",
+      "status": "done",
       "depends_on": [
         "A37"
       ],
@@ -8572,18 +8572,24 @@
         "Tests (format, edge order, states vs JSON /roads on a bbox, 503 on cleared frames, tile 204). Evidence on :8000 after the coordinator restarts it.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/trackb/B81_ROADS_EVIDENCE.json",
+        "tests/ai_service/test_v3_roads_city.py",
+        "tests/e2e/b81_roads_check.py",
+        "services/ai-service/app/v3/roads_city.py"
+      ],
       "session": "Lane B",
       "claimed_at": "2026-11-29T15:36:49+0530",
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-29T19:37:17+0530",
+      "commit": "ee19f34",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
         "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
-        "2026-11-29 Integrator: A37 verified, so B81 is ready (PRIORITY 0). Use network.npz, edge_cells/<grid>.npz (-1 = NOT_IN_RUN_DOMAIN) and tiles/ from data/features/v3/roads_citywide_v1/; roads.bin state = scenario.road_states(frame, edge_cell, network.structure) per Lane A."
+        "2026-11-29 Integrator: A37 verified, so B81 is ready (PRIORITY 0). Use network.npz, edge_cells/<grid>.npz (-1 = NOT_IN_RUN_DOMAIN) and tiles/ from data/features/v3/roads_citywide_v1/; roads.bin state = scenario.road_states(frame, edge_cell, network.structure) per Lane A.",
+        "Mounted v3GetRoadNetwork, v3GetRoadTile, v3GetRoadStatesBinary (TGR1) from A37 cma_drive_v1 per the confirmed refinements (680e2f5). In-process on the local store: roads.bin 1,479,800 B raw; gzip 0.40/0.30/0.31 MB canonical, 0.43 what-if, 0.08 live 30 m, 0.03 live 60 m member; 0 differences vs JSON /roads on Velachery (15,942 edges, 6 runs); cleared run 503; tiles 200 z10-16, 204, 404. Routing 20 random CMA OD pairs: p50 0.11-0.29 s, p95 0.12-0.30 s (first request per run 1.9-2.5 s builds the router); frame 0 20/20 found on all runs. Router cache: ROUTERS LRU of 6 entries and 192 MB (B71). Suite 253 passed. :8000 verification and memory after the restart."
       ]
     },
     {
@@ -8704,7 +8710,7 @@
       "lane": "A",
       "title": "Validation against Sentinel-1 SAR flood extents (Dec 2015, Nov 2021, Nov 2023)",
       "phase": "v1.2-P1",
-      "status": "running",
+      "status": "done",
       "depends_on": [],
       "prerequisites": [],
       "inputs": [],
@@ -8718,17 +8724,26 @@
         "Evidence JSON and a markdown report with maps. This sets the BASELINE scores that A41 and A42 must not worsen. No claim of validated depths; extent only.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
-      "evidence": [],
+      "evidence": [
+        "pipelines/a39_sar_validation/A39_SAR_SCORES.json",
+        "pipelines/a39_sar_validation/A39_SAR_VALIDATION.md",
+        "pipelines/a39_sar_validation/A39_ACQUISITIONS.json",
+        "pipelines/a39_sar_validation/run.py",
+        "tests/flood_engine/test_a39_scores.py",
+        "docs/figures/a39_sar_validation/a39_2015-12-01_model_vs_sar.webp",
+        "docs/figures/a39_sar_validation/a39_2021-11-11_model_vs_sar.webp"
+      ],
       "session": "Lane A",
       "claimed_at": "2026-11-29T15:36:46+0530",
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-29T19:37:37+0530",
+      "commit": "dab3099",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "BASELINE (main score, outside built-up, model frame nearest SAR = last frame, SAR ~96 h later, wet >= 0.10 m): 2015 CSI 0.049 (POD 0.888, FAR 0.951, bias 18.1); 2021 CSI 0.016 (POD 0.522, FAR 0.984, bias 32.6). 2023 not scored: no Sentinel-1 scene over the CMA 2023-12-01..2024-01-15. FAR >= 0.92 across SAR and model threshold sensitivity. SAR classification cached in data/features/simulation/a39_sar_v1 (git-ignored, sha256 in evidence). Extent only. Tests 3/3; Lane A 64 passed; raw audit 157/157. Not pushed."
       ]
     },
     {
@@ -9279,21 +9294,55 @@
       ]
     },
     {
-      "id": "B95",
+      "id": "B95a",
       "lane": "B",
-      "title": "Mobile field view at 375 px - ui session",
+      "title": "Phone layout (375 px) for the existing 9 tabs - ui session",
+      "phase": "v1.2-P2",
+      "status": "ready",
+      "depends_on": [],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "frontend/src/ui/product/product.css",
+        "frontend/src/ui/product/mobile.css",
+        "tests/e2e/ui_mobile_e2e.mjs"
+      ],
+      "acceptance": [
+        "At 375x812 (and 390x844): the 9-tab navigation is usable (compact tab bar or menu), panels stack under the dominant view, and the 3D twin and 2D maps are usable with touch (pan, pinch, rotate). No horizontal page scroll; header, run badge and disclaimer visible.",
+        "Within budget at the mobile viewport: JS heap peak <= ~450 MB, FPS >= 60 on pan/playback, 0 console errors, on both GPUs (mobile emulation). Desktop layouts and the existing e2e are unchanged (full e2e still passes).",
+        "e2e at the mobile viewport: per-tab checks (dominant view visible, no overflow, 0 console errors), plus screenshots in docs/ui/screenshots/b95a_mobile/.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-29 Registered by Integrator (split from B95 at the coordinator's request; UI idle while B81 lands). Does not change data or contracts."
+      ]
+    },
+    {
+      "id": "B95b",
+      "lane": "B",
+      "title": "Mobile field-team features at 375 px (nearest shelter, safe route, flooded roads, alerts) - ui session",
       "phase": "v1.2-P2",
       "status": "not_started",
       "depends_on": [
         "B82",
         "B90",
-        "B92"
+        "B92",
+        "B95a"
       ],
       "prerequisites": [],
       "inputs": [],
       "outputs": [
         "frontend/src/ui/mobile/",
-        "tests/e2e/ui_mobile_e2e.mjs"
+        "tests/e2e/ui_mobile_field_e2e.mjs"
       ],
       "acceptance": [
         "At 375 x 812: nearest shelter, safe route, flooded roads nearby and alerts, without the 3D twin. Touch-friendly, no horizontal scroll, 0 console errors. e2e at mobile size, and a heap figure.",
@@ -9309,7 +9358,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "2026-11-29 Split by Integrator at the coordinator's request: B95 -> B95a (phone layout of the existing 9 tabs, ready now) + B95b (field features, after B82, B90, B92). B95b also depends on B95a."
       ]
     },
     {
@@ -9419,11 +9469,12 @@
         "B92",
         "B93",
         "B94",
-        "B95",
         "A44",
         "B96",
         "B97",
-        "I30"
+        "I30",
+        "B95a",
+        "B95b"
       ],
       "prerequisites": [],
       "inputs": [],
@@ -9461,11 +9512,12 @@
         "B92",
         "B93",
         "B94",
-        "B95",
         "A44",
         "B96",
         "B97",
-        "I30"
+        "I30",
+        "B95a",
+        "B95b"
       ],
       "prerequisites": [],
       "inputs": [],
@@ -9796,13 +9848,14 @@
         "B92",
         "B93",
         "B94",
-        "B95",
         "A44",
         "B96",
         "B97",
         "A45",
         "B98",
-        "I31"
+        "I31",
+        "B95a",
+        "B95b"
       ],
       "tests": [],
       "target_day": null,

@@ -1,0 +1,2 @@
+On battery (discharging; 32 % when read right after the run, 29 Nov 2026 20:06–20:14 IST), Iris Xe, `tests/e2e/ui_7tabs_e2e.mjs`: 111/111 checks, 0 console errors, JS heap 247 MB; results in `B72_ON_BATTERY_IRIS_20261129.json`.
+The display ran at 60 Hz on battery, which caps rAF FPS. Measured: idle 59.6, pan 119.9, playback 59.3, 30 m street-level playback 59.6, tab switch 54.0 FPS (p95 about 16.8 ms), all above the ≥ 30 FPS target.

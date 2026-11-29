@@ -1,0 +1,889 @@
+{
+ "base": "http://localhost:5173/",
+ "started": "2026-11-29T14:36:16.424Z",
+ "checks": [
+  {
+   "name": "default view opens on a run with a run-kind badge",
+   "ok": true,
+   "detail": "LIVE FORECAST · 19:31 IST"
+  },
+  {
+   "name": "disclaimer visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "live run: badge shows LIVE FORECAST with the /v3 issue time",
+   "ok": true,
+   "detail": "LIVE FORECAST · 19:31 IST vs issued 2026-11-29T14:01:30Z"
+  },
+  {
+   "name": "live run: run picker shows the /v3 latest live run",
+   "ok": true,
+   "detail": "sim-20261129T140135Z-1c0e84a6"
+  },
+  {
+   "name": "live run: source health shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "first load: map not black (live run)",
+   "ok": true,
+   "detail": "mapbox: lit 33 %, tiles loaded, style loaded"
+  },
+  {
+   "name": "outside the CMA boundary renders the mask colour",
+   "ok": true,
+   "detail": "{\"where\":\"Tiruvallur (79.91 E, 13.14 N)\",\"rgb\":[4,13,22],\"maxDiff\":0,\"labelsOutside\":0,\"basemapPlaceLabels\":false,\"basemapRoadLabels\":false}"
+  },
+  {
+   "name": "no labels outside the study area (own labels inside, basemap labels off)",
+   "ok": true,
+   "detail": "{\"where\":\"Tiruvallur (79.91 E, 13.14 N)\",\"rgb\":[4,13,22],\"maxDiff\":0,\"labelsOutside\":0,\"basemapPlaceLabels\":false,\"basemapRoadLabels\":false}"
+  },
+  {
+   "name": "map attribution (Mapbox + Open Buildings, or Google / Cesium)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Dec 2015 replay run listed",
+   "ok": true,
+   "detail": "evt-20261116T122337Z-8844d4fa"
+  },
+  {
+   "name": "run picker: only Live forecast (today) / Past floods / My scenarios groups",
+   "ok": true,
+   "detail": "[\"Live forecast (today): 3\",\"Past floods: 3\",\"My scenarios: 1\"]"
+  },
+  {
+   "name": "run picker: one live forecast for today (no older live runs)",
+   "ok": true,
+   "detail": "Live forecast · 19:31 IST · 30 m v2 | Live member · driest (DWD ICON Global, 60 m) | Live member · median (UK Met Office Global 10 km, 60 m)"
+  },
+  {
+   "name": "B76 run picker lists exactly the /v3 catalogue (per role group)",
+   "ok": true,
+   "detail": "UI {\"Live forecast (today)\":[\"sim-20261129T140135Z-1c0e84a6\",\"sim-20261129T141454Z-ff47fa4c\",\"sim-20261129T141706Z-be5c589d\"],\"Past floods\":[\"evt-20261116T122337Z-8844d4fa\",\"evt-20261124T040247Z-1cdb5d3e\",\"evt-20261124T125827Z-2ea578e2\"],\"My scenarios\":[\"whatif-20261129T083734Z-777abed4\"]} · API {\"Live forecast (today)\":[\"sim-20261129T140135Z-1c0e84a6\",\"sim-20261129T141454Z-ff47fa4c\",\"sim-20261129T141706Z-be5c589d\"],\"Past floods\":[\"evt-20261116T122337Z-8844d4fa\",\"evt-20261124T040247Z-1cdb5d3e\",\"evt-20261124T125827Z-2ea578e2\"],\"My scenarios\":[\"whatif-20261129T083734Z-777abed4\"]}"
+  },
+  {
+   "name": "run picker: past floods are 2015 / 2021 / 2023, one each",
+   "ok": true,
+   "detail": "Chennai floods · Dec 2015 · 30 m v2 | Chennai heavy rain · Nov 2021 · 30 m v2 | Cyclone Michaung · Dec 2023 · 30 m v2"
+  },
+  {
+   "name": "switch to replay shows REPLAY badge",
+   "ok": true,
+   "detail": "REPLAY"
+  },
+  {
+   "name": "back to the latest live forecast",
+   "ok": true,
+   "detail": "LIVE FORECAST · 19:31 IST"
+  },
+  {
+   "name": "scrub timeline to frame 51",
+   "ok": true,
+   "detail": "frame 51"
+  },
+  {
+   "name": "B83 overview Max depth (this frame) = /v3 frames[50].max_depth_m (full resolution, no sample label)",
+   "ok": true,
+   "detail": "UI \"this frame 2.63 m\", API 2.63 m (raster max 3.11 m)"
+  },
+  {
+   "name": "B83 overview Flooded area (this frame) = /v3 frames[50].wet_area_km2",
+   "ok": true,
+   "detail": "UI \"this frame 155.6 km²\", API 155.5569 km² (172841 wet cells)"
+  },
+  {
+   "name": "overview Max depth (peak) = /v3 summary.max_depth_m",
+   "ok": true,
+   "detail": "UI 12.41 m, API 12.41"
+  },
+  {
+   "name": "overview Wards affected = /v3 summary.wards_affected",
+   "ok": true,
+   "detail": "UI 200/200, API 200/200"
+  },
+  {
+   "name": "overview city risk derived from the /v3 ward risk counts (and labelled as derived)",
+   "ok": true,
+   "detail": "UI HIGH, 149 severe / 48 high wards"
+  },
+  {
+   "name": "playback advances frames",
+   "ok": true,
+   "detail": "4 frames in 10 s at 59.3 fps"
+  },
+  {
+   "name": "playback ≥ 30 fps",
+   "ok": true,
+   "detail": "59.3 fps, p95 16.8 ms"
+  },
+  {
+   "name": "pan ≥ 30 fps",
+   "ok": true,
+   "detail": "119.9 fps, p95 16.8 ms"
+  },
+  {
+   "name": "view mode 2D Map",
+   "ok": true,
+   "detail": "{\"engine\":\"mapbox\",\"pitch\":0}"
+  },
+  {
+   "name": "view mode 2D Map: map not black",
+   "ok": true,
+   "detail": "mapbox: lit 42 %, tiles loaded, style loaded"
+  },
+  {
+   "name": "view mode Satellite 3D",
+   "ok": true,
+   "detail": "{\"engine\":\"cesium\",\"mode\":3}"
+  },
+  {
+   "name": "view mode Satellite 3D: map not black",
+   "ok": true,
+   "detail": "cesium: lit 41 %, tiles still loading, imagery layers 1"
+  },
+  {
+   "name": "view mode 3D City",
+   "ok": true,
+   "detail": "{\"engine\":\"mapbox\",\"pitch\":55.00000000000001}"
+  },
+  {
+   "name": "view mode 3D City: map not black",
+   "ok": true,
+   "detail": "mapbox: lit 28 %, tiles loaded, style loaded"
+  },
+  {
+   "name": "view mode 2D Map",
+   "ok": true,
+   "detail": "{\"engine\":\"mapbox\",\"pitch\":0}"
+  },
+  {
+   "name": "view mode 2D Map: map not black",
+   "ok": true,
+   "detail": "mapbox: lit 43 %, tiles loaded, style loaded"
+  },
+  {
+   "name": "view mode 3D City",
+   "ok": true,
+   "detail": "{\"engine\":\"mapbox\",\"pitch\":55.00000000000001}"
+  },
+  {
+   "name": "view mode 3D City: map not black",
+   "ok": true,
+   "detail": "mapbox: lit 28 %, tiles loaded, style loaded"
+  },
+  {
+   "name": "area search finds Royapuram",
+   "ok": true,
+   "detail": "Royapuramsuburb · Ward 50 · V Royapuram"
+  },
+  {
+   "name": "camera flies to Royapuram",
+   "ok": true,
+   "detail": "80.294, 13.115, 1230.388"
+  },
+  {
+   "name": "30 m run: 3D water drawn from depth tiles (citywide view)",
+   "ok": true,
+   "detail": "level 0, 2 tiles, 14974 wet cells"
+  },
+  {
+   "name": "30 m run: full-resolution water at street level (level 0)",
+   "ok": true,
+   "detail": "2 tiles, 14974 wet cells"
+  },
+  {
+   "name": "3D city: buildings rendered with heights",
+   "ok": true,
+   "detail": "1961 building features in view"
+  },
+  {
+   "name": "3D city close-up: map not black",
+   "ok": true,
+   "detail": "mapbox: lit 100 %, tiles loaded, style loaded"
+  },
+  {
+   "name": "v2 run requests its own display mask (grid_version=v2)",
+   "ok": true,
+   "detail": "/api/ai/v3/static/display-mask.bin?cell_m=30&grid_version=v2"
+  },
+  {
+   "name": "depth colours capped at 3 m (shader and legend)",
+   "ok": true,
+   "detail": "cap 3 m, legend 0.05123 m+"
+  },
+  {
+   "name": "flow particles off on the Low performance tier",
+   "ok": true,
+   "detail": "Low tier: 0 particles (0 by design)"
+  },
+  {
+   "name": "flooded buildings coloured by depth (feature-state)",
+   "ok": true,
+   "detail": "950 flooded buildings in view"
+  },
+  {
+   "name": "30 m run: water follows the timeline (frame 61)",
+   "ok": true,
+   "detail": "10793 wet cells at frame 61"
+  },
+  {
+   "name": "display mask applied: water / channel cells drawn as river water, never as flood",
+   "ok": true,
+   "detail": "{\"water\":190,\"waterAsFlood\":0,\"quarryDrawn\":0,\"pitShallow\":0,\"sampled\":3500}"
+  },
+  {
+   "name": "30 m run playback ≥ 30 fps (street level)",
+   "ok": true,
+   "detail": "59.6 fps, p95 16.9 ms"
+  },
+  {
+   "name": "tab switching ≥ 30 fps",
+   "ok": true,
+   "detail": "54 fps, p95 16.8 ms, 21 frames > 50 ms"
+  },
+  {
+   "name": "JS heap under 400 MB after the 9-tab tour",
+   "ok": true,
+   "detail": "247 MB, tier {\"mode\":\"auto\",\"tier\":\"low\",\"base\":\"medium\",\"onBattery\":true,\"history\":[{\"at\":2031,\"tier\":\"low\",\"why\":\"mode\"}]}"
+  },
+  {
+   "name": "tab overview: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tab overview: dominant view is the 3D twin (twin mounted only on tabs 1, 3, 9)",
+   "ok": true,
+   "detail": "{\"kind\":\"twin\",\"w\":962,\"h\":712}"
+  },
+  {
+   "name": "tab overview: map rendered, not black",
+   "ok": true,
+   "detail": "mapbox: lit 33 %, tiles loaded, style loaded"
+  },
+  {
+   "name": "forecast: one card per forecast model of the live cycle",
+   "ok": true,
+   "detail": "3 cards, API 3"
+  },
+  {
+   "name": "tab forecast: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tab forecast: dominant view is the forecast charts (twin mounted only on tabs 1, 3, 9)",
+   "ok": true,
+   "detail": "{\"kind\":\"forecast\",\"w\":1226,\"h\":840}"
+  },
+  {
+   "name": "simulation flood extent peak = /v3 summary.flooded_area_km2",
+   "ok": true,
+   "detail": "UI 416.3, API 416.32"
+  },
+  {
+   "name": "simulation wards affected (this frame) = /v3 wards ≥ 0.10 m",
+   "ok": true,
+   "detail": "UI 200/200, API 200"
+  },
+  {
+   "name": "simulation run details show the run_id",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tab simulation: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tab simulation: dominant view is the 3D twin (twin mounted only on tabs 1, 3, 9)",
+   "ok": true,
+   "detail": "{\"kind\":\"twin\",\"w\":962,\"h\":762}"
+  },
+  {
+   "name": "tab simulation: map rendered, not black",
+   "ok": true,
+   "detail": "mapbox: lit 35 %, tiles loaded, style loaded"
+  },
+  {
+   "name": "wards: ranking led by the deepest /v3 ward",
+   "ok": true,
+   "detail": "25 rows, UI top Ward 155, API Ward 155 3.01 m"
+  },
+  {
+   "name": "wards: selected ward depth-over-time series (B74) drawn",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tab wards: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tab wards: dominant view is its own 2D map (twin mounted only on tabs 1, 3, 9)",
+   "ok": true,
+   "detail": "{\"kind\":\"flat\",\"w\":833,\"h\":560}"
+  },
+  {
+   "name": "routing: safe and normal routes compared",
+   "ok": true,
+   "detail": "Safe Route (Recommended) 23.1 km · 34 min Max depth 1.57 m · blocked 0 m · unknown 2.7 km Conditional · verify / Normal Route 13.9 km · 17 min Shortest path ignoring flooding · max depth 0.92 m · blocked 450 m"
+  },
+  {
+   "name": "tab routing: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tab routing: dominant view is its own 2D map (twin mounted only on tabs 1, 3, 9)",
+   "ok": true,
+   "detail": "{\"kind\":\"flat\",\"w\":938,\"h\":770}"
+  },
+  {
+   "name": "emergency: incident queue populated",
+   "ok": true,
+   "detail": "150 rows"
+  },
+  {
+   "name": "tab emergency: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tab emergency: dominant view is its own 2D map (twin mounted only on tabs 1, 3, 9)",
+   "ok": true,
+   "detail": "{\"kind\":\"flat\",\"w\":938,\"h\":770}"
+  },
+  {
+   "name": "what-if: baseline is the live forecast or a past flood (no scenarios offered as baseline)",
+   "ok": true,
+   "detail": "{\"value\":\"evt-20261116T122337Z-8844d4fa\",\"text\":\"Chennai floods · Dec 2015 · 30 m v2\",\"groups\":[\"Live forecast (today)\",\"Past floods\"]}"
+  },
+  {
+   "name": "what-if: run completes",
+   "ok": true,
+   "detail": "Completed: What-if on Chennai floods, Dec 2015 (2 s)"
+  },
+  {
+   "name": "what-if: comparison table filled",
+   "ok": true,
+   "detail": "Flooded area 416 km² 464 km² +12% / Max depth 12.41 m 13.27 m +7% / Wards affected 200 200 +0%"
+  },
+  {
+   "name": "what-if: baseline / what-if / difference panels with km²",
+   "ok": true,
+   "detail": "454.9 km² · 499.9 km² · +45 km²"
+  },
+  {
+   "name": "tab what-if: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tab what-if: dominant view is its own 2D map (twin mounted only on tabs 1, 3, 9)",
+   "ok": true,
+   "detail": "{\"kind\":\"flat\",\"w\":938,\"h\":752}"
+  },
+  {
+   "name": "reservoirs: /v3/reservoirs status cards shown (others \"—\")",
+   "ok": true,
+   "detail": "Poondi Level 38.6 / — m · Storage 15.4 / 91.5 MCM 17% / Cholavaram Level 15.81 / — m · Storage 5.6 / 30.6 MCM 18% / Puzhal (Red Hills) Level 13.69 / — m · Storage 63.2 / 93.4 MCM 68% / Chembarambakkam Level 22.69 / — m · Storage 33.7 / 103.2 MCM 33% / Kannankottai-Thervoy Kandigai Level — · Storage — (not in the published snapshot) —"
+  },
+  {
+   "name": "reservoirs: published history trend shown on request",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "reservoirs: rivers and canal drawn (B74 /static/rivers)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tab reservoirs: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tab reservoirs: dominant view is its own 2D map (twin mounted only on tabs 1, 3, 9)",
+   "ok": true,
+   "detail": "{\"kind\":\"flat\",\"w\":833,\"h\":520}"
+  },
+  {
+   "name": "tab twin: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tab twin: dominant view is the 3D twin (twin mounted only on tabs 1, 3, 9)",
+   "ok": true,
+   "detail": "{\"kind\":\"twin\",\"w\":962,\"h\":788}"
+  },
+  {
+   "name": "tab twin: map rendered, not black",
+   "ok": true,
+   "detail": "mapbox: lit 36 %, tiles loaded, style loaded"
+  },
+  {
+   "name": "layout 1366x768 overview: dominant view (twin) ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 734x480 (34%)"
+  },
+  {
+   "name": "layout 1366x768 forecast: dominant view (forecast) ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 998x771 (59%)"
+  },
+  {
+   "name": "layout 1366x768 simulation: dominant view (twin) ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 734x530 (37%)"
+  },
+  {
+   "name": "layout 1366x768 wards: dominant view (flat) ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 706x560 (38%)"
+  },
+  {
+   "name": "layout 1366x768 routing: dominant view (flat) ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 710x560 (38%)"
+  },
+  {
+   "name": "layout 1366x768 emergency: dominant view (flat) ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 710x560 (38%)"
+  },
+  {
+   "name": "layout 1366x768 what-if: dominant view (flat) ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 710x520 (35%)"
+  },
+  {
+   "name": "layout 1366x768 reservoirs: dominant view (flat) ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 706x520 (35%)"
+  },
+  {
+   "name": "layout 1366x768 twin: dominant view (twin) ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 734x522 (37%)"
+  },
+  {
+   "name": "layout 1920x1080 overview: dominant view (twin) ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 1282x792 (49%)"
+  },
+  {
+   "name": "layout 1920x1080 forecast: dominant view (forecast) ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 1546x920 (69%)"
+  },
+  {
+   "name": "layout 1920x1080 simulation: dominant view (twin) ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 1282x842 (52%)"
+  },
+  {
+   "name": "layout 1920x1080 wards: dominant view (flat) ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 1011x560 (27%)"
+  },
+  {
+   "name": "layout 1920x1080 routing: dominant view (flat) ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 1258x850 (52%)"
+  },
+  {
+   "name": "layout 1920x1080 emergency: dominant view (flat) ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 1258x850 (52%)"
+  },
+  {
+   "name": "layout 1920x1080 what-if: dominant view (flat) ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 1258x850 (52%)"
+  },
+  {
+   "name": "layout 1920x1080 reservoirs: dominant view (flat) ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 1011x520 (25%)"
+  },
+  {
+   "name": "layout 1920x1080 twin: dominant view (twin) ≥ 25% of window, no horizontal scroll, 0 errors",
+   "ok": true,
+   "detail": "map 1282x868 (54%)"
+  },
+  {
+   "name": "B80 stale what-if: no depth / tile / comparison request for the cleared runs",
+   "ok": true,
+   "detail": "whatif-20261124T130223Z-ec8b82d6 (own frames true, baseline sim-20261124T124605Z-5f3d1c7e frames false)"
+  },
+  {
+   "name": "B80 stale what-if: labelled note (automatic clean-up) with a summary comparison",
+   "ok": true,
+   "detail": "Baseline flood frames were cleared by the automatic clean-up (only the newest 4 live forecasts keep them); summary comparison below. Run this scenario on today's forecast"
+  },
+  {
+   "name": "B80 stale what-if: Impact Comparison table kept (run summaries)",
+   "ok": true,
+   "detail": "Flooded area 4 km² 9 km² +120% / Max depth 3 m 3 m +0%"
+  },
+  {
+   "name": "B80 stale what-if: \"Run this scenario on today's forecast\" offered",
+   "ok": true,
+   "detail": "true"
+  },
+  {
+   "name": "B80 stale what-if: 0 console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "B83 null frame stats: no 30 m run without B78 stats on this API (case not exercised)",
+   "ok": true,
+   "detail": "all runs carry frame stats"
+  },
+  {
+   "name": "no Cesium/Google key in any /api/ai request",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "fps": {
+  "playback": {
+   "secs": 10.06,
+   "fps": 59.3,
+   "p50ms": 16.7,
+   "p95ms": 16.8,
+   "maxms": 50,
+   "janky": 0,
+   "sceneRenders": null,
+   "sceneFps": null,
+   "framesAdvanced": 4
+  },
+  "idle": {
+   "secs": 4.01,
+   "fps": 59.6,
+   "p50ms": 16.7,
+   "p95ms": 16.8,
+   "maxms": 33.3,
+   "janky": 0,
+   "sceneRenders": null,
+   "sceneFps": null
+  },
+  "pan": {
+   "secs": 9.62,
+   "fps": 119.9,
+   "p50ms": 0,
+   "p95ms": 16.8,
+   "maxms": 17.1,
+   "janky": 0,
+   "sceneRenders": null,
+   "sceneFps": null
+  },
+  "city30": {
+   "secs": 8.07,
+   "fps": 59.6,
+   "p50ms": 16.7,
+   "p95ms": 16.9,
+   "maxms": 33.3,
+   "janky": 0,
+   "sceneRenders": 0,
+   "sceneFps": 0
+  },
+  "tabSwitch": {
+   "secs": 27.85,
+   "fps": 54,
+   "p50ms": 16.7,
+   "p95ms": 16.8,
+   "maxms": 249.9,
+   "janky": 21,
+   "sceneRenders": 0,
+   "sceneFps": 0
+  }
+ },
+ "screenshots": [
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\00_overview_live_run.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\30m_velachery_street_level.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\30m_adyar_mask_river_water.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\01_overview.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\02_forecast.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\03_simulation.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\04_wards.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\05_routing.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\06_emergency.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\07_what_if.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\08_reservoirs.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\09_twin.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\layout_1366x768_01_overview.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\layout_1366x768_02_forecast.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\layout_1366x768_03_simulation.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\layout_1366x768_04_wards.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\layout_1366x768_05_routing.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\layout_1366x768_06_emergency.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\layout_1366x768_07_what_if.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\layout_1366x768_08_reservoirs.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\layout_1366x768_09_twin.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\layout_1920x1080_01_overview.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\layout_1920x1080_02_forecast.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\layout_1920x1080_03_simulation.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\layout_1920x1080_04_wards.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\layout_1920x1080_05_routing.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\layout_1920x1080_06_emergency.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\layout_1920x1080_07_what_if.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\layout_1920x1080_08_reservoirs.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\layout_1920x1080_09_twin.png",
+  "C:\\Users\\msk10\\AppData\\Local\\Temp\\claude\\edd43090d2075b44\\c20ac13c-e987-496a-a34b-feae6ec9522c\\scratchpad\\b95a_desk_intel\\b80_stale_whatif.png"
+ ],
+ "note": "FPS depends on the power state: laptops on battery / power-saving plans throttle the GPU",
+ "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "heapByStage": {
+  "00_overview_live_run": 51,
+  "after_replay_frame51": 66,
+  "after_playback": 80,
+  "after_pan": 86,
+  "after_royapuram": 278,
+  "30m_citywide_frame50": 268,
+  "30m_closeup_water": 290,
+  "30m_closeup_buildings": 279,
+  "30m_velachery_street_level": 284,
+  "30m_adyar_mask_river_water": 260,
+  "01_overview": 247,
+  "02_forecast": 253,
+  "03_simulation": 255,
+  "04_wards": 252,
+  "05_routing": 256,
+  "06_emergency": 258,
+  "07_what_if": 264,
+  "08_reservoirs": 258,
+  "09_twin": 258,
+  "layout_1366x768_01_overview": 253,
+  "layout_1366x768_02_forecast": 254,
+  "layout_1366x768_03_simulation": 252,
+  "layout_1366x768_04_wards": 251,
+  "layout_1366x768_05_routing": 255,
+  "layout_1366x768_06_emergency": 257,
+  "layout_1366x768_07_what_if": 258,
+  "layout_1366x768_08_reservoirs": 256,
+  "layout_1366x768_09_twin": 256,
+  "layout_1920x1080_01_overview": 255,
+  "layout_1920x1080_02_forecast": 256,
+  "layout_1920x1080_03_simulation": 256,
+  "layout_1920x1080_04_wards": 256,
+  "layout_1920x1080_05_routing": 259,
+  "layout_1920x1080_06_emergency": 261,
+  "layout_1920x1080_07_what_if": 262,
+  "layout_1920x1080_08_reservoirs": 260,
+  "layout_1920x1080_09_twin": 260,
+  "b80_stale_whatif": 273
+ },
+ "frameWards": 200,
+ "replay": {
+  "run_id": "evt-20261116T122337Z-8844d4fa",
+  "summary": {
+   "max_depth_m": 12.41,
+   "flooded_area_km2": 416.32,
+   "buildings_affected": 106321,
+   "population_exposed": 2075013,
+   "roads_blocked_km": 4166.99,
+   "wards_affected": 200,
+   "peak_time_utc": "2015-12-02T00:00:00Z"
+  }
+ },
+ "jsHeapMB": 247,
+ "perfTier": {
+  "mode": "auto",
+  "tier": "low",
+  "base": "medium",
+  "onBattery": true,
+  "history": [
+   {
+    "at": 2031,
+    "tier": "low",
+    "why": "mode"
+   }
+  ]
+ },
+ "layout": {
+  "1366x768": {
+   "overview": {
+    "kind": "twin",
+    "map": [
+     734,
+     480
+    ],
+    "share": 0.34,
+    "overflowX": false
+   },
+   "forecast": {
+    "kind": "forecast",
+    "map": [
+     998,
+     771
+    ],
+    "share": 0.59,
+    "overflowX": false
+   },
+   "simulation": {
+    "kind": "twin",
+    "map": [
+     734,
+     530
+    ],
+    "share": 0.37,
+    "overflowX": false
+   },
+   "wards": {
+    "kind": "flat",
+    "map": [
+     706,
+     560
+    ],
+    "share": 0.38,
+    "overflowX": false
+   },
+   "routing": {
+    "kind": "flat",
+    "map": [
+     710,
+     560
+    ],
+    "share": 0.38,
+    "overflowX": false
+   },
+   "emergency": {
+    "kind": "flat",
+    "map": [
+     710,
+     560
+    ],
+    "share": 0.38,
+    "overflowX": false
+   },
+   "what-if": {
+    "kind": "flat",
+    "map": [
+     710,
+     520
+    ],
+    "share": 0.35,
+    "overflowX": false
+   },
+   "reservoirs": {
+    "kind": "flat",
+    "map": [
+     706,
+     520
+    ],
+    "share": 0.35,
+    "overflowX": false
+   },
+   "twin": {
+    "kind": "twin",
+    "map": [
+     734,
+     522
+    ],
+    "share": 0.37,
+    "overflowX": false
+   }
+  },
+  "1920x1080": {
+   "overview": {
+    "kind": "twin",
+    "map": [
+     1282,
+     792
+    ],
+    "share": 0.49,
+    "overflowX": false
+   },
+   "forecast": {
+    "kind": "forecast",
+    "map": [
+     1546,
+     920
+    ],
+    "share": 0.69,
+    "overflowX": false
+   },
+   "simulation": {
+    "kind": "twin",
+    "map": [
+     1282,
+     842
+    ],
+    "share": 0.52,
+    "overflowX": false
+   },
+   "wards": {
+    "kind": "flat",
+    "map": [
+     1011,
+     560
+    ],
+    "share": 0.27,
+    "overflowX": false
+   },
+   "routing": {
+    "kind": "flat",
+    "map": [
+     1258,
+     850
+    ],
+    "share": 0.52,
+    "overflowX": false
+   },
+   "emergency": {
+    "kind": "flat",
+    "map": [
+     1258,
+     850
+    ],
+    "share": 0.52,
+    "overflowX": false
+   },
+   "what-if": {
+    "kind": "flat",
+    "map": [
+     1258,
+     850
+    ],
+    "share": 0.52,
+    "overflowX": false
+   },
+   "reservoirs": {
+    "kind": "flat",
+    "map": [
+     1011,
+     520
+    ],
+    "share": 0.25,
+    "overflowX": false
+   },
+   "twin": {
+    "kind": "twin",
+    "map": [
+     1282,
+     868
+    ],
+    "share": 0.54,
+    "overflowX": false
+   }
+  }
+ },
+ "consoleErrors": [],
+ "tokenInApiRequests": false,
+ "finished": "2026-11-29T14:44:24.989Z",
+ "passed": 111,
+ "failed": 0
+}

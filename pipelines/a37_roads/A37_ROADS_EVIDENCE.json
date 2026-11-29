@@ -1,0 +1,386 @@
+{
+  "network_version": "cma_drive_v1",
+  "edge_count": 493112,
+  "classes": [
+    "motorway",
+    "motorway_link",
+    "trunk",
+    "trunk_link",
+    "primary",
+    "primary_link",
+    "secondary",
+    "secondary_link",
+    "tertiary",
+    "tertiary_link",
+    "residential",
+    "living_street",
+    "unclassified",
+    "road",
+    "service"
+  ],
+  "bbox_wgs84": [
+    80.00547,
+    12.851624,
+    80.339394,
+    13.292607
+  ],
+  "tiles": {
+    "url_template": "/v3/static/road-tiles/{z}/{x}/{y}.pbf",
+    "minzoom": 10,
+    "maxzoom": 16,
+    "layer": "roads",
+    "id_property": "edge_index"
+  },
+  "per_class": {
+    "motorway": {
+      "edges": 2081,
+      "length_km": 121.2
+    },
+    "motorway_link": {
+      "edges": 592,
+      "length_km": 13.7
+    },
+    "trunk": {
+      "edges": 2891,
+      "length_km": 196.9
+    },
+    "trunk_link": {
+      "edges": 1161,
+      "length_km": 32.6
+    },
+    "primary": {
+      "edges": 21425,
+      "length_km": 905.7
+    },
+    "primary_link": {
+      "edges": 2173,
+      "length_km": 32.9
+    },
+    "secondary": {
+      "edges": 13538,
+      "length_km": 470.6
+    },
+    "secondary_link": {
+      "edges": 324,
+      "length_km": 4.9
+    },
+    "tertiary": {
+      "edges": 35120,
+      "length_km": 1262.5
+    },
+    "tertiary_link": {
+      "edges": 248,
+      "length_km": 5.3
+    },
+    "residential": {
+      "edges": 317219,
+      "length_km": 10809.4
+    },
+    "living_street": {
+      "edges": 7980,
+      "length_km": 257.6
+    },
+    "unclassified": {
+      "edges": 12072,
+      "length_km": 447.3
+    },
+    "road": {
+      "edges": 1,
+      "length_km": 0.0
+    },
+    "service": {
+      "edges": 76287,
+      "length_km": 2088.0
+    }
+  },
+  "total_length_km": 16648.6,
+  "structures": 4155,
+  "coverage": {
+    "cell_km": 1,
+    "cma_cells": 1191,
+    "cma_cells_with_edges": 1166,
+    "share": 0.979
+  },
+  "grids": {
+    "citywide_30m_v2": {
+      "rows": 1760,
+      "cols": 1370,
+      "cell_size_m": 30,
+      "edges_in_domain": 481856,
+      "share_in_domain": 0.9772,
+      "static_npz_sha256": "434cedb7ab3366cd2a1f08460407277ffb5059f21e52b0f93a155e7a3e7c2726"
+    },
+    "citywide_30m": {
+      "rows": 1760,
+      "cols": 1370,
+      "cell_size_m": 30,
+      "edges_in_domain": 481856,
+      "share_in_domain": 0.9772,
+      "static_npz_sha256": "93179775f755abcb5bb2cd25401ae86b8d729ce8992ff58a78b59d1c458cdae1"
+    },
+    "citywide_60m": {
+      "rows": 880,
+      "cols": 685,
+      "cell_size_m": 60,
+      "edges_in_domain": 490661,
+      "share_in_domain": 0.995,
+      "static_npz_sha256": "16a5a36660b2afe806a6c43e2dd8f0cd4de9639376279d97b446d626f2c691ce"
+    },
+    "citywide_90m": {
+      "rows": 587,
+      "cols": 457,
+      "cell_size_m": 90,
+      "edges_in_domain": 491828,
+      "share_in_domain": 0.9974,
+      "static_npz_sha256": "3f9eba36896eb681f4628277ed99aac038a634782c40cf1f3bc84a23d78f6462"
+    },
+    "citywide_120m": {
+      "rows": 440,
+      "cols": 343,
+      "cell_size_m": 120,
+      "edges_in_domain": 492257,
+      "share_in_domain": 0.9983,
+      "static_npz_sha256": "b7bf6f9e560b506d936a7b80351eba8290168657f2d09109443a3a80273260c3"
+    },
+    "focus_30m_VELACHERY": {
+      "rows": 200,
+      "cols": 200,
+      "cell_size_m": 30,
+      "edges_in_domain": 19522,
+      "share_in_domain": 0.0396,
+      "static_npz_sha256": "31611217ae0b0f7fe633451af1a2b53bdd3bf07dc0ef60b1c968d7e5d9d070b2"
+    },
+    "focus_30m_ADYAR": {
+      "rows": 200,
+      "cols": 200,
+      "cell_size_m": 30,
+      "edges_in_domain": 16103,
+      "share_in_domain": 0.0327,
+      "static_npz_sha256": "c971c62061db0499354438ea39d9caacf422a4c8c32320d6b659f9b1e2114c57"
+    },
+    "focus_30m_T_NAGAR": {
+      "rows": 200,
+      "cols": 200,
+      "cell_size_m": 30,
+      "edges_in_domain": 24716,
+      "share_in_domain": 0.0501,
+      "static_npz_sha256": "7e3e2f3301620a6295bb017317c85b2b80b9af7c1b10bef1f1835c15d3b88363"
+    },
+    "focus_30m_PORUR": {
+      "rows": 200,
+      "cols": 200,
+      "cell_size_m": 30,
+      "edges_in_domain": 23903,
+      "share_in_domain": 0.0485,
+      "static_npz_sha256": "5e07854f378f56634fa0551338eef6c747ed5f0ac205652ee46db23ca5a514f4"
+    }
+  },
+  "velachery_check": {
+    "bbox": [
+      80.196,
+      12.958,
+      80.245,
+      13.005
+    ],
+    "note": "The owner's 14,665 could not be reproduced from the source tables with a simple bbox rule (the bbox holds 16,634 segments by first vertex; /roads on citywide_30m_v2 selects 16,040). The check therefore covers the whole bbox: every drivable segment in it is in the network, so any subset of it is contained.",
+    "bbox_segments_any_class": 16693,
+    "bbox_drivable_segments": 15989,
+    "bbox_drivable_contained": 15989,
+    "roads_endpoint_selection_30m_v2": 16040,
+    "drivable_in_selection": 15367,
+    "drivable_contained": 15367,
+    "not_in_network_by_class": {
+      "cycleway": 5,
+      "footway": 322,
+      "path": 81,
+      "pedestrian": 15,
+      "steps": 29,
+      "track": 221
+    },
+    "all_drivable_contained": true
+  },
+  "tile_summary": {
+    "10": {
+      "tile_count": 6,
+      "bytes": 890322,
+      "features": 28744,
+      "edges": 30323,
+      "features_dropped_subunit": 1637,
+      "max_tile_bytes": 469389,
+      "median_tile_bytes": 27611
+    },
+    "11": {
+      "tile_count": 8,
+      "bytes": 928718,
+      "features": 29950,
+      "edges": 30323,
+      "features_dropped_subunit": 456,
+      "max_tile_bytes": 252887,
+      "median_tile_bytes": 134120
+    },
+    "12": {
+      "tile_count": 24,
+      "bytes": 2467983,
+      "features": 79670,
+      "edges": 79553,
+      "features_dropped_subunit": 295,
+      "max_tile_bytes": 308117,
+      "median_tile_bytes": 79820
+    },
+    "13": {
+      "tile_count": 73,
+      "bytes": 13078878,
+      "features": 419790,
+      "edges": 416825,
+      "features_dropped_subunit": 824,
+      "max_tile_bytes": 456704,
+      "median_tile_bytes": 163563
+    },
+    "14": {
+      "tile_count": 246,
+      "bytes": 15743165,
+      "features": 501252,
+      "edges": 493112,
+      "features_dropped_subunit": 182,
+      "max_tile_bytes": 158431,
+      "median_tile_bytes": 60004
+    },
+    "15": {
+      "tile_count": 899,
+      "bytes": 16081829,
+      "features": 509638,
+      "edges": 493112,
+      "features_dropped_subunit": 80,
+      "max_tile_bytes": 60437,
+      "median_tile_bytes": 16624
+    },
+    "16": {
+      "tile_count": 3315,
+      "bytes": 16630186,
+      "features": 525948,
+      "edges": 493112,
+      "features_dropped_subunit": 47,
+      "max_tile_bytes": 19054,
+      "median_tile_bytes": 4744
+    }
+  },
+  "tiles_maxzoom_edges_present": 493065,
+  "tiles_maxzoom_undrawable_edges": {
+    "count": 47,
+    "edge_index": [
+      835,
+      9306,
+      24531,
+      24761,
+      26146,
+      35262,
+      41720,
+      68409,
+      69761,
+      102304,
+      113432,
+      120513,
+      125622,
+      130137,
+      148519,
+      152382,
+      161019,
+      170126,
+      208139,
+      220733,
+      226154,
+      226354,
+      284845,
+      298143,
+      305117,
+      342224,
+      358794,
+      373687,
+      385345,
+      389940,
+      396368,
+      396683,
+      397610,
+      398165,
+      407399,
+      407833,
+      407835,
+      420408,
+      436825,
+      442945,
+      444790,
+      456068,
+      482737,
+      482912,
+      484480,
+      486905,
+      487062
+    ],
+    "max_length_m": 0.776
+  },
+  "source_roads": {
+    "path": "data/features/live/a25_static_v1/shared/roads.npz",
+    "segments": 566307,
+    "sha256": "ec5361c0515004ea738ba6ac975a4bdd5fa9cb8713fa0258b0fc54223943462b",
+    "segments_drivable": 538688,
+    "segments_inside_cma": 517692
+  },
+  "boundary": {
+    "path": "data/raw/boundary/chennai_cma_boundary.geojson",
+    "sha256": "89e81f8309a40ea9f24cf5e35c832b75ed937b65b111389d8ed8df4931804ad7"
+  },
+  "choices": {
+    "drivable_classes": [
+      "motorway",
+      "motorway_link",
+      "trunk",
+      "trunk_link",
+      "primary",
+      "primary_link",
+      "secondary",
+      "secondary_link",
+      "tertiary",
+      "tertiary_link",
+      "residential",
+      "living_street",
+      "unclassified",
+      "road",
+      "service"
+    ],
+    "excluded_classes": [
+      "track",
+      "path",
+      "footway",
+      "pedestrian",
+      "steps",
+      "cycleway"
+    ],
+    "cma_clip": "edge kept when its midpoint (roads.npz mid_x/mid_y, EPSG:32644) is inside data/raw/boundary/chennai_cma_boundary.geojson; segments not split",
+    "edge_order": "ascending roads.npz index (network.npz source_index); edge_index = position",
+    "depth_sampling": "cell of the edge midpoint = the engine's road_cell (pipelines/a25_hires/build_static.py cell_index), -1 outside the grid's active domain",
+    "tile_class_minzoom": {
+      "motorway": 10,
+      "motorway_link": 10,
+      "trunk": 10,
+      "trunk_link": 10,
+      "primary": 10,
+      "primary_link": 10,
+      "secondary": 12,
+      "secondary_link": 12,
+      "tertiary": 12,
+      "tertiary_link": 12,
+      "residential": 13,
+      "living_street": 13,
+      "unclassified": 13,
+      "road": 13,
+      "service": 14
+    },
+    "tile_clip_buffer_extent_units": 16
+  },
+  "build_seconds": 546.7,
+  "manifest_sha256": "7fdc2b9c6d0462942cec3fa071b66f46422a3a96b849c4f68ae3ccdb2bc22daa",
+  "tiles_tree_sha256": "d42bd6abd53e070fcfb3d942a98fa257974bca8c82efd0fb8812811e0d474376",
+  "tiles_total_bytes": 65821081,
+  "tiles_total_count": 4571,
+  "output_dir": "data/features/v3/roads_citywide_v1 (git-ignored)"
+}

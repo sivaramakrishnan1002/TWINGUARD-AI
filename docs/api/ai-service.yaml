@@ -14652,6 +14652,41 @@
                   "const": "not validated against observed depths"
                 }
               }
+            },
+            "storage": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "description": "DRAFT (B103, OD-2026-11-30b; not yet mounted). Run-store retention and archive size, computed on read. Deleting archive content is the owner's manual call.",
+              "properties": {
+                "runs_archive": {
+                  "type": "object",
+                  "properties": {
+                    "runs": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "bytes": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "live_retention": {
+                  "type": "object",
+                  "properties": {
+                    "keep_last": {
+                      "type": "integer",
+                      "description": "Live headlines kept in the store (older ones are archived, never deleted)."
+                    },
+                    "keep_frames": {
+                      "type": "integer",
+                      "description": "Newest live runs keeping their large frame files (CR-022)."
+                    }
+                  }
+                }
+              }
             }
           },
           "description": "No confidence score is reported anywhere (OD-2026-11-18b)."

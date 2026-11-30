@@ -50,8 +50,11 @@ export async function launch({ port = 9391, width = 1600, height = 1000, gpu = t
   const send = (method, params = {}) => new Promise((r) => { id += 1; pend.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
   const errors = [];
   const requests = [];
+  /** URLs the app retried because the service was restarting (it logs "[tg-reconnect] <url>"; see api/client.ts) */
+  const restarted = new Set();
   listeners.add((m) => {
     if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description?.slice(0, 400) ?? m.params.exceptionDetails.text);
+    if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'info') { const t = String(m.params.args?.[0]?.value ?? ''); if (t.startsWith('[tg-reconnect] ')) restarted.add(t.slice(15)); }
     if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push(m.params.args.map((a) => a.value ?? a.description).join(' ').slice(0, 400));
     if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') errors.push(`LOG ${m.params.entry.text.slice(0, 300)} ${m.params.entry.url ?? ''}`);
     if (m.method === 'Network.requestWillBeSent') requests.push({ method: m.params.request.method, url: m.params.request.url, headers: m.params.request.headers, body: m.params.request.postData ?? '' });
@@ -64,7 +67,9 @@ export async function launch({ port = 9391, width = 1600, height = 1000, gpu = t
     return r.result?.result?.value;
   };
   return {
-    pid: proc.pid, send, evaluate, errors, requests,
+    pid: proc.pid, send, evaluate, errors, requests, restarted,
+    /** console errors from index n, without the proxy 500 / 502 the browser logs for a request the app retried while the service restarted */
+    realErrors: (n = 0) => errors.slice(n).filter((e) => { const m = /^LOG Failed to load resource: the server responded with a status of 50[02] .*? (\S+)$/.exec(e); return !(m && restarted.has(m[1])); }),
     on: (fn) => listeners.add(fn),
     goto: async (url) => { await send('Page.navigate', { url }); },
     screenshot: async () => Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).result.data, 'base64'),

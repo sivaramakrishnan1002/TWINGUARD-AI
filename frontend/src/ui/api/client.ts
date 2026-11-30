@@ -50,7 +50,38 @@ async function depthBin(fetcher: Fetcher, id: string, frame: number | null, laye
   return { run_id: id, frame_index: frame, valid_time_utc: f.header.valid_time_utc ?? null, unit: 'm', layer, rows: g.rows, cols: g.cols, grid: { ...g, crs: 'EPSG:32644' } as T.DepthFrame['grid'], values, max_value: Math.round(max * 100) / 100, display_stride: stride };
 }
 
-export function createHttpApi(fetcher: Fetcher = fetch): TwinGuardApi {
+/**
+ * A 500 / 502 from the dev proxy while the service itself is down (e.g. :8000 restarting: the proxy turns
+ * ECONNREFUSED into a 500) is not an API error: when /v3/status is unreachable too, say "reconnecting", wait a moment
+ * and retry once. 503 is a real "unavailable" answer (e.g. cleared frames) and is never retried here.
+ */
+export type ServiceState = 'ok' | 'reconnecting';
+const serviceListeners = new Set<(s: ServiceState) => void>();
+export const onServiceState = (f: (s: ServiceState) => void) => { serviceListeners.add(f); return () => { serviceListeners.delete(f); }; };
+const setServiceState = (s: ServiceState) => { for (const f of serviceListeners) f(s); };
+export function withReconnect(fetcher: Fetcher, waitMs = 2500): Fetcher {
+  return (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const res = await fetcher(input, init);
+    if (res.status !== 500 && res.status !== 502) return res;
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    if (/\/v3\/status\b/.test(url)) return res;
+    const up = await fetcher(`${V3_BASE}/status`, { headers: { Accept: 'application/json' } }).then((r) => r.ok).catch(() => false);
+    if (up) return res; // the service answered: a real server error, shown as such
+    const abs = typeof location !== 'undefined' ? new URL(url, location.href).href : url;
+    console.info(`[tg-reconnect] ${abs}`);
+    setServiceState('reconnecting');
+    await new Promise<void>((resolve, reject) => {
+      const t = setTimeout(resolve, waitMs);
+      init?.signal?.addEventListener('abort', () => { clearTimeout(t); reject(new DOMException('Aborted', 'AbortError')); }, { once: true });
+    });
+    const again = await fetcher(input, init).catch((e) => { setServiceState('reconnecting'); throw e; });
+    setServiceState(again.status === 500 || again.status === 502 ? 'reconnecting' : 'ok');
+    return again;
+  }) as Fetcher;
+}
+
+export function createHttpApi(fetcher0: Fetcher = fetch): TwinGuardApi {
+  const fetcher = withReconnect(fetcher0);
   const get = <R>(path: string) => call<R>(fetcher, path);
   // Focus (30 m) runs must be read with resolution=focus&focus_area=…; remember each run's request from the listings.
   const requests = new Map<string, T.SimulationRequest | undefined>();

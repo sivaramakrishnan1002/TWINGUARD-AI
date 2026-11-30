@@ -46,7 +46,8 @@ const frameNo = async () => Number((await text()).match(/Frame (\d+)\//)?.[1] ??
 const badge = () => b.evaluate(`${q('.tg-top .tg-badge')}?.textContent ?? ''`);
 const setValue = (sel, value, ev = 'change') => b.evaluate(`(() => { const el = ${q(sel)}; if (!el) return false; const proto = el instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, ${JSON.stringify(String(value))}); el.dispatchEvent(new Event(${JSON.stringify(ev)}, { bubbles: true })); return true; })()`);
 const clickText = (selector, label) => b.evaluate(`(() => { const el = [...document.querySelectorAll(${JSON.stringify(selector)})].find((x) => x.textContent.trim() === ${JSON.stringify(label)} || x.getAttribute('aria-label') === ${JSON.stringify(label)}); if (!el) return false; el.click(); return true; })()`);
-const errorsSince = (n) => b.errors.slice(n);
+// proxy 500 / 502 while the service restarted (retried by the app, logged as [tg-reconnect]) is not a UI error
+const errorsSince = (n) => b.realErrors(n);
 // Map paint check (B58): read the frame back inside Cesium's postRender (the WebGL buffer is intact there) and count lit
 // pixels. The black-map failure shows overlays only (< ~15 % lit) with the globe never loaded. Painted = an imagery
 // layer and >= 15 % lit, and either the globe tiles loaded or the frame clearly painted (>= 30 %: a close-up keeps
@@ -473,7 +474,10 @@ try {
       check('B83 null frame stats: 0 console errors', errorsSince(n).length === 0, errorsSince(n).join(' | '));
     }
   }
+  // every POST /v3/routes body, so a server error on a route can be reproduced from the results
+  results.routeRequests = b.requests.filter((r) => r.method === 'POST' && /\/v3\/routes/.test(r.url)).map((r) => r.body);
   results.consoleErrors = b.errors;
+  results.restartRetries = [...b.restarted];
   results.tokenInApiRequests = b.requests.filter((r) => r.url.includes('/api/ai')).some((r) => /eyJhbGciOi|AIza/.test(r.url + JSON.stringify(r.headers) + r.body));
   check('no Cesium/Google key in any /api/ai request', !results.tokenInApiRequests);
 } catch (e) {

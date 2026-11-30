@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { FOCUS_AREAS, loadGazetteer, type GazPlace, type GazWard } from '../api/fixtures';
 import { haversineM } from '../api/geo';
+import { onServiceState, type ServiceState } from '../api/client';
 import { buildIndex, type SearchHit } from './search';
 import type { FocusArea, LonLat, RouteOption } from '../api/v3types';
 import type { CameraInfo, PickInfo, TwinCommand, TwinLayers, ViewMode } from '../twin/Twin3D';
@@ -137,6 +138,7 @@ export function ProductExperience({ initialSection = 'overview' }: { initialSect
           <div className="tg-livebar">
             <p className="tg-disclaimer" role="note"><Icon name="alert" /> {LIVE_DISCLAIMER}. Results are SIMULATED by the flood model; follow official advisories.</p>
             <LiveStrip data={data} />
+            <ServiceNote />
           </div>
           {data.live?.last_error && <p className="tg-toast tg-toast--warn" role="alert">
             Last live cycle failed at {istTime(data.live.last_error.at)} IST ({data.live.last_error.stage.replace('_', ' ')}): {data.live.last_error.message}
@@ -177,6 +179,13 @@ function SourceDot({ name, h }: { name: string; h: { state: string; refresh_poli
 }
 
 /** Live strip: "Updated HH:MM IST · next HH:MM", source health, Refresh, follow-live. Hidden without the live API. */
+/** a quiet note while the service restarts (proxy 500 / 502 with /v3/status down: the request is retried once) */
+function ServiceNote() {
+  const [s, setS] = useState<ServiceState>('ok');
+  useEffect(() => onServiceState(setS), []);
+  return s === 'reconnecting' ? <p className="tg-toast tg-toast--quiet" role="status">Reconnecting to the C4 v3 service…</p> : null;
+}
+
 function LiveStrip({ data }: { data: TwinData }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

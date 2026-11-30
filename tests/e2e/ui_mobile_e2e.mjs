@@ -19,7 +19,8 @@ const results = { base: BASE, started: new Date().toISOString(), gpu: null, chec
 const check = (name, ok, detail = '') => { results.checks.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`); };
 
 const b = await launch({ port: 9480, width: 375, height: 812, gpu: true });
-const errorsSince = (n) => b.errors.slice(n);
+// proxy 500 / 502 while the service restarted (retried by the app, logged as [tg-reconnect]) is not a UI error
+const errorsSince = (n) => b.realErrors(n);
 const touch = (type, pts) => b.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id, radiusX: 4, radiusY: 4, force: 1 })) });
 /** a touch gesture: each finger moves from a to b in `steps` steps */
 const gesture = async (fingers, steps = 24, stepMs = 16) => {
@@ -136,7 +137,8 @@ try {
   results.heapMB = await b.evaluate(`performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null`);
   check('JS heap ≤ 450 MB after the mobile tour', results.heapMB == null || results.heapMB <= 450, `${results.heapMB} MB`);
   results.consoleErrors = b.errors.map((e) => e.replace(/access_token=[^&\s]+/g, 'access_token=REDACTED'));
-  check('0 console errors in the whole mobile run', b.errors.length === 0, `${b.errors.length}`);
+  results.restartRetries = [...b.restarted];
+  check('0 console errors in the whole mobile run', b.realErrors().length === 0, `${b.realErrors().length}${b.restarted.size ? ` (ignored: proxy errors for ${b.restarted.size} request(s) retried while the service restarted)` : ''}`);
 } catch (e) {
   check('run without exceptions', false, e instanceof Error ? e.message : String(e));
 } finally {

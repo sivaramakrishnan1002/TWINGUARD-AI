@@ -94,3 +94,28 @@ def test_window_rejects_lattice_change(tmp_path, monkeypatch):
     with pytest.raises(SystemExit):
         ex.window(t0, datetime(2026, 11, 17, 4, 0, tzinfo=timezone.utc), "x",
                   fetcher=_fake_fetcher([], pts=((80.1, 13.0), (80.3, 13.0))), log=lambda m: None)
+
+
+# ------------------------------------------------------------------------------------------------ A49 refresh
+def test_refresh_appends_upgrades_locks_and_logs(tmp_path, monkeypatch):
+    from datetime import datetime, timezone
+    from pipelines.a40_imerg import extract as ex, refresh as rf
+    monkeypatch.setattr(ex, "ARCHIVE", tmp_path / "archive")
+    now = datetime(2026, 11, 20, 6, 0, tzinfo=timezone.utc)
+    newest = int(datetime(2026, 11, 19, 3, 30, tzinfo=timezone.utc).timestamp() * 1000)
+    calls = []
+    rec = rf.refresh(now=now, append_days=1, fetcher=_fake_fetcher(calls), newest_ms=newest, has_final=lambda d: False)
+    # 19 Nov 00:00 .. 04:00 (just after the newest image) = 8 half-hours; nothing to upgrade yet
+    assert rec["appended"] == 8 and rec["upgraded_days"] == [] and rec["error"] is None and rec["newest_image_age_h"] == 26.0
+    assert not (tmp_path / "archive/.refresh.lock").exists()
+    calls.clear()
+    rec2 = rf.refresh(now=now, append_days=1, fetcher=_fake_fetcher(calls, status="permanent"), newest_ms=newest,
+                      has_final=lambda d: d == "2026-11-19")
+    assert rec2["appended"] == 0 and rec2["upgraded_days"] == ["2026-11-19"] and rec2["upgraded_half_hours"] == 8
+    with np.load(tmp_path / "archive/2026-11-19.npz", allow_pickle=False) as z:
+        assert set(z["status"].tolist()) == {"permanent"}
+    lines = (tmp_path / "archive/refresh.log.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 2 and json.loads(lines[1])["upgraded_days"] == ["2026-11-19"]
+    (tmp_path / "archive/.refresh.lock").write_text("{}")  # a fresh lock held by another run
+    with pytest.raises(rf.Locked):
+        rf.refresh(now=now, append_days=1, fetcher=_fake_fetcher([]), newest_ms=newest, has_final=lambda d: False)

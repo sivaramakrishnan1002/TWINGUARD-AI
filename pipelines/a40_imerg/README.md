@@ -69,3 +69,32 @@ This fills `data/features/v3/imerg/archive/YYYY-MM-DD.npz`, one file per UTC day
 | 28 Nov | 8 half-hours, up to the newest image |
 
 The newest image was about 35 h old. A second run fetched nothing. Evidence: `A48_ARCHIVE_EVIDENCE.json`.
+
+## A49: keeping the archive current
+
+```
+python -m pipelines.a40_imerg.refresh [--append-days 4]
+```
+
+One pass does the following:
+
+1. **Lock:** takes `archive/.refresh.lock`. A lock older than 2 h is treated as stale. A second concurrent run exits with "skipped" and code 0.
+2. **Append:** fills the last `--append-days` days up to just after the newest image. Only missing half-hours are fetched, so images that arrive late fill earlier gaps.
+3. **Upgrade:** finds every archived day that still holds provisional half-hours and checks Earth Engine for Final (`permanent`) images that day. If they exist, it re-fetches the day.
+4. **Log:** appends one JSON line to `archive/refresh.log.jsonl` with the appended count, upgraded days, newest image and its age, seconds, and any error.
+
+**First run (2026-11-30 06:33Z):** appended 47 half-hours, filling 27 and 28 Nov to 48/48 and adding 29 Nov to 02:30Z, in 102 s. Nothing could be upgraded yet. The newest image was 27.6 h old.
+
+### Scheduling (documented only, not created)
+
+Creating the task needs the coordinator's or owner's word. A daily run shortly after IMERG's usual ingest time is enough.
+
+On Windows Task Scheduler, from the repository root, run once as the owner:
+
+```
+schtasks /Create /TN "TwinGuard IMERG refresh" /SC DAILY /ST 06:00 /F /TR "cmd /c cd /d D:\TIWNGUARD && .venv\Scripts\python.exe -m pipelines.a40_imerg.refresh >> data\features\v3\imerg\archive\refresh.stdout.log 2>&1"
+```
+
+- **Earth Engine credentials:** they come from the user's `~/.config/earthengine/credentials` (one-time `earthengine authenticate`), so the task must run as that user.
+- **Re-runs:** the lock makes overlapping runs safe. Two runs a day (for example 06:00 and 18:00) shorten the gap after late ingests.
+- **Linux or a container:** use the same command from cron, for example `0 6 * * * cd /repo && python -m pipelines.a40_imerg.refresh`.

@@ -83,9 +83,11 @@ def _hashes(path: Path) -> dict:
 def protected(store: Path | None = None) -> dict:
     """Run ids that must never move, by reason."""
     store = store or config.runs_dir()
-    canonical = set(((_read(store / "_catalogue.json") or {}).get("canonical") or {}).values())
+    cat = _read(store / "_catalogue.json") or {}
+    canonical = set((cat.get("canonical") or {}).values())
+    superseded = set((cat.get("superseded") or {}).keys())  # B99: never moved without the coordinator's word
     st = _read(store / "_live" / "state.json") or {}
-    return {"canonical": canonical, "live_headline": {st["last_good_run_id"]} if st.get("last_good_run_id") else set(),
+    return {"canonical": canonical, "superseded": superseded, "live_headline": {st["last_good_run_id"]} if st.get("last_good_run_id") else set(),
             "live_retention": set(st.get("runs") or []), "live_members": set(st.get("member_runs") or [])}
 
 
@@ -94,7 +96,8 @@ def classify(doc: dict, prot: dict, now: datetime) -> tuple[str, str]:
     rid, mode, state = doc["run_id"], doc.get("mode"), doc.get("state")
     if state in ("queued", "running"):
         return "keep", "queued or running"
-    for key, why in (("canonical", "canonical event replay"), ("live_headline", "current live headline"),
+    for key, why in (("canonical", "canonical event replay"), ("superseded", "superseded canonical replay (B99)"),
+                     ("live_headline", "current live headline"),
                      ("live_retention", "live run inside CR-022 retention"), ("live_members", "member of a retained live run")):
         if rid in prot[key]:
             return "keep", why
@@ -144,6 +147,8 @@ def _check_movable(run_id: str, store: Path) -> None:
     prot = protected(store)
     if run_id in prot["canonical"]:
         raise ArchiveError(f"{run_id} is a canonical event replay")
+    if run_id in prot["superseded"]:
+        raise ArchiveError(f"{run_id} is a superseded canonical replay; moving it needs the coordinator's word")
     if run_id in prot["live_headline"]:
         raise ArchiveError(f"{run_id} is the current live headline")
     doc = _read(store / run_id / "run.json")

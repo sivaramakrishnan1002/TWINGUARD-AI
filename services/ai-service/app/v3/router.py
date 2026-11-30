@@ -329,7 +329,7 @@ class _Lru:
                     "max_bytes": self.max_bytes}
 
 
-ROUTERS = _Lru(6, max_bytes=384 * 2**20)   # B81: measured honestly, a used 30 m router is ~140 MB, the dry one ~75 MB
+ROUTERS = _Lru(6, max_bytes=256 * 2**20)   # B100: a used 30 m router owns ~59 MB (graph shared); cold build ~0.8 s
 DERIVED = _Lru(32, max_bytes=96 * 2**20)   # shelters, incidents, plans, building depths
 ROUTE_RESULTS = _Lru(512)                  # B100: route options and dry paths (small: geometry of one route each)
 

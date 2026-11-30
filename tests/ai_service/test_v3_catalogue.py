@@ -143,3 +143,39 @@ def test_set_canonical_takes_effect_without_restart(env):
             path.unlink()
         if saved is not None:
             path.write_bytes(saved)
+
+
+def test_b99_switch_keeps_superseded_run_and_archive_never_moves_it(env):
+    """B99: a new canonical for an event supersedes the old one: still retrievable, recorded, never archived."""
+    from app.v3 import archive
+    _fine_grids()
+    static.clear_cache()
+    client = env["client"]
+    path = catalogue._path()
+    saved = path.read_bytes() if path.exists() else None
+    if path.exists():
+        path.unlink()
+    try:
+        old = _event(client, "2015-12-01", hours=6)
+        new = _event(client, "2015-12-01", hours=12)
+        catalogue.set_canonical(old)
+        cat = catalogue.set_canonical(new)
+        assert cat["canonical"] == {"2015-12-01": new}
+        sup = cat["superseded"][old]
+        assert sup["superseded_by"] == new and sup["event_key"] == "2015-12-01" and sup["duration_hours"] == 6
+        body = client.get(LIST, params={"view": "catalogue"}).json()
+        assert body["canonical"] == {"2015-12-01": new} and old not in [r["run_id"] for r in body["runs"]]
+        assert client.get(f"/v3/simulations/{old}").json()["state"] == "completed"  # still retrievable
+        prot = archive.protected()
+        assert old in prot["superseded"]
+        doc = MANAGER.get(old)
+        assert archive.classify(doc, prot, datetime.now(timezone.utc) + timedelta(days=30))[0] == "keep"
+        with pytest.raises(archive.ArchiveError):
+            archive._check_movable(old, catalogue.config.runs_dir())
+        assert catalogue.set_canonical(old)["superseded"] == {new: {**catalogue.load()["superseded"][new]}}  # swap back
+        assert old not in catalogue.load()["superseded"]
+    finally:
+        if path.exists():
+            path.unlink()
+        if saved is not None:
+            path.write_bytes(saved)

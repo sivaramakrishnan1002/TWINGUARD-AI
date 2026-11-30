@@ -41,9 +41,9 @@ def _path() -> Path:
 def load() -> dict:
     try:
         doc = json.loads(_path().read_text(encoding="utf-8"))
-        return {"canonical": dict(doc.get("canonical") or {})}
+        return {"canonical": dict(doc.get("canonical") or {}), "superseded": dict(doc.get("superseded") or {})}
     except (OSError, ValueError):
-        return {"canonical": {}}
+        return {"canonical": {}, "superseded": {}}
 
 
 def check_canonical(doc: dict | None) -> str:
@@ -65,6 +65,14 @@ def set_canonical(run_id: str) -> dict:
     from .runs import MANAGER
     key = check_canonical(MANAGER.get(run_id))
     cat = load()
+    previous = cat["canonical"].get(key)
+    if previous and previous != run_id:  # B99: the old canonical stays retrievable, labelled superseded, never archived
+        prev_doc = MANAGER.get(previous) or {}
+        hours = (prev_doc.get("request") or {}).get("duration_hours")
+        cat["superseded"][previous] = {"event_key": key, "superseded_by": run_id,
+                                       "superseded_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                                       "duration_hours": hours}
+    cat["superseded"].pop(run_id, None)  # re-promoting an older run makes it canonical again
     cat["canonical"][key] = run_id
     path = _path()
     tmp = path.with_name(FILE + ".tmp")

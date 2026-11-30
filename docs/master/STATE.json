@@ -10130,6 +10130,45 @@
         "Contract confirmed (53d07af: sources.imerg SourceHealth, latency_h generic, calls_today null). Live loop runs pipelines.a40_imerg.refresh as a subprocess at most once per 24 h and at startup when no success in 24 h; only when no live cycle and no simulation; background thread, 900 s timeout; A49 lock skip is not an error; errors keep the exception type only, stderr discarded. Off in Docker. Tests 6; suite 285. :8000 evidence after the next restart.",
         "2026-11-30 Integrator live check: the first in-product refresh at 07:03Z appended 0 (A49 had run at 06:33Z), 67 s; sources.imerg ok, latency_h 28.1. PROMOTED."
       ]
+    },
+    {
+      "id": "B103",
+      "lane": "B",
+      "title": "Live retention archives instead of deleting; forecast-skill history file (OD-2026-11-30b)",
+      "phase": "v1.2-P1",
+      "status": "ready",
+      "depends_on": [
+        "B77",
+        "B85"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "services/ai-service/app/v3/archive.py",
+        "services/ai-service/app/v3/live.py"
+      ],
+      "outputs": [
+        "services/ai-service/app/v3/live.py",
+        "services/ai-service/app/v3/skill.py",
+        "tests/ai_service/test_v3_live_retention_archive.py"
+      ],
+      "acceptance": [
+        "Live runs beyond the newest 16, with their members, are MOVED to runs_archive/ with B77's archive move (restorable with B77's restore). No delete_run call remains on the scheduler path; a test asserts it (e.g. patch delete_run to raise and run retention). CR-022 trimming of large files beyond the newest 4 is unchanged.",
+        "An append-only <runs>/_skill/cycles.jsonl written at each headline publish (run_id, window, per-model domain_mean_total_mm), plus a one-off backfill from the store and runs_archive; skill.table reads the union. No extra upstream calls.",
+        "runs_archive size (runs, bytes) is visible in /v3/system (draft the additive field to the Integrator first) or in the runbook. Evidence on :8000 after a coordinator restart: the next retention pass archives rather than deletes, and the skill n stops shrinking.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session. No hard deletes, no tokens. finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-30 Registered by Integrator under OD-2026-11-30b (coordinator)."
+      ]
     }
   ],
   "gates": [
@@ -10229,7 +10268,8 @@
         "A47",
         "B99",
         "B101",
-        "B102"
+        "B102",
+        "B103"
       ],
       "tests": [],
       "target_day": null,

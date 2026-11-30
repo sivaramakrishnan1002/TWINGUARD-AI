@@ -28,6 +28,7 @@
 - **B93 — Citizen flood reports: POST, local store, moderation, map layer, model comparison** (ready)
 - **B97 — Deployment readiness: GPU Docker image and a cloud deployment guide** (ready)
 - **B99 — Switch the 2023 canonical to the A47 72 h run; label 2ea578e2 superseded (OD-2026-11-29c)** (ready)
+- **B103 — Live retention archives instead of deleting; forecast-skill history file (OD-2026-11-30b)** (ready)
 
 ## Ready tasks by lane I
 

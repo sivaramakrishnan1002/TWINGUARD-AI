@@ -323,3 +323,17 @@ See [CR-014](CR-014_OPEN_METEO_WEATHER_CONTEXT.md) for endpoint fields, timestam
 - **Docs:** the reported peak is the "both alive" maximum (worker plus child), not the worker alone.
 
 **Tasks:** Lane A measures the overhead and picks the cut (A38). B101 (Lane B) wires the default and skips the torch warmup when the switch is on; the change is applied at a coordinator restart between cycles.
+
+## OD-2026-11-30b — Live retention archives, never deletes (recorded 2026-11-30)
+
+**Decision-maker:** the coordinator, under the owner's delegation. Consistent with OD-2026-11-24.
+
+**Decision:**
+- Live runs beyond the newest 16 are **moved to `data/features/v3/runs_archive/`** using B77's mechanism, instead of being permanently deleted by the scheduler (`live.py` `delete_run`, since B51/CR-021).
+- No `delete_run` call remains on the scheduler path.
+- CR-022's trimming of large files beyond the newest 4 is unchanged.
+- Deleting archive content stays the owner's manual call.
+- The runs_archive size stays visible, in `/v3/system` or the runbook.
+- The append-only forecast skill history (`<runs>/_skill/cycles.jsonl`) is added, so B85's sample keeps growing.
+
+**Task:** B103 (Lane B).

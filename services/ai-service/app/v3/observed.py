@@ -68,7 +68,7 @@ def files() -> list[dict]:
     return [_load(p) for p in sorted(directory.glob("*.npz"))]
 
 
-def series(start: datetime, end: datetime) -> dict:
+def series(start: datetime, end: datetime, until: datetime | None = None) -> dict:
     """Half-hour CMA means (mm/h) in [start, end) from the union of the files; NaN where no file has the half-hour."""
     n = max(0, int((end - start) / HALF_HOUR))
     values = np.full(n, np.nan)
@@ -76,8 +76,8 @@ def series(start: datetime, end: datetime) -> dict:
     newest = None
     for f in files():
         for t, v, s in zip(f["times"], f["cma"], f["status"]):
-            if t is None or not np.isfinite(v):
-                continue
+            if t is None or not np.isfinite(v) or (until is not None and t + HALF_HOUR > until):
+                continue  # an image not yet ended at `until` (clock skew) is ignored
             newest = t if newest is None or t > newest else newest
             k = int((t - start) / HALF_HOUR)
             if 0 <= k < n and (t - start) % HALF_HOUR == timedelta(0) and not np.isfinite(values[k]):
@@ -162,13 +162,14 @@ def so_far(doc: dict, now: datetime | None = None) -> dict | None:
             "forecast_same_window_mm": None, "run": None, "attribution": ATTRIBUTION}
     if not files():
         return {**base, "reason": "no IMERG file installed"}
-    obs = series(start, min(end, now))
+    obs = series(start, min(end, now), until=now)
     newest = obs["newest"]
     if newest is not None:
         base.update(newest_image_start_utc=iso(newest), latency_h=round((now - (newest + HALF_HOUR)).total_seconds() / 3600, 1))
     stop = min(end, now, newest + HALF_HOUR) if newest is not None else start
     if stop <= start:
-        return {**base, "reason": "IMERG lags 20-34 h behind real time: no image yet for this forecast window"}
+        lag = f"newest image {base['latency_h']} h old" if base["latency_h"] is not None else "no image yet"
+        return {**base, "reason": f"IMERG lags behind real time ({lag}): no image yet for this forecast window"}
     k = int((stop - start) / HALF_HOUR)
     values, status = obs["values"][:k], obs["status"][:k]
     present = int(np.isfinite(values).sum())

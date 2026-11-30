@@ -77,7 +77,7 @@ def test_live_latency_and_unavailable_reasons(imerg):
     assert observed.so_far(live_doc(start), now=start + timedelta(hours=10))["reason"] == "no IMERG file installed"
     write_imerg(imerg / "live_last72h.npz", "2099-01-08T00:00:00Z", np.full(96, 1.0), "provisional")  # newest 09 Jan 23:30
     o = observed.so_far(live_doc(start), now=start + timedelta(hours=10))
-    assert o["available"] is False and "lags" in o["reason"] and o["latency_h"] == 10.0
+    assert o["available"] is False and "lags" in o["reason"] and "10.0 h old" in o["reason"] and o["latency_h"] == 10.0
     assert o["newest_image_start_utc"] == "2099-01-09T23:30:00Z"
 
 
@@ -104,3 +104,18 @@ def test_files_are_unioned(imerg):
     write_imerg(imerg / "b.npz", "2099-01-03T00:00:00Z", np.full(48, 3.0), "provisional")
     o = observed.replay(event_doc())
     assert o["coverage"]["half_hours_present"] == 96 and o["run"] == "mixed" and o["cma_total_mm"] == 96.0
+
+
+def test_outputs_match_drafted_schemas(imerg):
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from v3_support import SPEC, validate
+    comps = SPEC["x-c4-v3-product-api"]["components"]["schemas"]
+    write_imerg(imerg / "event_2099-01-02.npz", "2099-01-01T00:00:00Z", np.full(144, 2.0))
+    o = observed.replay(event_doc())
+    assert not validate(o, comps["ObservedRainfall"])
+    assert o["attribution"] == "NASA GPM IMERG V07 via Google Earth Engine" and o["source_mode"] == "OBSERVED_SATELLITE"
+    start = datetime(2099, 1, 2, 0, tzinfo=timezone.utc)
+    for now in (start + timedelta(hours=30), start - timedelta(hours=1) + timedelta(hours=2)):
+        so = observed.so_far(live_doc(start), now=now)
+        assert not validate(so, comps["ObservedSoFar"]), validate(so, comps["ObservedSoFar"])
+        assert so["attribution"] == "NASA GPM IMERG V07 via Google Earth Engine" and so["source_mode"] == "OBSERVED_SATELLITE"

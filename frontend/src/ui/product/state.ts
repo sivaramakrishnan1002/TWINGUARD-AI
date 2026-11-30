@@ -120,6 +120,8 @@ export function useTwinData(): TwinData {
   const [roads, setRoads] = useState<T.RoadFeatureCollection | null>(null);
   const [roadNet, setRoadNet] = useState<T.RoadNetwork | null>(null);
   const [roadStates, setRoadStates] = useState<T.RoadStates | null>(null);
+  const playingRef = useRef(false);
+  playingRef.current = playing;
   const [roadView, setRoadViewRaw] = useState<[number, number, number, number] | null>(null);
   const setRoadView = useCallback((b: [number, number, number, number] | null) => {
     // round to ~1 km so small camera moves do not refetch
@@ -332,9 +334,9 @@ export function useTwinData(): TwinData {
       api.roadStates(run.run_id, frameIndex, ctl.signal)
         .then((r) => { if (!ctl.signal.aborted) setRoadStates(r); })
         .catch(() => { if (!ctl.signal.aborted) setRoadStates((cur) => (cur && cur.header.run_id === run.run_id ? cur : null)); });
-    }, playing ? 150 : 0);
+    }, playingRef.current ? 150 : 0);
     return () => { window.clearTimeout(t); ctl.abort(); };
-  }, [api, run?.run_id, run?.frames_available, frameIndex, runKnown, playing]);
+  }, [api, run?.run_id, run?.frames_available, frameIndex, runKnown]);
   // states of another run are never shown for this one
   useEffect(() => { setRoadStates((cur) => (cur && cur.header.run_id !== runId ? null : cur)); }, [runId]);
 

@@ -47,14 +47,17 @@ const tileZoom = (w: number) => Math.max(11, Math.min(14, Math.floor(Math.log2(3
 function useRoadTiles(view: BBox, on: boolean) {
   const [tiles, setTiles] = useState<RoadTile[]>([]);
   const want = useRef('');
+  const have = useRef('');
   useEffect(() => {
-    if (!on) { setTiles([]); return; }
+    if (!on) { have.current = ''; setTiles([]); return; }
     const z = tileZoom(view[2] - view[0]);
     const list = tilesFor(view, z);
     const key = list.map((t) => t.join('/')).join(',');
     want.current = key;
+    // same covering tiles: keep the array (and the cached road paths) - a pan then only re-strokes
+    if (key === have.current) return;
     const t = window.setTimeout(() => {
-      Promise.all(list.map(([a, b, c]) => roadTile(a, b, c))).then((r) => { if (want.current === key) setTiles(r.filter((x): x is RoadTile => !!x)); });
+      Promise.all(list.map(([a, b, c]) => roadTile(a, b, c))).then((r) => { if (want.current === key) { have.current = key; setTiles(r.filter((x): x is RoadTile => !!x)); } });
     }, 120);
     return () => window.clearTimeout(t);
   }, [on, view[0], view[1], view[2], view[3]]);

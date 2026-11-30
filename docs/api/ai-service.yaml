@@ -3554,6 +3554,62 @@
           }
         }
       }
+    },
+    "/v3/forecast-skill": {
+      "get": {
+        "operationId": "v3GetForecastSkill",
+        "summary": "Per-model forecast skill table for past live cycles against IMERG (OBSERVED_SATELLITE) or ERA5 (REANALYSIS). (B85; mounted 7f6e1d8.)",
+        "tags": [
+          "c4-v3"
+        ],
+        "parameters": [
+          {
+            "name": "reference",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "imerg",
+                "era5"
+              ],
+              "default": "imerg"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Forecast skill",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/ForecastSkill"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -9964,6 +10020,62 @@
             }
           }
         }
+      },
+      "/v3/forecast-skill": {
+        "get": {
+          "operationId": "v3GetForecastSkill",
+          "summary": "Per-model forecast skill table for past live cycles against IMERG (OBSERVED_SATELLITE) or ERA5 (REANALYSIS). (B85; mounted 7f6e1d8.)",
+          "tags": [
+            "c4-v3"
+          ],
+          "parameters": [
+            {
+              "name": "reference",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "imerg",
+                  "era5"
+                ],
+                "default": "imerg"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Forecast skill",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ForecastSkill"
+                  }
+                }
+              }
+            },
+            "422": {
+              "description": "Invalid",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Unavailable",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "components": {
@@ -13023,7 +13135,7 @@
                 "null"
               ],
               "minimum": 0,
-              "description": "DRAFT (B102). Hours from the end of the newest data item to now (imerg). null where not applicable."
+              "description": "(B102; mounted 0a73618.) Hours from the end of the newest data item to now (imerg). null where not applicable."
             }
           }
         },
@@ -13315,7 +13427,7 @@
                 },
                 "imerg": {
                   "$ref": "#/x-c4-v3-product-api/components/schemas/SourceHealth",
-                  "description": "DRAFT (B102, v1.2; not yet mounted). Optional. IMERG archive refresh run by the live loop (subprocess of A49's refresh, at most once per 24 h). data_time = newest readable image start; latency_h set; calls_today null (Earth Engine calls belong to A49's refresh). ok = last success within 48 h, stale = older, error = last attempt failed, disabled = TWINGUARD_V3_IMERG_REFRESH=0, unknown = before the first run."
+                  "description": "(B102, v1.2; mounted 0a73618.) Optional. IMERG archive refresh run by the live loop (subprocess of A49's refresh, at most once per 24 h). data_time = newest readable image start; latency_h set; calls_today null (Earth Engine calls belong to A49's refresh). ok = last success within 48 h, stale = older, error = last attempt failed, disabled = TWINGUARD_V3_IMERG_REFRESH=0, unknown = before the first run."
                 }
               }
             },
@@ -15092,7 +15204,7 @@
         },
         "ForecastSkill": {
           "type": "object",
-          "description": "DRAFT (B85, v1.2; not yet mounted). Per-model 72 h domain-mean forecast totals of past live headlines compared with a reference. Small sample; NOT a validated skill score.",
+          "description": "(B85, v1.2; mounted 7f6e1d8.) Per-model 72 h domain-mean forecast totals of past live headlines compared with a reference. Small sample; NOT a validated skill score.",
           "required": [
             "n_cycles",
             "window_hours",
@@ -15242,6 +15354,17 @@
                 "domain": {
                   "type": "string",
                   "description": "Same citywide_120m active cells as forecast_spread (nearest reference point)."
+                },
+                "run": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "IMERG run of the reference data (provisional / permanent / mixed); null for era5."
+                },
+                "min_window_age_h": {
+                  "type": "number",
+                  "description": "Cycles whose window ended more recently are skipped (48 h)."
                 }
               }
             },
@@ -15268,63 +15391,6 @@
     "proposed_paths": {},
     "proposed_paths_rule": "Stages. (0) `draft_paths`: approved, recorded contract that is not mounted yet; no test reads it. (1) `planned_paths` and (2) `proposed_paths`: B47's tests read both and require the operations to be mounted, so only mounted operations may sit there. (3) `paths` plus top-level `paths`: promoted by the Integrator after the parity tests pass. When a lane mounts a draft operation, it tells the Integrator, who moves it from `draft_paths` straight to `paths` after a runtime-parity check.",
     "planned_paths": {},
-    "draft_paths": {
-      "/v3/forecast-skill": {
-        "get": {
-          "operationId": "v3GetForecastSkill",
-          "summary": "DRAFT (B85). Per-model forecast skill table for past live cycles against IMERG (OBSERVED_SATELLITE) or ERA5 (REANALYSIS).",
-          "tags": [
-            "c4-v3"
-          ],
-          "parameters": [
-            {
-              "name": "reference",
-              "in": "query",
-              "required": false,
-              "schema": {
-                "type": "string",
-                "enum": [
-                  "imerg",
-                  "era5"
-                ],
-                "default": "imerg"
-              }
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": "Forecast skill",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/x-c4-v3-product-api/components/schemas/ForecastSkill"
-                  }
-                }
-              }
-            },
-            "422": {
-              "description": "Invalid",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
-                  }
-                }
-              }
-            },
-            "503": {
-              "description": "Unavailable",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
+    "draft_paths": {}
   }
 }

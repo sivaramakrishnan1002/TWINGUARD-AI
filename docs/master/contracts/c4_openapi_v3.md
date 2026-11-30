@@ -226,3 +226,8 @@ B47 moves an operation from `x-c4-v3-product-api.paths` into the top-level `path
   - **LiveStatus.sources:** gains an optional `imerg` entry (SourceHealth). No new state values.
   - **SourceHealth:** gains `latency_h`.
   - **Rationale:** the refresh runs inside the product (live-loop subprocess) by the coordinator's decision, with no OS scheduled task.
+- **2026-11-30 B85 and B102 promoted:** checked on :8000 (restart 12:33 IST from df8398b).
+  - **`/v3/forecast-skill`:** imerg n=5, OBSERVED_SATELLITE / provisional, note computed; ECMWF +4.8, ICON +7.5, UKMO +21.8 mm; a bad reference gives 422.
+  - **`sources.imerg`:** ok, latency_h 28.1, calls_today null.
+  - **Budget:** open_meteo calls_today 777 includes the external-calls ledger.
+  - **Schema additions:** `reference.run` and `min_window_age_h` (served by B85).

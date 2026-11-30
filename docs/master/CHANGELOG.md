@@ -1151,3 +1151,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-30 12:33:52 Finished B102: done
 
 - 2026-11-30 12:33:59 B100 verified in code; A47 verified (new 72 h 2023 run bda747ad); B99 ready.
+
+- 2026-11-30 12:35:23 B85 and B102 promoted after the live check; skill-history follow-up approved; live retention deletion raised.

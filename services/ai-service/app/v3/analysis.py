@@ -128,8 +128,54 @@ def bbox_filter(lon, lat, bbox):
 
 
 # --------------------------------------------------------------------------------------------------- routing
+_GRAPH_BASES: dict = {}
+_GRAPH_LOCK = __import__("threading").Lock()
+
+
+def _graph_base(product: Product, profile: str) -> dict:
+    """The profile's graph (arcs kept, lengths, speeds, base times, snap nodes and KD tree), identical for every run
+    and frame: built once per product and profile and shared by all routers (B81). Per-run state stays per router."""
+    key = (id(product), getattr(product, "version", None), profile)
+    with _GRAPH_LOCK:
+        hit = _GRAPH_BASES.get(key)
+        if hit is not None and hit["product"] is product:  # same object, not a reused id
+            return hit
+    roads = product.roads
+    hw_names = roads["highway_names"]
+    seg = roads["arc_segment"]
+    frm, to = roads["arc_from"], roads["arc_to"]
+    length = roads["arc_length_m"].astype(np.float64)
+    speed = roads["arc_speed_kmh"].astype(np.float64)
+    if profile == "walk":
+        frm, to = np.concatenate([frm, to]), np.concatenate([to, frm])
+        seg, length = np.concatenate([seg, seg]), np.concatenate([length, length])
+        speed = np.full(len(seg), WALK_SPEED_KMH)
+        keep = np.ones(len(seg), bool)
+    else:
+        highway = hw_names[roads["seg_highway"][seg]]
+        keep = ~np.isin(highway, list(NON_VEHICLE))
+        if profile == "emergency_vehicle":
+            speed = speed * EMERGENCY_SPEED_FACTOR
+    base = {"frm": frm[keep], "to": to[keep], "seg": seg[keep], "length": length[keep], "speed_kmh": speed[keep]}
+    base["base_time"] = base["length"] * 3.6 / np.maximum(base["speed_kmh"], 0.1)
+    n = len(roads["node_lon"])
+    used = np.zeros(n, bool)
+    used[base["frm"]] = True
+    used[base["to"]] = True
+    base["nodes"] = np.flatnonzero(used)
+    mx, my = _metric(roads["node_lon"][base["nodes"]], roads["node_lat"][base["nodes"]])
+    base["tree"] = cKDTree(np.column_stack([mx, my]))
+    base["n"] = n
+    base["product"] = product
+    with _GRAPH_LOCK:
+        while len(_GRAPH_BASES) >= 6:  # 3 profiles x (at most) 2 product versions
+            _GRAPH_BASES.pop(next(iter(_GRAPH_BASES)))
+        _GRAPH_BASES[key] = base
+    return base
+
+
 class Router:
-    """Directed road graph with per-arc state for one depth field."""
+    """Directed road graph with per-arc state for one depth field. The graph itself is shared per profile."""
 
     def __init__(self, product: Product, depth: np.ndarray | None, threshold_m: float, profile: str,
                  seg_cell: np.ndarray | None = None):
@@ -142,47 +188,25 @@ class Router:
             seg_depth = np.zeros(n_seg)
         else:
             seg_state, seg_speed, seg_depth, _ = segment_states(product, depth, threshold_m, seg_cell)
-        hw_names = roads["highway_names"]
-        seg = roads["arc_segment"]
-        frm, to = roads["arc_from"], roads["arc_to"]
-        length = roads["arc_length_m"].astype(np.float64)
-        speed = roads["arc_speed_kmh"].astype(np.float64)
-        keep = np.ones(len(seg), bool)
-        if profile == "walk":
-            frm, to = np.concatenate([frm, to]), np.concatenate([to, frm])
-            seg, length = np.concatenate([seg, seg]), np.concatenate([length, length])
-            speed = np.full(len(seg), WALK_SPEED_KMH)
-            keep = np.ones(len(seg), bool)
-        else:
-            highway = hw_names[roads["seg_highway"][seg]]
-            keep = ~np.isin(highway, list(NON_VEHICLE))
-            if profile == "emergency_vehicle":
-                speed = speed * EMERGENCY_SPEED_FACTOR
-        self.frm, self.to, self.seg, self.length = frm[keep], to[keep], seg[keep], length[keep]
-        self.speed_kmh = speed[keep]
+        base = _graph_base(product, profile)
+        self._shared = base
+        self.frm, self.to, self.seg, self.length = base["frm"], base["to"], base["seg"], base["length"]
+        self.speed_kmh, self.base_time = base["speed_kmh"], base["base_time"]
+        self.nodes, self.tree, self.n = base["nodes"], base["tree"], base["n"]
         self.state = seg_state[self.seg]
         factor = seg_speed[self.seg]
         self.factor = np.where(np.isfinite(factor), factor, 1.0)
         self.depth = seg_depth[self.seg]
-        self.base_time = self.length * 3.6 / np.maximum(self.speed_kmh, 0.1)
-        self.n = len(roads["node_lon"])
         self._matrices: dict[str, tuple] = {}
-        used = np.zeros(self.n, bool)
-        used[self.frm] = True
-        used[self.to] = True
-        self.nodes = np.flatnonzero(used)
-        mx, my = _metric(roads["node_lon"][self.nodes], roads["node_lat"][self.nodes])
-        self.tree = cKDTree(np.column_stack([mx, my]))
 
     def nbytes(self) -> int:
-        """Memory held, including the per-policy matrices and the KD tree that are built after creation (B81): a used
-        30 m router is about 140 MB, three times its size when first cached."""
-        total = sum(int(v.nbytes) for v in vars(self).values() if isinstance(v, np.ndarray))
+        """Memory this router owns: per-arc state, speed factor and depth plus the per-policy matrices built after
+        creation (B81). The profile's graph and KD tree are shared by all routers (_graph_base) and not counted here."""
+        shared = {id(v) for v in self._shared.values()}
+        total = sum(int(v.nbytes) for v in vars(self).values() if isinstance(v, np.ndarray) and id(v) not in shared)
         for matrix, keys, arcs in self._matrices.values():
             total += int(matrix.data.nbytes + matrix.indices.nbytes + matrix.indptr.nbytes + keys.nbytes + arcs.nbytes)
-        tree = self.tree
-        total += 2 * int(tree.data.nbytes + tree.indices.nbytes)  # data, indices, plus node arrays (approximate)
-        return total
+        return total  # the shared per-profile graph and KD tree are counted once, outside the router cache
 
     def snap(self, lon: float, lat: float) -> tuple[int, float]:
         dist, idx = self.tree.query(list(_metric(lon, lat)))

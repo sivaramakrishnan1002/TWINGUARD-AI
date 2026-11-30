@@ -231,3 +231,7 @@ B47 moves an operation from `x-c4-v3-product-api.paths` into the top-level `path
   - **`sources.imerg`:** ok, latency_h 28.1, calls_today null.
   - **Budget:** open_meteo calls_today 777 includes the external-calls ledger.
   - **Schema additions:** `reference.run` and `min_window_age_h` (served by B85).
+- **2026-11-30 B99 drafted:**
+  - **`SimulationRun.superseded`** (nullable {superseded_by, superseded_at, label}) is present in every SimulationRun response.
+  - **`SimulationList.superseded`** {run_id: label} appears in the catalogue view only; there is no new catalogue_role.
+  - **Canonical switch:** 2023-12-03 now points to evt-20261130T064333Z-bda747ad. evt-20261124T125827Z-2ea578e2 is kept and protected from archiving.

@@ -8634,7 +8634,8 @@
       "notes": [
         "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
         "2026-11-29 Integrator: B81 is live and promoted, so B82 is ready (PRIORITY 0).",
-        "2026-11-30 Integrator: code commit 88aad00 seen (UI files, tests; no tokens); verification follows UI's finish with the on-power e2e."
+        "2026-11-30 Integrator: code commit 88aad00 seen (UI files, tests; no tokens); verification follows UI's finish with the on-power e2e.",
+        "2026-11-30 UI 1898858: a proxy 500/502 with /v3/status down is retried once; the e2e excludes only those retried URLs (results.restartRetries)."
       ]
     },
     {
@@ -9146,7 +9147,7 @@
       "lane": "B",
       "title": "Evacuation planner: capacity vs exposure per ward, time-dependent safe routes, evacuation order",
       "phase": "v1.2-P2",
-      "status": "not_started",
+      "status": "ready",
       "depends_on": [
         "B81"
       ],
@@ -9251,7 +9252,7 @@
       "lane": "B",
       "title": "Alert log panel in the UI - ui session",
       "phase": "v1.2-P2",
-      "status": "not_started",
+      "status": "ready",
       "depends_on": [
         "B91"
       ],
@@ -9275,7 +9276,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "2026-11-30 Integrator: B91 is live and promoted, so B92 is ready. Build against GET /v3/alerts and /v3/alerts/status; show the disclaimer and delivery state per adapter; group ward_risk_change bursts (B91 note)."
       ]
     },
     {
@@ -9283,7 +9285,7 @@
       "lane": "B",
       "title": "Citizen flood reports: POST, local store, moderation, map layer, model comparison",
       "phase": "v1.2-P2",
-      "status": "not_started",
+      "status": "ready",
       "depends_on": [],
       "prerequisites": [],
       "inputs": [],
@@ -9488,7 +9490,7 @@
       "lane": "B",
       "title": "Deployment readiness: GPU Docker image and a cloud deployment guide",
       "phase": "v1.2-P2",
-      "status": "not_started",
+      "status": "ready",
       "depends_on": [],
       "prerequisites": [],
       "inputs": [],
@@ -9986,11 +9988,15 @@
     {
       "phase": "v1.2-P1",
       "prerequisites": [],
-      "evidence": [],
-      "session": null,
-      "claimed_at": null,
-      "finished_at": null,
-      "commit": null,
+      "evidence": [
+        "pipelines/a40_imerg/refresh.py",
+        "pipelines/a40_imerg/README.md",
+        "tests/flood_engine/test_a40_imerg.py"
+      ],
+      "session": "Lane A",
+      "claimed_at": "2026-11-30T12:05:48+0530",
+      "finished_at": "2026-11-30T12:05:48+0530",
+      "commit": "d7b716a",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
@@ -9998,7 +10004,7 @@
       "id": "A49",
       "lane": "A",
       "title": "Daily IMERG archive refresh (opt-in command and runbook; scheduling is the coordinator's call)",
-      "status": "ready",
+      "status": "done",
       "depends_on": [
         "A48"
       ],
@@ -10015,7 +10021,8 @@
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session. No hard deletes, no tokens. finish.py --evidence takes existing paths only."
       ],
       "notes": [
-        "2026-11-30 Registered by Integrator: B84 live observed_so_far shows latency 50.5 h because the archive was last filled on 28 Nov. Without a refresh the live comparison and B85 go stale."
+        "2026-11-30 Registered by Integrator: B84 live observed_so_far shows latency 50.5 h because the archive was last filled on 28 Nov. Without a refresh the live comparison and B85 go stale.",
+        "refresh: lock + append (missing half-hours only, last N days to newest image) + provisional->Final upgrade + JSON log line. First run 2026-11-30T06:33Z: appended 47 (27-28 Nov now 48/48, 29 Nov to 02:30Z), no upgrades available, newest image 27.6 h old, 102 s. Daily schtasks/cron command documented in README; scheduled task NOT created (needs coordinator/owner word). Tests 9/9. Not pushed."
       ]
     },
     {

@@ -11,7 +11,7 @@ Build an auditable flood digital twin for the Chennai Metropolitan Area. Current
 - G0: `ready`; C1-C8: frozen at v0.
 - Gate status: G0 `ready` ([report](GATE_G0_REPORT.md)); G1 `ready` ([report](GATE_G1_REPORT.md)); G2 `ready` ([report](GATE_G2_REPORT.md)); G3 `ready` ([report](GATE_G3_REPORT.md)); G4 `ready` ([report](GATE_G4_REPORT.md)); G5 `ready` ([report](GATE_G5_REPORT.md)); G6 `ready` ([report](GATE_G6_REPORT.md)); G7 `not_started`; G8 `not_started`.
 - Running tasks: B82, A38, B85, A47.
-- Selector-ready tasks: A: A41, A44, A46, A49; B: B89, B92, B93, B97, B100; I: none.
+- Selector-ready tasks: A: A41, A44, A46; B: B89, B92, B93, B97, B100; I: none.
 
 <!-- CURRENT STATE END -->
 
@@ -261,17 +261,17 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | A43 | v1.2 Phase 1: final report and paper update | A | A37, A38, A39, A40, A41, A42, A47, B78, B81, B82, B83, B84, B85, B86, B87, B99 | not_started |
 | B88 | v1.2 Phase 1: handbook update | B | A37, A38, A39, A40, A41, A42, A47, B78, B81, B82, B83, B84, B85, B86, B87, B99 | not_started |
 | I30 | v1.2 Phase 1 closeout (gate G7): full e2e, pytest, secret scan, docs review | I | A43, B88 | not_started |
-| B89 | Evacuation planner: capacity vs exposure per ward, time-dependent safe routes, evacuation order | B | B81 | not_started |
+| B89 | Evacuation planner: capacity vs exposure per ward, time-dependent safe routes, evacuation order | B | B81 | ready |
 | B90 | Evacuation planner in the UI - ui session | B | B89, B82 | not_started |
 | B91 | Alert rule engine with an outbox and pluggable notifiers | B | — | done |
-| B92 | Alert log panel in the UI - ui session | B | B91 | not_started |
-| B93 | Citizen flood reports: POST, local store, moderation, map layer, model comparison | B | — | not_started |
+| B92 | Alert log panel in the UI - ui session | B | B91 | ready |
+| B93 | Citizen flood reports: POST, local store, moderation, map layer, model comparison | B | — | ready |
 | B94 | Citizen reports in the UI (map layer, submit form, moderation view) - ui session | B | B93 | not_started |
 | B95a | Phone layout (375 px) for the existing 9 tabs - ui session | B | — | done_with_caveats |
 | B95b | Mobile field-team features at 375 px (nearest shelter, safe route, flooded roads, alerts) - ui session | B | B82, B90, B92, B95a | not_started |
 | A44 | City-agnostic pipeline: Chennai constants moved into a city config | A | — | not_started |
 | B96 | City config in the AI service (read config/cities/<city>.yaml) | B | A44 | not_started |
-| B97 | Deployment readiness: GPU Docker image and a cloud deployment guide | B | — | not_started |
+| B97 | Deployment readiness: GPU Docker image and a cloud deployment guide | B | — | ready |
 | A45 | v1.2 Phase 2: final report and paper update | A | B89, B90, B91, B92, B93, B94, A44, B96, B97, I30, B95a, B95b | not_started |
 | B98 | v1.2 Phase 2: handbook update | B | B89, B90, B91, B92, B93, B94, A44, B96, B97, I30, B95a, B95b | not_started |
 | I31 | v1.2 release (gate G8): final checks, secret scan, local tag v1.2 | I | A45, B98 | not_started |
@@ -286,7 +286,7 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | B99 | Switch the 2023 canonical to the A47 72 h run; label 2ea578e2 superseded (OD-2026-11-29c) | B | A47 | not_started |
 | A48 | IMERG verification window extraction (17-28 Nov and onward) for B85 forecast skill | A | A40 | done |
 | B100 | Routing latency: build policy matrices lazily; new frame/profile route under 1.5 s | B | B81 | ready |
-| A49 | Daily IMERG archive refresh (opt-in command and runbook; scheduling is the coordinator's call) | A | A48 | ready |
+| A49 | Daily IMERG archive refresh (opt-in command and runbook; scheduling is the coordinator's call) | A | A48 | done |
 | B101 | Wire the A38 GPU child process as default (gpu_worker: no torch warmup; per-grid rule) (OD-2026-11-30) | B | A38 | not_started |
 
 <!-- TASK TABLE END -->

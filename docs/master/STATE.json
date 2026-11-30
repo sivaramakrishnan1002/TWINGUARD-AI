@@ -10022,7 +10022,8 @@
       ],
       "notes": [
         "2026-11-30 Registered by Integrator: B84 live observed_so_far shows latency 50.5 h because the archive was last filled on 28 Nov. Without a refresh the live comparison and B85 go stale.",
-        "refresh: lock + append (missing half-hours only, last N days to newest image) + provisional->Final upgrade + JSON log line. First run 2026-11-30T06:33Z: appended 47 (27-28 Nov now 48/48, 29 Nov to 02:30Z), no upgrades available, newest image 27.6 h old, 102 s. Daily schtasks/cron command documented in README; scheduled task NOT created (needs coordinator/owner word). Tests 9/9. Not pushed."
+        "refresh: lock + append (missing half-hours only, last N days to newest image) + provisional->Final upgrade + JSON log line. First run 2026-11-30T06:33Z: appended 47 (27-28 Nov now 48/48, 29 Nov to 02:30Z), no upgrades available, newest image 27.6 h old, 102 s. Daily schtasks/cron command documented in README; scheduled task NOT created (needs coordinator/owner word). Tests 9/9. Not pushed.",
+        "2026-11-30 Integrator verified d7b716a: refresh.py (lock, append missing half-hours, provisional -> Final upgrade, JSON log line), README and tests in test_a40_imerg.py. The daily schtasks command is DOCUMENTED ONLY; Integrator checked that no \"TwinGuard IMERG refresh\" task exists. First run appended 47 half-hours (archive to 29 Nov 02:30Z; newest image 27.6 h old). Scheduling it is the coordinator's or owner's decision; until then it is run manually."
       ]
     },
     {

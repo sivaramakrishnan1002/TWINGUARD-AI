@@ -165,6 +165,21 @@ def estimated_forecast_calls(bounds) -> int:
     return int(len(lat)) * len(fm.MODELS)
 
 
+def _retire(run_ids: list, snapshots: list) -> None:
+    """B103 (OD-2026-11-30b): live runs beyond retention, and their forecast snapshots, move to the archive (B77
+    mechanism, restorable). Never deletes; a failure is logged and never affects the cycle."""
+    if not run_ids and not snapshots:
+        return
+    try:
+        from . import archive
+        result = archive.move_live_runs(list(run_ids))
+        archive.move_files(list(snapshots), "_live_snapshots")
+        if result["moved"] or result["skipped"]:
+            log.info("live retention archived %d runs (%d left in place)", len(result["moved"]), len(result["skipped"]))
+    except Exception:  # noqa: BLE001
+        log.exception("live retention archive failed (runs left in place)")
+
+
 IMERG_REFRESH_H = 24
 
 
@@ -676,16 +691,18 @@ class LiveScheduler:
         with self.state_lock:
             st = self.load()
             runs = [r for r in st.get("runs", []) if r != run_id] + [run_id]
-            for old in runs[:-KEEP_LAST]:
-                MANAGER.delete_run(old)  # live runs only; event/what-if/custom runs are never touched here
-            for stale in sorted(self._dir().glob("forecast_*.npz"))[:-KEEP_LAST]:
-                stale.unlink(missing_ok=True)
+            _retire(runs[:-KEEP_LAST], sorted(self._dir().glob("forecast_*.npz"))[:-KEEP_LAST])  # B103: archived, not deleted
             st["runs"] = runs[-KEEP_LAST:]
             for older in st["runs"][:-KEEP_HEAVY]:
                 MANAGER.slim_run(older)
             st["last_good_run_id"] = run_id
             st["last_error"] = None
             self.save(st)
+        try:  # B103: skill history survives retention (append-only, once per headline)
+            from . import skill
+            skill.record_cycle(MANAGER.get(run_id) or {"run_id": run_id})
+        except Exception:  # noqa: BLE001
+            log.exception("skill history failed")
         # B91 alerts on the published headline (members never trigger them); a failure never affects the cycle
         try:
             from . import alerts
@@ -774,13 +791,10 @@ class LiveScheduler:
             with self.state_lock:  # CR-022 retention for members: pruned with their cycle, frames only for the newest cycles
                 st = self.load()
                 members = [r for r in st.get("member_runs", []) if r != run_id] + [run_id]
-                for old in members[:-2 * KEEP_LAST]:
-                    MANAGER.delete_run(old)
+                _retire(members[:-2 * KEEP_LAST], sorted(self._dir().glob("member_*.npz"))[:-2 * KEEP_LAST])  # B103
                 st["member_runs"] = members[-2 * KEEP_LAST:]
                 for older in st["member_runs"][:-2 * KEEP_HEAVY]:
                     MANAGER.slim_run(older)
-                for stale in sorted(self._dir().glob("member_*.npz"))[:-2 * KEEP_LAST]:
-                    stale.unlink(missing_ok=True)
                 self.save(st)
         self.running_run_id = None
 

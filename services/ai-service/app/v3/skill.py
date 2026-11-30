@@ -49,8 +49,70 @@ def _parse(text) -> datetime | None:
 
 
 # ------------------------------------------------------------------------------------------------ cycles
+HISTORY = "cycles.jsonl"
+
+
+def _history_path() -> Path:
+    path = config.runs_dir() / "_skill"
+    path.mkdir(parents=True, exist_ok=True)
+    return path / HISTORY
+
+
+def _summary_doc(doc: dict) -> dict | None:
+    """The part of a live headline that skill needs, so history survives the run's retention (B103)."""
+    live = doc.get("live") or {}
+    spread = live.get("forecast_spread") or {}
+    if doc.get("mode") != "live" or live.get("member_of") or not spread.get("models"):
+        return None
+    return {"run_id": doc["run_id"], "mode": "live", "state": "completed", "created_at": doc.get("created_at"),
+            "live": {"forecast_spread": {"window_utc": spread.get("window_utc"),
+                                         "models": [{k: m.get(k) for k in ("model", "label", "status", "domain_mean_total_mm")}
+                                                    for m in spread["models"]]}}}
+
+
+def _history() -> dict[str, dict]:
+    try:
+        lines = _history_path().read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return {}
+    out = {}
+    for line in lines:
+        try:
+            rec = json.loads(line)
+            out.setdefault(rec["run_id"], rec)
+        except (ValueError, KeyError):
+            continue
+    return out
+
+
+def record_cycle(doc: dict) -> bool:
+    """Append a published live headline to the skill history (append-only; once per run_id). True when written."""
+    rec = _summary_doc(doc)
+    if rec is None:
+        return False
+    with _LOCK:
+        if rec["run_id"] in _history():
+            return False
+        with open(_history_path(), "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, separators=(",", ":")) + "\n")
+    return True
+
+
+def backfill_history() -> int:
+    """One-off: record every headline still in the store or the archive. Returns how many were added."""
+    return sum(record_cycle(d) for d in _documents())
+
+
 def cycles() -> list[dict]:
-    """Live headline run documents (not members) with a forecast spread, from the store and the archive."""
+    """Live headlines (not members) with a forecast spread: the skill history plus the store and the archive."""
+    out = dict(_history())
+    for doc in _documents():
+        out.setdefault(doc["run_id"], doc)
+    return sorted(out.values(), key=lambda d: d.get("created_at") or "")
+
+
+def _documents() -> list[dict]:
+    """Live headline run documents (not members) from the store and the archive."""
     from .archive import archive_dir as archive_root
     out, seen = [], set()
     for root in (config.runs_dir(), archive_root()):
@@ -239,9 +301,13 @@ def table(reference: str = "imerg", now: datetime | None = None, event_mm: float
 
 
 def main(argv: list[str] | None = None) -> int:
-    """python -m app.v3.skill [imerg|era5] [out.json]: write the skill table (the evidence file for B85)."""
+    """python -m app.v3.skill [imerg|era5] [out.json] [--fetch N] | backfill-history: the skill table (B85 evidence)."""
     import sys
     args = list(sys.argv[1:] if argv is None else argv)
+    if args[:1] == ["backfill-history"]:
+        added = backfill_history()
+        print(json.dumps({"added": added, "history": len(_history()), "file": str(_history_path())}))
+        return 0
     fetch = 0
     if "--fetch" in args:  # ERA5 only: archive API batches allowed in this run (each is one multi-point request)
         i = args.index("--fetch")

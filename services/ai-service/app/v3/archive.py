@@ -197,6 +197,68 @@ def apply(rows: list[dict], store: Path | None = None) -> list[dict]:
     return moved
 
 
+RETENTION_REASON = "live run beyond CR-022 retention (newest 16 kept)"
+
+
+def move_live_runs(run_ids: list[str], reason: str = RETENTION_REASON, store: Path | None = None) -> dict:
+    """B103 (OD-2026-11-30b): live retention moves runs to the archive instead of deleting them. Same mechanism as
+    apply() (atomic rename, sha256 manifest, restorable). A run whose files are in use stays in the store and is
+    picked up by a later pass or the daily plan; nothing is ever deleted. Returns {"moved": [...], "skipped": [...]}."""
+    store = store or config.runs_dir()
+    ids = [r for r in dict.fromkeys(run_ids) if (store / r / "run.json").exists()]
+    if not ids:
+        return {"moved": [], "skipped": []}
+    others = set()
+    for d in store.iterdir():  # engine output shared with a run that stays must stay too
+        if d.is_dir() and not d.name.startswith("_") and d.name not in ids:
+            doc = _read(d / "run.json") or {}
+            if doc.get("_engine_run_id"):
+                others.add(doc["_engine_run_id"])
+    rows = []
+    for rid in ids:
+        doc = _read(store / rid / "run.json") or {}
+        eng = doc.get("_engine_run_id")
+        edir = store / "_a25" / str(eng) if eng else None
+        moves = bool(edir and edir.is_dir() and eng not in others and "/" not in eng and "\\" not in eng and ".." not in eng)
+        rows.append({"run_id": rid, "action": "archive", "reason": reason, "engine_run_id": eng, "bytes": _bytes(store / rid),
+                     "engine_moves": moves, "engine_bytes": _bytes(edir) if moves else 0})
+    skipped = []
+    moved = []
+    for row in rows:
+        try:
+            moved += apply([row], store)
+            skipped += getattr(apply, "skipped", [])
+        except ArchiveError as error:  # e.g. already archived or now protected: leave it in place
+            skipped.append({"run_id": row["run_id"], "reason": str(error)})
+    return {"moved": moved, "skipped": skipped}
+
+
+def move_files(paths: list[Path], subdir: str) -> list[str]:
+    """Move small live side files (forecast snapshots) into <archive>/<subdir>/ instead of deleting them (B103)."""
+    dest = archive_dir() / subdir
+    dest.mkdir(parents=True, exist_ok=True)
+    out = []
+    for path in paths:
+        target = dest / path.name
+        if target.exists():
+            continue
+        try:
+            os.rename(path, target)
+            out.append(path.name)
+        except OSError:
+            pass
+    return out
+
+
+def size() -> dict:
+    """Archive size for /v3/system (B103): runs and bytes."""
+    dest = archive_dir()
+    if not dest.exists():
+        return {"runs": 0, "bytes": 0}
+    runs = [d for d in dest.iterdir() if d.is_dir() and not d.name.startswith("_")]
+    return {"runs": len(runs), "bytes": _bytes(dest)}
+
+
 def _write_manifest(dest: Path, manifest: dict) -> None:
     tmp = dest / (MANIFEST + ".tmp")
     tmp.write_text(json.dumps(manifest, indent=1, sort_keys=True), encoding="utf-8")

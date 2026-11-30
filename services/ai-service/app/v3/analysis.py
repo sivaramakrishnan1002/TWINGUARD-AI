@@ -174,6 +174,22 @@ def _graph_base(product: Product, profile: str) -> dict:
     return base
 
 
+def _groups(base: dict) -> dict:
+    """Arcs of a profile sorted by (from, to) (stable: arc index order within a pair) and their pair groups; built once
+    per shared graph (B100)."""
+    if "groups" not in base:
+        order = np.lexsort((base["to"], base["frm"]))
+        f, t = base["frm"][order], base["to"][order]
+        new = np.ones(len(f), bool)
+        new[1:] = (f[1:] != f[:-1]) | (t[1:] != t[:-1])
+        start = np.flatnonzero(new)
+        size = np.diff(np.append(start, len(f)))
+        gf, gt = f[start].astype(np.int64), t[start].astype(np.int64)
+        base["groups"] = {"order": order, "start": start, "size": size, "pos": np.arange(len(f)), "from": gf, "to": gt,
+                          "keys": gf * int(base["n"]) + gt}
+    return base["groups"]
+
+
 class Router:
     """Directed road graph with per-arc state for one depth field. The graph itself is shared per profile."""
 
@@ -234,16 +250,22 @@ class Router:
     def _matrix(self, policy: str):
         if policy in self._matrices:
             return self._matrices[policy]
-        w = self.weights(policy)
-        ok = np.isfinite(w)
-        f, t, ww, arcs = self.frm[ok], self.to[ok], w[ok], np.flatnonzero(ok)
-        order = np.lexsort((ww, t, f))
-        f, t, ww, arcs = f[order], t[order], ww[order], arcs[order]
-        first = np.ones(len(f), bool)
-        first[1:] = (f[1:] != f[:-1]) | (t[1:] != t[:-1])
-        f, t, ww, arcs = f[first], t[first], np.maximum(ww[first], 1e-6), arcs[first]
-        matrix = csr_matrix((ww, (f, t)), shape=(self.n, self.n))
-        keys = f.astype(np.int64) * self.n + t  # already sorted by (f, t)
+        # B100: the arcs are sorted by (from, to) once per profile (shared); each policy only picks, per (from, to) pair,
+        # the cheapest finite arc (ties: the lowest arc index, as the earlier per-policy lexsort did). O(arcs), no sort.
+        g = _groups(self._shared)
+        ws = self.weights(policy)[g["order"]]
+        finite = np.isfinite(ws)
+        masked = np.where(finite, ws, np.inf)
+        gmin = np.minimum.reduceat(masked, g["start"])
+        cand = np.where(finite & (ws == np.repeat(gmin, g["size"])), g["pos"], len(ws))
+        first = np.minimum.reduceat(cand, g["start"])
+        keep = np.isfinite(gmin)
+        f, t = g["from"][keep], g["to"][keep]
+        arcs = g["order"][first[keep]]
+        data = np.maximum(gmin[keep], 1e-6)
+        indptr = np.concatenate([[0], np.cumsum(np.bincount(f, minlength=self.n))]).astype(np.int64)
+        matrix = csr_matrix((data, t.astype(np.int32), indptr), shape=(self.n, self.n))
+        keys = g["keys"][keep]
         self._matrices[policy] = (matrix, keys, arcs)
         return self._matrices[policy]
 

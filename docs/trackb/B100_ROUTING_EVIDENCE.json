@@ -1,0 +1,607 @@
+{
+ "task": "B100",
+ "checked_at": "2026-11-30T06:55:53Z",
+ "identity": [
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "frame": 0,
+   "profile": "car",
+   "policy": "avoid_blocked",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "frame": 0,
+   "profile": "car",
+   "policy": "avoid_blocked_and_unknown",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "frame": 0,
+   "profile": "car",
+   "policy": "shortest_dry",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "frame": 0,
+   "profile": "car",
+   "policy": "dry_baseline",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "frame": 0,
+   "profile": "emergency_vehicle",
+   "policy": "avoid_blocked",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "frame": 0,
+   "profile": "emergency_vehicle",
+   "policy": "avoid_blocked_and_unknown",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "frame": 0,
+   "profile": "emergency_vehicle",
+   "policy": "shortest_dry",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "frame": 0,
+   "profile": "emergency_vehicle",
+   "policy": "dry_baseline",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "frame": 0,
+   "profile": "walk",
+   "policy": "avoid_blocked",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "frame": 0,
+   "profile": "walk",
+   "policy": "avoid_blocked_and_unknown",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "frame": 0,
+   "profile": "walk",
+   "policy": "shortest_dry",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "frame": 0,
+   "profile": "walk",
+   "policy": "dry_baseline",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "frame": 48,
+   "profile": "car",
+   "policy": "avoid_blocked",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "frame": 48,
+   "profile": "car",
+   "policy": "avoid_blocked_and_unknown",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "frame": 48,
+   "profile": "car",
+   "policy": "shortest_dry",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "frame": 48,
+   "profile": "car",
+   "policy": "dry_baseline",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "frame": 48,
+   "profile": "emergency_vehicle",
+   "policy": "avoid_blocked",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "frame": 48,
+   "profile": "emergency_vehicle",
+   "policy": "avoid_blocked_and_unknown",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "frame": 48,
+   "profile": "emergency_vehicle",
+   "policy": "shortest_dry",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "frame": 48,
+   "profile": "emergency_vehicle",
+   "policy": "dry_baseline",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "frame": 48,
+   "profile": "walk",
+   "policy": "avoid_blocked",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "frame": 48,
+   "profile": "walk",
+   "policy": "avoid_blocked_and_unknown",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "frame": 48,
+   "profile": "walk",
+   "policy": "shortest_dry",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "frame": 48,
+   "profile": "walk",
+   "policy": "dry_baseline",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "frame": 0,
+   "profile": "car",
+   "policy": "avoid_blocked",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "frame": 0,
+   "profile": "car",
+   "policy": "avoid_blocked_and_unknown",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "frame": 0,
+   "profile": "car",
+   "policy": "shortest_dry",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "frame": 0,
+   "profile": "car",
+   "policy": "dry_baseline",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "frame": 0,
+   "profile": "emergency_vehicle",
+   "policy": "avoid_blocked",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "frame": 0,
+   "profile": "emergency_vehicle",
+   "policy": "avoid_blocked_and_unknown",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "frame": 0,
+   "profile": "emergency_vehicle",
+   "policy": "shortest_dry",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "frame": 0,
+   "profile": "emergency_vehicle",
+   "policy": "dry_baseline",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "frame": 0,
+   "profile": "walk",
+   "policy": "avoid_blocked",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "frame": 0,
+   "profile": "walk",
+   "policy": "avoid_blocked_and_unknown",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "frame": 0,
+   "profile": "walk",
+   "policy": "shortest_dry",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "frame": 0,
+   "profile": "walk",
+   "policy": "dry_baseline",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "frame": 48,
+   "profile": "car",
+   "policy": "avoid_blocked",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "frame": 48,
+   "profile": "car",
+   "policy": "avoid_blocked_and_unknown",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "frame": 48,
+   "profile": "car",
+   "policy": "shortest_dry",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "frame": 48,
+   "profile": "car",
+   "policy": "dry_baseline",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "frame": 48,
+   "profile": "emergency_vehicle",
+   "policy": "avoid_blocked",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "frame": 48,
+   "profile": "emergency_vehicle",
+   "policy": "avoid_blocked_and_unknown",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "frame": 48,
+   "profile": "emergency_vehicle",
+   "policy": "shortest_dry",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "frame": 48,
+   "profile": "emergency_vehicle",
+   "policy": "dry_baseline",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "frame": 48,
+   "profile": "walk",
+   "policy": "avoid_blocked",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "frame": 48,
+   "profile": "walk",
+   "policy": "avoid_blocked_and_unknown",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "frame": 48,
+   "profile": "walk",
+   "policy": "shortest_dry",
+   "matrix_identical": true,
+   "routes_identical": true
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "frame": 48,
+   "profile": "walk",
+   "policy": "dry_baseline",
+   "matrix_identical": true,
+   "routes_identical": true
+  }
+ ],
+ "latency": [
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "profile": "emergency_vehicle",
+   "frame": 0,
+   "status": 200,
+   "route_status": "found",
+   "seconds": 1.118
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "profile": "emergency_vehicle",
+   "frame": 24,
+   "status": 200,
+   "route_status": "found",
+   "seconds": 0.811
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "profile": "emergency_vehicle",
+   "frame": 48,
+   "status": 200,
+   "route_status": "found",
+   "seconds": 0.822
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "profile": "emergency_vehicle",
+   "frame": 0,
+   "status": 200,
+   "route_status": "found",
+   "seconds": 0.015
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "profile": "car",
+   "frame": 0,
+   "status": 200,
+   "route_status": "found",
+   "seconds": 1.053
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "profile": "car",
+   "frame": 24,
+   "status": 200,
+   "route_status": "found",
+   "seconds": 0.716
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "profile": "car",
+   "frame": 48,
+   "status": 200,
+   "route_status": "found",
+   "seconds": 0.729
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "profile": "car",
+   "frame": 0,
+   "status": 200,
+   "route_status": "found",
+   "seconds": 0.02
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "profile": "walk",
+   "frame": 0,
+   "status": 200,
+   "route_status": "found",
+   "seconds": 1.704
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "profile": "walk",
+   "frame": 24,
+   "status": 200,
+   "route_status": "found",
+   "seconds": 1.111
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "profile": "walk",
+   "frame": 48,
+   "status": 200,
+   "route_status": "found",
+   "seconds": 1.095
+  },
+  {
+   "run_id": "sim-20261130T062607Z-143410d4",
+   "profile": "walk",
+   "frame": 0,
+   "status": 200,
+   "route_status": "found",
+   "seconds": 0.014
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "profile": "emergency_vehicle",
+   "frame": 0,
+   "status": 200,
+   "route_status": "found",
+   "seconds": 0.737
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "profile": "emergency_vehicle",
+   "frame": 24,
+   "status": 200,
+   "route_status": "found",
+   "seconds": 0.662
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "profile": "emergency_vehicle",
+   "frame": 48,
+   "status": 200,
+   "route_status": "found",
+   "seconds": 0.636
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "profile": "emergency_vehicle",
+   "frame": 0,
+   "status": 200,
+   "route_status": "found",
+   "seconds": 0.016
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "profile": "car",
+   "frame": 0,
+   "status": 200,
+   "route_status": "found",
+   "seconds": 0.72
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "profile": "car",
+   "frame": 24,
+   "status": 200,
+   "route_status": "found",
+   "seconds": 0.672
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "profile": "car",
+   "frame": 48,
+   "status": 200,
+   "route_status": "found",
+   "seconds": 0.699
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "profile": "car",
+   "frame": 0,
+   "status": 200,
+   "route_status": "found",
+   "seconds": 0.019
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "profile": "walk",
+   "frame": 0,
+   "status": 200,
+   "route_status": "found",
+   "seconds": 1.102
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "profile": "walk",
+   "frame": 24,
+   "status": 200,
+   "route_status": "found",
+   "seconds": 1.096
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "profile": "walk",
+   "frame": 48,
+   "status": 200,
+   "route_status": "found",
+   "seconds": 1.132
+  },
+  {
+   "run_id": "evt-20261116T122337Z-8844d4fa",
+   "profile": "walk",
+   "frame": 0,
+   "status": 200,
+   "route_status": "found",
+   "seconds": 0.013
+  }
+ ],
+ "memory_start": {
+  "ws_mb": 807,
+  "private_mb": 1279,
+  "peak_ws_mb": 1026
+ },
+ "summary": {
+  "identity_all": true,
+  "new_p50_s": 0.82,
+  "new_p95_s": 1.13,
+  "new_max_s": 1.704,
+  "repeat_max_s": 0.02,
+  "memory_end": {
+   "ws_mb": 1270,
+   "private_mb": 1742,
+   "peak_ws_mb": 1416
+  },
+  "routers": {
+   "entries": 6,
+   "bytes": 288227432,
+   "max_entries": 6,
+   "max_bytes": 402653184
+  }
+ }
+}

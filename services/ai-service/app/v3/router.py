@@ -331,6 +331,7 @@ class _Lru:
 
 ROUTERS = _Lru(6, max_bytes=384 * 2**20)   # B81: measured honestly, a used 30 m router is ~140 MB, the dry one ~75 MB
 DERIVED = _Lru(32, max_bytes=96 * 2**20)   # shelters, incidents, plans, building depths
+ROUTE_RESULTS = _Lru(512)                  # B100: route options and dry paths (small: geometry of one route each)
 
 
 def _depth(doc: dict, frame_index: int | None) -> np.ndarray:
@@ -1047,11 +1048,15 @@ def search_route(body: RouteSearchRequest, response: Response) -> dict:
     if d_dst > analysis.SNAP_LIMIT_M or not flood.node_has_open_arc(dst):
         return {**base, "status": "destination_unreachable", "routes": [], "dry_baseline": None}
     policies = [body.policy] + [p for p in ("avoid_blocked", "avoid_blocked_and_unknown", "shortest_dry") if p != body.policy]
-    routes = [flood.option(p, flood.shortest(p, src, dst)) for p in policies]
-    dry_path = dry.shortest("dry_baseline", src, dst)
+    rkey = (body.run_id, frame_index, body.blocked_depth_threshold_m, body.profile)
+    # B100: route options per (router, origin node, destination node, policy); the dry baseline does not depend on the run
+    routes = [ROUTE_RESULTS.get(("flood", *rkey, p, src, dst), lambda p=p: flood.option(p, flood.shortest(p, src, dst)))
+              for p in policies]
+    dry_path = ROUTE_RESULTS.get(("dry", body.profile, src, dst), lambda: dry.shortest("dry_baseline", src, dst))
     dry_option = None
     if dry_path is not None:
-        dry_option = flood.option("dry_baseline", dry_path, status_override="ASSESSED_PASSABLE")  # same arc indexing per profile
+        dry_option = ROUTE_RESULTS.get(("dry_option", *rkey, src, dst),  # the baseline path rated on this run's road states
+                                       lambda: flood.option("dry_baseline", dry_path, status_override="ASSESSED_PASSABLE"))
     status = "found" if routes[0]["route_status"] != "NO_ROUTE" else "no_route"
     return {**base, "status": status, "routes": routes, "dry_baseline": dry_option}
 

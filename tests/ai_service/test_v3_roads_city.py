@@ -201,3 +201,52 @@ def test_routers_share_the_profile_graph(env):
     dst, _ = a.snap(80.25, 13.0)
     path = a.shortest("avoid_blocked", src, dst)
     assert path is not None and a.nbytes() > own  # the policy matrix is counted once built
+
+
+def _reference_matrix(r, policy):
+    from scipy.sparse import csr_matrix
+    w = r.weights(policy)
+    ok = np.isfinite(w)
+    f, t, ww, arcs = r.frm[ok], r.to[ok], w[ok], np.flatnonzero(ok)
+    order = np.lexsort((ww, t, f))
+    f, t, ww, arcs = f[order], t[order], ww[order], arcs[order]
+    first = np.ones(len(f), bool)
+    first[1:] = (f[1:] != f[:-1]) | (t[1:] != t[:-1])
+    f, t, ww, arcs = f[first], t[first], np.maximum(ww[first], 1e-6), arcs[first]
+    return csr_matrix((ww, (f, t)), shape=(r.n, r.n)), f.astype(np.int64) * r.n + t, arcs
+
+
+def test_b100_matrices_identical_to_lexsort_construction(env):
+    """B100: the O(arcs) per-policy build equals the earlier lexsort build, with parallel arcs, ties and blocked arcs."""
+    from app.v3 import analysis, static as st
+    product = st.product()
+    shape = st.grid("citywide").active.shape
+    rng = np.random.default_rng(7)
+    for profile in ("car", "walk", "emergency_vehicle"):
+        base = analysis._graph_base(product, profile)
+        base.pop("groups", None)
+        for trial in range(3):
+            depth = rng.choice([0.0, 0.05, 0.2, 0.35, 0.8, np.nan], size=shape)
+            r = analysis.Router(product, depth, 0.3, profile)
+            # parallel arcs with tied weights: duplicate pairs exist in walk (both directions of every segment)
+            for policy in ("avoid_blocked", "avoid_blocked_and_unknown", "shortest_dry", "dry_baseline"):
+                m1, k1, a1 = r._matrix(policy)
+                m2, k2, a2 = _reference_matrix(r, policy)
+                assert np.array_equal(m1.indptr, m2.indptr) and np.array_equal(m1.indices, m2.indices)
+                assert np.array_equal(m1.data, m2.data) and np.array_equal(k1, k2) and np.array_equal(a1, a2)
+
+
+def test_b100_route_results_cached_and_identical(env):
+    from app.v3 import router as R
+    c, run_id = env["client"], env["run_id"]
+    body = {"run_id": run_id, "frame_index": 2, "origin": {"lon": 80.205, "lat": 13.045}, "destination": {"lon": 80.25, "lat": 13.01},
+            "policy": "avoid_blocked", "profile": "car"}
+    R.ROUTE_RESULTS.data.clear()
+    first = c.post("/v3/routes", json=body).json()
+    n = len(R.ROUTE_RESULTS.data)
+    second = c.post("/v3/routes", json=body).json()
+    assert first == second and n >= 4 and len(R.ROUTE_RESULTS.data) == n  # served from the cache
+    R.ROUTE_RESULTS.data.clear()
+    R.ROUTERS.data.clear()
+    R.ROUTERS.sizes.clear()
+    assert c.post("/v3/routes", json=body).json() == first  # rebuilt from scratch: same answer

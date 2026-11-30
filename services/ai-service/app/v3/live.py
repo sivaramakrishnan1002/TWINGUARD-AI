@@ -189,6 +189,74 @@ def _run_imerg_refresh(cmd: list, timeout_s: int):
                           env={**os.environ, "PYTHONPATH": os.pathsep.join([str(root), os.environ.get("PYTHONPATH", "")])})
 
 
+# ------------------------------------------------------------------------------------------------ external calls (B85)
+LEDGER = "external_calls.jsonl"
+
+
+def _ledger_path() -> Path:
+    path = config.runs_dir() / "_live"
+    path.mkdir(parents=True, exist_ok=True)
+    return path / LEDGER
+
+
+class _FileLock:
+    """Cross-process lock: an exclusive marker file next to the ledger (stale after 60 s)."""
+
+    def __init__(self, path: Path):
+        self.path = path.with_suffix(".lock")
+
+    def __enter__(self):
+        for _ in range(200):
+            try:
+                fd = os.open(str(self.path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                os.close(fd)
+                return self
+            except FileExistsError:
+                try:
+                    if time.time() - self.path.stat().st_mtime > 60:
+                        self.path.unlink()
+                        continue
+                except OSError:
+                    pass
+                time.sleep(0.05)
+        raise TimeoutError("external-calls ledger is locked")
+
+    def __exit__(self, *exc):
+        self.path.unlink(missing_ok=True)
+        return False
+
+
+def ledger_calls(source: str, day: str) -> int:
+    """Upstream calls made outside the live scheduler (e.g. the B85 ERA5 CLI) for a source on a UTC day."""
+    try:
+        lines = _ledger_path().read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return 0
+    total = 0
+    for line in lines:
+        try:
+            rec = json.loads(line)
+        except ValueError:
+            continue
+        if rec.get("source") == source and str(rec.get("at", ""))[:10] == day:
+            total += int(rec.get("calls") or 0)
+    return total
+
+
+def reserve_external_calls(source: str, n: int, by: str, now: datetime | None = None) -> None:
+    """Record n upstream calls by another process, refusing (ValueError) if the shared daily budget would be passed.
+    Append-only, under a file lock, so the live state file is never written from outside the service."""
+    now = now or datetime.now(timezone.utc)
+    day = now.strftime("%Y-%m-%d")
+    path = _ledger_path()
+    with _FileLock(path):
+        live_used = SCHEDULER._calls(SCHEDULER.load(), source, now) if source == "open_meteo" else 0  # includes the ledger
+        if source == "open_meteo" and live_used + n > DAILY_CALL_BUDGET:
+            raise ValueError(f"Open-Meteo daily budget: {live_used} used today + {n} > {DAILY_CALL_BUDGET}")
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"at": iso(now), "source": source, "calls": int(n), "by": by}) + "\n")
+
+
 def _observed_so_far(doc: dict):
     """B84: IMERG observed since the forecast window started (usually unavailable for the newest cycle)."""
     try:
@@ -245,7 +313,8 @@ class LiveScheduler:
         os.replace(tmp, self._dir() / "state.json")
 
     def _calls(self, st: dict, source: str, now: datetime) -> int:
-        return int(st.get("calls", {}).get(now.strftime("%Y-%m-%d"), {}).get(source, 0))
+        day = now.strftime("%Y-%m-%d")
+        return int(st.get("calls", {}).get(day, {}).get(source, 0)) + ledger_calls(source, day)  # B85: + external ledger
 
     def _add_calls(self, st: dict, source: str, now: datetime, n: int) -> None:
         day = now.strftime("%Y-%m-%d")

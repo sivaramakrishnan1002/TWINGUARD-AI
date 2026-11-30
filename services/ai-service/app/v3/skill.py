@@ -153,6 +153,8 @@ def era5_total(start: datetime, end: datetime, budget: dict) -> tuple[float | No
     query = urllib.parse.urlencode({"latitude": ",".join(f"{v:.4f}" for v in lat), "longitude": ",".join(f"{v:.4f}" for v in lon),
                                     "start_date": f"{start:%Y-%m-%d}", "end_date": f"{end:%Y-%m-%d}", "hourly": "precipitation",
                                     "timezone": "GMT"})
+    from . import live
+    live.reserve_external_calls("open_meteo", len(lat), "B85 ERA5 skill CLI")  # refuses past the shared daily budget
     budget["calls"] -= 1
     with urllib.request.urlopen(urllib.request.Request(f"{ERA5_URL}?{query}", headers={"User-Agent": "TwinGuard/1"}), timeout=60) as r:
         body = json.loads(r.read().decode("utf-8"))

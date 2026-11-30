@@ -106,3 +106,18 @@ def test_endpoint_contract(store):
     errors = validate(r.json(), op["get"]["responses"]["200"]["content"]["application/json"]["schema"])
     assert not errors, errors[:5]
     assert c.get("/v3/forecast-skill", params={"reference": "gauges"}).status_code in (400, 422)
+
+
+def test_external_calls_ledger_counts_and_refuses(store, monkeypatch):
+    """B85 follow-up: CLI fetches are counted in the shared Open-Meteo budget; over budget they are refused."""
+    from app.v3 import live
+    sched = live.LiveScheduler(clock=lambda: NOW)
+    monkeypatch.setattr(live, "SCHEDULER", sched)
+    assert sched._calls(sched.load(), "open_meteo", NOW) == 0
+    live.reserve_external_calls("open_meteo", 80, "test", now=NOW)
+    live.reserve_external_calls("open_meteo", 80, "test", now=NOW)
+    assert sched._calls(sched.load(), "open_meteo", NOW) == 160
+    assert sched.status()["sources"]["open_meteo"]["calls_today"] == 160
+    with pytest.raises(ValueError):
+        live.reserve_external_calls("open_meteo", live.DAILY_CALL_BUDGET, "test", now=NOW)
+    assert sched._calls(sched.load(), "open_meteo", NOW + timedelta(days=1)) == 0  # per UTC day

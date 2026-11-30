@@ -1155,3 +1155,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-30 12:35:23 B85 and B102 promoted after the live check; skill-history follow-up approved; live retention deletion raised.
 
 - 2026-11-30 12:36:35 OD-2026-11-30b: live retention archives instead of deleting; B103 registered.
+
+- 2026-11-30 12:39:40 B100 warm-start fix d8cfe52 noted; recheck after restart.

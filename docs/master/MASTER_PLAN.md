@@ -10,8 +10,8 @@ Build an auditable flood digital twin for the Chennai Metropolitan Area. Current
 
 - G0: `ready`; C1-C8: frozen at v0.
 - Gate status: G0 `ready` ([report](GATE_G0_REPORT.md)); G1 `ready` ([report](GATE_G1_REPORT.md)); G2 `ready` ([report](GATE_G2_REPORT.md)); G3 `ready` ([report](GATE_G3_REPORT.md)); G4 `ready` ([report](GATE_G4_REPORT.md)); G5 `ready` ([report](GATE_G5_REPORT.md)); G6 `ready` ([report](GATE_G6_REPORT.md)); G7 `not_started`; G8 `not_started`.
-- Running tasks: B82, A38, B85, A47.
-- Selector-ready tasks: A: A41, A44, A46; B: B89, B92, B93, B97, B100, B102; I: none.
+- Running tasks: B82, A38, A47, B102.
+- Selector-ready tasks: A: A41, A44, A46; B: B86, B89, B92, B93, B97, B100; I: none.
 
 <!-- CURRENT STATE END -->
 
@@ -253,7 +253,7 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | A39 | Validation against Sentinel-1 SAR flood extents (Dec 2015, Nov 2021, Nov 2023) | A | — | done_with_caveats |
 | A40 | GPM IMERG V07 rainfall extraction via Earth Engine (events and live window) | A | — | done |
 | B84 | Observed satellite rainfall (IMERG) in replays and as "observed so far" in live mode | B | A40 | done |
-| B85 | Per-model forecast skill table (ECMWF, UKMO, ICON vs IMERG and Open-Meteo archive) | B | A40, A48 | running |
+| B85 | Per-model forecast skill table (ECMWF, UKMO, ICON vs IMERG and Open-Meteo archive) | B | A40, A48 | done |
 | B86 | Observed rainfall and forecast skill in the UI - ui session | B | B84, B85 | not_started |
 | A41 | Storm-drainage sink (parameterised, ASSUMPTION), calibrated on 2015 | A | A39 | not_started |
 | A42 | Astronomical tide boundary at the Adyar, Cooum, Ennore and Kovalam outlets | A | A41 | not_started |
@@ -288,6 +288,6 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | B100 | Routing latency: build policy matrices lazily; new frame/profile route under 1.5 s | B | B81 | ready |
 | A49 | Daily IMERG archive refresh (opt-in command and runbook; scheduling is the coordinator's call) | A | A48 | done |
 | B101 | Wire the A38 GPU child process as default (gpu_worker: no torch warmup; per-grid rule) (OD-2026-11-30) | B | A38 | not_started |
-| B102 | Daily IMERG refresh from the AI service live loop (subprocess; no OS scheduled task) | B | A49, B84 | ready |
+| B102 | Daily IMERG refresh from the AI service live loop (subprocess; no OS scheduled task) | B | A49, B84 | running |
 
 <!-- TASK TABLE END -->

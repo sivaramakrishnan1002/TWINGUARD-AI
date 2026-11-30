@@ -8845,7 +8845,7 @@
       "lane": "B",
       "title": "Per-model forecast skill table (ECMWF, UKMO, ICON vs IMERG and Open-Meteo archive)",
       "phase": "v1.2-P1",
-      "status": "running",
+      "status": "done",
       "depends_on": [
         "A40",
         "A48"
@@ -8862,18 +8862,25 @@
         "Serve a skill table with n and window, stating that the sample is small. Tests.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/trackb/B85_FORECAST_SKILL.json",
+        "docs/trackb/B85_FORECAST_SKILL_ERA5.json",
+        "services/ai-service/app/v3/skill.py",
+        "tests/ai_service/test_v3_skill.py"
+      ],
       "session": "Lane B",
       "claimed_at": "2026-11-30T12:03:00+0530",
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-30T12:09:03+0530",
+      "commit": "7f6e1d8",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
         "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
-        "2026-11-29 Contract drafted (ForecastSkill, v3GetForecastSkill). The ERA5 reference is REANALYSIS; small_sample_note is computed. Depends on A48 for full IMERG coverage."
+        "2026-11-29 Contract drafted (ForecastSkill, v3GetForecastSkill). The ERA5 reference is REANALYSIS; small_sample_note is computed. Depends on A48 for full IMERG coverage.",
+        "Built to the accepted draft (d3f72dc) with the corrections: ERA5 reference REANALYSIS, small_sample_note computed, events_in_sample/event_threshold_mm, skip windows ended < 48 h ago and coverage < 90 %, reference.run provisional. 16 headline cycles (store + runs_archive, members excluded). IMERG (A48 archive): n=6, 0 events; bias/MAE ECMWF +4.0/4.4, ICON +6.2/8.9, UKMO +18.1/18.1 mm (1 false alarm). ERA5: n=4 (windows older than the ~5-day lag), ECMWF -0.5/1.1, ICON -2.4/2.5, UKMO +1.1/1.2. ERA5 fetched by the CLI only: 5 batches x 80 points (~400 counted calls, within the 5,000/day budget), cached forever; the API never calls out. Suite 276. Not yet on :8000.",
+        "2026-11-30 Integrator verified 7f6e1d8 in code (skill.py, router.py, tests, evidence; no keys); 30 tests pass. IMERG: n=6, 0 events (9 too recent, 1 below 90 % coverage); ECMWF bias +4.0 / MAE 4.4, ICON +6.2 / 8.9, UKMO +18.1 / 18.1 (1 false alarm). ERA5 (REANALYSIS): n=4, small biases. IMERG and ERA5 disagree in dry windows, so the small-sample wording is essential. Budget: the API never calls out; the CLI fetched ~400 ERA5 calls NOT yet counted in the live daily counter, so an external-calls ledger read by the status is requested. Live check and promotion after the coordinator restart."
       ]
     },
     {
@@ -10069,7 +10076,7 @@
       "lane": "B",
       "title": "Daily IMERG refresh from the AI service live loop (subprocess; no OS scheduled task)",
       "phase": "v1.2-P1",
-      "status": "ready",
+      "status": "running",
       "depends_on": [
         "A49",
         "B84"
@@ -10089,8 +10096,8 @@
         "Tests (rate limit, stale-at-startup, GPU-busy skip, timeout, failure reported). Evidence on :8000 after a coordinator restart. Keep the live 3 h cycle and the canonical runs working. finish.py --evidence takes existing paths only."
       ],
       "evidence": [],
-      "session": null,
-      "claimed_at": null,
+      "session": "Lane B",
+      "claimed_at": "2026-11-30T12:09:26+0530",
       "finished_at": null,
       "commit": null,
       "heavy": false,

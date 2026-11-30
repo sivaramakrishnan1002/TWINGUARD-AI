@@ -1133,3 +1133,9 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-30 12:07:06 A49 verified (d7b716a); no scheduled task created.
 
 - 2026-11-30 12:07:42 B102 registered (IMERG refresh from the live loop; no OS scheduled task).
+
+- 2026-11-30 12:09:03 Finished B85: done
+
+- 2026-11-30 12:09:26 Claimed B102 by Lane B
+
+- 2026-11-30 12:09:29 B85 verified in code; ledger follow-up requested; live check pending.

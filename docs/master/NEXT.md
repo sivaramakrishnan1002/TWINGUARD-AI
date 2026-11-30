@@ -22,12 +22,12 @@
 
 ## Ready tasks by lane B
 
+- **B86 — Observed rainfall and forecast skill in the UI - ui session** (not_started)
 - **B89 — Evacuation planner: capacity vs exposure per ward, time-dependent safe routes, evacuation order** (ready)
 - **B92 — Alert log panel in the UI - ui session** (ready)
 - **B93 — Citizen flood reports: POST, local store, moderation, map layer, model comparison** (ready)
 - **B97 — Deployment readiness: GPU Docker image and a cloud deployment guide** (ready)
 - **B100 — Routing latency: build policy matrices lazily; new frame/profile route under 1.5 s** (ready)
-- **B102 — Daily IMERG refresh from the AI service live loop (subprocess; no OS scheduled task)** (ready)
 
 ## Ready tasks by lane I
 
@@ -45,8 +45,8 @@
 
 - **B82 — R1: citywide road states and routing in the UI - ui session** (running)
 - **A38 — Engine worker peak private memory below 2 GB (v1.1 limitation 3)** (running)
-- **B85 — Per-model forecast skill table (ECMWF, UKMO, ICON vs IMERG and Open-Meteo archive)** (running)
 - **A47 — New 72 h Dec 2023 canonical replay on citywide_30m_v2 (OD-2026-11-29c)** (running)
+- **B102 — Daily IMERG refresh from the AI service live loop (subprocess; no OS scheduled task)** (running)
 
 ## Next gate
 

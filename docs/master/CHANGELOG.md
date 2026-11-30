@@ -1113,3 +1113,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-29 20:28:50 A48 verified (016aedf); B85 can use the IMERG archive.
 
 - 2026-11-29 20:33:11 M9 closed: on-battery Iris Xe measured (8647ef6).
+
+- 2026-11-30 11:57:30 Resume after the 29 Nov laptop shutdown: B91 hysteresis verified live; B82 code 88aad00 seen; running B82, A38, B84, A47.

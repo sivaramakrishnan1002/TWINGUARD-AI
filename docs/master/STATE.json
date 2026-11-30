@@ -8632,7 +8632,8 @@
       "target_day": null,
       "notes": [
         "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
-        "2026-11-29 Integrator: B81 is live and promoted, so B82 is ready (PRIORITY 0)."
+        "2026-11-29 Integrator: B81 is live and promoted, so B82 is ready (PRIORITY 0).",
+        "2026-11-30 Integrator: code commit 88aad00 seen (UI files, tests; no tokens); verification follows UI's finish with the on-power e2e."
       ]
     },
     {
@@ -9233,7 +9234,8 @@
         "Built to the accepted draft (7e891f8) and its refinements: alr- ids; reservoir rule only for CFM-DSS source_date <= 48 h (else skipped, reason in status); https-only webhook, no redirects, 5 s, one attempt, URL never shown or logged; constant disclaimer; severities info/watch/warning. Tests 11 (dedup 6 h, per-cycle and per-hour limits keep highest severity, first cycle no ward alerts, SMS/WhatsApp hard-disabled, webhook off by default, no URL in responses/logs/outbox, contract validation). Suite 265 passed. Dry run on real runs: 1 forecast_disagreement, then 20 ward_risk_change (cap), 2015 replay 19 corridor warnings + 398 rate-suppressed. Also declares 204 on v3GetRoadTile. Live check after General's restart.",
         "2026-11-29 Integrator verified 3363040 and 5bd7725 in code: alerts.py, plus hooks in live.py, roads_city.py and router.py; README; 11 tests (schema-validated against the draft); dry-run evidence. No tokens, no URLs. All 4 refinements are built (stale reservoir skip, https-only no-redirect webhook, constant disclaimer, no \"critical\"). Suite 265. The live check after the coordinator restart is pending, then promotion. Product note: the second live headline raised 20 ward_risk_change (the per-cycle cap) from one cycle to the next, which is alert fatigue. Hysteresis is requested as a B91 follow-up.",
         "2026-11-29 Bookkeeping: UI commit 9575920 also included the claim.py/finish.py STATE entries for A47 (claimed) and B91 (finished), unchanged. Nothing is lost.",
-        "2026-11-29 Integrator live check (:8000 restarted 20:15 IST from 9575920): /v3/alerts/status enabled; console and file enabled; webhook disabled; sms and whatsapp hard_disabled; counts 0. /v3/alerts is empty with the disclaimer; since=bad gives 422. The runtime declares 204 on road tiles. PROMOTED (50 paths / 52 operations). First rule evaluations come at the 17:01Z cycle (ward changes from 20:01Z). The hysteresis follow-up is still requested."
+        "2026-11-29 Integrator live check (:8000 restarted 20:15 IST from 9575920): /v3/alerts/status enabled; console and file enabled; webhook disabled; sms and whatsapp hard_disabled; counts 0. /v3/alerts is empty with the disclaimer; since=bad gives 422. The runtime declares 204 on road tiles. PROMOTED (50 paths / 52 operations). First rule evaluations come at the 17:01Z cycle (ward changes from 20:01Z). The hysteresis follow-up is still requested.",
+        "2026-11-30 Integrator: hysteresis 5b9eb12 verified (24 h high plus min_population_exposed 500; 12 alert tests pass); it is in the :8000 build (restart from 4848804 after the laptop shutdown). First live evaluation: cycle sim-20261129T170136Z-09f62414 raised 1 forecast_disagreement (info), no suppression."
       ]
     },
     {

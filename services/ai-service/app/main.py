@@ -708,6 +708,10 @@ async def _lifespan(_app):
     from app.v3 import live
     if live.enabled() and os.environ.get("TWINGUARD_V3_LIVE_SCHEDULER", "1") != "0":
         live.SCHEDULER.start()
+    if os.environ.get("TWINGUARD_V3_ROUTING_WARM", "1") != "0":  # B100: shared road graphs built off the request path
+        import threading
+        from app.v3 import router as v3_router
+        threading.Thread(target=v3_router.warm_routing, daemon=True, name="v3-routing-warm").start()
     yield
     live.SCHEDULER.stop()
 

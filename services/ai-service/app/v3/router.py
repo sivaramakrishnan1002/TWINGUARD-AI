@@ -1032,6 +1032,26 @@ def get_comparison(run_id: str, response: Response, baseline_run_id: str | None 
 
 
 # ------------------------------------------------------------------------------------------------ routes
+def warm_routing() -> dict:
+    """B100: build each profile's shared graph, its (from, to) groups and the dry-baseline router at startup, so the
+    first route request after a restart does not pay for them. Failures are logged, never raised."""
+    import logging
+    import time
+    done = {}
+    try:
+        product = _product()
+        for profile in ("emergency_vehicle", "car", "walk"):
+            t0 = time.perf_counter()
+            analysis._groups(analysis._graph_base(product, profile))
+            dry = ROUTERS.get(("dry", profile), lambda p=profile: analysis.Router(product, None, config.DEFAULT_BLOCK_THRESHOLD_M, p))
+            dry._matrix("dry_baseline")
+            done[profile] = round(time.perf_counter() - t0, 2)
+        logging.getLogger("twinguard.v3").info("routing warmed: %s", done)
+    except Exception:  # noqa: BLE001
+        logging.getLogger("twinguard.v3").exception("routing warm-up failed")
+    return done
+
+
 @router.post("/routes", operation_id="v3SearchRoute", responses=errors(400, 404, 422, 503))
 def search_route(body: RouteSearchRequest, response: Response) -> dict:
     _no_store(response)

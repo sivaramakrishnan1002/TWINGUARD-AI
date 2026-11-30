@@ -250,3 +250,16 @@ def test_b100_route_results_cached_and_identical(env):
     R.ROUTERS.data.clear()
     R.ROUTERS.sizes.clear()
     assert c.post("/v3/routes", json=body).json() == first  # rebuilt from scratch: same answer
+
+
+def test_b100_warm_routing_builds_shared_graphs(env):
+    from app.v3 import analysis, router as R, static as st
+    R.ROUTERS.data.clear()
+    R.ROUTERS.sizes.clear()
+    analysis._GRAPH_BASES.clear()
+    done = R.warm_routing()
+    assert set(done) == {"emergency_vehicle", "car", "walk"}
+    product = st.product()
+    for profile in done:
+        assert "groups" in analysis._graph_base(product, profile)
+        assert ("dry", profile) in R.ROUTERS.data and "dry_baseline" in R.ROUTERS.data[("dry", profile)]._matrices

@@ -1,0 +1,264 @@
+{
+ "n_cycles": 6,
+ "window_hours": 72,
+ "cycles_considered": 16,
+ "cycles_skipped": [
+  {
+   "run_id": "sim-20261124T034146Z-b1aadda2",
+   "reason": "reference coverage 89.6% below 90%"
+  },
+  {
+   "run_id": "sim-20261127T133850Z-86d0468f",
+   "reason": "window ended less than 48 h ago (reference still filling in)"
+  },
+  {
+   "run_id": "sim-20261127T163852Z-8419d80a",
+   "reason": "window ended less than 48 h ago (reference still filling in)"
+  },
+  {
+   "run_id": "sim-20261128T024711Z-215d4e95",
+   "reason": "window ended less than 48 h ago (reference still filling in)"
+  },
+  {
+   "run_id": "sim-20261128T031354Z-d08a4196",
+   "reason": "window ended less than 48 h ago (reference still filling in)"
+  },
+  {
+   "run_id": "sim-20261128T063321Z-f1e966cf",
+   "reason": "window ended less than 48 h ago (reference still filling in)"
+  },
+  {
+   "run_id": "sim-20261129T075540Z-5a23b1f5",
+   "reason": "window ended less than 48 h ago (reference still filling in)"
+  },
+  {
+   "run_id": "sim-20261129T091322Z-ce8da6a7",
+   "reason": "window ended less than 48 h ago (reference still filling in)"
+  },
+  {
+   "run_id": "sim-20261129T140135Z-1c0e84a6",
+   "reason": "window ended less than 48 h ago (reference still filling in)"
+  },
+  {
+   "run_id": "sim-20261129T170136Z-09f62414",
+   "reason": "window ended less than 48 h ago (reference still filling in)"
+  }
+ ],
+ "event_threshold_mm": 50.0,
+ "models": [
+  {
+   "model": "ecmwf_ifs",
+   "label": "ECMWF IFS HRES",
+   "per_cycle": [
+    {
+     "run_id": "sim-20261118T151152Z-a49506db",
+     "window_utc": [
+      "2026-11-18T14:00:00Z",
+      "2026-11-21T14:00:00Z"
+     ],
+     "forecast_mm": 0.0,
+     "reference_mm": 0.0
+    },
+    {
+     "run_id": "sim-20261120T054653Z-0f33b3be",
+     "window_utc": [
+      "2026-11-20T04:00:00Z",
+      "2026-11-23T04:00:00Z"
+     ],
+     "forecast_mm": 1.7,
+     "reference_mm": 1.5
+    },
+    {
+     "run_id": "sim-20261120T070531Z-05cce994",
+     "window_utc": [
+      "2026-11-20T06:00:00Z",
+      "2026-11-23T06:00:00Z"
+     ],
+     "forecast_mm": 2.2,
+     "reference_mm": 1.5
+    },
+    {
+     "run_id": "sim-20261120T123950Z-386e8c99",
+     "window_utc": [
+      "2026-11-20T11:00:00Z",
+      "2026-11-23T11:00:00Z"
+     ],
+     "forecast_mm": 7.9,
+     "reference_mm": 9.2
+    },
+    {
+     "run_id": "sim-20261124T124605Z-5f3d1c7e",
+     "window_utc": [
+      "2026-11-24T11:00:00Z",
+      "2026-11-27T11:00:00Z"
+     ],
+     "forecast_mm": 18.4,
+     "reference_mm": 6.2
+    },
+    {
+     "run_id": "sim-20261124T154606Z-13a9b6d7",
+     "window_utc": [
+      "2026-11-24T14:00:00Z",
+      "2026-11-27T14:00:00Z"
+     ],
+     "forecast_mm": 18.4,
+     "reference_mm": 6.2
+    }
+   ],
+   "n": 6,
+   "bias_mm": 4.0,
+   "mae_mm": 4.4,
+   "hit": 0,
+   "miss": 0,
+   "false_alarm": 0,
+   "correct_negative": 6
+  },
+  {
+   "model": "icon_global",
+   "label": "DWD ICON Global",
+   "per_cycle": [
+    {
+     "run_id": "sim-20261118T151152Z-a49506db",
+     "window_utc": [
+      "2026-11-18T14:00:00Z",
+      "2026-11-21T14:00:00Z"
+     ],
+     "forecast_mm": 0.0,
+     "reference_mm": 0.0
+    },
+    {
+     "run_id": "sim-20261120T054653Z-0f33b3be",
+     "window_utc": [
+      "2026-11-20T04:00:00Z",
+      "2026-11-23T04:00:00Z"
+     ],
+     "forecast_mm": 1.3,
+     "reference_mm": 1.5
+    },
+    {
+     "run_id": "sim-20261120T070531Z-05cce994",
+     "window_utc": [
+      "2026-11-20T06:00:00Z",
+      "2026-11-23T06:00:00Z"
+     ],
+     "forecast_mm": 1.6,
+     "reference_mm": 1.5
+    },
+    {
+     "run_id": "sim-20261120T123950Z-386e8c99",
+     "window_utc": [
+      "2026-11-20T11:00:00Z",
+      "2026-11-23T11:00:00Z"
+     ],
+     "forecast_mm": 1.3,
+     "reference_mm": 9.2
+    },
+    {
+     "run_id": "sim-20261124T124605Z-5f3d1c7e",
+     "window_utc": [
+      "2026-11-24T11:00:00Z",
+      "2026-11-27T11:00:00Z"
+     ],
+     "forecast_mm": 28.9,
+     "reference_mm": 6.2
+    },
+    {
+     "run_id": "sim-20261124T154606Z-13a9b6d7",
+     "window_utc": [
+      "2026-11-24T14:00:00Z",
+      "2026-11-27T14:00:00Z"
+     ],
+     "forecast_mm": 28.9,
+     "reference_mm": 6.2
+    }
+   ],
+   "n": 6,
+   "bias_mm": 6.2,
+   "mae_mm": 8.9,
+   "hit": 0,
+   "miss": 0,
+   "false_alarm": 0,
+   "correct_negative": 6
+  },
+  {
+   "model": "ukmo_global_deterministic_10km",
+   "label": "UK Met Office Global 10 km",
+   "per_cycle": [
+    {
+     "run_id": "sim-20261118T151152Z-a49506db",
+     "window_utc": [
+      "2026-11-18T14:00:00Z",
+      "2026-11-21T14:00:00Z"
+     ],
+     "forecast_mm": 0.0,
+     "reference_mm": 0.0
+    },
+    {
+     "run_id": "sim-20261120T054653Z-0f33b3be",
+     "window_utc": [
+      "2026-11-20T04:00:00Z",
+      "2026-11-23T04:00:00Z"
+     ],
+     "forecast_mm": 2.2,
+     "reference_mm": 1.5
+    },
+    {
+     "run_id": "sim-20261120T070531Z-05cce994",
+     "window_utc": [
+      "2026-11-20T06:00:00Z",
+      "2026-11-23T06:00:00Z"
+     ],
+     "forecast_mm": 4.3,
+     "reference_mm": 1.5
+    },
+    {
+     "run_id": "sim-20261120T123950Z-386e8c99",
+     "window_utc": [
+      "2026-11-20T11:00:00Z",
+      "2026-11-23T11:00:00Z"
+     ],
+     "forecast_mm": 11.6,
+     "reference_mm": 9.2
+    },
+    {
+     "run_id": "sim-20261124T124605Z-5f3d1c7e",
+     "window_utc": [
+      "2026-11-24T11:00:00Z",
+      "2026-11-27T11:00:00Z"
+     ],
+     "forecast_mm": 70.1,
+     "reference_mm": 6.2
+    },
+    {
+     "run_id": "sim-20261124T154606Z-13a9b6d7",
+     "window_utc": [
+      "2026-11-24T14:00:00Z",
+      "2026-11-27T14:00:00Z"
+     ],
+     "forecast_mm": 45.2,
+     "reference_mm": 6.2
+    }
+   ],
+   "n": 6,
+   "bias_mm": 18.1,
+   "mae_mm": 18.1,
+   "hit": 0,
+   "miss": 0,
+   "false_alarm": 1,
+   "correct_negative": 5
+  }
+ ],
+ "reference": {
+  "kind": "imerg",
+  "source_mode": "OBSERVED_SATELLITE",
+  "coverage_threshold": 0.9,
+  "domain": "Same citywide_120m active cells as forecast_spread (nearest reference point).",
+  "run": "provisional",
+  "min_window_age_h": 48
+ },
+ "events_in_sample": 0,
+ "small_sample_note": "n = 6 cycles, 0 reached 50 mm in IMERG (satellite estimate): a small sample, not a validated skill score.",
+ "computed_at": "2026-11-30T06:35:10Z",
+ "source_mode": "DERIVED",
+ "seconds": 2.5
+}

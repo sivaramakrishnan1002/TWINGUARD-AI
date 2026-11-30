@@ -1220,6 +1220,26 @@ def get_alert_status(response: Response) -> dict:
     return alerts.status()
 
 
+# ------------------------------------------------------------------------------------------------ forecast skill (B85)
+_SKILL_CACHE: dict = {}
+
+
+@router.get("/forecast-skill", operation_id="v3GetForecastSkill", responses=errors(422, 503))
+def get_forecast_skill(response: Response, reference: Literal["imerg", "era5"] = Query(default="imerg")) -> dict:
+    """Past live cycles' 72 h model totals against IMERG (satellite) or cached ERA5 (reanalysis). Small sample; not a
+    validated skill score. Never calls an upstream service (ERA5 windows are fetched by the CLI)."""
+    from . import skill
+    _no_store(response)
+    key = (reference, datetime.now(timezone.utc).strftime("%Y%m%d%H"))  # recomputed at most hourly
+    if key not in _SKILL_CACHE:
+        try:
+            _SKILL_CACHE.clear()
+            _SKILL_CACHE[key] = skill.table(reference)
+        except (OSError, KeyError, ValueError) as error:
+            raise V3Error(503, f"Forecast skill is unavailable ({type(error).__name__}).") from None
+    return _SKILL_CACHE[key]
+
+
 # ------------------------------------------------------------------------------------------------ citywide roads (B81, R1)
 def _road_network():
     try:

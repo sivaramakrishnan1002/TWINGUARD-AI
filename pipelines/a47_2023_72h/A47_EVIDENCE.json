@@ -1,0 +1,159 @@
+{
+  "task": "A47",
+  "decision": "OD-2026-11-29c (72 h Dec 2023 replay, switched in as canonical by Lane B, B99)",
+  "event": {
+    "event_key": "2023-12-03",
+    "start_utc": "2023-12-02T00:00:00Z",
+    "hours_in_input": 72,
+    "total_mm": 279.1,
+    "daily_mm": [
+      23.7,
+      105.7,
+      149.7
+    ],
+    "source": "GPM IMERG daily CMA mean, ERA5 hourly shape (A06 method)"
+  },
+  "new_72h": {
+    "run_id": "evt-20261130T064333Z-bda747ad",
+    "engine_run_id": "evt-20261130T064334Z-74ccb0f1",
+    "request": {
+      "mode": "event",
+      "event_key": "2023-12-03",
+      "duration_hours": 72,
+      "resolution": "citywide",
+      "frame_interval_minutes": 30,
+      "cell_m": 30,
+      "grid_version": "v2"
+    },
+    "state": "completed",
+    "created_at": "2026-11-30T06:43:33Z",
+    "completed_at": "2026-11-30T07:02:32Z",
+    "window_utc": [
+      "2023-12-02T00:00:00Z",
+      "2023-12-05T00:00:00Z"
+    ],
+    "frames": 145,
+    "rain_in_window_mm": 279.1,
+    "event_rain_mm": 279.1,
+    "rain_share": 1.0,
+    "summary": {
+      "max_depth_m": 12.31,
+      "flooded_area_km2": 365.55,
+      "buildings_affected": 93451,
+      "population_exposed": 1837484,
+      "roads_blocked_km": 3498.61,
+      "wards_affected": 200,
+      "peak_time_utc": "2023-12-04T21:00:00Z"
+    },
+    "frames_available": true,
+    "device": {
+      "requested": "cuda",
+      "used": "cuda:0",
+      "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "fallback_reason": null,
+      "peak_vram_mb": 285.1
+    },
+    "runtime_seconds": 1107.8,
+    "timing": {
+      "forcing_and_setup_s": 0.0,
+      "device_init_s": 0.0,
+      "torch_import_s": 0.0,
+      "cuda_context_s": 0.0,
+      "solve_s": 1044.3,
+      "post_processing_s": 63.45
+    },
+    "mass_balance_relative_error": 0.000177,
+    "steps": 84241,
+    "diagnostics": {},
+    "frame_stats_b78": {
+      "present": true,
+      "version": 1,
+      "frames": 145,
+      "cells_counted": 1063296,
+      "max_wet_area_frame": {
+        "index": 132,
+        "max_depth_m": 6.86,
+        "wet_cells": 352533,
+        "wet_area_km2": 317.2797
+      },
+      "last_frame": {
+        "index": 144,
+        "max_depth_m": 7.25,
+        "wet_cells": 334356,
+        "wet_area_km2": 300.9204
+      }
+    }
+  },
+  "old_48h": {
+    "run_id": "evt-20261124T125827Z-2ea578e2",
+    "engine_run_id": "evt-20261124T125828Z-07bd3f6f",
+    "request": {
+      "mode": "event",
+      "event_key": "2023-12-03",
+      "duration_hours": 48,
+      "resolution": "citywide",
+      "frame_interval_minutes": 30,
+      "cell_m": 30,
+      "grid_version": "v2"
+    },
+    "state": "completed",
+    "created_at": "2026-11-24T12:58:27Z",
+    "completed_at": "2026-11-24T13:06:13Z",
+    "window_utc": [
+      "2023-12-02T00:00:00Z",
+      "2023-12-04T00:00:00Z"
+    ],
+    "frames": 97,
+    "rain_in_window_mm": 129.4,
+    "event_rain_mm": 279.1,
+    "rain_share": 0.464,
+    "summary": {
+      "max_depth_m": 7.07,
+      "flooded_area_km2": 252.39,
+      "buildings_affected": 70846,
+      "population_exposed": 1404590,
+      "roads_blocked_km": 1741.95,
+      "wards_affected": 200,
+      "peak_time_utc": "2023-12-04T00:00:00Z"
+    },
+    "frames_available": true,
+    "device": {
+      "requested": "cuda",
+      "used": "cuda:0",
+      "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "fallback_reason": null,
+      "peak_vram_mb": 285.1
+    },
+    "runtime_seconds": 457.4,
+    "timing": {
+      "forcing_and_setup_s": 0.0,
+      "device_init_s": 0.0,
+      "torch_import_s": 0.0,
+      "cuda_context_s": 0.0,
+      "solve_s": 437.59,
+      "post_processing_s": 19.86
+    },
+    "mass_balance_relative_error": 1.5e-05,
+    "steps": 41111,
+    "diagnostics": {},
+    "frame_stats_b78": {
+      "present": true,
+      "version": 1,
+      "frames": 97,
+      "cells_counted": 1063296,
+      "max_wet_area_frame": {
+        "index": 96,
+        "max_depth_m": 4.01,
+        "wet_cells": 260774,
+        "wet_area_km2": 234.6966
+      },
+      "last_frame": {
+        "index": 96,
+        "max_depth_m": 4.01,
+        "wet_cells": 260774,
+        "wet_area_km2": 234.6966
+      }
+    }
+  },
+  "sar": "Not re-scored: no Sentinel-1 scene over the CMA between 2023-12-01 and 2024-01-15 (A39), so none falls in the 72 h window."
+}

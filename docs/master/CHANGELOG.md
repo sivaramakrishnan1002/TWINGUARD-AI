@@ -1141,3 +1141,13 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-30 12:09:29 B85 verified in code; ledger follow-up requested; live check pending.
 
 - 2026-11-30 12:20:45 B102 and the B85 ledger verified in code; live check pending the restart.
+
+- 2026-11-30 12:33:20 Finished A47: done
+
+- 2026-11-30 12:33:20 Claimed B100 by Lane B
+
+- 2026-11-30 12:33:21 Finished B100: done
+
+- 2026-11-30 12:33:52 Finished B102: done
+
+- 2026-11-30 12:33:59 B100 verified in code; A47 verified (new 72 h 2023 run bda747ad); B99 ready.

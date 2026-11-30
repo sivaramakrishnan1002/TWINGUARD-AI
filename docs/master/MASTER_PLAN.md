@@ -10,8 +10,8 @@ Build an auditable flood digital twin for the Chennai Metropolitan Area. Current
 
 - G0: `ready`; C1-C8: frozen at v0.
 - Gate status: G0 `ready` ([report](GATE_G0_REPORT.md)); G1 `ready` ([report](GATE_G1_REPORT.md)); G2 `ready` ([report](GATE_G2_REPORT.md)); G3 `ready` ([report](GATE_G3_REPORT.md)); G4 `ready` ([report](GATE_G4_REPORT.md)); G5 `ready` ([report](GATE_G5_REPORT.md)); G6 `ready` ([report](GATE_G6_REPORT.md)); G7 `not_started`; G8 `not_started`.
-- Running tasks: B82, A38, A47, B102.
-- Selector-ready tasks: A: A41, A44, A46; B: B86, B89, B92, B93, B97, B100; I: none.
+- Running tasks: B82, A38.
+- Selector-ready tasks: A: A41, A44, A46; B: B86, B89, B92, B93, B97, B99; I: none.
 
 <!-- CURRENT STATE END -->
 
@@ -282,12 +282,12 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | M13 | Official data access: IMD station (gauge) data beyond IMERG, and WRD / CFM-DSS reservoir outflow data | M | — | blocked_manual |
 | M14 | CFM-DSS outflow: allow a once-daily read of the dashboard history route, and confirm what 'Total Outflow' means | M | — | parked |
 | A46 | Optional: Dec 2023 extent check with cloud-screened Sentinel-2 MNDWI (labelled, not SAR) | A | A39 | not_started |
-| A47 | New 72 h Dec 2023 canonical replay on citywide_30m_v2 (OD-2026-11-29c) | A | A40 | running |
-| B99 | Switch the 2023 canonical to the A47 72 h run; label 2ea578e2 superseded (OD-2026-11-29c) | B | A47 | not_started |
+| A47 | New 72 h Dec 2023 canonical replay on citywide_30m_v2 (OD-2026-11-29c) | A | A40 | done |
+| B99 | Switch the 2023 canonical to the A47 72 h run; label 2ea578e2 superseded (OD-2026-11-29c) | B | A47 | ready |
 | A48 | IMERG verification window extraction (17-28 Nov and onward) for B85 forecast skill | A | A40 | done |
-| B100 | Routing latency: build policy matrices lazily; new frame/profile route under 1.5 s | B | B81 | ready |
+| B100 | Routing latency: build policy matrices lazily; new frame/profile route under 1.5 s | B | B81 | done |
 | A49 | Daily IMERG archive refresh (opt-in command and runbook; scheduling is the coordinator's call) | A | A48 | done |
 | B101 | Wire the A38 GPU child process as default (gpu_worker: no torch warmup; per-grid rule) (OD-2026-11-30) | B | A38 | not_started |
-| B102 | Daily IMERG refresh from the AI service live loop (subprocess; no OS scheduled task) | B | A49, B84 | running |
+| B102 | Daily IMERG refresh from the AI service live loop (subprocess; no OS scheduled task) | B | A49, B84 | done |
 
 <!-- TASK TABLE END -->

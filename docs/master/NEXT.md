@@ -27,7 +27,7 @@
 - **B92 — Alert log panel in the UI - ui session** (ready)
 - **B93 — Citizen flood reports: POST, local store, moderation, map layer, model comparison** (ready)
 - **B97 — Deployment readiness: GPU Docker image and a cloud deployment guide** (ready)
-- **B100 — Routing latency: build policy matrices lazily; new frame/profile route under 1.5 s** (ready)
+- **B99 — Switch the 2023 canonical to the A47 72 h run; label 2ea578e2 superseded (OD-2026-11-29c)** (ready)
 
 ## Ready tasks by lane I
 
@@ -45,8 +45,6 @@
 
 - **B82 — R1: citywide road states and routing in the UI - ui session** (running)
 - **A38 — Engine worker peak private memory below 2 GB (v1.1 limitation 3)** (running)
-- **A47 — New 72 h Dec 2023 canonical replay on citywide_30m_v2 (OD-2026-11-29c)** (running)
-- **B102 — Daily IMERG refresh from the AI service live loop (subprocess; no OS scheduled task)** (running)
 
 ## Next gate
 

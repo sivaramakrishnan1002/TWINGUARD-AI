@@ -9850,11 +9850,15 @@
     {
       "phase": "v1.2-P1",
       "prerequisites": [],
-      "evidence": [],
+      "evidence": [
+        "pipelines/a47_2023_72h/A47_EVIDENCE.json",
+        "pipelines/a47_2023_72h/README.md",
+        "pipelines/a47_2023_72h/evidence.py"
+      ],
       "session": "Lane A",
       "claimed_at": "2026-11-29T20:06:11+0530",
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-30T12:33:20+0530",
+      "commit": "4c00214",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
@@ -9862,7 +9866,7 @@
       "id": "A47",
       "lane": "A",
       "title": "New 72 h Dec 2023 canonical replay on citywide_30m_v2 (OD-2026-11-29c)",
-      "status": "running",
+      "status": "done",
       "depends_on": [
         "A40"
       ],
@@ -9878,7 +9882,9 @@
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only."
       ],
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29c (coordinator)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29c (coordinator).",
+        "run_id evt-20261130T064333Z-bda747ad (engine in A47_EVIDENCE.json): 72 h 2 Dec 00Z - 5 Dec 00Z, 279.1/279.1 mm (old 48 h run 129.4 mm, 46 %). Flooded 365.6 km2 (old 252.4), max depth 12.31 m (7.07), buildings 93,451 (70,846), peak 2023-12-04T21Z; runtime 1,107.8 s, solve 1,044.3 s, 84,241 steps, mass balance 1.8e-4, VRAM 285 MB; frames 145, frames_available true, B78 frame stats present (max wet 317.3 km2 at frame 132). SAR not re-scored: no Sentinel-1 scene in the window. 2ea578e2 untouched. Ready for B99.",
+        "2026-11-30 Integrator verified 4c00214 (pipelines/a47_2023_72h evidence and README). Run evt-20261130T064333Z-bda747ad on citywide_30m_v2, 72 h 2023-12-02 00Z to 12-05 00Z, all 279.1 mm (the 48 h run held 46 %). Runtime 1,107.8 s, mass balance 1.8e-4, VRAM 285 MB; 145 frames with stats. Against the 48 h run: flooded 365.6 vs 252.4 km2, people 1.84 M vs 1.40 M, roads blocked 3,499 vs 1,742 km; peak at 2023-12-04 21Z (the 48 h run peaked at its last frame). No S1 scene in the window, so no SAR re-score. 2ea578e2 untouched. Max depth 12.31 m is the raw summary (the quarry-class tail; display mask and 3 m cap apply)."
       ]
     },
     {
@@ -9896,7 +9902,7 @@
       "id": "B99",
       "lane": "B",
       "title": "Switch the 2023 canonical to the A47 72 h run; label 2ea578e2 superseded (OD-2026-11-29c)",
-      "status": "not_started",
+      "status": "ready",
       "depends_on": [
         "A47"
       ],
@@ -9913,7 +9919,8 @@
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only."
       ],
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29c."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29c.",
+        "2026-11-30 Integrator: A47 verified, so B99 is ready. New canonical: evt-20261130T064333Z-bda747ad."
       ]
     },
     {
@@ -9961,11 +9968,16 @@
     {
       "phase": "v1.2-P1",
       "prerequisites": [],
-      "evidence": [],
-      "session": null,
-      "claimed_at": null,
-      "finished_at": null,
-      "commit": null,
+      "evidence": [
+        "docs/trackb/B100_ROUTING_EVIDENCE.json",
+        "docs/trackb/B100_ROUTER_MEMORY.json",
+        "tests/e2e/b100_routing_check.py",
+        "tests/ai_service/test_v3_roads_city.py"
+      ],
+      "session": "Lane B",
+      "claimed_at": "2026-11-30T12:33:20+0530",
+      "finished_at": "2026-11-30T12:33:21+0530",
+      "commit": "df8398b",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
@@ -9973,7 +9985,7 @@
       "id": "B100",
       "lane": "B",
       "title": "Routing latency: build policy matrices lazily; new frame/profile route under 1.5 s",
-      "status": "ready",
+      "status": "done",
       "depends_on": [
         "B81"
       ],
@@ -9991,7 +10003,9 @@
       ],
       "notes": [
         "2026-11-30 Registered by Integrator: OD-2026-11-17d asks for no lagging. Lane B measured 1.5-7 s for a new frame or profile after 5896f21 (walk slowest) and proposed lazy policy matrices.",
-        "2026-11-30 Lane B profile: per-policy CSR matrix 0.7-0.9 s (car) and 1.5-1.9 s (walk) dominate; Dijkstra 0.01-0.19 s. Plan: one CSR per router and profile from the shared sorted order, with policies applied by weight masks."
+        "2026-11-30 Lane B profile: per-policy CSR matrix 0.7-0.9 s (car) and 1.5-1.9 s (walk) dominate; Dijkstra 0.01-0.19 s. Plan: one CSR per router and profile from the shared sorted order, with policies applied by weight masks.",
+        "Policy matrices built in O(arcs) from a shared (from, to) order, plus a route result cache (incl. the run-independent dry path). Identity proven against the pre-B100 lexsort construction: live + 2015, frames 0/48, car/emergency/walk, 4 policies, 20 fixed OD pairs (matrices and Dijkstra predecessors equal), plus a unit test with random depths. In-process tab pattern (Adyar - Anna Nagar, live + 2015, 3 profiles, frames 0/24/48 then a repeat): new p50 0.82 s, p95 1.13 s, max 1.70 s (first walk request of the process builds the shared walk graph once); repeats <= 0.02 s. Memory plateau 840 MB working set with 6 routers (288-348 MB) cached; option: lower the router budget to ~256 MB now that cold builds are ~0.8 s. Suite 285. :8000 check after the next restart.",
+        "2026-11-30 Integrator verified df8398b (analysis.py, router.py, tests, an e2e check, evidence; routing tests pass). Matrices and Dijkstra results are identical to pre-B100 for live and 2015, frames 0 and 48, 3 profiles, 4 policies, 20 OD pairs. New frame/profile p50 0.82 s / p95 1.13 s (target 1.5); repeats <= 0.02 s; max 1.70 s on the process's first walk request. ROUTE_RESULTS LRU is bounded at 512 entries. In-process WS 840 MB with 6 routers (348 MB). Integrator asks to drop the router budget to 256 MB (the owner's low-memory laptop, OD-2026-11-17d). Live check after the restart."
       ]
     },
     {
@@ -10078,7 +10092,7 @@
       "lane": "B",
       "title": "Daily IMERG refresh from the AI service live loop (subprocess; no OS scheduled task)",
       "phase": "v1.2-P1",
-      "status": "running",
+      "status": "done",
       "depends_on": [
         "A49",
         "B84"
@@ -10097,18 +10111,22 @@
         "The Earth Engine login stays where A40/A49 use it; no credentials in code, logs or responses. The request path still reads files only. No Windows scheduled task or other OS-level configuration; the README schtasks text stays as an optional owner-run alternative.",
         "Tests (rate limit, stale-at-startup, GPU-busy skip, timeout, failure reported). Evidence on :8000 after a coordinator restart. Keep the live 3 h cycle and the canonical runs working. finish.py --evidence takes existing paths only."
       ],
-      "evidence": [],
+      "evidence": [
+        "services/ai-service/app/v3/live.py",
+        "tests/ai_service/test_v3_imerg_refresh.py"
+      ],
       "session": "Lane B",
       "claimed_at": "2026-11-30T12:09:26+0530",
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-30T12:33:52+0530",
+      "commit": "0a73618",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
         "2026-11-30 Registered by Integrator on the coordinator's decision: NO Windows scheduled task (a persistent OS change); the refresh runs inside the product whenever TwinGuard runs.",
-        "2026-11-30 Integrator verified 0a73618 in code (live.py, README, compose env, 6 tests; no credentials; stderr discarded; off in Docker). Contract drafted 53d07af. Live check after the coordinator restart."
+        "2026-11-30 Integrator verified 0a73618 in code (live.py, README, compose env, 6 tests; no credentials; stderr discarded; off in Docker). Contract drafted 53d07af. Live check after the coordinator restart.",
+        "Contract confirmed (53d07af: sources.imerg SourceHealth, latency_h generic, calls_today null). Live loop runs pipelines.a40_imerg.refresh as a subprocess at most once per 24 h and at startup when no success in 24 h; only when no live cycle and no simulation; background thread, 900 s timeout; A49 lock skip is not an error; errors keep the exception type only, stderr discarded. Off in Docker. Tests 6; suite 285. :8000 evidence after the next restart."
       ]
     }
   ],

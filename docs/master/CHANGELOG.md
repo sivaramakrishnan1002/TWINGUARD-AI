@@ -1131,3 +1131,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-30 12:06:39 Ready set for tasks whose dependencies are done (B92 and others).
 
 - 2026-11-30 12:07:06 A49 verified (d7b716a); no scheduled task created.
+
+- 2026-11-30 12:07:42 B102 registered (IMERG refresh from the live loop; no OS scheduled task).

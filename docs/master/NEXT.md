@@ -27,6 +27,7 @@
 - **B93 — Citizen flood reports: POST, local store, moderation, map layer, model comparison** (ready)
 - **B97 — Deployment readiness: GPU Docker image and a cloud deployment guide** (ready)
 - **B100 — Routing latency: build policy matrices lazily; new frame/profile route under 1.5 s** (ready)
+- **B102 — Daily IMERG refresh from the AI service live loop (subprocess; no OS scheduled task)** (ready)
 
 ## Ready tasks by lane I
 

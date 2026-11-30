@@ -10023,7 +10023,8 @@
       "notes": [
         "2026-11-30 Registered by Integrator: B84 live observed_so_far shows latency 50.5 h because the archive was last filled on 28 Nov. Without a refresh the live comparison and B85 go stale.",
         "refresh: lock + append (missing half-hours only, last N days to newest image) + provisional->Final upgrade + JSON log line. First run 2026-11-30T06:33Z: appended 47 (27-28 Nov now 48/48, 29 Nov to 02:30Z), no upgrades available, newest image 27.6 h old, 102 s. Daily schtasks/cron command documented in README; scheduled task NOT created (needs coordinator/owner word). Tests 9/9. Not pushed.",
-        "2026-11-30 Integrator verified d7b716a: refresh.py (lock, append missing half-hours, provisional -> Final upgrade, JSON log line), README and tests in test_a40_imerg.py. The daily schtasks command is DOCUMENTED ONLY; Integrator checked that no \"TwinGuard IMERG refresh\" task exists. First run appended 47 half-hours (archive to 29 Nov 02:30Z; newest image 27.6 h old). Scheduling it is the coordinator's or owner's decision; until then it is run manually."
+        "2026-11-30 Integrator verified d7b716a: refresh.py (lock, append missing half-hours, provisional -> Final upgrade, JSON log line), README and tests in test_a40_imerg.py. The daily schtasks command is DOCUMENTED ONLY; Integrator checked that no \"TwinGuard IMERG refresh\" task exists. First run appended 47 half-hours (archive to 29 Nov 02:30Z; newest image 27.6 h old). Scheduling it is the coordinator's or owner's decision; until then it is run manually.",
+        "2026-11-30 Coordinator: no OS scheduled task. The refresh runs from the AI service live loop (B102); the README schtasks text is only an optional owner alternative."
       ]
     },
     {
@@ -10061,6 +10062,43 @@
       "target_day": null,
       "notes": [
         "2026-11-30 Registered by Integrator under OD-2026-11-30 (coordinator)."
+      ]
+    },
+    {
+      "id": "B102",
+      "lane": "B",
+      "title": "Daily IMERG refresh from the AI service live loop (subprocess; no OS scheduled task)",
+      "phase": "v1.2-P1",
+      "status": "ready",
+      "depends_on": [
+        "A49",
+        "B84"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "pipelines/a40_imerg/refresh.py"
+      ],
+      "outputs": [
+        "services/ai-service/app/v3/imerg_refresh.py",
+        "tests/ai_service/test_v3_imerg_refresh.py"
+      ],
+      "acceptance": [
+        "The live loop runs `python -m pipelines.a40_imerg.refresh` as a subprocess at most once per 24 h, and once at startup if the archive is more than 24 h stale. It respects A49's lock, is logged and timeout-bounded, and never runs while a GPU job or live cycle is active.",
+        "Status appears in /v3/live/status sources as an `imerg` entry (state, last success, newest image, latency), like open_meteo and cfm_dss. Draft the SourceHealth/LiveStatus addition to the Integrator first if the schema needs a new value. A failure never fails or delays a cycle.",
+        "The Earth Engine login stays where A40/A49 use it; no credentials in code, logs or responses. The request path still reads files only. No Windows scheduled task or other OS-level configuration; the README schtasks text stays as an optional owner-run alternative.",
+        "Tests (rate limit, stale-at-startup, GPU-busy skip, timeout, failure reported). Evidence on :8000 after a coordinator restart. Keep the live 3 h cycle and the canonical runs working. finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-30 Registered by Integrator on the coordinator's decision: NO Windows scheduled task (a persistent OS change); the refresh runs inside the product whenever TwinGuard runs."
       ]
     }
   ],
@@ -10160,7 +10198,8 @@
         "I30",
         "A47",
         "B99",
-        "B101"
+        "B101",
+        "B102"
       ],
       "tests": [],
       "target_day": null,

@@ -10789,7 +10789,7 @@
                       "type": "null"
                     }
                   ],
-                  "description": "DRAFT (B84). Computed when read."
+                  "description": "(B84; mounted 34f5e76.) Computed when read."
                 }
               }
             },
@@ -10838,7 +10838,7 @@
                   "type": "null"
                 }
               ],
-              "description": "DRAFT (B84). Event replays with an IMERG file; null otherwise."
+              "description": "(B84; mounted 34f5e76.) Event replays with an IMERG file; null otherwise."
             }
           },
           "example": {
@@ -13179,7 +13179,7 @@
                   "type": "null"
                 }
               ],
-              "description": "DRAFT (B84). Also present as SimulationRun.live.observed_so_far on live runs, computed when read (not stored)."
+              "description": "(B84; mounted 34f5e76.) Also present as SimulationRun.live.observed_so_far on live runs, computed when read (not stored)."
             }
           },
           "example": {
@@ -14858,7 +14858,7 @@
         },
         "ObservedRainfall": {
           "type": "object",
-          "description": "DRAFT (B84, v1.2; not yet mounted). IMERG rainfall over a replay's own simulated window, beside the forcing it used. Read from A40 files; no Earth Engine call at request time.",
+          "description": "(B84, v1.2; mounted 34f5e76/6c7a42e.) IMERG rainfall over a replay's own simulated window, beside the forcing it used. Read from A40 files; no Earth Engine call at request time.",
           "required": [
             "source_mode",
             "product",
@@ -14982,7 +14982,7 @@
         },
         "ObservedSoFar": {
           "type": "object",
-          "description": "DRAFT (B84, v1.2; not yet mounted). IMERG observed rain since the live run's forecast window start, compared with the driving model over the same hours. Usually unavailable for the newest cycle: IMERG in Earth Engine lags ~20-34 h.",
+          "description": "(B84, v1.2; mounted 34f5e76/6c7a42e.) IMERG observed rain since the live run's forecast window start, compared with the driving model over the same hours. Usually unavailable for the newest cycle: IMERG in Earth Engine lags ~20-34 h.",
           "required": [
             "available",
             "source_mode"
@@ -14996,7 +14996,7 @@
                 "string",
                 "null"
               ],
-              "description": "When false: e.g. 'IMERG lags 20-34 h behind real time', 'no IMERG file', 'coverage below 80 %'."
+              "description": "When false: the measured IMERG latency (e.g. 'IMERG lags 20-34 h behind real time: no image yet for this forecast window' with latency_h), 'no IMERG file', or 'coverage below 80 %'. Images later than now are ignored."
             },
             "window_utc": {
               "type": [

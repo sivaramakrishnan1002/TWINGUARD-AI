@@ -8595,7 +8595,8 @@
         "Mounted v3GetRoadNetwork, v3GetRoadTile, v3GetRoadStatesBinary (TGR1) from A37 cma_drive_v1 per the confirmed refinements (680e2f5). In-process on the local store: roads.bin 1,479,800 B raw; gzip 0.40/0.30/0.31 MB canonical, 0.43 what-if, 0.08 live 30 m, 0.03 live 60 m member; 0 differences vs JSON /roads on Velachery (15,942 edges, 6 runs); cleared run 503; tiles 200 z10-16, 204, 404. Routing 20 random CMA OD pairs: p50 0.11-0.29 s, p95 0.12-0.30 s (first request per run 1.9-2.5 s builds the router); frame 0 20/20 found on all runs. Router cache: ROUTERS LRU of 6 entries and 192 MB (B71). Suite 253 passed. :8000 verification and memory after the restart.",
         "2026-11-29 Integrator verified ee19f34 in code: roads_city.py, router.py, README, tests, an e2e check and evidence; plus a read-only bind of roads_citywide_v1 in docker-compose.b11.yml (no volume operation) and the run_local.py path. No tokens, no deletes. test_v3_roads_city plus test_api: 33 passed (Lane B suite 253). Router cache: LRU of at most 6 routers / 192 MB; roads_city caches one network index and at most 4 edge-cell arrays (~4 MB each). The live check on :8000 is pending the coordinator restart; then the fields are promoted and B82 is unblocked.",
         "2026-11-29 Integrator live check on :8000 (restarted 19:49:30 IST from d202b86): road-network cma_drive_v1 with 493,112 edges and 15 classes; tile 200 (MVT, immutable, ETag), empty tile 204, z3 404; roads.bin 2015 402 KB gzip on citywide_30m_v2 (blocked 122,568, unknown 3,207, out of domain 11,256), live headline 164 KB; cleared run 503 with the reason; route Ambattur -> Tambaram found on live, and no_route with the dry baseline at the 2015 peak. Runtime parity passed and the 3 operations are PROMOTED (48 paths / 50 operations). Follow-up: the runtime OpenAPI does not declare 204 for v3GetRoadTile, so 204 is kept out of the contract responses until Lane B declares it. AI-service suite 253 passed.",
-        "2026-11-29 Lane B :8000 check: roads.bin on canonical, live, 2 members (citywide_60m) and a what-if; 0 differences from /roads on 15,942 edges; live route p50 0.46 s / p95 0.80 s, 20/20. MEMORY FINDING: the router LRU byte bound undercounted (47 MB at insert vs ~140 MB for a used 30 m router), and :8000 went from 201 to 833 MB WS (peak 1,377). Fix af5a762 (Integrator verified: Router.nbytes includes matrices and KD tree, re-measured on every hit, budget 384 MB; 34 tests pass). In-process, 8 runs level off at 636 MB WS. Confirmation on :8000 after the next coordinator restart is pending. The 204 declaration for v3GetRoadTile is still to do."
+        "2026-11-29 Lane B :8000 check: roads.bin on canonical, live, 2 members (citywide_60m) and a what-if; 0 differences from /roads on 15,942 edges; live route p50 0.46 s / p95 0.80 s, 20/20. MEMORY FINDING: the router LRU byte bound undercounted (47 MB at insert vs ~140 MB for a used 30 m router), and :8000 went from 201 to 833 MB WS (peak 1,377). Fix af5a762 (Integrator verified: Router.nbytes includes matrices and KD tree, re-measured on every hit, budget 384 MB; 34 tests pass). In-process, 8 runs level off at 636 MB WS. Confirmation on :8000 after the next coordinator restart is pending. The 204 declaration for v3GetRoadTile is still to do.",
+        "2026-11-30 The POST /v3/routes 500 from UI's e2e was NOT a service bug: a Vite proxy ECONNREFUSED at 20:02:01 IST, inside the coordinator's :8000 restart (Lane B found it in the logs; the same request returns 200 found). UI should treat a proxy 500/502 during a restart as \"service restarting\", retry once and exclude it from the e2e. 5896f21 (Integrator verified; routing tests pass) shares each profile's graph and KD tree: a cached router is ~59 MB (was ~140 MB), 6 fit in 384 MB; in-process ~1.05 GB WS after 24 tab-pattern requests. A new frame or profile still costs 1.5-7 s, which is registered as B100."
       ]
     },
     {
@@ -8710,7 +8711,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "2026-11-30 Lane A: engine side committed e6ed887 (switch off by default). 72 h 30 m v2 GPU comparison (pipelines/a38_memory/A38_MEMORY_EVIDENCE.json): worker peak private 3,085 -> 1,382 MB; child 1,893; both alive <= 2,084; worker after the run 1,749 -> 47 MB; wall 811 -> 794 s; identical digests. Startup overhead at 30 m and 120 m is pending (on AC). The coordinator decides the warm-worker trade-off after that."
       ]
     },
     {
@@ -8802,7 +8804,7 @@
       "lane": "B",
       "title": "Observed satellite rainfall (IMERG) in replays and as \"observed so far\" in live mode",
       "phase": "v1.2-P1",
-      "status": "running",
+      "status": "done",
       "depends_on": [
         "A40"
       ],
@@ -8817,18 +8819,23 @@
         "Replays show IMERG event totals next to the forcing used. Live shows observed-so-far for the elapsed window when available, with its latency. EE access stays server-side; no keys in responses. Tests.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
-      "evidence": [],
+      "evidence": [
+        "services/ai-service/app/v3/observed.py",
+        "tests/ai_service/test_v3_observed.py"
+      ],
       "session": "Lane B",
       "claimed_at": "2026-11-29T20:15:56+0530",
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-11-30T12:01:10+0530",
+      "commit": "34f5e76",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
         "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
-        "2026-11-29 Contract drafted (ObservedRainfall, ObservedSoFar, SourceMode OBSERVED_SATELLITE)."
+        "2026-11-29 Contract drafted (ObservedRainfall, ObservedSoFar, SourceMode OBSERVED_SATELLITE).",
+        "Built to the accepted draft (d3f72dc). Live on :8000 (restart from 4848804): evt 2023 replay observed_rainfall OBSERVED_SATELLITE, attribution exact, permanent, 129.9 vs forcing 129.4 mm, event 279.3 mm, 96/96; /v3/live/latest observed_so_far available=false with the measured latency (50.4 h; IMERG files not refreshed since 28 Nov 03:30Z). Follow-up a00 commit: reason states the measured latency, future images ignored; both objects validated against ObservedRainfall/ObservedSoFar with refs resolved. Suite passes.",
+        "2026-11-30 Integrator verified 34f5e76 and 6c7a42e (observed.py, live.py, runs.py, a read-only bind; NO Earth Engine call in the service), 40 tests pass. Live as in the contract log; fields promoted. B86 (UI) still needs B85."
       ]
     },
     {
@@ -9938,6 +9945,76 @@
         "2026-11-29 Registered by Integrator at Lane B's request (B85 needs IMERG for every archived live cycle). Small: after A47, before A38 resumes.",
         "IMERG daily archive data/features/v3/imerg/archive (git-ignored, index.json per day: half-hours, coverage, run, status counts; sha256 in evidence). 2026-11-17..2026-11-28T04Z: 520/536 half-hours, all provisional near-real-time; 17-23 Nov 48/48, 24 Nov 46, 25 Nov 38, 26 Nov 45, 27 Nov 47, 28 Nov 8 (to newest image, ~35 h old). Idempotent: re-run fetched 0. Tests 8/8. Not pushed.",
         "2026-11-29 Integrator verified 016aedf (A40 extractor window mode, evidence, tests; no secrets; data git-ignored). Tests in test_a40_imerg.py rerun (the planned test_a48_window.py name was not used; the tests are in the A40 file). Archive 2026-11-17 00Z to 2026-11-28 04Z: 520/536 half-hours, all provisional; idempotent (re-run fetched 0); --refresh-provisional for Final. B85 rule: verify a cycle only once its 72 h horizon is at least ~2 days old."
+      ]
+    },
+    {
+      "phase": "v1.2-P1",
+      "prerequisites": [],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "id": "B100",
+      "lane": "B",
+      "title": "Routing latency: build policy matrices lazily; new frame/profile route under 1.5 s",
+      "status": "ready",
+      "depends_on": [
+        "B81"
+      ],
+      "inputs": [
+        "services/ai-service/app/v3/analysis.py"
+      ],
+      "outputs": [
+        "services/ai-service/app/v3/analysis.py",
+        "tests/ai_service/test_v3_route_latency.py"
+      ],
+      "acceptance": [
+        "A new run/frame/profile POST /v3/routes p95 <= 1.5 s on the 30 m v2 live run and a canonical run (car, emergency, walk), measured cold-per-frame. Build only the policy matrix the request needs, and reuse arc states across policies. Repeat requests stay <= 0.4 s.",
+        "Identical routes and statuses to the current implementation on a fixed set of OD pairs (test). Memory within the 384 MB router budget; record the working set.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session. No hard deletes, no tokens. finish.py --evidence takes existing paths only."
+      ],
+      "notes": [
+        "2026-11-30 Registered by Integrator: OD-2026-11-17d asks for no lagging. Lane B measured 1.5-7 s for a new frame or profile after 5896f21 (walk slowest) and proposed lazy policy matrices."
+      ]
+    },
+    {
+      "phase": "v1.2-P1",
+      "prerequisites": [],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "id": "A49",
+      "lane": "A",
+      "title": "Daily IMERG archive refresh (opt-in command and runbook; scheduling is the coordinator's call)",
+      "status": "ready",
+      "depends_on": [
+        "A48"
+      ],
+      "inputs": [
+        "pipelines/a40_imerg/"
+      ],
+      "outputs": [
+        "pipelines/a40_imerg/refresh.py",
+        "tests/flood_engine/test_a49_refresh.py"
+      ],
+      "acceptance": [
+        "One command `python -m pipelines.a40_imerg.refresh` that appends new half-hours to the archive (A48 window mode from the last stored image to now) and refreshes provisional slots older than ~3.5 months to Final. Safe to run repeatedly, with a lock so it never overlaps itself, and a short log line.",
+        "Document how to schedule it (e.g. Windows Task Scheduler, daily). Do NOT create a scheduled task yourself: creating one is a persistent system change and needs the coordinator's or owner's word. The service keeps reading files only.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session. No hard deletes, no tokens. finish.py --evidence takes existing paths only."
+      ],
+      "notes": [
+        "2026-11-30 Registered by Integrator: B84 live observed_so_far shows latency 50.5 h because the archive was last filled on 28 Nov. Without a refresh the live comparison and B85 go stale."
       ]
     }
   ],

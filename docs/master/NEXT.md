@@ -19,6 +19,7 @@
 - **A41 — Storm-drainage sink (parameterised, ASSUMPTION), calibrated on 2015** (not_started)
 - **A44 — City-agnostic pipeline: Chennai constants moved into a city config** (not_started)
 - **A46 — Optional: Dec 2023 extent check with cloud-screened Sentinel-2 MNDWI (labelled, not SAR)** (not_started)
+- **A49 — Daily IMERG archive refresh (opt-in command and runbook; scheduling is the coordinator's call)** (ready)
 
 ## Ready tasks by lane B
 
@@ -27,6 +28,7 @@
 - **B92 — Alert log panel in the UI - ui session** (not_started)
 - **B93 — Citizen flood reports: POST, local store, moderation, map layer, model comparison** (not_started)
 - **B97 — Deployment readiness: GPU Docker image and a cloud deployment guide** (not_started)
+- **B100 — Routing latency: build policy matrices lazily; new frame/profile route under 1.5 s** (ready)
 
 ## Ready tasks by lane I
 
@@ -44,7 +46,6 @@
 
 - **B82 — R1: citywide road states and routing in the UI - ui session** (running)
 - **A38 — Engine worker peak private memory below 2 GB (v1.1 limitation 3)** (running)
-- **B84 — Observed satellite rainfall (IMERG) in replays and as "observed so far" in live mode** (running)
 - **A47 — New 72 h Dec 2023 canonical replay on citywide_30m_v2 (OD-2026-11-29c)** (running)
 
 ## Next gate

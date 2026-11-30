@@ -217,3 +217,8 @@ B47 moves an operation from `x-c4-v3-product-api.paths` into the top-level `path
     1. **ERA5 labelling:** the ERA5 reference is `REANALYSIS`, not an observation.
     2. **Computed caveat:** `small_sample_note` is computed from the sample (n and events reached), not a fixed "windows were dry". `events_in_sample` and `event_threshold_mm` are added.
     3. **Archive calls:** ERA5 archive calls are cached forever, capped at one batch a day and counted in the existing budget.
+- **2026-11-30 B84 mounted:** checked on :8000 (restarted from 4848804).
+  - **2023 canonical observed_rainfall:** OBSERVED_SATELLITE, permanent, 129.9 vs forcing 129.4 mm, event 279.3 mm, 96/96, exact attribution.
+  - **live observed_so_far:** available=false with the measured latency of 50.5 h; the IMERG archive has not been refreshed since 28 Nov.
+  - **What-if runs:** null.
+  - **Status:** fields promoted from DRAFT. 6c7a42e (measured-latency reason, future images ignored) goes live at the next restart.

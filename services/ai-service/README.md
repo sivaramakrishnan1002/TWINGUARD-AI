@@ -113,3 +113,8 @@ A service started from a Claude session (the app's preview runner or a session's
   - `forecast_disagreement`: the forecast models start to disagree.
 
   Alerts are deduplicated for 6 h (rule + subject + level) and rate-limited to 20 per cycle and 40 per hour, highest severity first. They go to an append-only outbox `<runs>/_alerts/outbox-YYYY-MM.jsonl`, plus console and, only if the owner sets `TWINGUARD_V3_ALERT_WEBHOOK_URL`, an https webhook (one attempt, 5 s, no redirects; the URL is never shown or logged). SMS and WhatsApp are hard-disabled (M10). Every alert says "Generated from the model, not an official warning". `GET /v3/alerts` (since, rule, run_id, paging) and `GET /v3/alerts/status`. `TWINGUARD_V3_ALERTS=0` turns the engine off.
+- **Observed rainfall and forecast skill (B84, B85, B102):**
+  - `observed_rainfall` on event replays and `observed_so_far` on live runs read GPM IMERG files from `TWINGUARD_V3_IMERG` (A40/A48). The service makes no Earth Engine calls on requests.
+  - `GET /v3/forecast-skill?reference=imerg|era5` compares past live cycles' 72 h model totals with IMERG or cached ERA5. Fetch ERA5 windows with `python -m app.v3.skill era5 out.json --fetch N`; API requests never call out.
+  - The live loop runs Lane A's `python -m pipelines.a40_imerg.refresh` (A49) as a subprocess, at most once per 24 h and at startup when no refresh succeeded in the last 24 h. It runs only while no live cycle or simulation is running, in the background, with a 900 s timeout (`TWINGUARD_V3_IMERG_REFRESH_TIMEOUT_S`).
+  - Its state shows as `sources.imerg` in `/v3/live/status` (with `latency_h`). Errors carry the exception type only. `TWINGUARD_V3_IMERG_REFRESH=0` turns it off; it is off in Docker.

@@ -165,6 +165,30 @@ def estimated_forecast_calls(bounds) -> int:
     return int(len(lat)) * len(fm.MODELS)
 
 
+IMERG_REFRESH_H = 24
+
+
+def imerg_refresh_enabled() -> bool:
+    """B102: the in-product IMERG archive refresh (A49), on unless TWINGUARD_V3_IMERG_REFRESH=0."""
+    return os.environ.get("TWINGUARD_V3_IMERG_REFRESH", "1") != "0"
+
+
+def imerg_refresh_timeout_s() -> int:
+    try:
+        return max(60, int(os.environ.get("TWINGUARD_V3_IMERG_REFRESH_TIMEOUT_S", "900")))
+    except ValueError:
+        return 900
+
+
+def _run_imerg_refresh(cmd: list, timeout_s: int):
+    """Lane A's refresh in its own process, from the repository root (where its archive path and EE login live).
+    stdout is parsed for the result line; stderr is discarded so provider messages never reach logs or responses."""
+    import subprocess
+    root = Path(__file__).resolve().parents[4]
+    return subprocess.run(cmd, cwd=str(root), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, timeout=timeout_s,
+                          env={**os.environ, "PYTHONPATH": os.pathsep.join([str(root), os.environ.get("PYTHONPATH", "")])})
+
+
 def _observed_so_far(doc: dict):
     """B84: IMERG observed since the forecast window started (usually unavailable for the newest cycle)."""
     try:
@@ -189,6 +213,8 @@ class LiveScheduler:
         self.deferred_since: float | None = None  # B61: when a due cycle started waiting for user runs
         self.stop_event = threading.Event()
         self.thread: threading.Thread | None = None
+        self._imerg_thread: threading.Thread | None = None
+        self.imerg_runner = _run_imerg_refresh  # B102; replaced in tests
 
     # ------------------------------------------------------------------------------------------ state
     def _dir(self) -> Path:
@@ -278,6 +304,95 @@ class LiveScheduler:
         except Exception:  # noqa: BLE001 - housekeeping never stops the scheduler
             log.exception("daily archive failed")
 
+    def _maybe_imerg(self, startup: bool = False) -> bool:
+        """B102: run Lane A's IMERG archive refresh (A49) as a subprocess, at most once per 24 h, and at startup when
+        no refresh succeeded in the last 24 h. Only while no live cycle and no simulation is running; in a background
+        thread, so it never delays or fails a cycle. Returns True when a refresh was started."""
+        from .runs import MANAGER
+        if not imerg_refresh_enabled() or self.lock.locked() or MANAGER.running or MANAGER.queue:
+            return False
+        if self._imerg_thread is not None and self._imerg_thread.is_alive():
+            return False
+        now = self.clock()
+        with self.state_lock:
+            st = self.load()
+            src = st.setdefault("sources", {}).setdefault("imerg", {})
+            last_attempt, last_ok = parse(src.get("last_attempt_at")), parse(src.get("last_success_at"))
+            if startup:
+                if last_ok is not None and now - last_ok < timedelta(hours=IMERG_REFRESH_H):
+                    return False
+            elif last_attempt is not None and now - last_attempt < timedelta(hours=IMERG_REFRESH_H):
+                return False
+            src["last_attempt_at"] = iso(now)
+            self.save(st)
+        self._imerg_thread = threading.Thread(target=self._imerg_refresh, daemon=True, name="v3-imerg-refresh")
+        self._imerg_thread.start()
+        return True
+
+    def _imerg_refresh(self) -> None:
+        import subprocess
+        import sys
+        t0 = time.perf_counter()
+        error, rec = None, {}
+        try:
+            proc = self.imerg_runner([sys.executable, "-m", "pipelines.a40_imerg.refresh"], imerg_refresh_timeout_s())
+            lines = [ln for ln in (proc.stdout or "").splitlines() if ln.strip()]
+            if proc.returncode != 0:
+                error = f"refresh exited with code {proc.returncode}"
+            elif lines and lines[-1].startswith("skipped:"):
+                error = None
+                rec = {"skipped": "another refresh holds the A49 lock"}
+            elif lines:
+                rec = json.loads(lines[-1])
+                if rec.get("error"):
+                    error = str(rec["error"]).split(":")[0][:80]  # exception type only: never provider text
+        except subprocess.TimeoutExpired:
+            error = f"timed out after {imerg_refresh_timeout_s()} s"
+        except Exception as exc:  # noqa: BLE001
+            error = type(exc).__name__
+        now = self.clock()
+        with self.state_lock:
+            st = self.load()
+            src = st.setdefault("sources", {}).setdefault("imerg", {})
+            src["last_error"] = error
+            if error is None and not rec.get("skipped"):
+                src["last_success_at"] = iso(now)
+                src["last_appended"] = rec.get("appended")
+                src["last_upgraded_days"] = len(rec.get("upgraded_days") or [])
+            src["last_seconds"] = round(time.perf_counter() - t0, 1)
+            self.save(st)
+        if error:
+            log.warning("IMERG refresh failed: %s", error)
+        else:
+            log.info("IMERG refresh %s (appended %s half-hours)", "skipped (locked)" if rec.get("skipped") else "done",
+                     rec.get("appended"))
+
+    def _imerg_health(self, st: dict, now: datetime) -> dict:
+        """SourceHealth for the IMERG archive (B102), plus latency_h of the newest image the service can read."""
+        src = (st.get("sources") or {}).get("imerg") or {}
+        newest = None
+        try:
+            from . import observed
+            for f in observed.files() + [observed._load(p) for p in sorted((observed.root() / "archive").glob("*.npz"))]:
+                good = [t for t, v in zip(f["times"], f["cma"]) if t is not None and np.isfinite(v)]
+                if good and (newest is None or max(good) > newest):
+                    newest = max(good)
+        except Exception:  # noqa: BLE001
+            newest = None
+        latency = round((now - (newest + timedelta(minutes=30))).total_seconds() / 3600, 1) if newest else None
+        if not imerg_refresh_enabled():
+            state = "disabled"
+        elif src.get("last_error"):
+            state = "error"
+        elif src.get("last_success_at"):
+            state = "ok" if now - parse(src["last_success_at"]) < timedelta(hours=2 * IMERG_REFRESH_H) else "stale"
+        else:
+            state = "unknown"
+        return {"state": state, "refresh_policy": "daily archive refresh (A49) while idle; at startup when stale",
+                "last_success_at": src.get("last_success_at"), "last_attempt_at": src.get("last_attempt_at"),
+                "data_time": iso(newest) if newest else None, "last_error": src.get("last_error"), "calls_today": None,
+                "latency_h": latency}
+
     def _defer_for_users(self, kind: str) -> bool:
         """B61: hold a scheduled/catch-up cycle while user runs are queued or running, for at most 30 min."""
         from .runs import MANAGER
@@ -297,6 +412,7 @@ class LiveScheduler:
         return False
 
     def _loop(self) -> None:
+        first = True
         while not self.stop_event.is_set():
             try:
                 if enabled():
@@ -304,6 +420,8 @@ class LiveScheduler:
                     if kind and not self._defer_for_users(kind):
                         self.run_cycle(kind)
                     self._maybe_archive()
+                    self._maybe_imerg(startup=first)
+                    first = False
             except LiveBusy:
                 pass
             except Exception:  # noqa: BLE001 - the loop must survive any cycle
@@ -648,6 +766,7 @@ class LiveScheduler:
             sources[name] = {"state": state, "refresh_policy": policy, "last_success_at": src.get("last_success_at"),
                              "last_attempt_at": src.get("last_attempt_at"), "data_time": src.get("data_time"),
                              "last_error": src.get("last_error"), "calls_today": self._calls(st, name, now)}
+        sources["imerg"] = self._imerg_health(st, now)
         latest = self.latest() if on else None
         next_cell = _cycle_cell_m("a25") if config.a25_enabled() else None
         cell_info = ({"cell_size_m": next_cell, "cpu_fallback_cell_size_m": config.live_cpu_cell_m(),

@@ -1,0 +1,155 @@
+{
+  "task": "A38",
+  "run": "scenario forecast 72 h, citywide_30m_v2, cuda, cached Open-Meteo snapshot data/features/v3/runs/_weather/forecast_snapshot.npz, OPENBLAS_NUM_THREADS=1, fresh process each",
+  "in_process": {
+    "wall_s": 811.4,
+    "torch_in_parent": true,
+    "device": {
+      "requested": "cuda",
+      "used": "cuda:0",
+      "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "fallback_reason": null,
+      "peak_vram_mb": 294.3
+    },
+    "summary": {
+      "max_depth_m": 3.49,
+      "flooded_area_km2": 0.044,
+      "buildings_affected": 0,
+      "population_exposed": 27,
+      "roads_blocked_km": 0.38,
+      "wards_affected": 0,
+      "peak_time_utc": "2026-11-11T07:30:00Z"
+    },
+    "digests": {
+      "frames.npz": "53d60f82271ce8a926c0f107b182342cc1b6c6418f416b031841fe4f25312d0a",
+      "flow.npz": "20853dbbbcf754041dfefffe537a95660a48cfb5a181dafa85234190f3a82e0a",
+      "peak.npz": "1ad1ce4a74576590590c81b1cc2556d1c578f11797626c852aa1b623ad019be1"
+    },
+    "parent_idle_before": {
+      "private_mb": 24.5,
+      "peak_private_mb": 26.8,
+      "ws_mb": 34.1,
+      "peak_ws_mb": 36.4
+    },
+    "parent_end": {
+      "private_mb": 1748.8,
+      "peak_private_mb": 3085.2,
+      "ws_mb": 781.2,
+      "peak_ws_mb": 3874.3
+    },
+    "parent_peak_private_mb": 3085.2,
+    "parent_phases": {
+      "setup": {
+        "private_mb": 122.8,
+        "ws_mb": 126.4
+      },
+      "forcing": {
+        "private_mb": 244.5,
+        "ws_mb": 250.9
+      },
+      "pre_solve": {
+        "private_mb": 870.1,
+        "ws_mb": 630.4
+      },
+      "device_init": {
+        "private_mb": 1032.4,
+        "ws_mb": 728.6
+      },
+      "solve": {
+        "private_mb": 1964.2,
+        "ws_mb": 3866.8
+      },
+      "post": {
+        "private_mb": 2206.4,
+        "ws_mb": 3856.9
+      },
+      "after": {
+        "private_mb": 1748.9,
+        "ws_mb": 781.1
+      }
+    },
+    "child": {}
+  },
+  "gpu_child": {
+    "wall_s": 793.5,
+    "torch_in_parent": false,
+    "device": {
+      "requested": "cuda",
+      "used": "cuda:0",
+      "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "fallback_reason": null,
+      "peak_vram_mb": 294.3
+    },
+    "summary": {
+      "max_depth_m": 3.49,
+      "flooded_area_km2": 0.044,
+      "buildings_affected": 0,
+      "population_exposed": 27,
+      "roads_blocked_km": 0.38,
+      "wards_affected": 0,
+      "peak_time_utc": "2026-11-11T07:30:00Z"
+    },
+    "digests": {
+      "frames.npz": "53d60f82271ce8a926c0f107b182342cc1b6c6418f416b031841fe4f25312d0a",
+      "flow.npz": "20853dbbbcf754041dfefffe537a95660a48cfb5a181dafa85234190f3a82e0a",
+      "peak.npz": "1ad1ce4a74576590590c81b1cc2556d1c578f11797626c852aa1b623ad019be1"
+    },
+    "parent_idle_before": {
+      "private_mb": 25.1,
+      "peak_private_mb": 26.9,
+      "ws_mb": 34.2,
+      "peak_ws_mb": 36.5
+    },
+    "parent_end": {
+      "private_mb": 47.7,
+      "peak_private_mb": 1382.2,
+      "ws_mb": 62.4,
+      "peak_ws_mb": 3176.4
+    },
+    "parent_peak_private_mb": 1382.2,
+    "parent_phases": {
+      "setup": {
+        "private_mb": 122.8,
+        "ws_mb": 124.4
+      },
+      "forcing": {
+        "private_mb": 244.5,
+        "ws_mb": 250.8
+      },
+      "pre_solve": {
+        "private_mb": 159.2,
+        "ws_mb": 168.4
+      },
+      "solve": {
+        "private_mb": 190.8,
+        "ws_mb": 184.6
+      },
+      "post": {
+        "private_mb": 456.0,
+        "ws_mb": 3130.9
+      },
+      "after": {
+        "private_mb": 46.5,
+        "ws_mb": 61.0
+      }
+    },
+    "child": {
+      "wall_s": 735.02,
+      "init": {
+        "torch_import_s": 5.631926499998372,
+        "cuda_context_s": 0.23499119999905815
+      },
+      "seconds": 732.43,
+      "pid": 772,
+      "peak_private_mb": 1892.8
+    }
+  },
+  "identical_outputs": true,
+  "parent_peak_private_mb": {
+    "in_process": 3085.2,
+    "gpu_child": 1382.2
+  },
+  "child_peak_private_mb": 1892.8,
+  "concurrent_upper_bound_mb": 2083.6,
+  "wall_change_pct": -2.2
+}

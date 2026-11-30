@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import shutil
+import sys
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -412,13 +413,17 @@ def savez_fast(path: Path, **arrays) -> None:
                 np.lib.format.write_array(fh, np.asanyarray(value), allow_pickle=False)
 
 
-def resolve_device(device: str | None) -> tuple[str, str | None, str | None]:
-    """-> (device used, GPU name, fallback reason). Accepts "cpu", "cuda", "cuda:N"; anything else falls back to CPU."""
+def resolve_device(device: str | None, probe_in_child: bool = False) -> tuple[str, str | None, str | None]:
+    """-> (device used, GPU name, fallback reason). Accepts "cpu", "cuda", "cuda:N"; anything else falls back to CPU.
+    ``probe_in_child`` (A38): check CUDA in a child process so this process does not import torch."""
     if device in (None, "", "cpu"):
         return "cpu", None, None
     if not (device == "cuda" or (device.startswith("cuda:") and device[5:].isdigit())):
         return "cpu", None, f"unsupported device {device!r}"
-    from .hires_torch import available
+    if probe_in_child:
+        from .gpu_runtime import available
+    else:
+        from .hires_torch import available
     ok, info = available()
     if not ok:
         return "cpu", None, info
@@ -426,6 +431,8 @@ def resolve_device(device: str | None) -> tuple[str, str | None, str | None]:
 
 
 def _release_cuda() -> None:
+    if "torch" not in sys.modules:  # A38: never import torch just to release it (GPU child mode)
+        return
     try:
         import torch
         torch.cuda.empty_cache()
@@ -546,8 +553,12 @@ def run_scenario(static_root, runs_root, *, mode: str, event_key: str | None = N
     results = []
     n_members = len(MEMBERS[members])
     t_init = time.perf_counter()
-    used, gpu_name, fallback = resolve_device(device)
-    if used != "cpu":
+    from . import gpu_runtime
+    # A38: with TWINGUARD_GPU_SUBPROCESS=1 the CUDA solve of a run without a nested boundary runs in a child process,
+    # so this process never imports torch (byte-identical results; the child pays its own CUDA init).
+    in_child = gpu_runtime.enabled() and boundary_fn is None
+    used, gpu_name, fallback = resolve_device(device, probe_in_child=in_child)
+    if used != "cpu" and not in_child:
         from . import hires_torch
         init_info = hires_torch.warmup(used)  # torch import + CUDA context, timed apart from the solve
     else:
@@ -563,8 +574,11 @@ def run_scenario(static_root, runs_root, *, mode: str, event_key: str | None = N
         r = None
         if used != "cpu":
             try:
-                from . import hires_torch
-                r = hires_torch.run(*args, **kw, device=used)
+                if in_child:
+                    r = gpu_runtime.run(*args, **kw, device=used)
+                else:
+                    from . import hires_torch
+                    r = hires_torch.run(*args, **kw, device=used)
                 vram.append(r.diagnostics.get("peak_vram_mb") or 0.0)
             except Exception as error:  # CUDA OOM / driver / runtime errors -> NumPy for this and later members
                 fallback = f"{type(error).__name__}: {str(error)[:200]}"

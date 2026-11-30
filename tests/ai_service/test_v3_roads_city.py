@@ -184,3 +184,20 @@ def test_router_cache_counts_growth_after_insert():
     a.size = 95  # grew after insertion
     cache.get("a", Grows)  # hit: re-measured; "b" (oldest) evicted to stay within the budget
     assert set(cache.data) == {"a"} and cache.stats()["bytes"] == 95
+
+
+def test_routers_share_the_profile_graph(env):
+    """B81 follow-up (5896f21): routers of one profile share the graph and KD tree; nbytes counts only their own arrays."""
+    from app.v3 import analysis, static as st
+    product = st.product()
+    depth = np.zeros(st.grid("citywide").active.shape)
+    a = analysis.Router(product, depth, 0.3, "car")
+    b = analysis.Router(product, None, 0.3, "car")
+    w = analysis.Router(product, depth, 0.3, "walk")
+    assert a.frm is b.frm and a.tree is b.tree and a.frm is not w.frm
+    own = a.state.nbytes + a.factor.nbytes + a.depth.nbytes
+    assert a.nbytes() == own
+    src, _ = a.snap(80.21, 13.04)
+    dst, _ = a.snap(80.25, 13.0)
+    path = a.shortest("avoid_blocked", src, dst)
+    assert path is not None and a.nbytes() > own  # the policy matrix is counted once built

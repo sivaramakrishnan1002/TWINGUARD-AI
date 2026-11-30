@@ -222,3 +222,7 @@ B47 moves an operation from `x-c4-v3-product-api.paths` into the top-level `path
   - **live observed_so_far:** available=false with the measured latency of 50.5 h; the IMERG archive has not been refreshed since 28 Nov.
   - **What-if runs:** null.
   - **Status:** fields promoted from DRAFT. 6c7a42e (measured-latency reason, future images ignored) goes live at the next restart.
+- **2026-11-30 B102 drafted:**
+  - **LiveStatus.sources:** gains an optional `imerg` entry (SourceHealth). No new state values.
+  - **SourceHealth:** gains `latency_h`.
+  - **Rationale:** the refresh runs inside the product (live-loop subprocess) by the coordinator's decision, with no OS scheduled task.

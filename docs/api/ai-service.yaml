@@ -13016,6 +13016,14 @@
               ],
               "minimum": 0,
               "description": "Upstream requests made today (UTC), for free-tier budgeting."
+            },
+            "latency_h": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "DRAFT (B102). Hours from the end of the newest data item to now (imerg). null where not applicable."
             }
           }
         },
@@ -13304,6 +13312,10 @@
                 },
                 "cfm_dss": {
                   "$ref": "#/x-c4-v3-product-api/components/schemas/SourceHealth"
+                },
+                "imerg": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/SourceHealth",
+                  "description": "DRAFT (B102, v1.2; not yet mounted). Optional. IMERG archive refresh run by the live loop (subprocess of A49's refresh, at most once per 24 h). data_time = newest readable image start; latency_h set; calls_today null (Earth Engine calls belong to A49's refresh). ok = last success within 48 h, stale = older, error = last attempt failed, disabled = TWINGUARD_V3_IMERG_REFRESH=0, unknown = before the first run."
                 }
               }
             },

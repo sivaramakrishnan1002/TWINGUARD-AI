@@ -8712,7 +8712,8 @@
       "target_day": null,
       "notes": [
         "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
-        "2026-11-30 Lane A: engine side committed e6ed887 (switch off by default). 72 h 30 m v2 GPU comparison (pipelines/a38_memory/A38_MEMORY_EVIDENCE.json): worker peak private 3,085 -> 1,382 MB; child 1,893; both alive <= 2,084; worker after the run 1,749 -> 47 MB; wall 811 -> 794 s; identical digests. Startup overhead at 30 m and 120 m is pending (on AC). The coordinator decides the warm-worker trade-off after that."
+        "2026-11-30 Lane A: engine side committed e6ed887 (switch off by default). 72 h 30 m v2 GPU comparison (pipelines/a38_memory/A38_MEMORY_EVIDENCE.json): worker peak private 3,085 -> 1,382 MB; child 1,893; both alive <= 2,084; worker after the run 1,749 -> 47 MB; wall 811 -> 794 s; identical digests. Startup overhead at 30 m and 120 m is pending (on AC). The coordinator decides the warm-worker trade-off after that.",
+        "2026-11-30 OD-2026-11-30: the child process is adopted for 30 m by default. Lane A measures the child startup overhead for 60 m and 120 m and picks the cut (warm only if overhead > ~15 % or > 10 s), reporting the worker resident memory over a full live cycle (headline plus 60 m members) for both options. Docs report the both-alive peak."
       ]
     },
     {
@@ -8843,7 +8844,7 @@
       "lane": "B",
       "title": "Per-model forecast skill table (ECMWF, UKMO, ICON vs IMERG and Open-Meteo archive)",
       "phase": "v1.2-P1",
-      "status": "ready",
+      "status": "running",
       "depends_on": [
         "A40",
         "A48"
@@ -8861,8 +8862,8 @@
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
       "evidence": [],
-      "session": null,
-      "claimed_at": null,
+      "session": "Lane B",
+      "claimed_at": "2026-11-30T12:03:00+0530",
       "finished_at": null,
       "commit": null,
       "heavy": false,
@@ -10016,6 +10017,43 @@
       "notes": [
         "2026-11-30 Registered by Integrator: B84 live observed_so_far shows latency 50.5 h because the archive was last filled on 28 Nov. Without a refresh the live comparison and B85 go stale."
       ]
+    },
+    {
+      "id": "B101",
+      "lane": "B",
+      "title": "Wire the A38 GPU child process as default (gpu_worker: no torch warmup; per-grid rule) (OD-2026-11-30)",
+      "phase": "v1.2-P1",
+      "status": "not_started",
+      "depends_on": [
+        "A38"
+      ],
+      "prerequisites": [],
+      "inputs": [
+        "pipelines/a38_memory/A38_MEMORY_EVIDENCE.json",
+        "services/flood_engine/gpu_runtime.py"
+      ],
+      "outputs": [
+        "services/ai-service/app/v3/gpu_worker.py",
+        "services/ai-service/run_local.py",
+        "tests/ai_service/test_v3_gpu_subprocess.py"
+      ],
+      "acceptance": [
+        "TWINGUARD_GPU_SUBPROCESS on by default for 30 m runs, and for 60/120 m per Lane A's measured cut (A38). gpu_worker.serve skips hires_torch.warmup when the child path covers every grid the worker will run. A clear env override to restore the warm path.",
+        "Applied at a coordinator restart between cycles. One live cycle measured with the B71 sampler: worker and child per phase, both-alive peak, worker idle after the cycle, cycle wall time against the previous one. Outputs identical. Tests.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session. No hard deletes, no tokens. finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-11-30 Registered by Integrator under OD-2026-11-30 (coordinator)."
+      ]
     }
   ],
   "gates": [
@@ -10113,7 +10151,8 @@
         "B88",
         "I30",
         "A47",
-        "B99"
+        "B99",
+        "B101"
       ],
       "tests": [],
       "target_day": null,

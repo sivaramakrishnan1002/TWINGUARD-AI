@@ -1119,3 +1119,7 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-30 12:01:10 Finished B84: done
 
 - 2026-11-30 12:02:27 B84 mounted after the live check; route 500 explained (Vite proxy during restart); 5896f21 verified; B100 (route latency) and A49 (IMERG refresh) registered; A38 results recorded.
+
+- 2026-11-30 12:03:00 Claimed B85 by Lane B
+
+- 2026-11-30 12:03:29 OD-2026-11-30: GPU child process adopted (A38); B101 registered.

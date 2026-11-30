@@ -305,3 +305,21 @@ See [CR-014](CR-014_OPEN_METEO_WEATHER_CONTEXT.md) for endpoint fields, timestam
 - **B99 (Lane B):** sets the new run as canonical (`catalogue set-canonical`). The old run is kept and never rewritten, and it is labelled superseded.
 - **Phase 1 docs (A43, B88):** update every citation of the 2023 run ID and its numbers in the report, paper and handbook, and any screenshots that show 2023.
 - **A39:** 2023 is re-scored only if a Sentinel-1 scene falls inside the new window. A39 found none between 2023-12-01 and 2024-01-15, so this is expected to be noted rather than re-scored.
+
+## OD-2026-11-30 — Run GPU solves in a short-lived child process (A38) (recorded 2026-11-30)
+
+**Decision-maker:** the coordinator, under the owner's delegation. This supersedes the 8 Nov warm-worker choice for 30 m runs.
+
+**Evidence (A38, e6ed887), 72 h 30 m v2:**
+- outputs identical (sha256);
+- wall time 811 → 794 s;
+- worker peak private 3,085 → 1,382 MB; child 1,893 MB; both alive ≤ 2,084 MB;
+- worker after the run 1,749 → 47 MB, which frees about 1.7 GB between runs.
+
+**Rule:**
+- `TWINGUARD_GPU_SUBPROCESS` is ON by default for 30 m runs: the live headline, replays and 30 m what-ifs.
+- For 60 m and 120 m runs (live members, quick what-ifs), the warm in-process path is kept only if Lane A's measured child startup overhead exceeds ~15 % of their run time or 10 s. Otherwise the child is used for everything.
+- **Integrator note:** the warm path loads torch into the worker again. Live members are 60 m and run every 3 h cycle, so a warm 60 m path would bring the worker back to ~1.5 GB every cycle. Lane A reports the worker's resident memory over a whole cycle under each option so the cut is judged on that too.
+- **Docs:** the reported peak is the "both alive" maximum (worker plus child), not the worker alone.
+
+**Tasks:** Lane A measures the overhead and picks the cut (A38). B101 (Lane B) wires the default and skips the torch warmup when the switch is on; the change is applied at a coordinator restart between cycles.

@@ -1181,3 +1181,9 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-12-02 19:07:33 B99 promoted; B103 verified in code.
 
 - 2026-12-02 19:08:16 B93 contract drafted; B94 scope adjusted (no moderation UI).
+
+- 2026-12-02 19:11:45 Claimed B101 by Lane B
+
+- 2026-12-02 19:19:01 OD-2026-12-02b final release programme registered: A50-A58, A60, A61; B107-B113, B116-B126; I32, I33; v1.2 remainder folded in; A43/A45/B88/B98/I30/I31 superseded; G7/G8 merged into G9.
+
+- 2026-12-02 19:19:14 B82 added to G9; I32 claimed by the Integrator.

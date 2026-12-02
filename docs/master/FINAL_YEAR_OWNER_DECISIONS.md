@@ -371,3 +371,49 @@ See [CR-014](CR-014_OPEN_METEO_WEATHER_CONTEXT.md) for endpoint fields, timestam
 - **Free, with terms to state:** Cesium ion community, Earth Engine non-commercial, Open-Meteo non-commercial, Google Open Buildings (CC BY 4.0), OSM (ODbL), GPM IMERG, ERA5.
 
 **Unchanged:** M12 and M13 (official MoUs and data access) stay; they cost nothing.
+
+## OD-2026-12-02b — One final release, v2.0-final (recorded 2026-12-02)
+
+**Decision-maker:** the owner, relayed by the coordinator.
+
+**Decision:** no more version-by-version work. Build the FINAL project as one release: all remaining v1.2 work plus every advancement listed here. Protect and strengthen the novelty, adding new novelty where found, and maintain the report throughout.
+- **Constraints:** free of cost only (OD-2026-12-02); runnable on the laptop (RTX 3050 4 GB, with CPU fallback).
+- **Release:** tag `v2.0-final`. Gates G7 and G8 merge into one final gate, **G9**.
+
+**Accuracy (Lane A, contract-first where served):**
+- A50: FABDEM terrain with channels re-burned; adopted only if no score gets worse.
+- A51: buildings as obstacles (porosity).
+- A52: infiltration (ESA WorldCover + SoilGrids).
+- A41 and A42: drainage and tides.
+- A53: lakes, tanks and wetlands as storage.
+- A54: automatic calibration with held-out-event validation, then new canonical replays (A61, switched in by B117).
+
+**Prediction:**
+- Hot start: A55 (engine) and B107 (live loop).
+- B108: ECMWF ENS 51-member flood probability.
+- B109: per-model rain bias correction.
+- B110: ECMWF AIFS, if free.
+- B111: IMERG Early, if free with no card.
+- AI flood emulator: A56 (training) and B112 (serving).
+- A57: susceptibility retrained with leave-one-event-out validation.
+
+**Visuals (UI, with Lane B serving data):**
+- Street-detail water: A58, B113, B119.
+- B120: smooth interpolation between frames.
+- B121: flow particles and streamlines.
+- B122: realistic water shader and building waterlines.
+- B123: rain particles and a storm sky.
+- B124: split-screen compare and guided hotspot tours.
+- B125: Web Workers and progressive streaming.
+- B118: ensemble probability layer.
+- B126: emulated what-ifs.
+
+**Novelty:** `docs/NOVELTY_REGISTER.md` (I32) records each claim: what it is, why it is new, prior art compared (with citations), evidence and status. A regression that weakens an existing claim blocks G9.
+
+**Report:**
+- Every task's finish includes its report, paper or handbook delta. Lane A edits FINAL_REPORT.md and PAPER_DRAFT.md. Lane B edits the handbook, except 18_User_Guide.md, which the UI owns. Lane B and UI also write `docs/report_inputs/<TaskID>.md`, which Lane A merges into the report.
+- FINAL_REPORT.md is the single source: methods; data with a free-basis and licence table; validation before/after; novelty linked to the register; limitations; future work.
+- DOCX and PDF are regenerated at G9.
+- A60, B116 and I33 supersede A43, A45, B88, B98, I30 and I31.
+
+**Operations:** no restarts from lanes; GPU jobs one at a time between live cycles; canonical runs never rewritten; nothing deleted; no paid APIs; secrets only in `.env.local`.

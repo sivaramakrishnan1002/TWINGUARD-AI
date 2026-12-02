@@ -9,9 +9,9 @@ Build an auditable flood digital twin for the Chennai Metropolitan Area. Current
 ## Current coordinated state (generated)
 
 - G0: `ready`; C1-C8: frozen at v0.
-- Gate status: G0 `ready` ([report](GATE_G0_REPORT.md)); G1 `ready` ([report](GATE_G1_REPORT.md)); G2 `ready` ([report](GATE_G2_REPORT.md)); G3 `ready` ([report](GATE_G3_REPORT.md)); G4 `ready` ([report](GATE_G4_REPORT.md)); G5 `ready` ([report](GATE_G5_REPORT.md)); G6 `ready` ([report](GATE_G6_REPORT.md)); G7 `not_started`; G8 `not_started`.
-- Running tasks: B82, A41, B93.
-- Selector-ready tasks: A: A44, A46; B: B86, B89, B92, B97, B101, B104; I: none.
+- Gate status: G0 `ready` ([report](GATE_G0_REPORT.md)); G1 `ready` ([report](GATE_G1_REPORT.md)); G2 `ready` ([report](GATE_G2_REPORT.md)); G3 `ready` ([report](GATE_G3_REPORT.md)); G4 `ready` ([report](GATE_G4_REPORT.md)); G5 `ready` ([report](GATE_G5_REPORT.md)); G6 `ready` ([report](GATE_G6_REPORT.md)); G7 `merged_into_G9`; G8 `merged_into_G9`; G9 `not_started`.
+- Running tasks: B82, A41, B93, B101, I32.
+- Selector-ready tasks: A: A44, A46, A50; B: B86, B89, B92, B97, B104, B109, B110, B111; I: none.
 
 <!-- CURRENT STATE END -->
 
@@ -258,9 +258,9 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | A41 | Storm-drainage sink (parameterised, ASSUMPTION), calibrated on 2015 | A | A39 | running |
 | A42 | Astronomical tide boundary at the Adyar, Cooum, Ennore and Kovalam outlets | A | A41 | not_started |
 | B87 | Reservoir releases: ingest CFM-DSS outflow or surplus if published, else keep the labelled A28 rule | B | — | done_with_caveats |
-| A43 | v1.2 Phase 1: final report and paper update | A | A37, A38, A39, A40, A41, A42, A47, B78, B81, B82, B83, B84, B85, B86, B87, B99 | not_started |
-| B88 | v1.2 Phase 1: handbook update | B | A37, A38, A39, A40, A41, A42, A47, B78, B81, B82, B83, B84, B85, B86, B87, B99 | not_started |
-| I30 | v1.2 Phase 1 closeout (gate G7): full e2e, pytest, secret scan, docs review | I | A43, B88 | not_started |
+| A43 | v1.2 Phase 1: final report and paper update | A | A37, A38, A39, A40, A41, A42, A47, B78, B81, B82, B83, B84, B85, B86, B87, B99 | parked |
+| B88 | v1.2 Phase 1: handbook update | B | A37, A38, A39, A40, A41, A42, A47, B78, B81, B82, B83, B84, B85, B86, B87, B99 | parked |
+| I30 | v1.2 Phase 1 closeout (gate G7): full e2e, pytest, secret scan, docs review | I | A43, B88 | parked |
 | B89 | Evacuation planner: capacity vs exposure per ward, time-dependent safe routes, evacuation order | B | B81 | ready |
 | B90 | Evacuation planner in the UI - ui session | B | B89, B82 | not_started |
 | B91 | Alert rule engine with an outbox and pluggable notifiers | B | — | done |
@@ -272,9 +272,9 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | A44 | City-agnostic pipeline: Chennai constants moved into a city config | A | — | not_started |
 | B96 | City config in the AI service (read config/cities/<city>.yaml) | B | A44 | not_started |
 | B97 | Deployment readiness: GPU Docker image and a cloud deployment guide | B | — | ready |
-| A45 | v1.2 Phase 2: final report and paper update | A | B89, B90, B91, B92, B93, B94, A44, B96, B97, I30, B95a, B95b | not_started |
-| B98 | v1.2 Phase 2: handbook update | B | B89, B90, B91, B92, B93, B94, A44, B96, B97, I30, B95a, B95b | not_started |
-| I31 | v1.2 release (gate G8): final checks, secret scan, local tag v1.2 | I | A45, B98 | not_started |
+| A45 | v1.2 Phase 2: final report and paper update | A | B89, B90, B91, B92, B93, B94, A44, B96, B97, I30, B95a, B95b | parked |
+| B98 | v1.2 Phase 2: handbook update | B | B89, B90, B91, B92, B93, B94, A44, B96, B97, I30, B95a, B95b | parked |
+| I31 | v1.2 release (gate G8): final checks, secret scan, local tag v1.2 | I | A45, B98 | parked |
 | M9 | On-battery Iris Xe performance measurement | M | — | done |
 | M10 | SMS / WhatsApp provider account for alert delivery (B91 adapters stay disabled until then) | M | — | parked |
 | M11 | Cloud account and hosting cost decision (B97 guide) | M | — | parked |
@@ -287,11 +287,42 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | A48 | IMERG verification window extraction (17-28 Nov and onward) for B85 forecast skill | A | A40 | done |
 | B100 | Routing latency: build policy matrices lazily; new frame/profile route under 1.5 s | B | B81 | done |
 | A49 | Daily IMERG archive refresh (opt-in command and runbook; scheduling is the coordinator's call) | A | A48 | done |
-| B101 | Wire the A38 GPU child process as default (gpu_worker: no torch warmup; per-grid rule) (OD-2026-11-30) | B | A38 | ready |
+| B101 | Wire the A38 GPU child process as default (gpu_worker: no torch warmup; per-grid rule) (OD-2026-11-30) | B | A38 | running |
 | B102 | Daily IMERG refresh from the AI service live loop (subprocess; no OS scheduled task) | B | A49, B84 | done |
 | B103 | Live retention archives instead of deleting; forecast-skill history file (OD-2026-11-30b) | B | B77, B85 | done |
 | B104 | Free alert notifiers: Telegram bot, own SMTP email, ntfy (B91 follow-up, OD-2026-12-02) | B | B91 | ready |
 | B105 | Browser notifications for new alerts in the UI (B92 follow-up, OD-2026-12-02) - ui session | B | B92 | not_started |
 | B106 | Free map fallback: MapLibre with free no-key tiles when no Mapbox token; hide the Google 3D Tiles layer - ui session | B | B82 | ready |
+| A50 | FABDEM terrain as default ground model, channels re-burned; A/B vs GLO-30 on all 3 events | A | A39 | not_started |
+| A51 | Buildings as obstacles: Open Buildings footprints as subgrid porosity or blocked cells in the 30 m grid | A | A50 | not_started |
+| A52 | Infiltration from ESA WorldCover + SoilGrids (SCS-CN or Green-Ampt), labelled | A | A50 | not_started |
+| A53 | Lakes, tanks and wetlands as storage (Velachery, Pallikaranai, Chembarambakkam spill path) | A | A50 | not_started |
+| A54 | Automatic calibration (Manning n, drainage, infiltration) against 2015/2021/2023 SAR with held-out-event validation | A | A41, A42, A50, A51, A52, A53 | not_started |
+| A61 | New canonical replays with the final engine (2015, 2021, 2023) for set-canonical | A | A54 | not_started |
+| A55 | Hot-start continuity in the engine: start a run from a saved state (depth, velocity), advanced with observed IMERG rain | A | A41 | not_started |
+| A58 | Street-detail water: downscale the 30 m water surface onto a finer surface so water follows streets | A | A50 | not_started |
+| A56 | AI flood emulator (U-Net or similar) trained on our own engine runs, with a validation table vs physics | A | A54 | not_started |
+| A57 | Flood susceptibility model retrained on all three events with leave-one-event-out validation | A | A61 | not_started |
+| A60 | Final report and paper (single source), novelty section, DOCX/PDF regenerated | A | A41, A42, A44, A50, A51, A52, A53, A54, A55, A56, A57, A58, A61, B101, B104, B105, B106, B107, B108, B109, B112, B113, B117, B118, B119, B120, B121, B122, B123, B124, B125, B126, B86, B89, B90, B92, B93, B94, B95b, B96, B97, I32, B82 | not_started |
+| B107 | Hot-start live loop: each cycle starts from the previous cycle state advanced with IMERG | B | A55, B101 | not_started |
+| B108 | Ensemble flood probability: ECMWF ENS (51 members, Open-Meteo ensemble API, free) at 120 m, probability tiles | B | B101 | not_started |
+| B109 | Per-model rain bias correction (quantile mapping against IMERG history from the B85/B103 skill history) | B | B103 | not_started |
+| B110 | ECMWF AIFS as a fourth forecast model, if Open-Meteo provides it free | B | — | not_started |
+| B111 | IMERG Early for "observed so far" (lower latency), if free without a card | B | B102 | not_started |
+| B112 | Serve the AI emulator for near-instant what-ifs (labelled EMULATED) | B | A56 | not_started |
+| B113 | Serve street-detail water tiles (A58) for any run frame | B | A58 | not_started |
+| B117 | Switch canonical runs to the final-engine replays (A61); old ones superseded | B | A61 | not_started |
+| B116 | Final handbook (single pass), master and DOCX rebuilt | B | A41, A42, A44, A50, A51, A52, A53, A54, A55, A56, A57, A58, A61, B101, B104, B105, B106, B107, B108, B109, B112, B113, B117, B118, B119, B120, B121, B122, B123, B124, B125, B126, B86, B89, B90, B92, B93, B94, B95b, B96, B97, I32, B82 | not_started |
+| B125 | Performance foundation: Web Workers for binary decoding, progressive tile streaming - ui session | B | B82 | not_started |
+| B120 | Smooth GPU interpolation between frames (no jumps) - ui session | B | B125 | not_started |
+| B121 | Flow particles and streamlines from the velocity frames - ui session | B | B125 | not_started |
+| B122 | Realistic water shader and building waterlines - ui session | B | B120 | not_started |
+| B123 | Rain particles where the forecast rains, and a storm sky - ui session | B | B125 | not_started |
+| B124 | Split-screen compare (forecast vs observed, before/after what-if) and guided hotspot tours - ui session | B | B125 | not_started |
+| B118 | Ensemble flood probability in the UI - ui session | B | B108 | not_started |
+| B119 | Street-detail water rendering in the twin - ui session | B | B113, B122 | not_started |
+| B126 | Emulated what-ifs in the UI (instant preview, physics confirm) - ui session | B | B112 | not_started |
+| I32 | Novelty register: claims, prior-art check with citations, evidence, status | I | — | running |
+| I33 | Final gate G9 and release tag v2.0-final | I | A60, B116, I32 | not_started |
 
 <!-- TASK TABLE END -->

@@ -30,7 +30,7 @@ text+=lines('Ready tasks by lane A', [t for t in ready if t['lane']=='A'])
 text+=lines('Ready tasks by lane B', [t for t in ready if t['lane']=='B'])
 text+=lines('Ready tasks by lane I', [t for t in ready if t['lane']=='I'])
 text+=lines('Blocked tasks',blocked)+lines('Running tasks',running)
-next_gate=next((g for g in s.get('gates',[]) if g.get('status') not in ('ready','done','done_with_caveats','passed')),None)
+next_gate=next((g for g in s.get('gates',[]) if g.get('status') not in ('ready','done','done_with_caveats','passed','merged_into_G9')),None)
 if next_gate:
  text += ['## Next gate','', f"{next_gate['id']} is next (`{next_gate.get('status','unknown')}`); review its registered prerequisites and evidence before closure.",'']
 else:

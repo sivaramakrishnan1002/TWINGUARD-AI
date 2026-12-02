@@ -8603,7 +8603,7 @@
       "id": "B82",
       "lane": "B",
       "title": "R1: citywide road states and routing in the UI - ui session",
-      "phase": "v1.2-P0",
+      "phase": "final",
       "status": "running",
       "depends_on": [
         "B81"
@@ -8635,7 +8635,8 @@
         "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
         "2026-11-29 Integrator: B81 is live and promoted, so B82 is ready (PRIORITY 0).",
         "2026-11-30 Integrator: code commit 88aad00 seen (UI files, tests; no tokens); verification follows UI's finish with the on-power e2e.",
-        "2026-11-30 UI 1898858: a proxy 500/502 with /v3/status down is retried once; the e2e excludes only those retried URLs (results.restartRetries)."
+        "2026-11-30 UI 1898858: a proxy 500/502 with /v3/status down is retried once; the e2e excludes only those retried URLs (results.restartRetries).",
+        "2026-12-02 Folded into the final release (OD-2026-12-02b)."
       ]
     },
     {
@@ -8897,7 +8898,7 @@
       "id": "B86",
       "lane": "B",
       "title": "Observed rainfall and forecast skill in the UI - ui session",
-      "phase": "v1.2-P1",
+      "phase": "final",
       "status": "not_started",
       "depends_on": [
         "B84",
@@ -8912,6 +8913,8 @@
       ],
       "acceptance": [
         "Forecast tab: an OBSERVED_SATELLITE series beside the forecasts with its latency, and a per-model skill table with n and window, plus small-sample wording. Labels are never mixed with model output. Unit test and an e2e check.",
+        "REPORT (OD-2026-12-02b): the finish includes its user-guide delta in docs/handbook/18_User_Guide.md (the UI owns that file), screenshots under docs/ui/screenshots/<task>/, and a report-ready paragraph in docs/report_inputs/<TaskID>.md. Stay within the B72 budget (heap <= ~450 MB, FPS >= 140 on AC desktop, 60 Hz caps noted) on RTX 3050 and Iris Xe and at 375 px, 0 console errors.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
       "evidence": [],
@@ -8924,14 +8927,15 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "2026-12-02 Folded into the final release (OD-2026-12-02b); report/handbook delta at finish."
       ]
     },
     {
       "id": "A41",
       "lane": "A",
       "title": "Storm-drainage sink (parameterised, ASSUMPTION), calibrated on 2015",
-      "phase": "v1.2-P1",
+      "phase": "final",
       "status": "running",
       "depends_on": [
         "A39"
@@ -8946,6 +8950,8 @@
       "acceptance": [
         "A mm/h drainage capacity per land use or ward, labelled ASSUMPTION. Check OSM waterway=drain/culvert and use it if present, documenting coverage. Behind a switch, OFF by default.",
         "Calibrate on Dec 2015 against the A39 SAR scores and report 2021 and 2023 out of sample. Scores must not get worse than the A39 baseline. Live and canonical runs are unchanged until the Integrator reviews the scores and the coordinator flips it; the canonical runs are never rewritten.",
+        "REPORT (OD-2026-12-02b): the finish includes its delta in docs/FINAL_REPORT.md (methods, data and licence, validation before/after) and docs/PAPER_DRAFT.md where relevant, and merges any pending docs/report_inputs/<TaskID>.md from Lane B and UI into the report. Novelty-relevant evidence is noted for docs/NOVELTY_REGISTER.md (Integrator).",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
       "evidence": [],
@@ -8958,14 +8964,15 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "2026-12-02 Folded into the final release (OD-2026-12-02b); report/handbook delta at finish."
       ]
     },
     {
       "id": "A42",
       "lane": "A",
       "title": "Astronomical tide boundary at the Adyar, Cooum, Ennore and Kovalam outlets",
-      "phase": "v1.2-P1",
+      "phase": "final",
       "status": "not_started",
       "depends_on": [
         "A41"
@@ -8979,6 +8986,8 @@
       ],
       "acceptance": [
         "Harmonic tide for Chennai port (published constituents, cited and labelled), applied as a time-varying downstream water level at the 4 outlets. Behind a switch, OFF by default. Report its effect on the 2015, 2021 and 2023 scores (A39) and on live runs. Same flip rule as A41.",
+        "REPORT (OD-2026-12-02b): the finish includes its delta in docs/FINAL_REPORT.md (methods, data and licence, validation before/after) and docs/PAPER_DRAFT.md where relevant, and merges any pending docs/report_inputs/<TaskID>.md from Lane B and UI into the report. Novelty-relevant evidence is noted for docs/NOVELTY_REGISTER.md (Integrator).",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
       "evidence": [],
@@ -8991,7 +9000,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "2026-12-02 Folded into the final release (OD-2026-12-02b); report/handbook delta at finish."
       ]
     },
     {
@@ -9035,7 +9045,7 @@
       "lane": "A",
       "title": "v1.2 Phase 1: final report and paper update",
       "phase": "v1.2-P1",
-      "status": "not_started",
+      "status": "parked",
       "depends_on": [
         "A37",
         "A38",
@@ -9076,7 +9086,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "2026-12-02 Superseded by A60 under OD-2026-12-02b (single final release); its acceptance items carry into A60."
       ]
     },
     {
@@ -9084,7 +9095,7 @@
       "lane": "B",
       "title": "v1.2 Phase 1: handbook update",
       "phase": "v1.2-P1",
-      "status": "not_started",
+      "status": "parked",
       "depends_on": [
         "A37",
         "A38",
@@ -9126,7 +9137,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "2026-12-02 Superseded by B116 under OD-2026-12-02b (single final release); its acceptance items carry into B116."
       ]
     },
     {
@@ -9134,7 +9146,7 @@
       "lane": "I",
       "title": "v1.2 Phase 1 closeout (gate G7): full e2e, pytest, secret scan, docs review",
       "phase": "v1.2-P1",
-      "status": "not_started",
+      "status": "parked",
       "depends_on": [
         "A43",
         "B88"
@@ -9158,14 +9170,15 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "2026-12-02 Superseded by I33 under OD-2026-12-02b (single final release); its acceptance items carry into I33."
       ]
     },
     {
       "id": "B89",
       "lane": "B",
       "title": "Evacuation planner: capacity vs exposure per ward, time-dependent safe routes, evacuation order",
-      "phase": "v1.2-P2",
+      "phase": "final",
       "status": "ready",
       "depends_on": [
         "B81"
@@ -9178,6 +9191,8 @@
       ],
       "acceptance": [
         "Contract first (extends the B74 EvacuationPlan additively; draft to the Integrator). Per ward: exposed people vs reachable shelter capacity. Routes on the frame at departure time to the nearest shelter with free capacity. Order wards by time-to-cut-off and risk. Shelter capacities and walking speeds are labelled ASSUMPTION. Tests.",
+        "REPORT (OD-2026-12-02b): the finish includes its handbook delta in docs/handbook/ (not 18_User_Guide.md, which the UI owns) and a report-ready paragraph with numbers in docs/report_inputs/<TaskID>.md, which Lane A merges into FINAL_REPORT.md at its next finish.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
       "evidence": [],
@@ -9190,14 +9205,15 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "2026-12-02 Folded into the final release (OD-2026-12-02b); report/handbook delta at finish."
       ]
     },
     {
       "id": "B90",
       "lane": "B",
       "title": "Evacuation planner in the UI - ui session",
-      "phase": "v1.2-P2",
+      "phase": "final",
       "status": "not_started",
       "depends_on": [
         "B89",
@@ -9211,6 +9227,8 @@
       ],
       "acceptance": [
         "Emergency tab: the ward evacuation order, capacity vs exposure, and time-stamped routes to shelters on the citywide map, with ASSUMPTION labels. e2e check.",
+        "REPORT (OD-2026-12-02b): the finish includes its user-guide delta in docs/handbook/18_User_Guide.md (the UI owns that file), screenshots under docs/ui/screenshots/<task>/, and a report-ready paragraph in docs/report_inputs/<TaskID>.md. Stay within the B72 budget (heap <= ~450 MB, FPS >= 140 on AC desktop, 60 Hz caps noted) on RTX 3050 and Iris Xe and at 375 px, 0 console errors.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
       "evidence": [],
@@ -9223,7 +9241,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "2026-12-02 Folded into the final release (OD-2026-12-02b); report/handbook delta at finish."
       ]
     },
     {
@@ -9270,7 +9289,7 @@
       "id": "B92",
       "lane": "B",
       "title": "Alert log panel in the UI - ui session",
-      "phase": "v1.2-P2",
+      "phase": "final",
       "status": "ready",
       "depends_on": [
         "B91"
@@ -9283,6 +9302,8 @@
       ],
       "acceptance": [
         "Alert log with filters, rule, time, delivery status per adapter and the disclaimer. e2e check.",
+        "REPORT (OD-2026-12-02b): the finish includes its user-guide delta in docs/handbook/18_User_Guide.md (the UI owns that file), screenshots under docs/ui/screenshots/<task>/, and a report-ready paragraph in docs/report_inputs/<TaskID>.md. Stay within the B72 budget (heap <= ~450 MB, FPS >= 140 on AC desktop, 60 Hz caps noted) on RTX 3050 and Iris Xe and at 375 px, 0 console errors.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
       "evidence": [],
@@ -9296,14 +9317,15 @@
       "target_day": null,
       "notes": [
         "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
-        "2026-11-30 Integrator: B91 is live and promoted, so B92 is ready. Build against GET /v3/alerts and /v3/alerts/status; show the disclaimer and delivery state per adapter; group ward_risk_change bursts (B91 note)."
+        "2026-11-30 Integrator: B91 is live and promoted, so B92 is ready. Build against GET /v3/alerts and /v3/alerts/status; show the disclaimer and delivery state per adapter; group ward_risk_change bursts (B91 note).",
+        "2026-12-02 Folded into the final release (OD-2026-12-02b); report/handbook delta at finish."
       ]
     },
     {
       "id": "B93",
       "lane": "B",
       "title": "Citizen flood reports: POST, local store, moderation, map layer, model comparison",
-      "phase": "v1.2-P2",
+      "phase": "final",
       "status": "running",
       "depends_on": [],
       "prerequisites": [],
@@ -9315,6 +9337,8 @@
       "acceptance": [
         "Contract first (draft to the Integrator). A report holds location, water-level class and an optional photo (size-limited, type-checked, EXIF stripped). No name or phone is required. Stored under data/ (git-ignored); moderation states pending/approved/rejected; only approved reports are public.",
         "Each report is compared with the model depth at that cell and time. Labelled CITIZEN_REPORT (unverified), never as an observation. Rate limit, and tests (including malicious upload types).",
+        "REPORT (OD-2026-12-02b): the finish includes its handbook delta in docs/handbook/ (not 18_User_Guide.md, which the UI owns) and a report-ready paragraph with numbers in docs/report_inputs/<TaskID>.md, which Lane A merges into FINAL_REPORT.md at its next finish.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
       "evidence": [],
@@ -9328,14 +9352,15 @@
       "target_day": null,
       "notes": [
         "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
-        "2026-12-02 Contract drafted with corrections (rate limit trusts the address only when trustworthy; global cap always; UI privacy notice)."
+        "2026-12-02 Contract drafted with corrections (rate limit trusts the address only when trustworthy; global cap always; UI privacy notice).",
+        "2026-12-02 Folded into the final release (OD-2026-12-02b); report/handbook delta at finish."
       ]
     },
     {
       "id": "B94",
       "lane": "B",
       "title": "Citizen reports in the UI (map layer, submit form, moderation view) - ui session",
-      "phase": "v1.2-P2",
+      "phase": "final",
       "status": "not_started",
       "depends_on": [
         "B93"
@@ -9348,6 +9373,8 @@
       ],
       "acceptance": [
         "Submit form (map pick or GPS with the user's permission, water-level class, optional photo, optional note) with a notice: unverified; do not photograph faces or number plates; no personal details are collected. Shows the pending state after 202. A map layer of APPROVED reports (rounded locations) with the model depth and agreement beside each, labelled CITIZEN_REPORT (unverified). No moderation view in v1.2 (moderation is CLI only). Unit tests and an e2e check (submit to 202, approved layer renders).",
+        "REPORT (OD-2026-12-02b): the finish includes its user-guide delta in docs/handbook/18_User_Guide.md (the UI owns that file), screenshots under docs/ui/screenshots/<task>/, and a report-ready paragraph in docs/report_inputs/<TaskID>.md. Stay within the B72 budget (heap <= ~450 MB, FPS >= 140 on AC desktop, 60 Hz caps noted) on RTX 3050 and Iris Xe and at 375 px, 0 console errors.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
       "evidence": [],
@@ -9361,7 +9388,8 @@
       "target_day": null,
       "notes": [
         "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
-        "2026-12-02 Integrator: the moderation view is removed from B94 (B93 moderation is CLI-only, no auth surface in v1.2)."
+        "2026-12-02 Integrator: the moderation view is removed from B94 (B93 moderation is CLI-only, no auth surface in v1.2).",
+        "2026-12-02 Folded into the final release (OD-2026-12-02b); report/handbook delta at finish."
       ]
     },
     {
@@ -9411,7 +9439,7 @@
       "id": "B95b",
       "lane": "B",
       "title": "Mobile field-team features at 375 px (nearest shelter, safe route, flooded roads, alerts) - ui session",
-      "phase": "v1.2-P2",
+      "phase": "final",
       "status": "not_started",
       "depends_on": [
         "B82",
@@ -9427,6 +9455,8 @@
       ],
       "acceptance": [
         "At 375 x 812: nearest shelter, safe route, flooded roads nearby and alerts, without the 3D twin. Touch-friendly, no horizontal scroll, 0 console errors. e2e at mobile size, and a heap figure.",
+        "REPORT (OD-2026-12-02b): the finish includes its user-guide delta in docs/handbook/18_User_Guide.md (the UI owns that file), screenshots under docs/ui/screenshots/<task>/, and a report-ready paragraph in docs/report_inputs/<TaskID>.md. Stay within the B72 budget (heap <= ~450 MB, FPS >= 140 on AC desktop, 60 Hz caps noted) on RTX 3050 and Iris Xe and at 375 px, 0 console errors.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
       "evidence": [],
@@ -9440,14 +9470,15 @@
       "target_day": null,
       "notes": [
         "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
-        "2026-11-29 Split by Integrator at the coordinator's request: B95 -> B95a (phone layout of the existing 9 tabs, ready now) + B95b (field features, after B82, B90, B92). B95b also depends on B95a."
+        "2026-11-29 Split by Integrator at the coordinator's request: B95 -> B95a (phone layout of the existing 9 tabs, ready now) + B95b (field features, after B82, B90, B92). B95b also depends on B95a.",
+        "2026-12-02 Folded into the final release (OD-2026-12-02b); report/handbook delta at finish."
       ]
     },
     {
       "id": "A44",
       "lane": "A",
       "title": "City-agnostic pipeline: Chennai constants moved into a city config",
-      "phase": "v1.2-P2",
+      "phase": "final",
       "status": "not_started",
       "depends_on": [],
       "prerequisites": [],
@@ -9459,6 +9490,8 @@
       ],
       "acceptance": [
         "Move Chennai-specific constants (bbox, CRS, outlets, grid specs, focus areas, gazetteer) into config/cities/chennai.yaml. The pipeline scripts read it and reproduce the Chennai products byte-identically (sha256). Document \"adding a city\"; no second city's data is needed.",
+        "REPORT (OD-2026-12-02b): the finish includes its delta in docs/FINAL_REPORT.md (methods, data and licence, validation before/after) and docs/PAPER_DRAFT.md where relevant, and merges any pending docs/report_inputs/<TaskID>.md from Lane B and UI into the report. Novelty-relevant evidence is noted for docs/NOVELTY_REGISTER.md (Integrator).",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
       "evidence": [],
@@ -9471,14 +9504,15 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "2026-12-02 Folded into the final release (OD-2026-12-02b); report/handbook delta at finish."
       ]
     },
     {
       "id": "B96",
       "lane": "B",
       "title": "City config in the AI service (read config/cities/<city>.yaml)",
-      "phase": "v1.2-P2",
+      "phase": "final",
       "status": "not_started",
       "depends_on": [
         "A44"
@@ -9491,6 +9525,8 @@
       ],
       "acceptance": [
         "The service reads the city config (env TWINGUARD_CITY, default chennai). Responses for Chennai are byte-identical. Tests.",
+        "REPORT (OD-2026-12-02b): the finish includes its handbook delta in docs/handbook/ (not 18_User_Guide.md, which the UI owns) and a report-ready paragraph with numbers in docs/report_inputs/<TaskID>.md, which Lane A merges into FINAL_REPORT.md at its next finish.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
       "evidence": [],
@@ -9503,14 +9539,15 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "2026-12-02 Folded into the final release (OD-2026-12-02b); report/handbook delta at finish."
       ]
     },
     {
       "id": "B97",
       "lane": "B",
       "title": "Deployment readiness: GPU Docker image and a cloud deployment guide",
-      "phase": "v1.2-P2",
+      "phase": "final",
       "status": "ready",
       "depends_on": [],
       "prerequisites": [],
@@ -9523,6 +9560,8 @@
         "OD-2026-12-02: no paid hosting and no card-required signups. The guide covers (a) the local laptop launcher (primary); (b) free sharing via Cloudflare Tunnel (quick tunnel or free account) or Tailscale (free personal tier), no card; (c) a CPU-only Docker image (60 m fallback) for free CPU hosts. The GPU image is still built and documented for anyone with their own GPU.",
         "Build the GPU ai-service image locally (CUDA base, torch cu126) and run the smoke check with GPU passthrough if available, otherwise on CPU with a note. No volume operations and no image push.",
         "A front-end bundle check proves no token is embedded (the v1.0 Cesium caveat): tokens come at runtime from the deployment environment. A cloud guide (generic VM with GPU, reverse proxy, TLS, secrets) with cost left to the owner (M11). The Integrator reviews it.",
+        "REPORT (OD-2026-12-02b): the finish includes its handbook delta in docs/handbook/ (not 18_User_Guide.md, which the UI owns) and a report-ready paragraph with numbers in docs/report_inputs/<TaskID>.md, which Lane A merges into FINAL_REPORT.md at its next finish.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
       "evidence": [],
@@ -9535,7 +9574,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "2026-12-02 Folded into the final release (OD-2026-12-02b); report/handbook delta at finish."
       ]
     },
     {
@@ -9543,7 +9583,7 @@
       "lane": "A",
       "title": "v1.2 Phase 2: final report and paper update",
       "phase": "v1.2-P2",
-      "status": "not_started",
+      "status": "parked",
       "depends_on": [
         "B89",
         "B90",
@@ -9578,7 +9618,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "2026-12-02 Superseded by A60 under OD-2026-12-02b (single final release); its acceptance items carry into A60."
       ]
     },
     {
@@ -9586,7 +9627,7 @@
       "lane": "B",
       "title": "v1.2 Phase 2: handbook update",
       "phase": "v1.2-P2",
-      "status": "not_started",
+      "status": "parked",
       "depends_on": [
         "B89",
         "B90",
@@ -9620,7 +9661,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "2026-12-02 Superseded by B116 under OD-2026-12-02b (single final release); its acceptance items carry into B116."
       ]
     },
     {
@@ -9628,7 +9670,7 @@
       "lane": "I",
       "title": "v1.2 release (gate G8): final checks, secret scan, local tag v1.2",
       "phase": "v1.2-P2",
-      "status": "not_started",
+      "status": "parked",
       "depends_on": [
         "A45",
         "B98"
@@ -9653,7 +9695,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "2026-12-02 Superseded by I33 under OD-2026-12-02b (single final release); its acceptance items carry into I33."
       ]
     },
     {
@@ -9832,7 +9875,7 @@
       "id": "A46",
       "lane": "A",
       "title": "Optional: Dec 2023 extent check with cloud-screened Sentinel-2 MNDWI (labelled, not SAR)",
-      "phase": "v1.2-P1",
+      "phase": "final",
       "status": "not_started",
       "depends_on": [
         "A39"
@@ -9848,6 +9891,8 @@
       "acceptance": [
         "Search for Sentinel-2 L2A scenes over the CMA after 2023-12-04 with a cloud and shadow mask (SCL); MNDWI water with a documented threshold. If the usable cloud-free area is too small, record that and stop.",
         "If usable: score 2ea578e2 the same way as A39 on the clear-sky cells only, labelled OPTICAL (S2 MNDWI), and keep it separate from the SAR scores.",
+        "REPORT (OD-2026-12-02b): the finish includes its delta in docs/FINAL_REPORT.md (methods, data and licence, validation before/after) and docs/PAPER_DRAFT.md where relevant, and merges any pending docs/report_inputs/<TaskID>.md from Lane B and UI into the report. Novelty-relevant evidence is noted for docs/NOVELTY_REGISTER.md (Integrator).",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
         "Keep the live 3 h cycle and the canonical runs working. No hard deletes, no tokens. finish.py --evidence takes existing paths only."
       ],
       "evidence": [],
@@ -9860,7 +9905,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator from A39 (2023 has no SAR scene). Optional, low priority: after A40, A38, A41 and A42. Not in G7."
+        "2026-11-29 Registered by Integrator from A39 (2023 has no SAR scene). Optional, low priority: after A40, A38, A41 and A42. Not in G7.",
+        "2026-12-02 Folded into the final release (OD-2026-12-02b); report/handbook delta at finish."
       ]
     },
     {
@@ -10078,8 +10124,8 @@
       "id": "B101",
       "lane": "B",
       "title": "Wire the A38 GPU child process as default (gpu_worker: no torch warmup; per-grid rule) (OD-2026-11-30)",
-      "phase": "v1.2-P1",
-      "status": "ready",
+      "phase": "final",
+      "status": "running",
       "depends_on": [
         "A38"
       ],
@@ -10096,11 +10142,13 @@
       "acceptance": [
         "TWINGUARD_GPU_SUBPROCESS on by default for 30 m runs, and for 60/120 m per Lane A's measured cut (A38). gpu_worker.serve skips hires_torch.warmup when the child path covers every grid the worker will run. A clear env override to restore the warm path.",
         "Applied at a coordinator restart between cycles. One live cycle measured with the B71 sampler: worker and child per phase, both-alive peak, worker idle after the cycle, cycle wall time against the previous one. Outputs identical. Tests.",
+        "REPORT (OD-2026-12-02b): the finish includes its handbook delta in docs/handbook/ (not 18_User_Guide.md, which the UI owns) and a report-ready paragraph with numbers in docs/report_inputs/<TaskID>.md, which Lane A merges into FINAL_REPORT.md at its next finish.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session. No hard deletes, no tokens. finish.py --evidence takes existing paths only."
       ],
       "evidence": [],
-      "session": null,
-      "claimed_at": null,
+      "session": "Lane B",
+      "claimed_at": "2026-12-02T19:11:45+0530",
       "finished_at": null,
       "commit": null,
       "heavy": false,
@@ -10109,7 +10157,8 @@
       "target_day": null,
       "notes": [
         "2026-11-30 Registered by Integrator under OD-2026-11-30 (coordinator).",
-        "2026-12-02 A38 done, so B101 is ready: skip hires_torch.warmup when TWINGUARD_GPU_SUBPROCESS=1; set it; MAX_CELL_M default 60. The B71-sampler cycle after the restart confirms."
+        "2026-12-02 A38 done, so B101 is ready: skip hires_torch.warmup when TWINGUARD_GPU_SUBPROCESS=1; set it; MAX_CELL_M default 60. The B71-sampler cycle after the restart confirms.",
+        "2026-12-02 Folded into the final release (OD-2026-12-02b); report/handbook delta at finish."
       ]
     },
     {
@@ -10202,7 +10251,7 @@
       ]
     },
     {
-      "phase": "v1.2-P2",
+      "phase": "final",
       "prerequisites": [],
       "evidence": [],
       "session": null,
@@ -10231,14 +10280,17 @@
         "Contract first: AlertStatus.notifiers[].name gains telegram, email and ntfy; sms and whatsapp are removed or kept hard_disabled with reason \"paid provider - not used (OD-2026-12-02)\". Alert.delivery gains the same keys. Draft to the Integrator.",
         "Adapters are OFF by default and enabled only when the owner sets env values in .env.local: TELEGRAM_BOT_TOKEN plus chat id; SMTP host/port/user/app password plus recipients (STARTTLS or SSL only); ntfy server URL plus topic (https; self-hosted or ntfy.sh). Tokens and passwords are never logged or returned; status shows configured true/false only. Timeouts, one attempt, failures recorded as delivery failed.",
         "The same dedup, rate limits and disclaimer as B91; the message text carries \"Generated from the model, not an official warning\". Tests with fake transports (no network); a README/runbook section on how the owner sets each one up for free.",
+        "REPORT (OD-2026-12-02b): the finish includes its handbook delta in docs/handbook/ (not 18_User_Guide.md, which the UI owns) and a report-ready paragraph with numbers in docs/report_inputs/<TaskID>.md, which Lane A merges into FINAL_REPORT.md at its next finish.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session. No hard deletes, no tokens in commits (secrets only in the git-ignored .env.local). Free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account. finish.py --evidence takes existing paths only."
       ],
       "notes": [
-        "2026-12-02 Registered by Integrator under OD-2026-12-02 (replaces M10)."
+        "2026-12-02 Registered by Integrator under OD-2026-12-02 (replaces M10).",
+        "2026-12-02 Folded into the final release (OD-2026-12-02b); report/handbook delta at finish."
       ]
     },
     {
-      "phase": "v1.2-P2",
+      "phase": "final",
       "prerequisites": [],
       "evidence": [],
       "session": null,
@@ -10265,14 +10317,17 @@
       ],
       "acceptance": [
         "Opt-in browser notifications (Notification API; permission asked only on a user click) for new /v3/alerts while the app is open, polling at most once per live cycle. Severity filter; the disclaimer in each notification. No service worker push or external push service. Unit test with a fake Notification.",
+        "REPORT (OD-2026-12-02b): the finish includes its user-guide delta in docs/handbook/18_User_Guide.md (the UI owns that file), screenshots under docs/ui/screenshots/<task>/, and a report-ready paragraph in docs/report_inputs/<TaskID>.md. Stay within the B72 budget (heap <= ~450 MB, FPS >= 140 on AC desktop, 60 Hz caps noted) on RTX 3050 and Iris Xe and at 375 px, 0 console errors.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session. No hard deletes, no tokens in commits (secrets only in the git-ignored .env.local). Free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account. finish.py --evidence takes existing paths only."
       ],
       "notes": [
-        "2026-12-02 Registered by Integrator under OD-2026-12-02."
+        "2026-12-02 Registered by Integrator under OD-2026-12-02.",
+        "2026-12-02 Folded into the final release (OD-2026-12-02b); report/handbook delta at finish."
       ]
     },
     {
-      "phase": "v1.2-P2",
+      "phase": "final",
       "prerequisites": [],
       "evidence": [],
       "session": null,
@@ -10303,11 +10358,1168 @@
         "When VITE_MAPBOX_TOKEN is absent, the 3D/2D twin falls back to MapLibre GL (already a dependency) with a free, no-key basemap (e.g. OpenFreeMap; cite its terms and attribution), keeping flood depth, citywide roads (road tiles plus roads.bin), wards, shelters, incidents and routes. Extruded buildings come from the project's own Open Buildings tiles where possible; otherwise say so.",
         "REMOVE the Google Photorealistic 3D Tiles layer entirely (coordinator, OD-2026-12-02): the UI option (TwinLayers google/photoreal entries, DEFAULT_LAYERS and LAYER_LABELS), the Cesium Google tileset code paths, and all VITE_GOOGLE_MAPS_API_KEY handling (constants, env reads, docs, the .env example). No \"own key\" option. Grep proves no tile.googleapis.com or VITE_GOOGLE_MAPS_API_KEY remains in frontend/src.",
         "A Mapbox usage note (free tier 50,000 map loads a month) in the UI docs. e2e passes with and without a Mapbox token (0 console errors).",
+        "REPORT (OD-2026-12-02b): the finish includes its user-guide delta in docs/handbook/18_User_Guide.md (the UI owns that file), screenshots under docs/ui/screenshots/<task>/, and a report-ready paragraph in docs/report_inputs/<TaskID>.md. Stay within the B72 budget (heap <= ~450 MB, FPS >= 140 on AC desktop, 60 Hz caps noted) on RTX 3050 and Iris Xe and at 375 px, 0 console errors.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session. No hard deletes, no tokens in commits (secrets only in the git-ignored .env.local). Free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account. finish.py --evidence takes existing paths only."
       ],
       "notes": [
         "2026-12-02 Registered by Integrator under OD-2026-12-02. B82 (UI) first.",
-        "2026-12-02 Coordinator: remove the Google 3D Tiles layer entirely (billing account with a card is excluded by the free-only policy); no own-key option."
+        "2026-12-02 Coordinator: remove the Google 3D Tiles layer entirely (billing account with a card is excluded by the free-only policy); no own-key option.",
+        "2026-12-02 Folded into the final release (OD-2026-12-02b); report/handbook delta at finish."
+      ]
+    },
+    {
+      "id": "A50",
+      "lane": "A",
+      "title": "FABDEM terrain as default ground model, channels re-burned; A/B vs GLO-30 on all 3 events",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "A39"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "pipelines/a50_fabdem/",
+        "tests/flood_engine/test_a50_fabdem.py"
+      ],
+      "acceptance": [
+        "FABDEM (CC BY-NC-SA 4.0, free; cite and state the NC terms) over the CMA, resampled to the 30 m v2 grid; channels and water bodies re-burned as in A31/A32; a new grid version (e.g. citywide_30m_v3) with its own display mask, old grids untouched.",
+        "A/B on 2015, 2021 and 2023 (the 72 h run) against GLO-30 v2: SAR CSI/POD/FAR (A39 method) and IMERG-forced replays, plus mass balance and runtime. Adopt as default ONLY if no score gets worse; otherwise record why and keep v2.",
+        "REPORT (OD-2026-12-02b): the finish includes its delta in docs/FINAL_REPORT.md (methods, data and licence, validation before/after) and docs/PAPER_DRAFT.md where relevant, and merges any pending docs/report_inputs/<TaskID>.md from Lane B and UI into the report. Novelty-relevant evidence is noted for docs/NOVELTY_REGISTER.md (Integrator).",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "A51",
+      "lane": "A",
+      "title": "Buildings as obstacles: Open Buildings footprints as subgrid porosity or blocked cells in the 30 m grid",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "A50"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "services/flood_engine/porosity.py",
+        "pipelines/a51_buildings/",
+        "tests/flood_engine/test_a51_porosity.py"
+      ],
+      "acceptance": [
+        "Per-cell building coverage fraction from Google Open Buildings (CC BY 4.0) as storage/conveyance porosity (or blocking above a threshold); behind a switch, default off until A54 adopts it. Report its effect on depth, extent and the SAR scores, and the runtime cost on the 4 GB GPU.",
+        "REPORT (OD-2026-12-02b): the finish includes its delta in docs/FINAL_REPORT.md (methods, data and licence, validation before/after) and docs/PAPER_DRAFT.md where relevant, and merges any pending docs/report_inputs/<TaskID>.md from Lane B and UI into the report. Novelty-relevant evidence is noted for docs/NOVELTY_REGISTER.md (Integrator).",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "A52",
+      "lane": "A",
+      "title": "Infiltration from ESA WorldCover + SoilGrids (SCS-CN or Green-Ampt), labelled",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "A50"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "services/flood_engine/infiltration.py",
+        "pipelines/a52_infiltration/",
+        "tests/flood_engine/test_a52_infiltration.py"
+      ],
+      "acceptance": [
+        "Land cover from ESA WorldCover (CC BY 4.0) and soil texture from SoilGrids (CC BY 4.0) give a per-cell curve number or Green-Ampt parameters (labelled ASSUMPTION where looked up). Behind a switch, default off until A54. Mass balance includes the infiltrated volume.",
+        "REPORT (OD-2026-12-02b): the finish includes its delta in docs/FINAL_REPORT.md (methods, data and licence, validation before/after) and docs/PAPER_DRAFT.md where relevant, and merges any pending docs/report_inputs/<TaskID>.md from Lane B and UI into the report. Novelty-relevant evidence is noted for docs/NOVELTY_REGISTER.md (Integrator).",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "A53",
+      "lane": "A",
+      "title": "Lakes, tanks and wetlands as storage (Velachery, Pallikaranai, Chembarambakkam spill path)",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "A50"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "services/flood_engine/storage.py",
+        "pipelines/a53_storage/",
+        "tests/flood_engine/test_a53_storage.py"
+      ],
+      "acceptance": [
+        "Named water bodies and wetlands (OSM, ODbL) as storage with an initial level and a spill crest (labelled assumptions, documented sources); the Chembarambakkam spill path consistent with the A28 reservoir rule. Behind a switch, default off until A54. Report the effect on 2015 especially.",
+        "REPORT (OD-2026-12-02b): the finish includes its delta in docs/FINAL_REPORT.md (methods, data and licence, validation before/after) and docs/PAPER_DRAFT.md where relevant, and merges any pending docs/report_inputs/<TaskID>.md from Lane B and UI into the report. Novelty-relevant evidence is noted for docs/NOVELTY_REGISTER.md (Integrator).",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "A54",
+      "lane": "A",
+      "title": "Automatic calibration (Manning n, drainage, infiltration) against 2015/2021/2023 SAR with held-out-event validation",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "A41",
+        "A42",
+        "A50",
+        "A51",
+        "A52",
+        "A53"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "pipelines/a54_calibration/",
+        "tests/flood_engine/test_a54_calibration.py"
+      ],
+      "acceptance": [
+        "A small, GPU-budgeted search (e.g. Latin hypercube or Bayesian, few dozen 60 m runs, then confirm at 30 m) over Manning n by land use, the A41 drainage capacity, the A52 infiltration scale and the A51 porosity on/off. Objective: SAR CSI (A39 method, timing-matched runs extended to the pass time) and IMERG-forced replays.",
+        "Leave-one-event-out: calibrate on two events, score the third; report a before/after table for every event. Adopt the calibrated configuration as the engine default only if held-out scores do not get worse. Results are reviewed by the Integrator before the coordinator flips the default.",
+        "REPORT (OD-2026-12-02b): the finish includes its delta in docs/FINAL_REPORT.md (methods, data and licence, validation before/after) and docs/PAPER_DRAFT.md where relevant, and merges any pending docs/report_inputs/<TaskID>.md from Lane B and UI into the report. Novelty-relevant evidence is noted for docs/NOVELTY_REGISTER.md (Integrator).",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "A61",
+      "lane": "A",
+      "title": "New canonical replays with the final engine (2015, 2021, 2023) for set-canonical",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "A54"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "pipelines/a61_final_canonical/"
+      ],
+      "acceptance": [
+        "After the coordinator adopts the A54 configuration: new 30 m replays of the three events (2023 at 72 h) through the API, between live cycles, with B78 stats, SAR scores and IMERG comparison. Old canonical runs untouched; Lane B switches the catalogue (B117).",
+        "REPORT (OD-2026-12-02b): the finish includes its delta in docs/FINAL_REPORT.md (methods, data and licence, validation before/after) and docs/PAPER_DRAFT.md where relevant, and merges any pending docs/report_inputs/<TaskID>.md from Lane B and UI into the report. Novelty-relevant evidence is noted for docs/NOVELTY_REGISTER.md (Integrator).",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "A55",
+      "lane": "A",
+      "title": "Hot-start continuity in the engine: start a run from a saved state (depth, velocity), advanced with observed IMERG rain",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "A41"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "services/flood_engine/hotstart.py",
+        "tests/flood_engine/test_a55_hotstart.py"
+      ],
+      "acceptance": [
+        "The engine can save its final state (depth, u, v; compressed) and start a new run from a saved state on the same grid, with mass conserved across the restart (test). A helper advances a state through the gap between cycles with IMERG observed rain (A40/A49 archive) when available, otherwise records the gap. Labelled clearly; the live loop part is B107.",
+        "REPORT (OD-2026-12-02b): the finish includes its delta in docs/FINAL_REPORT.md (methods, data and licence, validation before/after) and docs/PAPER_DRAFT.md where relevant, and merges any pending docs/report_inputs/<TaskID>.md from Lane B and UI into the report. Novelty-relevant evidence is noted for docs/NOVELTY_REGISTER.md (Integrator).",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "A58",
+      "lane": "A",
+      "title": "Street-detail water: downscale the 30 m water surface onto a finer surface so water follows streets",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "A50"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "pipelines/a58_downscale/",
+        "services/flood_engine/downscale.py",
+        "tests/flood_engine/test_a58_downscale.py"
+      ],
+      "acceptance": [
+        "Find a FREE terrain at 5-10 m for the CMA (document the search). If none exists, build a 10 m surface from the 30 m terrain (bilinear) with Open Buildings footprints raised and OSM road corridors as the lowest paths, labelled VISUAL ONLY. Water depth = interpolated WSE minus the fine surface, clipped, with the mass difference reported.",
+        "A tile builder (on demand, cached) for any run frame; sizes and timings; never used for statistics or alerts (visual only).",
+        "REPORT (OD-2026-12-02b): the finish includes its delta in docs/FINAL_REPORT.md (methods, data and licence, validation before/after) and docs/PAPER_DRAFT.md where relevant, and merges any pending docs/report_inputs/<TaskID>.md from Lane B and UI into the report. Novelty-relevant evidence is noted for docs/NOVELTY_REGISTER.md (Integrator).",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "A56",
+      "lane": "A",
+      "title": "AI flood emulator (U-Net or similar) trained on our own engine runs, with a validation table vs physics",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "A54"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "pipelines/a56_emulator/",
+        "services/flood_engine/emulator.py",
+        "tests/flood_engine/test_a56_emulator.py"
+      ],
+      "acceptance": [
+        "Train a compact network (fits the 4 GB GPU; CPU inference possible) on our own 60/120 m engine runs (inputs: rain series, terrain, land use, reservoir release, tide; output: peak depth and selected frames). Training data generated between live cycles, budgeted and logged.",
+        "Validation on held-out events and scenarios: CSI, depth RMSE/bias, peak extent and runtime against the physics engine, reported as a table. Labelled EMULATED (never presented as the physics result). A strong novelty candidate: record evidence for the register.",
+        "REPORT (OD-2026-12-02b): the finish includes its delta in docs/FINAL_REPORT.md (methods, data and licence, validation before/after) and docs/PAPER_DRAFT.md where relevant, and merges any pending docs/report_inputs/<TaskID>.md from Lane B and UI into the report. Novelty-relevant evidence is noted for docs/NOVELTY_REGISTER.md (Integrator).",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "A57",
+      "lane": "A",
+      "title": "Flood susceptibility model retrained on all three events with leave-one-event-out validation",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "A61"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "pipelines/a57_susceptibility/",
+        "tests/flood_engine/test_a57_susceptibility.py"
+      ],
+      "acceptance": [
+        "Retrain the existing susceptibility model on 2015, 2021 and 2023 (final canonical runs and SAR where available); leave-one-event-out scores (AUC, CSI at a threshold) against the previous model; adopt only if better on held-out events.",
+        "REPORT (OD-2026-12-02b): the finish includes its delta in docs/FINAL_REPORT.md (methods, data and licence, validation before/after) and docs/PAPER_DRAFT.md where relevant, and merges any pending docs/report_inputs/<TaskID>.md from Lane B and UI into the report. Novelty-relevant evidence is noted for docs/NOVELTY_REGISTER.md (Integrator).",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "A60",
+      "lane": "A",
+      "title": "Final report and paper (single source), novelty section, DOCX/PDF regenerated",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "A41",
+        "A42",
+        "A44",
+        "A50",
+        "A51",
+        "A52",
+        "A53",
+        "A54",
+        "A55",
+        "A56",
+        "A57",
+        "A58",
+        "A61",
+        "B101",
+        "B104",
+        "B105",
+        "B106",
+        "B107",
+        "B108",
+        "B109",
+        "B112",
+        "B113",
+        "B117",
+        "B118",
+        "B119",
+        "B120",
+        "B121",
+        "B122",
+        "B123",
+        "B124",
+        "B125",
+        "B126",
+        "B86",
+        "B89",
+        "B90",
+        "B92",
+        "B93",
+        "B94",
+        "B95b",
+        "B96",
+        "B97",
+        "I32",
+        "B82"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "docs/FINAL_REPORT.md",
+        "docs/PAPER_DRAFT.md"
+      ],
+      "acceptance": [
+        "Carries the acceptance of A45: Phase 2 features, deployment and limitations. Links, commits and run IDs checked. | Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note).",
+        "Carries the acceptance of A43: M9 closed (8647ef6): replace the v1.1 limitation \"on-battery Iris Xe measurement is still open\" with the measured on-battery result (111/111; 60 Hz cap; pan 119.9, playback 59.3 FPS). | OD-2026-11-29c: replace every citation of the 2023 canonical run evt-20261124T125827Z-2ea578e2 and its numbers with the A47 72 h run (report, paper, handbook; screenshots showing 2023 recaptured or captioned), and say the 48 h run is superseded. | Add the SAR validation scores (with limits), observed rainfall, forecast skill, drainage and tide (and whether they are switched on), citywide roads, and the memory result. Update Limitations. Links, commits and run IDs checked.",
+        "FINAL_REPORT.md is the single source with sections: methods; data with a free-basis and licence table; validation (before/after for every accuracy change); novelty linked to docs/NOVELTY_REGISTER.md; limitations; future work. Supersedes A43 and A45 (their acceptance items apply). DOCX/PDF regenerated. All links, commits and run IDs checked. Depends on all other final tasks (set at the final gate).",
+        "REPORT (OD-2026-12-02b): the finish includes its delta in docs/FINAL_REPORT.md (methods, data and licence, validation before/after) and docs/PAPER_DRAFT.md where relevant, and merges any pending docs/report_inputs/<TaskID>.md from Lane B and UI into the report. Novelty-relevant evidence is noted for docs/NOVELTY_REGISTER.md (Integrator).",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "B107",
+      "lane": "B",
+      "title": "Hot-start live loop: each cycle starts from the previous cycle state advanced with IMERG",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "A55",
+        "B101"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "services/ai-service/app/v3/hotstart_live.py",
+        "tests/ai_service/test_v3_hotstart_live.py"
+      ],
+      "acceptance": [
+        "Contract first (e.g. SimulationRun.live.hot_start {from_run_id, gap_hours, observed_rain_used, state}). The live headline starts from the previous headline's saved state (A55) advanced through the gap with IMERG when available; cold start on any failure (recorded). Members stay cold. One measured live cycle on :8000 after a coordinator restart; cycle time and memory within the existing budgets.",
+        "REPORT (OD-2026-12-02b): the finish includes its handbook delta in docs/handbook/ (not 18_User_Guide.md, which the UI owns) and a report-ready paragraph with numbers in docs/report_inputs/<TaskID>.md, which Lane A merges into FINAL_REPORT.md at its next finish.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "B108",
+      "lane": "B",
+      "title": "Ensemble flood probability: ECMWF ENS (51 members, Open-Meteo ensemble API, free) at 120 m, probability tiles",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "B101"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "services/ai-service/app/v3/ensemble.py",
+        "tests/ai_service/test_v3_ensemble.py"
+      ],
+      "acceptance": [
+        "Contract first: an ensemble run kind and endpoints for the per-cell probability of depth over 0.15/0.3/0.5 m (binary frame or tiles, like TGV3) plus member summaries. 51 members at 120 m on the GPU between live cycles (or with the emulator once A56 lands), budgeted in time and Open-Meteo calls (ledger). Off by default behind a switch until the coordinator enables it; labelled MODEL_FORECAST ensemble.",
+        "REPORT (OD-2026-12-02b): the finish includes its handbook delta in docs/handbook/ (not 18_User_Guide.md, which the UI owns) and a report-ready paragraph with numbers in docs/report_inputs/<TaskID>.md, which Lane A merges into FINAL_REPORT.md at its next finish.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "B109",
+      "lane": "B",
+      "title": "Per-model rain bias correction (quantile mapping against IMERG history from the B85/B103 skill history)",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "B103"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "services/ai-service/app/v3/bias.py",
+        "tests/ai_service/test_v3_bias.py"
+      ],
+      "acceptance": [
+        "Quantile mapping per model fitted on the skill history (cycles.jsonl plus the IMERG archive) once n is large enough (report n; below a minimum the correction is off and says why). Applied only to a clearly labelled corrected rain series beside the raw one; the headline stays on raw ECMWF unless the coordinator decides otherwise. Contract first.",
+        "REPORT (OD-2026-12-02b): the finish includes its handbook delta in docs/handbook/ (not 18_User_Guide.md, which the UI owns) and a report-ready paragraph with numbers in docs/report_inputs/<TaskID>.md, which Lane A merges into FINAL_REPORT.md at its next finish.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "B110",
+      "lane": "B",
+      "title": "ECMWF AIFS as a fourth forecast model, if Open-Meteo provides it free",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "services/ai-service/app/v3/weather.py",
+        "tests/ai_service/test_v3_aifs.py"
+      ],
+      "acceptance": [
+        "Check whether the Open-Meteo free API serves ECMWF AIFS for Chennai (document the model id and terms). If yes: add it to the forecast spread and skill (contract additive), within the call budget. If not: finish done_with_caveats with the finding.",
+        "REPORT (OD-2026-12-02b): the finish includes its handbook delta in docs/handbook/ (not 18_User_Guide.md, which the UI owns) and a report-ready paragraph with numbers in docs/report_inputs/<TaskID>.md, which Lane A merges into FINAL_REPORT.md at its next finish.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "B111",
+      "lane": "B",
+      "title": "IMERG Early for \"observed so far\" (lower latency), if free without a card",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "B102"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "pipelines/a40_imerg/early.py",
+        "services/ai-service/app/v3/observed.py",
+        "tests/ai_service/test_v3_imerg_early.py"
+      ],
+      "acceptance": [
+        "Find a free source of IMERG Early (Earth Engine if present; otherwise NASA GES DISC, which needs a free Earthdata login: account creation is the owner's action, ask first). Use it only for observed_so_far, labelled \"IMERG Early (provisional)\", falling back to the current archive. If no card-free route exists, finish done_with_caveats.",
+        "REPORT (OD-2026-12-02b): the finish includes its handbook delta in docs/handbook/ (not 18_User_Guide.md, which the UI owns) and a report-ready paragraph with numbers in docs/report_inputs/<TaskID>.md, which Lane A merges into FINAL_REPORT.md at its next finish.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "B112",
+      "lane": "B",
+      "title": "Serve the AI emulator for near-instant what-ifs (labelled EMULATED)",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "A56"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "services/ai-service/app/v3/emulate.py",
+        "tests/ai_service/test_v3_emulate.py"
+      ],
+      "acceptance": [
+        "Contract first: a what-if mode \"emulated\" (seconds, CPU or GPU) with outputs compatible with existing frame endpoints and every response labelled EMULATED plus the A56 validation scores; a button to run the physics engine for confirmation.",
+        "REPORT (OD-2026-12-02b): the finish includes its handbook delta in docs/handbook/ (not 18_User_Guide.md, which the UI owns) and a report-ready paragraph with numbers in docs/report_inputs/<TaskID>.md, which Lane A merges into FINAL_REPORT.md at its next finish.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "B113",
+      "lane": "B",
+      "title": "Serve street-detail water tiles (A58) for any run frame",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "A58"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "services/ai-service/app/v3/street_water.py",
+        "tests/ai_service/test_v3_street_water.py"
+      ],
+      "acceptance": [
+        "Contract first: tiles (e.g. /v3/simulations/{id}/street-water/{z}/{x}/{y}?frame_index) built on demand from A58, cached with a byte bound, labelled VISUAL ONLY. Memory and latency measured.",
+        "REPORT (OD-2026-12-02b): the finish includes its handbook delta in docs/handbook/ (not 18_User_Guide.md, which the UI owns) and a report-ready paragraph with numbers in docs/report_inputs/<TaskID>.md, which Lane A merges into FINAL_REPORT.md at its next finish.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "B117",
+      "lane": "B",
+      "title": "Switch canonical runs to the final-engine replays (A61); old ones superseded",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "A61"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "services/ai-service/app/v3/catalogue.py",
+        "tests/ai_service/test_v3_catalogue_final.py"
+      ],
+      "acceptance": [
+        "set-canonical for the three events; previous canonical runs labelled superseded (B99 mechanism) and protected from archiving.",
+        "REPORT (OD-2026-12-02b): the finish includes its handbook delta in docs/handbook/ (not 18_User_Guide.md, which the UI owns) and a report-ready paragraph with numbers in docs/report_inputs/<TaskID>.md, which Lane A merges into FINAL_REPORT.md at its next finish.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "B116",
+      "lane": "B",
+      "title": "Final handbook (single pass), master and DOCX rebuilt",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "A41",
+        "A42",
+        "A44",
+        "A50",
+        "A51",
+        "A52",
+        "A53",
+        "A54",
+        "A55",
+        "A56",
+        "A57",
+        "A58",
+        "A61",
+        "B101",
+        "B104",
+        "B105",
+        "B106",
+        "B107",
+        "B108",
+        "B109",
+        "B112",
+        "B113",
+        "B117",
+        "B118",
+        "B119",
+        "B120",
+        "B121",
+        "B122",
+        "B123",
+        "B124",
+        "B125",
+        "B126",
+        "B86",
+        "B89",
+        "B90",
+        "B92",
+        "B93",
+        "B94",
+        "B95b",
+        "B96",
+        "B97",
+        "I32",
+        "B82"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "docs/handbook/"
+      ],
+      "acceptance": [
+        "Carries the acceptance of B98: User guide (evacuation, alerts, reports, mobile), runbook (alerts outbox, report moderation, deployment) and references. Master and DOCX rebuilt. | Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note).",
+        "Carries the acceptance of B88: OD-2026-12-02: the free-basis table records that Google Photorealistic 3D Tiles were REMOVED (Google Maps Platform needs a billing account with a card). | OD-2026-12-02: a \"free basis\" table for every dependency and service: Mapbox free tier (50,000 loads a month), MapLibre/OpenFreeMap, Cesium ion community, Earth Engine non-commercial, Open-Meteo non-commercial, Google Open Buildings CC BY 4.0, OSM ODbL, GPM IMERG, ERA5, Telegram, SMTP, ntfy, Cloudflare Tunnel, Tailscale. Flag anything not free (e.g. Google Maps Platform needs billing). | M9 closed (8647ef6): replace the v1.1 limitation \"on-battery Iris Xe measurement is still open\" with the measured on-battery result (111/111; 60 Hz cap; pan 119.9, playback 59.3 FPS).",
+        "Supersedes B88 and B98 (their acceptance items apply, including the OD-2026-12-02 free-basis table and the Google 3D Tiles removal). Every service, endpoint, runbook procedure and limitation is current. Depends on all other final tasks (set at the final gate).",
+        "REPORT (OD-2026-12-02b): the finish includes its handbook delta in docs/handbook/ (not 18_User_Guide.md, which the UI owns) and a report-ready paragraph with numbers in docs/report_inputs/<TaskID>.md, which Lane A merges into FINAL_REPORT.md at its next finish.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "B125",
+      "lane": "B",
+      "title": "Performance foundation: Web Workers for binary decoding, progressive tile streaming - ui session",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "B82"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "frontend/src/ui/workers/",
+        "tests/ui/product/workers.test.mjs"
+      ],
+      "acceptance": [
+        "Decode TGV3/TGR1/flow frames in Web Workers (transferable buffers); progressive tile streaming with cancellation on pan/frame change. Measured before/after on both GPUs and at 375 px.",
+        "REPORT (OD-2026-12-02b): the finish includes its user-guide delta in docs/handbook/18_User_Guide.md (the UI owns that file), screenshots under docs/ui/screenshots/<task>/, and a report-ready paragraph in docs/report_inputs/<TaskID>.md. Stay within the B72 budget (heap <= ~450 MB, FPS >= 140 on AC desktop, 60 Hz caps noted) on RTX 3050 and Iris Xe and at 375 px, 0 console errors.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "B120",
+      "lane": "B",
+      "title": "Smooth GPU interpolation between frames (no jumps) - ui session",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "B125"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "frontend/src/ui/twin/interp/",
+        "tests/ui/product/interp.test.mjs"
+      ],
+      "acceptance": [
+        "Interpolate depth (and flow) between adjacent frames on the GPU during playback; no visible jumps at 30 min frames; budget kept.",
+        "REPORT (OD-2026-12-02b): the finish includes its user-guide delta in docs/handbook/18_User_Guide.md (the UI owns that file), screenshots under docs/ui/screenshots/<task>/, and a report-ready paragraph in docs/report_inputs/<TaskID>.md. Stay within the B72 budget (heap <= ~450 MB, FPS >= 140 on AC desktop, 60 Hz caps noted) on RTX 3050 and Iris Xe and at 375 px, 0 console errors.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "B121",
+      "lane": "B",
+      "title": "Flow particles and streamlines from the velocity frames - ui session",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "B125"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "frontend/src/ui/twin/flow/",
+        "tests/ui/product/flowvis.test.mjs"
+      ],
+      "acceptance": [
+        "Particles advected by flow.bin velocities (GPU), plus optional streamlines; density adapts to zoom and tier; budget kept.",
+        "REPORT (OD-2026-12-02b): the finish includes its user-guide delta in docs/handbook/18_User_Guide.md (the UI owns that file), screenshots under docs/ui/screenshots/<task>/, and a report-ready paragraph in docs/report_inputs/<TaskID>.md. Stay within the B72 budget (heap <= ~450 MB, FPS >= 140 on AC desktop, 60 Hz caps noted) on RTX 3050 and Iris Xe and at 375 px, 0 console errors.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "B122",
+      "lane": "B",
+      "title": "Realistic water shader and building waterlines - ui session",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "B120"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "frontend/src/ui/twin/water/",
+        "tests/ui/product/water.test.mjs"
+      ],
+      "acceptance": [
+        "Depth-based transparency and colour, sky reflections, ripples and edge foam; building walls shaded up to the local water depth (waterlines). Analysis style remains available. Budget kept on both GPUs.",
+        "REPORT (OD-2026-12-02b): the finish includes its user-guide delta in docs/handbook/18_User_Guide.md (the UI owns that file), screenshots under docs/ui/screenshots/<task>/, and a report-ready paragraph in docs/report_inputs/<TaskID>.md. Stay within the B72 budget (heap <= ~450 MB, FPS >= 140 on AC desktop, 60 Hz caps noted) on RTX 3050 and Iris Xe and at 375 px, 0 console errors.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "B123",
+      "lane": "B",
+      "title": "Rain particles where the forecast rains, and a storm sky - ui session",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "B125"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "frontend/src/ui/twin/weather/",
+        "tests/ui/product/rainvis.test.mjs"
+      ],
+      "acceptance": [
+        "Rain particles driven by the forecast hourly rain at the shown time (spatially from the forecast lattice), storm sky and lighting; off on the low tier; labelled as forecast.",
+        "REPORT (OD-2026-12-02b): the finish includes its user-guide delta in docs/handbook/18_User_Guide.md (the UI owns that file), screenshots under docs/ui/screenshots/<task>/, and a report-ready paragraph in docs/report_inputs/<TaskID>.md. Stay within the B72 budget (heap <= ~450 MB, FPS >= 140 on AC desktop, 60 Hz caps noted) on RTX 3050 and Iris Xe and at 375 px, 0 console errors.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "B124",
+      "lane": "B",
+      "title": "Split-screen compare (forecast vs observed, before/after what-if) and guided hotspot tours - ui session",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "B125"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "frontend/src/ui/product/compare/",
+        "tests/ui/product/compare.test.mjs"
+      ],
+      "acceptance": [
+        "A synchronised split view (two runs or two frames; forecast vs observed IMERG; what-if vs baseline); guided tours of hotspot wards with captions from the data; e2e checks.",
+        "REPORT (OD-2026-12-02b): the finish includes its user-guide delta in docs/handbook/18_User_Guide.md (the UI owns that file), screenshots under docs/ui/screenshots/<task>/, and a report-ready paragraph in docs/report_inputs/<TaskID>.md. Stay within the B72 budget (heap <= ~450 MB, FPS >= 140 on AC desktop, 60 Hz caps noted) on RTX 3050 and Iris Xe and at 375 px, 0 console errors.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "B118",
+      "lane": "B",
+      "title": "Ensemble flood probability in the UI - ui session",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "B108"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "frontend/src/ui/product/probability/",
+        "tests/ui/product/probability.test.mjs"
+      ],
+      "acceptance": [
+        "Probability layer (> 0.15/0.3/0.5 m) with a legend and member spread; clearly labelled as an ensemble forecast.",
+        "REPORT (OD-2026-12-02b): the finish includes its user-guide delta in docs/handbook/18_User_Guide.md (the UI owns that file), screenshots under docs/ui/screenshots/<task>/, and a report-ready paragraph in docs/report_inputs/<TaskID>.md. Stay within the B72 budget (heap <= ~450 MB, FPS >= 140 on AC desktop, 60 Hz caps noted) on RTX 3050 and Iris Xe and at 375 px, 0 console errors.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "B119",
+      "lane": "B",
+      "title": "Street-detail water rendering in the twin - ui session",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "B113",
+        "B122"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "frontend/src/ui/twin/street/",
+        "tests/ui/product/street.test.mjs"
+      ],
+      "acceptance": [
+        "Street-level water tiles at high zoom, blended with the 30 m layer; labelled VISUAL ONLY in the legend.",
+        "REPORT (OD-2026-12-02b): the finish includes its user-guide delta in docs/handbook/18_User_Guide.md (the UI owns that file), screenshots under docs/ui/screenshots/<task>/, and a report-ready paragraph in docs/report_inputs/<TaskID>.md. Stay within the B72 budget (heap <= ~450 MB, FPS >= 140 on AC desktop, 60 Hz caps noted) on RTX 3050 and Iris Xe and at 375 px, 0 console errors.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "B126",
+      "lane": "B",
+      "title": "Emulated what-ifs in the UI (instant preview, physics confirm) - ui session",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "B112"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "frontend/src/ui/product/emulated/",
+        "tests/ui/product/emulated.test.mjs"
+      ],
+      "acceptance": [
+        "What-if lab: an instant EMULATED preview with the validation scores shown, and a \"confirm with physics\" action; never mixes labels.",
+        "REPORT (OD-2026-12-02b): the finish includes its user-guide delta in docs/handbook/18_User_Guide.md (the UI owns that file), screenshots under docs/ui/screenshots/<task>/, and a report-ready paragraph in docs/report_inputs/<TaskID>.md. Stay within the B72 budget (heap <= ~450 MB, FPS >= 140 on AC desktop, 60 Hz caps noted) on RTX 3050 and Iris Xe and at 375 px, 0 console errors.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "I32",
+      "lane": "I",
+      "title": "Novelty register: claims, prior-art check with citations, evidence, status",
+      "phase": "final",
+      "status": "running",
+      "depends_on": [],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "docs/NOVELTY_REGISTER.md"
+      ],
+      "acceptance": [
+        "For each claim: what it is, why it is new, prior art compared (literature and web check with citations), evidence (commits, run IDs, metrics), status (established / candidate / at risk). Existing claims plus candidates per OD-2026-12-02b. Updated as tasks land; a weakened claim blocks G9.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": "Integrator",
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
+      ]
+    },
+    {
+      "id": "I33",
+      "lane": "I",
+      "title": "Final gate G9 and release tag v2.0-final",
+      "phase": "final",
+      "status": "not_started",
+      "depends_on": [
+        "A60",
+        "B116",
+        "I32"
+      ],
+      "prerequisites": [],
+      "inputs": [],
+      "outputs": [
+        "docs/master/GATE_G9_REPORT.md",
+        "docs/master/RELEASE_V2_FINAL_REVIEW.md"
+      ],
+      "acceptance": [
+        "Carries the acceptance of I31: Full protocol as in I29, plus a city-config document review. A local annotated tag v1.2; the coordinator pushes. | Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note).",
+        "Carries the acceptance of I30: verify_state, gates, pip check, contracts (all drafts promoted or still recorded as drafts), mvn, full pytest, UI unit tests, raw audit, full e2e with 0 console errors on both GPUs (coordinator or UI), and a full-history secret scan. GATE_G7_REPORT.md. | Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note).",
+        "Full protocol (verify_state, gates, pip check, migrations, contracts with no stale drafts, mvn, full pytest, UI unit tests, raw audit, full e2e desktop and mobile on both GPUs with 0 console errors, full-history secret scan, the free-only audit, novelty register with no weakened claim, DOCX/PDF regenerated). Local annotated tag v2.0-final; the coordinator pushes.",
+        "NOVELTY: no change may weaken an existing claim in docs/NOVELTY_REGISTER.md; a regression that weakens a claim blocks the final gate.",
+        "OPERATIONS: keep the live 3 h cycle and the canonical runs working; never restart :8000 from a lane session (ask the Integrator, who relays to the coordinator); GPU jobs one at a time and only between live cycles; canonical runs are never rewritten (new canonical runs via set-canonical, old ones superseded); nothing deleted (archive); free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account; secrets only in the git-ignored .env.local; finish.py --evidence takes existing paths only."
+      ],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02b (final release v2.0-final)."
       ]
     }
   ],
@@ -10413,7 +11625,7 @@
       ],
       "tests": [],
       "target_day": null,
-      "status": "not_started"
+      "status": "merged_into_G9"
     },
     {
       "id": "G8",
@@ -10435,6 +11647,78 @@
         "B104",
         "B105",
         "B106"
+      ],
+      "tests": [],
+      "target_day": null,
+      "status": "merged_into_G9"
+    },
+    {
+      "id": "G9",
+      "requires": [
+        "A37",
+        "A38",
+        "A39",
+        "A40",
+        "A41",
+        "A42",
+        "A44",
+        "A47",
+        "A48",
+        "A49",
+        "A50",
+        "A51",
+        "A52",
+        "A53",
+        "A54",
+        "A55",
+        "A56",
+        "A57",
+        "A58",
+        "A60",
+        "A61",
+        "B100",
+        "B101",
+        "B102",
+        "B103",
+        "B104",
+        "B105",
+        "B106",
+        "B107",
+        "B108",
+        "B109",
+        "B112",
+        "B113",
+        "B116",
+        "B117",
+        "B118",
+        "B119",
+        "B120",
+        "B121",
+        "B122",
+        "B123",
+        "B124",
+        "B125",
+        "B126",
+        "B81",
+        "B83",
+        "B84",
+        "B85",
+        "B86",
+        "B87",
+        "B89",
+        "B90",
+        "B91",
+        "B92",
+        "B93",
+        "B94",
+        "B95a",
+        "B95b",
+        "B96",
+        "B97",
+        "B99",
+        "I32",
+        "I33",
+        "B82"
       ],
       "tests": [],
       "target_day": null,

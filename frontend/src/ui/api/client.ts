@@ -160,22 +160,33 @@ export function createHttpApi(fetcher0: Fetcher = fetch): TwinGuardApi {
 }
 
 /**
- * Picks the live C4 v3 API when GET /v3/status answers 200 with an engine; otherwise the typed
- * fixtures. The check is a single request on load and when the user presses "Retry API".
+ * Picks the live C4 v3 API when GET /v3/status answers 200 with an engine; otherwise the typed fixtures.
+ * A 500 / 502 from the dev proxy means the proxy is up but the service is restarting (ECONNREFUSED behind it): show
+ * "reconnecting" and ask again every `retryMs` for up to `restartWaitMs` before falling back. No answer at all (no
+ * proxy, a timeout) falls back at once, as before. Also run when the user presses "Retry API".
  */
-export async function resolveApi(fixtures: () => Promise<TwinGuardApi>, fetcher: Fetcher = fetch, timeoutMs = 2500): Promise<TwinGuardApi> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const res = await fetcher(`${V3_BASE}/status`, { signal: controller.signal, headers: { Accept: 'application/json' } });
-    if (res.ok) {
-      const body = (await res.json()) as Partial<T.EngineStatus>;
-      if (typeof body.engine_version === 'string' && typeof body.running === 'boolean') return createHttpApi(fetcher);
+export async function resolveApi(fixtures: () => Promise<TwinGuardApi>, fetcher: Fetcher = fetch, timeoutMs = 2500, restartWaitMs = 20000, retryMs = 2500): Promise<TwinGuardApi> {
+  const t0 = Date.now();
+  for (let attempt = 0; ; attempt += 1) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    let restarting = false;
+    try {
+      const res = await fetcher(`${V3_BASE}/status`, { signal: controller.signal, headers: { Accept: 'application/json' } });
+      if (res.ok) {
+        const body = (await res.json()) as Partial<T.EngineStatus>;
+        if (typeof body.engine_version === 'string' && typeof body.running === 'boolean') { if (attempt > 0) setServiceState('ok'); return createHttpApi(fetcher); }
+      }
+      restarting = res.status === 500 || res.status === 502;
+    } catch {
+      /* not mounted yet: fall through to fixtures */
+    } finally {
+      clearTimeout(timer);
     }
-  } catch {
-    /* not mounted yet: fall through to fixtures */
-  } finally {
-    clearTimeout(timer);
+    if (!restarting || Date.now() - t0 + retryMs > restartWaitMs) break;
+    if (attempt === 0) { console.info(`[tg-reconnect] ${typeof location !== 'undefined' ? new URL(`${V3_BASE}/status`, location.href).href : `${V3_BASE}/status`}`); setServiceState('reconnecting'); }
+    await new Promise((r) => setTimeout(r, retryMs));
   }
+  setServiceState('ok');
   return fixtures();
 }

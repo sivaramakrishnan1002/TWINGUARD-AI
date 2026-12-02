@@ -57,6 +57,21 @@ test('withReconnect: retry once while the service restarts; pass through real se
     r = await withReconnect(fx.f, 5)('/api/ai/v3/simulations/x/roads.bin', {});
     assert.equal(r.status, 503);
     assert.deepEqual(fx.calls, ['/api/ai/v3/simulations/x/roads.bin']);
+    // 5. start-up probe (resolveApi): a proxy 502 while the service restarts waits and re-probes; the live API is used
+    const { resolveApi } = await vite.ssrLoadModule('/src/ui/api/client.ts');
+    const fixtures = async () => ({ kind: 'fixture' });
+    const engine = () => new Response(JSON.stringify({ engine_version: 'x', running: false }), { status: 200 });
+    let n = 0;
+    let api = await resolveApi(fixtures, async () => (++n < 3 ? new Response('', { status: 502 }) : engine()), 1000, 2000, 5);
+    assert.equal(api.kind, 'api'); assert.equal(n, 3);
+    // 6. no proxy at all (fetch rejects): saved results at once, no waiting
+    n = 0;
+    api = await resolveApi(fixtures, async () => { n += 1; throw new TypeError('Failed to fetch'); }, 1000, 2000, 5);
+    assert.equal(api.kind, 'fixture'); assert.equal(n, 1);
+    // 7. the service stays down longer than the wait: saved results
+    n = 0;
+    api = await resolveApi(fixtures, async () => { n += 1; return new Response('', { status: 500 }); }, 1000, 40, 10);
+    assert.equal(api.kind, 'fixture'); assert.ok(n >= 2 && n <= 6, `probes ${n}`);
     off();
   } finally {
     console.info = info;

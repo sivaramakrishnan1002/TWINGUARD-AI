@@ -34,12 +34,18 @@ const setSize = async (w, h) => {
   await b.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
 };
 const open = async (id, extra = '') => {
+  // Page.navigate returns before the new document commits: mark the old page and wait until the mark is gone, so
+  // no check ever reads the previous tab
+  await b.evaluate('window.__tgOldPage = true; true').catch(() => null);
   await b.goto(`${BASE}?tab=${id}${extra}`);
+  await b.waitFor(`!window.__tgOldPage && new URLSearchParams(location.search).get('tab') === ${JSON.stringify(id)}`, 30000).catch(() => null);
   await b.waitFor(`/DATA: C4 v3 API/.test(document.body.innerText) && !document.querySelector('.tg-tabloading') && (document.querySelector('.tg-tabhost')?.innerText.length ?? 0) > 200`, 90000).catch(() => null);
   if (TWIN_TABS.has(id)) await b.waitFor(`!!document.querySelector('.tg-stage .mapboxgl-canvas, .tg-stage .cesium-widget canvas') && !!window.__tgMap && window.__tgMap.loaded()`, 60000).catch(() => null);
   await sleep(TWIN_TABS.has(id) ? 5000 : 2500);
 };
 /** layout facts for the current tab */
+/** the frame meter lives in the page: inject it again after any navigation */
+const meterStart = async () => { if (!(await b.evaluate('!!window.__tgMeter'))) await b.evaluate(METER); await meterStart(); };
 const LAYOUT = `(() => { const W = innerWidth, H = innerHeight;
   const tw = document.querySelector('.tg-stage'); const tri = document.querySelector('.tg-tri'); const fc = document.querySelector('.tg-fc-main');
   const flat = [...document.querySelectorAll('.tg-flatmap')].sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0];
@@ -89,11 +95,11 @@ try {
   const c0 = await cam();
   // mobile emulation paces frames at the emulated display's refresh (60 Hz here): measure it, then judge pan and
   // playback against 60 FPS or, when the display itself is capped there, against that cap (>= 95 %, p95 within 10 %)
-  await b.evaluate('window.__tgMeter.start(); true'); await sleep(3000); results.fps.idle = await b.evaluate('window.__tgMeter.stop()');
+  await meterStart(); await sleep(3000); results.fps.idle = await b.evaluate('window.__tgMeter.stop()');
   const cap = results.fps.idle.fps;
   const fpsOk = (m) => m.fps >= 60 || (cap < 64 && m.fps >= 0.95 * cap && m.p95ms <= 1.1 * (1000 / cap));
   const fpsTxt = (m) => `${m.fps} fps, p95 ${m.p95ms} ms, ${m.janky} frames > 50 ms; display refresh in emulation ${cap} fps`;
-  const panFps = await (async () => { await b.evaluate('window.__tgMeter.start(); true'); for (let k = 0; k < 3; k += 1) { await gesture([[[st.cx - 90, st.cy], [st.cx + 90, st.cy + 30]]], 30, 16); await gesture([[[st.cx + 90, st.cy + 30], [st.cx - 90, st.cy]]], 30, 16); } return b.evaluate('window.__tgMeter.stop()'); })();
+  const panFps = await (async () => { await meterStart(); for (let k = 0; k < 3; k += 1) { await gesture([[[st.cx - 90, st.cy], [st.cx + 90, st.cy + 30]]], 30, 16); await gesture([[[st.cx + 90, st.cy + 30], [st.cx - 90, st.cy]]], 30, 16); } return b.evaluate('window.__tgMeter.stop()'); })();
   results.fps.touchPan = panFps;
   await gesture([[[st.cx - 60, st.cy], [st.cx + 60, st.cy + 20]]]);
   const c1 = await cam();
@@ -109,7 +115,7 @@ try {
   // playback from the timeline under the map
   const play = await b.evaluate(`(() => { const x = document.querySelector('button.tg-play'); if (!x) return false; x.scrollIntoView({ block: 'center' }); return true; })()`);
   if (play) {
-    await b.evaluate('window.__tgMeter.start(); true');
+    await meterStart();
     await b.click(`document.querySelector('button.tg-play')`);
     await sleep(8000);
     await b.click(`document.querySelector('button.tg-play[aria-pressed="true"]')`);

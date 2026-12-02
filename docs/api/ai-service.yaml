@@ -10957,7 +10957,7 @@
                 "object",
                 "null"
               ],
-              "description": "DRAFT (B99, OD-2026-11-29c; not yet mounted). Set when this run was a canonical event replay and has been replaced; null otherwise. Present in every SimulationRun response (like frames_available). The run stays retrievable; the archive never moves it without the coordinator's word.",
+              "description": "(B99, OD-2026-11-29c; mounted 19087f0.) Set when this run was a canonical event replay and has been replaced; null otherwise. Present in every SimulationRun response (like frames_available). The run stays retrievable; the archive never moves it without the coordinator's word.",
               "required": [
                 "superseded_by",
                 "superseded_at",
@@ -11074,7 +11074,7 @@
               "additionalProperties": {
                 "type": "string"
               },
-              "description": "DRAFT (B99). {run_id: label} of superseded canonical runs. Catalogue view only (like canonical); superseded runs are not catalogue rows and get no catalogue_role."
+              "description": "(B99; mounted 19087f0.) {run_id: label} of superseded canonical runs. Catalogue view only (like canonical); superseded runs are not catalogue rows and get no catalogue_role."
             }
           }
         },

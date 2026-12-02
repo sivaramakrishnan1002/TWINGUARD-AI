@@ -1177,3 +1177,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-12-02 19:06:07 Claimed B93 by Lane B
 
 - 2026-12-02 19:06:18 A38 verified (f9c111d); B101 ready.
+
+- 2026-12-02 19:07:33 B99 promoted; B103 verified in code.

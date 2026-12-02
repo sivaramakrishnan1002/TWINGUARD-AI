@@ -236,3 +236,4 @@ B47 moves an operation from `x-c4-v3-product-api.paths` into the top-level `path
   - **`SimulationList.superseded`** {run_id: label} appears in the catalogue view only; there is no new catalogue_role.
   - **Canonical switch:** 2023-12-03 now points to evt-20261130T064333Z-bda747ad. evt-20261124T125827Z-2ea578e2 is kept and protected from archiving.
 - **2026-11-30 B103 drafted:** `SystemInfo.storage` {runs_archive {runs, bytes}, live_retention {keep_last, keep_frames}} is optional and computed on read (OD-2026-11-30b visibility).
+- **2026-12-02 B99 mounted:** superseded fields committed in 19087f0. Integrator checked :8000: 2ea578e2 carries superseded (by bda747ad), and the catalogue map has its label. SystemInfo.storage (B103) is promoted after the next restart.

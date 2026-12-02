@@ -9940,7 +9940,8 @@
         "2026-11-29 Registered by Integrator under OD-2026-11-29c.",
         "2026-11-30 Integrator: A47 verified, so B99 is ready. New canonical: evt-20261130T064333Z-bda747ad.",
         "2026-12-02 Integrator: :8000 (restarted from 4664d3f, but running the WORKING TREE) already serves SimulationRun.superseded on 2ea578e2 and the catalogue superseded map. The serving code in catalogue.py, runs.py and router.py is still uncommitted (Lane B). Promotion waits on the commit.",
-        "set-canonical 2023-12-03 -> evt-20261130T064333Z-bda747ad applied 30 Nov 07:17Z (catalogue read per request); evt-20261124T125827Z-2ea578e2 recorded superseded in _catalogue.json, retrievable, archive-protected (c4f04a4); fields mounted per 7ffb880. Live check of the fields after the next restart."
+        "set-canonical 2023-12-03 -> evt-20261130T064333Z-bda747ad applied 30 Nov 07:17Z (catalogue read per request); evt-20261124T125827Z-2ea578e2 recorded superseded in _catalogue.json, retrievable, archive-protected (c4f04a4); fields mounted per 7ffb880. Live check of the fields after the next restart.",
+        "2026-12-02 Integrator verified 19087f0 (fields mounted; archive protection; the fixture-order leak fixed; catalogue, archive and live_archive tests pass). Live: catalogue canonical 2023 = bda747ad; superseded map present. PROMOTED."
       ]
     },
     {
@@ -10194,7 +10195,8 @@
       "notes": [
         "2026-11-30 Registered by Integrator under OD-2026-11-30b (coordinator).",
         "2026-12-02 Integrator: SystemInfo.storage is not yet served (ABSENT on :8000); runs_archive holds 34 entries. Lane B to mount, commit and finish.",
-        "Retention archives (B77 mechanism) instead of deleting; no delete_run on the scheduler path (test patches it to raise); snapshots archived; skill history cycles.jsonl (16 backfilled); /v3/system storage mounted in the follow-up commit. Live evidence after the next restart and the next retention pass."
+        "Retention archives (B77 mechanism) instead of deleting; no delete_run on the scheduler path (test patches it to raise); snapshots archived; skill history cycles.jsonl (16 backfilled); /v3/system storage mounted in the follow-up commit. Live evidence after the next restart and the next retention pass.",
+        "2026-12-02 Integrator verified 19087f0 in code: storage validated against the draft. Live check after the restart (storage; the first archive-not-delete pass at 17+ headlines)."
       ]
     },
     {

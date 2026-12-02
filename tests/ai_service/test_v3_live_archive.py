@@ -79,3 +79,17 @@ def test_history_union_and_backfill(tmp_path, monkeypatch):
     assert ids == ["sim-20261120T000000Z-00000001", "sim-20261121T000000Z-00000002"]
     lines = (tmp_path / "runs" / "_skill" / "cycles.jsonl").read_text().splitlines()
     assert len(lines) == 2 and all(json.loads(x)["live"]["forecast_spread"]["models"][0]["domain_mean_total_mm"] == 3.0 for x in lines)
+
+
+def test_system_storage_field(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from app import main
+    from v3_support import SPEC, v3_section, validate
+    monkeypatch.setenv("TWINGUARD_V3_RUNS", str(tmp_path / "runs"))
+    monkeypatch.setenv("TWINGUARD_V3_ARCHIVE", str(tmp_path / "runs_archive"))
+    (tmp_path / "runs_archive" / "sim-20261120T000000Z-00000001").mkdir(parents=True)
+    (tmp_path / "runs_archive" / "sim-20261120T000000Z-00000001" / "run.json").write_text("{}")
+    body = TestClient(main.app).get("/v3/system").json()
+    assert body["storage"] == {"runs_archive": {"runs": 1, "bytes": 2}, "live_retention": {"keep_last": 16, "keep_frames": 4}}
+    op = v3_section()["paths"].get("/v3/system") or SPEC["x-c4-v3-product-api"]["draft_paths"]["/v3/system"]
+    assert not validate(body, op["get"]["responses"]["200"]["content"]["application/json"]["schema"])

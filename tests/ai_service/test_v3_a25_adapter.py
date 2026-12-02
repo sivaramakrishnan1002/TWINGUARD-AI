@@ -114,6 +114,7 @@ def env(tmp_path_factory):
     mp.undo()
     static.clear_cache()
     shutil.rmtree(root, ignore_errors=True)
+    MANAGER.root = None  # the next module's store may reuse this path: forget cached request keys and documents
 
 
 def test_a25_engine_is_selected_and_served(env):

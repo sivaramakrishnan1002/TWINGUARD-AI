@@ -81,6 +81,42 @@ def set_canonical(run_id: str) -> dict:
     return cat
 
 
+_SUP_CACHE: dict = {}
+
+
+def superseded_info(run_id: str) -> dict | None:
+    """SimulationRun.superseded (B99): {superseded_by, superseded_at, label} for a superseded canonical run, else None.
+    _catalogue.json is re-read only when it changes."""
+    path = _path()
+    try:
+        stamp = (str(path), path.stat().st_mtime_ns)
+    except OSError:
+        _SUP_CACHE.clear()
+        return None
+    if _SUP_CACHE.get("stamp") != stamp:
+        sup = load()["superseded"]
+        try:
+            from . import static
+            labels = {e["event_key"]: e.get("label") or e["event_key"] for e in static.events()}
+        except Exception:  # noqa: BLE001 - no event catalogue installed
+            labels = {}
+        out = {}
+        for rid, info in sup.items():
+            hours = info.get("duration_hours")
+            base = featured_label(labels.get(info.get("event_key"), info.get("event_key") or "Event"))
+            out[rid] = {"superseded_by": info.get("superseded_by"), "superseded_at": info.get("superseded_at"),
+                        "label": f"{base} ({f'{hours} h, ' if hours else ''}superseded)"}
+        _SUP_CACHE.clear()
+        _SUP_CACHE.update(stamp=stamp, map=out)
+    return _SUP_CACHE["map"].get(run_id)
+
+
+def superseded_labels() -> dict:
+    """SimulationList.superseded for the catalogue view: {run_id: label}."""
+    superseded_info("")
+    return {rid: v["label"] for rid, v in (_SUP_CACHE.get("map") or {}).items()}
+
+
 def featured_label(event_label: str) -> str:
     """'Chennai floods, Dec 2015' -> 'Chennai floods · Dec 2015'."""
     head, sep, tail = event_label.rpartition(", ")

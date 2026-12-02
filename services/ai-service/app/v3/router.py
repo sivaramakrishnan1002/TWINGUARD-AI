@@ -529,7 +529,8 @@ def list_simulations(response: Response, cursor: str | None = Query(default=None
                 for doc, role, label in catalogue.entries(docs, event_list, latest_live)]
         canonical = {k: v for k, v in catalogue.load()["canonical"].items() if v in docs}
         baseline = next((r["run_id"] for r in rows if r["catalogue_role"] == "live_latest"), None)
-        return {"runs": rows, "next_cursor": None, "canonical": canonical, "default_baseline_run_id": baseline}
+        return {"runs": rows, "next_cursor": None, "canonical": canonical, "default_baseline_run_id": baseline,
+                "superseded": catalogue.superseded_labels()}  # B99
     start = _cursor(cursor)
     runs = MANAGER.list()
     page = runs[start:start + limit]
@@ -1464,7 +1465,18 @@ def get_system(response: Response) -> dict:
             "sources": sources, "licences": LICENCES,
             "facts": {"live_grid_version": status.get("grid_version"), "live_cell_size_m": status.get("cell_size_m"),
                       "forecast_agreement": spread.get("agreement"),
-                      "validation_status": "not validated against observed depths"}}
+                      "validation_status": "not validated against observed depths"},
+            "storage": _storage()}
+
+
+def _storage() -> dict:
+    """SystemInfo.storage (B103): the run archive's size and the live retention settings, computed on read."""
+    from . import archive
+    try:
+        size = archive.size()
+    except OSError:
+        size = {"runs": None, "bytes": None}
+    return {"runs_archive": size, "live_retention": {"keep_last": live.KEEP_LAST, "keep_frames": live.KEEP_HEAVY}}
 
 
 @router.get("/static/{layer}", operation_id="v3GetStaticLayer", responses=errors(400, 404, 422, 503))

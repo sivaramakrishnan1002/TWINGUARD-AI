@@ -165,7 +165,11 @@ def test_b99_switch_keeps_superseded_run_and_archive_never_moves_it(env):
         assert sup["superseded_by"] == new and sup["event_key"] == "2015-12-01" and sup["duration_hours"] == 6
         body = client.get(LIST, params={"view": "catalogue"}).json()
         assert body["canonical"] == {"2015-12-01": new} and old not in [r["run_id"] for r in body["runs"]]
-        assert client.get(f"/v3/simulations/{old}").json()["state"] == "completed"  # still retrievable
+        run = client.get(f"/v3/simulations/{old}").json()
+        assert run["state"] == "completed"  # still retrievable
+        assert run["superseded"]["superseded_by"] == new and run["superseded"]["label"].endswith("Dec 2015 (6 h, superseded)")
+        assert client.get(f"/v3/simulations/{new}").json()["superseded"] is None
+        assert list(body["superseded"]) == [old] and body["superseded"][old] == run["superseded"]["label"]
         prot = archive.protected()
         assert old in prot["superseded"]
         doc = MANAGER.get(old)

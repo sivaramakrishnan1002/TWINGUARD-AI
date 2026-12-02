@@ -432,6 +432,13 @@ def public(doc: dict) -> dict:
     out["frames_available"], out["frames_removed_reason"] = frames_status(doc)  # B79
     if isinstance(out.get("frames"), list):
         out["frames"] = with_frame_stats(doc, out["frames"], out["frames_available"])  # B78
+    out["superseded"] = None  # B99: a canonical replay replaced by a newer run stays retrievable, labelled
+    if doc.get("mode") == "event":
+        try:
+            from . import catalogue
+            out["superseded"] = catalogue.superseded_info(doc["run_id"])
+        except Exception:  # noqa: BLE001
+            log.warning("superseded lookup failed for %s", doc.get("run_id"))
     out["observed_rainfall"] = None  # B84: IMERG next to the forcing, event replays only
     try:
         from . import observed

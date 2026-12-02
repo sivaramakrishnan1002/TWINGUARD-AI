@@ -9101,6 +9101,7 @@
         "docs/handbook/"
       ],
       "acceptance": [
+        "OD-2026-12-02: a \"free basis\" table for every dependency and service: Mapbox free tier (50,000 loads a month), MapLibre/OpenFreeMap, Cesium ion community, Earth Engine non-commercial, Open-Meteo non-commercial, Google Open Buildings CC BY 4.0, OSM ODbL, GPM IMERG, ERA5, Telegram, SMTP, ntfy, Cloudflare Tunnel, Tailscale. Flag anything not free (e.g. Google Maps Platform needs billing).",
         "M9 closed (8647ef6): replace the v1.1 limitation \"on-battery Iris Xe measurement is still open\" with the measured on-battery result (111/111; 60 Hz cap; pan 119.9, playback 59.3 FPS).",
         "OD-2026-11-29c: replace every citation of the 2023 canonical run evt-20261124T125827Z-2ea578e2 and its numbers with the A47 72 h run (report, paper, handbook; screenshots showing 2023 recaptured or captioned), and say the 48 h run is superseded.",
         "User guide, architecture, runbook and references (IMERG, Sentinel-1, tide constituents, CFM-DSS). Master and DOCX rebuilt; links resolve; no tokens.",
@@ -9508,6 +9509,7 @@
         "docs/handbook/20_Deployment.md"
       ],
       "acceptance": [
+        "OD-2026-12-02: no paid hosting and no card-required signups. The guide covers (a) the local laptop launcher (primary); (b) free sharing via Cloudflare Tunnel (quick tunnel or free account) or Tailscale (free personal tier), no card; (c) a CPU-only Docker image (60 m fallback) for free CPU hosts. The GPU image is still built and documented for anyone with their own GPU.",
         "Build the GPU ai-service image locally (CUDA base, torch cu126) and run the smoke check with GPU passthrough if available, otherwise on CPU with a note. No volume operations and no image push.",
         "A front-end bundle check proves no token is embedded (the v1.0 Cesium caveat): tokens come at runtime from the deployment environment. A cloud guide (generic VM with GPU, reverse proxy, TLS, secrets) with cost left to the owner (M11). The Integrator reviews it.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
@@ -9680,7 +9682,7 @@
       "lane": "M",
       "title": "SMS / WhatsApp provider account for alert delivery (B91 adapters stay disabled until then)",
       "phase": "v1.2-owner",
-      "status": "blocked_manual",
+      "status": "parked",
       "depends_on": [],
       "prerequisites": [
         "human action required"
@@ -9699,7 +9701,8 @@
       "target_day": null,
       "notes": [
         "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
-        "Owner-only, tracked but NOT a v1.2 blocker (OD-2026-11-29)."
+        "Owner-only, tracked but NOT a v1.2 blocker (OD-2026-11-29).",
+        "2026-12-02 Closed as replaced (OD-2026-12-02): no paid SMS/WhatsApp providers. Free channels instead (Telegram bot, own SMTP, ntfy, browser notifications) under B104/B105."
       ]
     },
     {
@@ -9707,7 +9710,7 @@
       "lane": "M",
       "title": "Cloud account and hosting cost decision (B97 guide)",
       "phase": "v1.2-owner",
-      "status": "blocked_manual",
+      "status": "parked",
       "depends_on": [],
       "prerequisites": [
         "human action required"
@@ -9726,7 +9729,8 @@
       "target_day": null,
       "notes": [
         "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
-        "Owner-only, tracked but NOT a v1.2 blocker (OD-2026-11-29)."
+        "Owner-only, tracked but NOT a v1.2 blocker (OD-2026-11-29).",
+        "2026-12-02 Closed as \"no paid hosting\" (OD-2026-12-02). B97 covers the local launcher, free Cloudflare Tunnel / Tailscale sharing (no card) and a CPU-only Docker image."
       ]
     },
     {
@@ -10172,6 +10176,114 @@
         "2026-11-30 Registered by Integrator under OD-2026-11-30b (coordinator).",
         "2026-12-02 Integrator: SystemInfo.storage is not yet served (ABSENT on :8000); runs_archive holds 34 entries. Lane B to mount, commit and finish."
       ]
+    },
+    {
+      "phase": "v1.2-P2",
+      "prerequisites": [],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "id": "B104",
+      "lane": "B",
+      "title": "Free alert notifiers: Telegram bot, own SMTP email, ntfy (B91 follow-up, OD-2026-12-02)",
+      "status": "ready",
+      "depends_on": [
+        "B91"
+      ],
+      "inputs": [
+        "services/ai-service/app/v3/alerts.py"
+      ],
+      "outputs": [
+        "services/ai-service/app/v3/notifiers.py",
+        "tests/ai_service/test_v3_notifiers.py"
+      ],
+      "acceptance": [
+        "Contract first: AlertStatus.notifiers[].name gains telegram, email and ntfy; sms and whatsapp are removed or kept hard_disabled with reason \"paid provider - not used (OD-2026-12-02)\". Alert.delivery gains the same keys. Draft to the Integrator.",
+        "Adapters are OFF by default and enabled only when the owner sets env values in .env.local: TELEGRAM_BOT_TOKEN plus chat id; SMTP host/port/user/app password plus recipients (STARTTLS or SSL only); ntfy server URL plus topic (https; self-hosted or ntfy.sh). Tokens and passwords are never logged or returned; status shows configured true/false only. Timeouts, one attempt, failures recorded as delivery failed.",
+        "The same dedup, rate limits and disclaimer as B91; the message text carries \"Generated from the model, not an official warning\". Tests with fake transports (no network); a README/runbook section on how the owner sets each one up for free.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session. No hard deletes, no tokens in commits (secrets only in the git-ignored .env.local). Free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account. finish.py --evidence takes existing paths only."
+      ],
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02 (replaces M10)."
+      ]
+    },
+    {
+      "phase": "v1.2-P2",
+      "prerequisites": [],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "id": "B105",
+      "lane": "B",
+      "title": "Browser notifications for new alerts in the UI (B92 follow-up, OD-2026-12-02) - ui session",
+      "status": "not_started",
+      "depends_on": [
+        "B92"
+      ],
+      "inputs": [
+        "docs/api/ai-service.yaml"
+      ],
+      "outputs": [
+        "frontend/src/ui/product/notify.ts",
+        "tests/ui/product/notify.test.mjs"
+      ],
+      "acceptance": [
+        "Opt-in browser notifications (Notification API; permission asked only on a user click) for new /v3/alerts while the app is open, polling at most once per live cycle. Severity filter; the disclaimer in each notification. No service worker push or external push service. Unit test with a fake Notification.",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session. No hard deletes, no tokens in commits (secrets only in the git-ignored .env.local). Free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account. finish.py --evidence takes existing paths only."
+      ],
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02."
+      ]
+    },
+    {
+      "phase": "v1.2-P2",
+      "prerequisites": [],
+      "evidence": [],
+      "session": null,
+      "claimed_at": null,
+      "finished_at": null,
+      "commit": null,
+      "heavy": false,
+      "manual": false,
+      "estimate_days": null,
+      "target_day": null,
+      "id": "B106",
+      "lane": "B",
+      "title": "Free map fallback: MapLibre with free no-key tiles when no Mapbox token; hide the Google 3D Tiles layer - ui session",
+      "status": "ready",
+      "depends_on": [
+        "B82"
+      ],
+      "inputs": [
+        "frontend/src/ui/twin/MapboxTwin.tsx",
+        "frontend/src/ui/product/ProductExperience.tsx"
+      ],
+      "outputs": [
+        "frontend/src/ui/twin/maplibre/",
+        "frontend/src/ui/product/ProductExperience.tsx",
+        "tests/ui/product/mapfallback.test.mjs"
+      ],
+      "acceptance": [
+        "When VITE_MAPBOX_TOKEN is absent, the 3D/2D twin falls back to MapLibre GL (already a dependency) with a free, no-key basemap (e.g. OpenFreeMap; cite its terms and attribution), keeping flood depth, citywide roads (road tiles plus roads.bin), wards, shelters, incidents and routes. Extruded buildings come from the project's own Open Buildings tiles where possible; otherwise say so.",
+        "The \"Google Photorealistic 3D Tiles\" layer (Cesium view) is removed from the product layer list, or shown only when the owner supplies their own key, with a note that Google Maps Platform needs a billing account. Remove it from the DEFAULT_LAYERS and LAYER_LABELS defaults.",
+        "A Mapbox usage note (free tier 50,000 map loads a month) in the UI docs. e2e passes with and without a Mapbox token (0 console errors).",
+        "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session. No hard deletes, no tokens in commits (secrets only in the git-ignored .env.local). Free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account. finish.py --evidence takes existing paths only."
+      ],
+      "notes": [
+        "2026-12-02 Registered by Integrator under OD-2026-12-02. B82 (UI) first."
+      ]
     }
   ],
   "gates": [
@@ -10294,7 +10406,10 @@
         "B98",
         "I31",
         "B95a",
-        "B95b"
+        "B95b",
+        "B104",
+        "B105",
+        "B106"
       ],
       "tests": [],
       "target_day": null,

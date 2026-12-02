@@ -3,14 +3,10 @@
 ## YOU DO THIS (manual tasks in order)
 
 - **M4 — Create GitHub repo/push** (blocked_manual)
-- **M10 — SMS / WhatsApp provider account for alert delivery (B91 adapters stay disabled until then)** (blocked_manual)
-- **M11 — Cloud account and hosting cost decision (B97 guide)** (blocked_manual)
 - **M12 — MoUs with GCC, TNSDMA and IMD** (blocked_manual)
 - **M13 — Official data access: IMD station (gauge) data beyond IMERG, and WRD / CFM-DSS reservoir outflow data** (blocked_manual)
 
   - Steps: Create the GitHub repository, confirm its remote and default branch, then push only after reviewing the staged paths.
-  - Steps: Review the task prerequisites and record the outcome.
-  - Steps: Review the task prerequisites and record the outcome.
   - Steps: Review the task prerequisites and record the outcome.
   - Steps: Review the task prerequisites and record the outcome.
 
@@ -28,6 +24,7 @@
 - **B93 — Citizen flood reports: POST, local store, moderation, map layer, model comparison** (ready)
 - **B97 — Deployment readiness: GPU Docker image and a cloud deployment guide** (ready)
 - **B99 — Switch the 2023 canonical to the A47 72 h run; label 2ea578e2 superseded (OD-2026-11-29c)** (ready)
+- **B104 — Free alert notifiers: Telegram bot, own SMTP email, ntfy (B91 follow-up, OD-2026-12-02)** (ready)
 
 ## Ready tasks by lane I
 
@@ -36,8 +33,6 @@
 ## Blocked tasks
 
 - **M4 — Create GitHub repo/push** (blocked_manual)
-- **M10 — SMS / WhatsApp provider account for alert delivery (B91 adapters stay disabled until then)** (blocked_manual)
-- **M11 — Cloud account and hosting cost decision (B97 guide)** (blocked_manual)
 - **M12 — MoUs with GCC, TNSDMA and IMD** (blocked_manual)
 - **M13 — Official data access: IMD station (gauge) data beyond IMERG, and WRD / CFM-DSS reservoir outflow data** (blocked_manual)
 

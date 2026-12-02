@@ -337,3 +337,37 @@ See [CR-014](CR-014_OPEN_METEO_WEATHER_CONTEXT.md) for endpoint fields, timestam
 - The append-only forecast skill history (`<runs>/_skill/cycles.jsonl`) is added, so B85's sample keeps growing.
 
 **Task:** B103 (Lane B).
+
+## OD-2026-12-02 — Free-of-cost tools and services only (recorded 2026-12-02)
+
+**Decision-maker:** the owner (policy), relayed by the coordinator.
+
+**Policy:** only free tools and services; nothing paid. Nothing in v1.2 may add a paid API, a trial, or an account that requires a credit card.
+
+**Alerts:**
+- **M10 (SMS/WhatsApp providers):** closed as replaced; the paid providers are dropped.
+- **Free notifier channels:**
+  - Telegram bot (the owner creates the token);
+  - email over the owner's own SMTP (e.g. a Gmail app password);
+  - ntfy (self-hosted or a free public topic);
+  - browser notifications in the UI.
+- **Secrets:** every secret lives only in the git-ignored `.env.local`.
+- **Defaults:** all channels are off until the owner configures them.
+- **Tasks:** B104 (service notifiers) and B105 (UI browser notifications), as B91/B92 follow-ups.
+
+**Hosting:**
+- **M11 (cloud account and cost):** closed as "no paid hosting".
+- **B97 deployment guide covers:**
+  - (a) the local laptop (launcher), the primary option;
+  - (b) free sharing via Cloudflare Tunnel or Tailscale, free tiers with no card;
+  - (c) a CPU-only Docker image (60 m fallback) for free CPU hosts.
+- **GPU Docker image:** still built and documented for anyone with their own GPU.
+
+**Dependency audit:**
+- **Handbook:** each dependency's free basis is documented in the handbook (B88), with anything not free flagged.
+- **Mapbox:** free tier of 50,000 map loads a month; add a usage note.
+- **MapLibre fallback:** a MapLibre GL fallback with free, no-key tiles when no Mapbox token is set (B106).
+- **Google Photorealistic 3D Tiles:** Google Maps Platform needs a billing account with a card, so the optional Google layer is removed or hidden unless the owner supplies their own key (B106).
+- **Free, with terms to state:** Cesium ion community, Earth Engine non-commercial, Open-Meteo non-commercial, Google Open Buildings (CC BY 4.0), OSM (ODbL), GPM IMERG, ERA5.
+
+**Unchanged:** M12 and M13 (official MoUs and data access) stay; they cost nothing.

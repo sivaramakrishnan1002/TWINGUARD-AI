@@ -1161,3 +1161,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-30 12:47:37 Claimed B103 by Lane B
 
 - 2026-12-02 18:59:44 Resume 2 Dec: uncommitted lane work found (Lane B serving code, UI reconnect and mobile e2e, Lane A A38 cycle evidence); lanes asked to commit.
+
+- 2026-12-02 19:03:49 OD-2026-12-02 free-only policy: M10 and M11 closed; B104 (free notifiers), B105 (browser notifications), B106 (MapLibre fallback, hide Google layer) registered; B97 and B88 updated.

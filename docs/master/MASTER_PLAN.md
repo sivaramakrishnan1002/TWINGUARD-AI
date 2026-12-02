@@ -11,7 +11,7 @@ Build an auditable flood digital twin for the Chennai Metropolitan Area. Current
 - G0: `ready`; C1-C8: frozen at v0.
 - Gate status: G0 `ready` ([report](GATE_G0_REPORT.md)); G1 `ready` ([report](GATE_G1_REPORT.md)); G2 `ready` ([report](GATE_G2_REPORT.md)); G3 `ready` ([report](GATE_G3_REPORT.md)); G4 `ready` ([report](GATE_G4_REPORT.md)); G5 `ready` ([report](GATE_G5_REPORT.md)); G6 `ready` ([report](GATE_G6_REPORT.md)); G7 `not_started`; G8 `not_started`.
 - Running tasks: B82, A38, B103.
-- Selector-ready tasks: A: A41, A44, A46; B: B86, B89, B92, B93, B97, B99; I: none.
+- Selector-ready tasks: A: A41, A44, A46; B: B86, B89, B92, B93, B97, B99, B104; I: none.
 
 <!-- CURRENT STATE END -->
 
@@ -276,8 +276,8 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | B98 | v1.2 Phase 2: handbook update | B | B89, B90, B91, B92, B93, B94, A44, B96, B97, I30, B95a, B95b | not_started |
 | I31 | v1.2 release (gate G8): final checks, secret scan, local tag v1.2 | I | A45, B98 | not_started |
 | M9 | On-battery Iris Xe performance measurement | M | — | done |
-| M10 | SMS / WhatsApp provider account for alert delivery (B91 adapters stay disabled until then) | M | — | blocked_manual |
-| M11 | Cloud account and hosting cost decision (B97 guide) | M | — | blocked_manual |
+| M10 | SMS / WhatsApp provider account for alert delivery (B91 adapters stay disabled until then) | M | — | parked |
+| M11 | Cloud account and hosting cost decision (B97 guide) | M | — | parked |
 | M12 | MoUs with GCC, TNSDMA and IMD | M | — | blocked_manual |
 | M13 | Official data access: IMD station (gauge) data beyond IMERG, and WRD / CFM-DSS reservoir outflow data | M | — | blocked_manual |
 | M14 | CFM-DSS outflow: allow a once-daily read of the dashboard history route, and confirm what 'Total Outflow' means | M | — | parked |
@@ -290,5 +290,8 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | B101 | Wire the A38 GPU child process as default (gpu_worker: no torch warmup; per-grid rule) (OD-2026-11-30) | B | A38 | not_started |
 | B102 | Daily IMERG refresh from the AI service live loop (subprocess; no OS scheduled task) | B | A49, B84 | done |
 | B103 | Live retention archives instead of deleting; forecast-skill history file (OD-2026-11-30b) | B | B77, B85 | running |
+| B104 | Free alert notifiers: Telegram bot, own SMTP email, ntfy (B91 follow-up, OD-2026-12-02) | B | B91 | ready |
+| B105 | Browser notifications for new alerts in the UI (B92 follow-up, OD-2026-12-02) - ui session | B | B92 | not_started |
+| B106 | Free map fallback: MapLibre with free no-key tiles when no Mapbox token; hide the Google 3D Tiles layer - ui session | B | B82 | ready |
 
 <!-- TASK TABLE END -->

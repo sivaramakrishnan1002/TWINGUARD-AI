@@ -556,7 +556,7 @@ def run_scenario(static_root, runs_root, *, mode: str, event_key: str | None = N
     from . import gpu_runtime
     # A38: with TWINGUARD_GPU_SUBPROCESS=1 the CUDA solve of a run without a nested boundary runs in a child process,
     # so this process never imports torch (byte-identical results; the child pays its own CUDA init).
-    in_child = gpu_runtime.enabled() and boundary_fn is None
+    in_child = gpu_runtime.use_child(bundle.grid["cell_size_m"]) and boundary_fn is None
     used, gpu_name, fallback = resolve_device(device, probe_in_child=in_child)
     if used != "cpu" and not in_child:
         from . import hires_torch

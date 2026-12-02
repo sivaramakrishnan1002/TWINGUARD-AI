@@ -38,6 +38,16 @@ def test_switch_default_off(monkeypatch):
     assert gpu_runtime.enabled() is True
 
 
+def test_cell_size_cut(monkeypatch):
+    monkeypatch.setenv(gpu_runtime.ENV, "1")
+    monkeypatch.delenv(gpu_runtime.MAX_CELL_ENV, raising=False)
+    assert gpu_runtime.use_child(30) and gpu_runtime.use_child(60) and not gpu_runtime.use_child(90) and not gpu_runtime.use_child(120)
+    monkeypatch.setenv(gpu_runtime.MAX_CELL_ENV, "120")
+    assert gpu_runtime.use_child(120)
+    monkeypatch.setenv(gpu_runtime.ENV, "0")
+    assert not gpu_runtime.use_child(30)
+
+
 def test_rejects_nested_boundary(tmp_path):
     with pytest.raises(ValueError):
         gpu_runtime.run(_grid(), np.array([1.0]), 3600, 3600, 1800, spill_dir=tmp_path, boundary_stage_fn=lambda t: 0.0)
@@ -80,7 +90,7 @@ def test_scenario_outputs_identical_and_no_torch_in_parent(static_root, tmp_path
         "print('@@'+json.dumps({'run_id':doc['run_id'],'torch':'torch' in sys.modules,'device':doc['provenance']['device']}))\n")
     out = {}
     for mode in ("0", "1"):
-        env = {**gpu_runtime._env(), gpu_runtime.ENV: mode}
+        env = {**gpu_runtime._env(), gpu_runtime.ENV: mode, gpu_runtime.MAX_CELL_ENV: "120"}  # the toy grid is 120 m
         p = subprocess.run([sys.executable, "-c", code, str(static_root), str(tmp_path / f"runs{mode}")], cwd=str(ROOT), env=env,
                            capture_output=True, text=True, timeout=600)
         line = next((x for x in p.stdout.splitlines() if x.startswith("@@")), None)

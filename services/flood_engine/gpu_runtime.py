@@ -40,6 +40,22 @@ def enabled() -> bool:
     return os.environ.get(ENV, "0").strip() == "1"
 
 
+MAX_CELL_ENV = "TWINGUARD_GPU_SUBPROCESS_MAX_CELL_M"
+DEFAULT_MAX_CELL_M = 60  # OD-2026-11-30 cut (A38_CYCLE_EVIDENCE.json): 30/60 m in the child, 90/120 m stay warm in-process
+
+
+def use_child(cell_m: float) -> bool:
+    """True when the switch is on and the grid is fine enough that the child's start-up cost is small against the run
+    (measured: 60 m 72 h +7.4 s / 6 %; 120 m 6 h +5-6 s / 60-75 % steady, so 120 m keeps the warm in-process path)."""
+    if not enabled():
+        return False
+    try:
+        limit = float(os.environ.get(MAX_CELL_ENV, DEFAULT_MAX_CELL_M))
+    except ValueError:
+        limit = DEFAULT_MAX_CELL_M
+    return float(cell_m) <= limit
+
+
 def _env() -> dict:
     env = dict(os.environ)
     env["PYTHONPATH"] = os.pathsep.join(p for p in (str(ROOT), env.get("PYTHONPATH", "")) if p)

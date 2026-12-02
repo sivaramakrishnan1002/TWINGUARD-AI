@@ -469,7 +469,7 @@ def run_scenario(static_root, runs_root, *, mode: str, event_key: str | None = N
                  frame_interval_minutes: int = 30, members: int = 1, citywide_cell_m: int = 120, threads: int | None = None,
                  fetch_forecast=None, progress=None, use_cache: bool = True, device: str = "cpu",
                  reservoir_snapshot=None, run_time: datetime | None = None, forecast_model: str | None = None,
-                 citywide_grid: str | None = None) -> dict:
+                 citywide_grid: str | None = None, drainage=None) -> dict:
     """Run one simulation and write it under ``runs_root/<run_id>/``. Returns the SimulationRun document.
 
     ``reservoir_snapshot``: optional CFM-DSS snapshot (the B44 /reservoirs/history body or a list of records). It is
@@ -498,6 +498,10 @@ def run_scenario(static_root, runs_root, *, mode: str, event_key: str | None = N
                "frame_interval_minutes": int(frame_interval_minutes), "forecast_model": forecast_model,
                "citywide_grid": citywide_grid if resolution == "citywide" else None}
     request = {k: v for k, v in request.items() if v is not None}
+    from . import drainage as drainage_mod
+    drain = drainage_mod.params(drainage)  # A41: None = off (default); recorded in the request key when on
+    if drain is not None:
+        request["drainage"] = {k: drain[k] for k in ("rule_id", "urban_mm_h", "rural_mm_h")}
     coupling = None
     if reservoir_snapshot is not None or mode == "forecast":  # forecast (live) runs always record the coupling choice
         from .reservoir_coupling import couple
@@ -568,7 +572,7 @@ def run_scenario(static_root, runs_root, *, mode: str, event_key: str | None = N
     vram = []
     for i_member, (label, nm, fi) in enumerate(MEMBERS[members]):
         cb = (lambda f, i=i_member: progress(round(100.0 * (i + f) / n_members, 1))) if progress else None
-        args = (bundle.hires_grid(nm, fi), rain, forcing["interval_s"], duration_s, frame_s)
+        args = (drainage_mod.apply(bundle.hires_grid(nm, fi), bundle.a["landcover"], drain), rain, forcing["interval_s"], duration_s, frame_s)
         kw = dict(stage_m=forcing["stage_m"], inflows=inflows, boundary_stage_fn=boundary_fn, progress=cb,
                   spill_dir=runs_root / f".spill-{run_id}" / label)
         r = None
@@ -709,6 +713,7 @@ def run_scenario(static_root, runs_root, *, mode: str, event_key: str | None = N
                     "tide_offset_m": forcing["stage_m"], "reservoir_release_m3s": forcing["releases"], "inflow_cells_used": len(inflows)},
         "parent_run_id": parent_run["run_id"] if parent_run else None,
         "reservoir_coupling": coupling, "forecast_check": forcing.get("forecast_check"),
+        "drainage": drain,
         "provenance": {"engine_version": ENGINE_VERSION, "run_id": run_id, "forcing_sha256": forcing_sha, "static_assets_version": STATIC_VERSION,
                        "static_bundle": bundle.name, "static_bundle_sha256": bundle.meta.get("bundle_sha256"), "inputs": forcing["inputs"],
                        "device": {"requested": device, "used": used, "name": gpu_name if used != "cpu" else "cpu (NumPy)",

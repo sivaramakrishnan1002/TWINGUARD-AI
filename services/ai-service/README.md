@@ -118,3 +118,8 @@ A service started from a Claude session (the app's preview runner or a session's
   - `GET /v3/forecast-skill?reference=imerg|era5` compares past live cycles' 72 h model totals with IMERG or cached ERA5. Fetch ERA5 windows with `python -m app.v3.skill era5 out.json --fetch N`; API requests never call out.
   - The live loop runs Lane A's `python -m pipelines.a40_imerg.refresh` (A49) as a subprocess, at most once per 24 h and at startup when no refresh succeeded in the last 24 h. It runs only while no live cycle or simulation is running, in the background, with a 900 s timeout (`TWINGUARD_V3_IMERG_REFRESH_TIMEOUT_S`).
   - Its state shows as `sources.imerg` in `/v3/live/status` (with `latency_h`). Errors carry the exception type only. `TWINGUARD_V3_IMERG_REFRESH=0` turns it off; it is off in Docker.
+- **Citizen reports (B93):** `POST /v3/reports` (JSON: lon, lat, water_level_class, optional observed_at, note and photo_base64) accepts no name, phone or e-mail.
+  - Photos must be JPEG or PNG, at most 5 MB; pixel-bomb and polyglot files are refused. They are re-encoded without metadata (EXIF and GPS dropped) and capped at 2048 px.
+  - Rate limits: 5 per hour per device and 200 per day. The device address is never stored.
+  - Reports stay pending until moderated with the CLI: `python -m app.v3.reports pending | approve <id> | reject <id> --reason ...`.
+  - `GET /v3/reports` lists approved ones only (location rounded to ~100 m, CITIZEN_REPORT, unverified), each compared with the live forecast covering its time. Storage is `<runs>/_reports/` (append-only); nothing is deleted.

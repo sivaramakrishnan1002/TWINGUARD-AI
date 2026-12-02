@@ -31,7 +31,8 @@ RESERVOIR_NAMES = ("CHEMBARAMBAKKAM", "POONDI", "PUZHAL", "CHOLAVARAM")
 
 # ------------------------------------------------------------------------------------------------ errors
 class V3Error(Exception):
-    CODES = {400: "bad_request", 404: "not_found", 409: "conflict", 422: "invalid", 429: "rate_limited", 503: "unavailable"}
+    CODES = {400: "bad_request", 404: "not_found", 409: "conflict", 413: "too_large", 415: "unsupported_media_type",
+             422: "invalid", 429: "rate_limited", 503: "unavailable"}
 
     def __init__(self, status: int, detail: str, retry_after_s: int | None = None):
         super().__init__(detail)
@@ -75,6 +76,8 @@ ERROR_TEXT = {
     400: "Malformed request or invalid selector.",
     404: "Run, ward, building, shelter or resource not found.",
     409: "Conflict: another run is in progress or the resource version changed.",
+    413: "Request or photo too large.",
+    415: "Unsupported photo type (JPEG or PNG only).",
     422: "Request failed validation (field ranges, units or enums).",
     429: "Rate limited: the Open-Meteo minimum fetch interval or the run-start interval has not elapsed. Retry-After header is set.",
     503: "Engine, static assets, cache or upstream source unavailable; no partial body.",
@@ -1244,6 +1247,62 @@ def get_alert_status(response: Response) -> dict:
     from . import alerts
     _no_store(response)
     return alerts.status()
+
+
+# ------------------------------------------------------------------------------------------------ citizen reports (B93)
+class CitizenReportCreate(BaseModel):
+    """No name, phone or e-mail: extra fields are rejected."""
+    model_config = ConfigDict(extra="forbid")
+    lon: float = Field(ge=79.9, le=80.5)
+    lat: float = Field(ge=12.7, le=13.4)
+    water_level_class: Literal["no_water", "ankle", "knee", "waist", "chest_or_above"]
+    observed_at: str | None = None
+    note: str | None = Field(default=None, max_length=280)
+    photo_base64: str | None = None
+
+
+MAX_REPORT_BODY = 7 * 2**20  # a 5 MB photo is ~6.7 MB as base64
+
+
+def _report_error(error) -> V3Error:
+    return V3Error(error.status, str(error), int(error.retry_after_s) + 1 if error.retry_after_s else None)
+
+
+@router.post("/reports", status_code=202, operation_id="v3CreateReport", responses=errors(413, 415, 422, 429))
+def create_report(body: CitizenReportCreate, request: Request, response: Response) -> dict:
+    """Submit a citizen flood report (CITIZEN_REPORT, unverified). It is public only after moderation."""
+    from . import reports
+    _no_store(response)
+    if int(request.headers.get("content-length") or 0) > MAX_REPORT_BODY:
+        raise V3Error(413, "Request too large.")
+    try:
+        return reports.create(body.model_dump(), request.client.host if request.client else "unknown")
+    except reports.ReportError as error:
+        raise _report_error(error) from None
+
+
+@router.get("/reports", operation_id="v3ListReports", responses=errors(400, 422))
+def list_reports(response: Response, bbox: str | None = Query(default=None, pattern=BBOX), since: str | None = Query(default=None),
+                 limit: int = Query(default=50, ge=1, le=200), cursor: str | None = Query(default=None)) -> dict:
+    """Approved citizen reports only, newest first, with the model comparison. Locations are rounded to ~100 m."""
+    from . import reports
+    _no_store(response)
+    if since is not None and reports._parse(since) is None:
+        raise V3Error(422, "since must be an RFC 3339 date-time with a timezone.")
+    rows, nxt = reports.list_public(_bbox(bbox), since, limit, _cursor(cursor))
+    return {"reports": rows, "next_cursor": str(nxt) if nxt is not None else None, "disclaimer": reports.DISCLAIMER}
+
+
+@router.get("/reports/{report_id}/photo.jpg", operation_id="v3GetReportPhoto", responses=errors(404))
+def get_report_photo(report_id: str):
+    """The cleaned photo (metadata removed) of an approved report."""
+    from . import reports
+    if not re.match(r"^rpt-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}$", report_id):
+        raise V3Error(404, "Report not found.")
+    data = reports.photo(report_id)
+    if data is None:
+        raise V3Error(404, "Report not found or not approved.")
+    return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
 
 
 # ------------------------------------------------------------------------------------------------ forecast skill (B85)

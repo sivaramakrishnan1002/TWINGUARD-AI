@@ -10138,7 +10138,9 @@
                 "conflict",
                 "invalid",
                 "rate_limited",
-                "unavailable"
+                "unavailable",
+                "too_large",
+                "unsupported_media_type"
               ]
             },
             "retry_after_s": {

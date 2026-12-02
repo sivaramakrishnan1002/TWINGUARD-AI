@@ -249,3 +249,4 @@ B47 moves an operation from `x-c4-v3-product-api.paths` into the top-level `path
     1. **Rate limit:** behind the Vite proxy or a tunnel every client shares one address. The per-address limit is used only where the client address is trustworthy (a direct connection, or a proxy header such as CF-Connecting-IP when the owner explicitly enables it). The 200 a day global cap always applies and is reported in the 429.
     2. **No UI moderation in v1.2:** B94 drops its moderation view and shows a pending-submission notice.
     3. **Privacy notice:** the submit form tells the user not to photograph faces or number plates, and that reports are unverified.
+- **2026-12-02:** `ApiError.code` gains `too_large` (413) and `unsupported_media_type` (415), from B93 (3182b4e).

@@ -1157,3 +1157,7 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-11-30 12:36:35 OD-2026-11-30b: live retention archives instead of deleting; B103 registered.
 
 - 2026-11-30 12:39:40 B100 warm-start fix d8cfe52 noted; recheck after restart.
+
+- 2026-11-30 12:47:37 Claimed B103 by Lane B
+
+- 2026-12-02 18:59:44 Resume 2 Dec: uncommitted lane work found (Lane B serving code, UI reconnect and mobile e2e, Lane A A38 cycle evidence); lanes asked to commit.

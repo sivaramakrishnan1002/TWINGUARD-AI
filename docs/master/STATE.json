@@ -9921,7 +9921,8 @@
       ],
       "notes": [
         "2026-11-29 Registered by Integrator under OD-2026-11-29c.",
-        "2026-11-30 Integrator: A47 verified, so B99 is ready. New canonical: evt-20261130T064333Z-bda747ad."
+        "2026-11-30 Integrator: A47 verified, so B99 is ready. New canonical: evt-20261130T064333Z-bda747ad.",
+        "2026-12-02 Integrator: :8000 (restarted from 4664d3f, but running the WORKING TREE) already serves SimulationRun.superseded on 2ea578e2 and the catalogue superseded map. The serving code in catalogue.py, runs.py and router.py is still uncommitted (Lane B). Promotion waits on the commit."
       ]
     },
     {
@@ -10137,7 +10138,7 @@
       "lane": "B",
       "title": "Live retention archives instead of deleting; forecast-skill history file (OD-2026-11-30b)",
       "phase": "v1.2-P1",
-      "status": "ready",
+      "status": "running",
       "depends_on": [
         "B77",
         "B85"
@@ -10159,8 +10160,8 @@
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session. No hard deletes, no tokens. finish.py --evidence takes existing paths only."
       ],
       "evidence": [],
-      "session": null,
-      "claimed_at": null,
+      "session": "Lane B",
+      "claimed_at": "2026-11-30T12:47:37+0530",
       "finished_at": null,
       "commit": null,
       "heavy": false,
@@ -10168,7 +10169,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-30 Registered by Integrator under OD-2026-11-30b (coordinator)."
+        "2026-11-30 Registered by Integrator under OD-2026-11-30b (coordinator).",
+        "2026-12-02 Integrator: SystemInfo.storage is not yet served (ABSENT on :8000); runs_archive holds 34 entries. Lane B to mount, commit and finish."
       ]
     }
   ],

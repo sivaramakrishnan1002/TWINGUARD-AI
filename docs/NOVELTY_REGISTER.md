@@ -11,6 +11,33 @@
 - A change that weakens an *established* claim blocks gate G9 (OD-2026-12-02b).
 - Novelty wording follows OD-2026-11-07: the contribution is the integration and its operational properties, not any single component.
 
+## Public priority evidence (OD-2026-12-02c)
+
+**Remote:** the repository [sivaramakrishnan1002/TWINGUARD-AI](https://github.com/sivaramakrishnan1002/TWINGUARD-AI) is public (owner's decision). It is the `twinguard-ai-demo` remote; only the coordinator pushes.
+
+**How this was checked:** each commit below was confirmed to be an ancestor of the public `main` by a read-only fetch on 2026-12-02. The public `main` was then at 4664d3f, committed 2026-11-30T12:54:04+05:30.
+
+**Dates:** git records commit dates, not push dates. GitHub shows the commit date, and the branch's push history (GitHub activity) is the stronger push-time record if one is ever needed.
+
+| Claim | First public commit(s) | Commit date (IST) | What it establishes |
+|---|---|---|---|
+| N1 | d987199 (B51) | 2026-11-10 10:09 | Live forecast scheduler: forecast to flood to impacts on the laptop (CR-021, 120 m) |
+| N1 | d501438 (G6 / v1.0) | 2026-11-10 21:24 | The end-to-end system released as v1.0 |
+| N1 | 70f5930 (B62) | 2026-11-17 09:46 | Live mode at citywide 30 m on the 4 GB GPU (CR-022) |
+| N2 | 7de9f4f (B66) | 2026-11-17 15:44 | Forecast-model spread shown on live runs |
+| N2 | 6427515, 80a068a (B68) | 2026-11-17 15:52 / 16:12 | Flood ensemble members (driest and median models) |
+| N3 | d34d040 (A37) | 2026-11-29 15:35 | Citywide drivable network with per-grid edge cells and road tiles |
+| N3 | ee19f34 (B81) | 2026-11-29 19:37 | Citywide road states (TGR1) and citywide routing served for every run |
+| N3 | df8398b (B100) | 2026-11-30 12:33 | Routing p95 under 1.5 s |
+| N4 | dab3099 (A39) | 2026-11-29 19:37 | Sentinel-1 SAR validation baseline |
+| N4 | 34f5e76 (B84) | 2026-11-29 20:23 | IMERG observed rain against forcing |
+| N4 | 7f6e1d8 (B85) | 2026-11-30 12:08 | Forecast skill of past live cycles |
+| N5 | cb5da1d (C4 v3) | 2026-11-07 12:42 | SourceMode provenance labels in the contract |
+| N10 | 3182b4e (B93) | 2026-12-02 19:11 | Citizen reports with model comparison. **Not yet public**: on the next push |
+| Register | e443a48 (this file) | 2026-12-02 | The novelty register itself. **Not yet public**: on the next push |
+
+**Candidates N6–N9** get their rows when their first commits land and are pushed. The coordinator keeps pushing milestone commits, and the Integrator re-checks and updates this table after each push.
+
 ## Existing claims
 
 ### N1. End-to-end forecast to impact on a 4 GB laptop

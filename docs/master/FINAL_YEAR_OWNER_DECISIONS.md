@@ -417,3 +417,13 @@ See [CR-014](CR-014_OPEN_METEO_WEATHER_CONTEXT.md) for endpoint fields, timestam
 - A60, B116 and I33 supersede A43, A45, B88, B98, I30 and I31.
 
 **Operations:** no restarts from lanes; GPU jobs one at a time between live cycles; canonical runs never rewritten; nothing deleted; no paid APIs; secrets only in `.env.local`.
+
+## OD-2026-12-02c — Public repository as priority evidence (recorded 2026-12-02)
+
+**Decision-maker:** the owner, relayed by the coordinator.
+
+**Decision:**
+- The GitHub repository `sivaramakrishnan1002/TWINGUARD-AI` (remote `twinguard-ai-demo`) stays **PUBLIC**.
+- `docs/NOVELTY_REGISTER.md` records each claim's first public commit hash and date on that remote, checked by a read-only fetch.
+- The coordinator keeps pushing milestone commits so the public timestamps stay current; only the coordinator pushes.
+- **Before every push:** the full-history secret scan and the free-only and no-data checks still apply.

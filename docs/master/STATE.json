@@ -8721,7 +8721,8 @@
         "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
         "2026-11-30 Lane A: engine side committed e6ed887 (switch off by default). 72 h 30 m v2 GPU comparison (pipelines/a38_memory/A38_MEMORY_EVIDENCE.json): worker peak private 3,085 -> 1,382 MB; child 1,893; both alive <= 2,084; worker after the run 1,749 -> 47 MB; wall 811 -> 794 s; identical digests. Startup overhead at 30 m and 120 m is pending (on AC). The coordinator decides the warm-worker trade-off after that.",
         "2026-11-30 OD-2026-11-30: the child process is adopted for 30 m by default. Lane A measures the child startup overhead for 60 m and 120 m and picks the cut (warm only if overhead > ~15 % or > 10 s), reporting the worker resident memory over a full live cycle (headline plus 60 m members) for both options. Docs report the both-alive peak.",
-        "GPU solve in a short-lived child (TWINGUARD_GPU_SUBPROCESS=1; engine e6ed887 + cut f9c111d). Cut per OD-2026-11-30: child for cell <= 60 m (60 m member +7.4 s/6.1 %), warm in-process for 90/120 m (120 m short what-if +4.5-5.9 s/58-75 %). 72 h 30 m run: worker peak 3,085 -> 1,382 MB, child 1,893 MB, both alive <= 2,084 MB (the whole-system peak), wall 811 -> 794 s, identical digests. Whole cycle (30 m + two 60 m members): worker peak 2,403 -> 1,030 MB, after cycle 1,423 -> 47 MB, wall 1,043 vs 1,040 s. Open (not A38): B101 worker wiring by Lane B; a B71-sampler live cycle after a coordinator restart. Tests 6/6; Lane A 79 passed. Not pushed."
+        "GPU solve in a short-lived child (TWINGUARD_GPU_SUBPROCESS=1; engine e6ed887 + cut f9c111d). Cut per OD-2026-11-30: child for cell <= 60 m (60 m member +7.4 s/6.1 %), warm in-process for 90/120 m (120 m short what-if +4.5-5.9 s/58-75 %). 72 h 30 m run: worker peak 3,085 -> 1,382 MB, child 1,893 MB, both alive <= 2,084 MB (the whole-system peak), wall 811 -> 794 s, identical digests. Whole cycle (30 m + two 60 m members): worker peak 2,403 -> 1,030 MB, after cycle 1,423 -> 47 MB, wall 1,043 vs 1,040 s. Open (not A38): B101 worker wiring by Lane B; a B71-sampler live cycle after a coordinator restart. Tests 6/6; Lane A 79 passed. Not pushed.",
+        "2026-12-02 Integrator verified f9c111d (engine gpu_runtime cell cut, A38_CYCLE_EVIDENCE.json, measure_cycle.py, test). Overhead: 60 m 72 h member +7.4 s (6.1 %), so child; 120 m 6 h what-if +4.5-5.9 s (58-75 %), so warm in-process per OD-2026-11-30. Cut: child for cell <= 60 m (TWINGUARD_GPU_SUBPROCESS_MAX_CELL_M=60), warm for 90/120 m (90 m grouped with 120 m, not measured). Whole live cycle: worker peak 2,403 -> 1,030 MB, after the cycle 1,423 -> 47 MB, wall 1,043 -> 1,040 s. Whole-system peak (worker + 30 m child) <= 2,084 MB; the docs report that. Residual: a 120 m what-if loads torch into the worker until the next restart."
       ]
     },
     {
@@ -8931,7 +8932,7 @@
       "lane": "A",
       "title": "Storm-drainage sink (parameterised, ASSUMPTION), calibrated on 2015",
       "phase": "v1.2-P1",
-      "status": "not_started",
+      "status": "running",
       "depends_on": [
         "A39"
       ],
@@ -8948,8 +8949,8 @@
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
       "evidence": [],
-      "session": null,
-      "claimed_at": null,
+      "session": "Lane A",
+      "claimed_at": "2026-12-02T19:04:40+0530",
       "finished_at": null,
       "commit": null,
       "heavy": false,
@@ -9303,7 +9304,7 @@
       "lane": "B",
       "title": "Citizen flood reports: POST, local store, moderation, map layer, model comparison",
       "phase": "v1.2-P2",
-      "status": "ready",
+      "status": "running",
       "depends_on": [],
       "prerequisites": [],
       "inputs": [],
@@ -9317,8 +9318,8 @@
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
       "evidence": [],
-      "session": null,
-      "claimed_at": null,
+      "session": "Lane B",
+      "claimed_at": "2026-12-02T19:06:07+0530",
       "finished_at": null,
       "commit": null,
       "heavy": false,
@@ -9903,11 +9904,15 @@
     {
       "phase": "v1.2-P1",
       "prerequisites": [],
-      "evidence": [],
+      "evidence": [
+        "services/ai-service/app/v3/catalogue.py",
+        "services/ai-service/app/v3/archive.py",
+        "tests/ai_service/test_v3_catalogue.py"
+      ],
       "session": null,
       "claimed_at": null,
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-12-02T19:05:23+0530",
+      "commit": "19087f0",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
@@ -9915,7 +9920,7 @@
       "id": "B99",
       "lane": "B",
       "title": "Switch the 2023 canonical to the A47 72 h run; label 2ea578e2 superseded (OD-2026-11-29c)",
-      "status": "ready",
+      "status": "done",
       "depends_on": [
         "A47"
       ],
@@ -9934,7 +9939,8 @@
       "notes": [
         "2026-11-29 Registered by Integrator under OD-2026-11-29c.",
         "2026-11-30 Integrator: A47 verified, so B99 is ready. New canonical: evt-20261130T064333Z-bda747ad.",
-        "2026-12-02 Integrator: :8000 (restarted from 4664d3f, but running the WORKING TREE) already serves SimulationRun.superseded on 2ea578e2 and the catalogue superseded map. The serving code in catalogue.py, runs.py and router.py is still uncommitted (Lane B). Promotion waits on the commit."
+        "2026-12-02 Integrator: :8000 (restarted from 4664d3f, but running the WORKING TREE) already serves SimulationRun.superseded on 2ea578e2 and the catalogue superseded map. The serving code in catalogue.py, runs.py and router.py is still uncommitted (Lane B). Promotion waits on the commit.",
+        "set-canonical 2023-12-03 -> evt-20261130T064333Z-bda747ad applied 30 Nov 07:17Z (catalogue read per request); evt-20261124T125827Z-2ea578e2 recorded superseded in _catalogue.json, retrievable, archive-protected (c4f04a4); fields mounted per 7ffb880. Live check of the fields after the next restart."
       ]
     },
     {
@@ -10070,7 +10076,7 @@
       "lane": "B",
       "title": "Wire the A38 GPU child process as default (gpu_worker: no torch warmup; per-grid rule) (OD-2026-11-30)",
       "phase": "v1.2-P1",
-      "status": "not_started",
+      "status": "ready",
       "depends_on": [
         "A38"
       ],
@@ -10099,7 +10105,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-30 Registered by Integrator under OD-2026-11-30 (coordinator)."
+        "2026-11-30 Registered by Integrator under OD-2026-11-30 (coordinator).",
+        "2026-12-02 A38 done, so B101 is ready: skip hires_torch.warmup when TWINGUARD_GPU_SUBPROCESS=1; set it; MAX_CELL_M default 60. The B71-sampler cycle after the restart confirms."
       ]
     },
     {
@@ -10150,7 +10157,7 @@
       "lane": "B",
       "title": "Live retention archives instead of deleting; forecast-skill history file (OD-2026-11-30b)",
       "phase": "v1.2-P1",
-      "status": "running",
+      "status": "done",
       "depends_on": [
         "B77",
         "B85"
@@ -10171,18 +10178,23 @@
         "runs_archive size (runs, bytes) is visible in /v3/system (draft the additive field to the Integrator first) or in the runbook. Evidence on :8000 after a coordinator restart: the next retention pass archives rather than deletes, and the skill n stops shrinking.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session. No hard deletes, no tokens. finish.py --evidence takes existing paths only."
       ],
-      "evidence": [],
+      "evidence": [
+        "services/ai-service/app/v3/archive.py",
+        "services/ai-service/app/v3/skill.py",
+        "tests/ai_service/test_v3_live_archive.py"
+      ],
       "session": "Lane B",
       "claimed_at": "2026-11-30T12:47:37+0530",
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-12-02T19:05:23+0530",
+      "commit": "6a783a8",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
       "target_day": null,
       "notes": [
         "2026-11-30 Registered by Integrator under OD-2026-11-30b (coordinator).",
-        "2026-12-02 Integrator: SystemInfo.storage is not yet served (ABSENT on :8000); runs_archive holds 34 entries. Lane B to mount, commit and finish."
+        "2026-12-02 Integrator: SystemInfo.storage is not yet served (ABSENT on :8000); runs_archive holds 34 entries. Lane B to mount, commit and finish.",
+        "Retention archives (B77 mechanism) instead of deleting; no delete_run on the scheduler path (test patches it to raise); snapshots archived; skill history cycles.jsonl (16 backfilled); /v3/system storage mounted in the follow-up commit. Live evidence after the next restart and the next retention pass."
       ]
     },
     {

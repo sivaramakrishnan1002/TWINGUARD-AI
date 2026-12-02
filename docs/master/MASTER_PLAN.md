@@ -10,8 +10,8 @@ Build an auditable flood digital twin for the Chennai Metropolitan Area. Current
 
 - G0: `ready`; C1-C8: frozen at v0.
 - Gate status: G0 `ready` ([report](GATE_G0_REPORT.md)); G1 `ready` ([report](GATE_G1_REPORT.md)); G2 `ready` ([report](GATE_G2_REPORT.md)); G3 `ready` ([report](GATE_G3_REPORT.md)); G4 `ready` ([report](GATE_G4_REPORT.md)); G5 `ready` ([report](GATE_G5_REPORT.md)); G6 `ready` ([report](GATE_G6_REPORT.md)); G7 `not_started`; G8 `not_started`.
-- Running tasks: B82, B103.
-- Selector-ready tasks: A: A41, A44, A46; B: B86, B89, B92, B93, B97, B99, B101, B104; I: none.
+- Running tasks: B82, A41, B93.
+- Selector-ready tasks: A: A44, A46; B: B86, B89, B92, B97, B101, B104; I: none.
 
 <!-- CURRENT STATE END -->
 
@@ -255,7 +255,7 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | B84 | Observed satellite rainfall (IMERG) in replays and as "observed so far" in live mode | B | A40 | done |
 | B85 | Per-model forecast skill table (ECMWF, UKMO, ICON vs IMERG and Open-Meteo archive) | B | A40, A48 | done |
 | B86 | Observed rainfall and forecast skill in the UI - ui session | B | B84, B85 | not_started |
-| A41 | Storm-drainage sink (parameterised, ASSUMPTION), calibrated on 2015 | A | A39 | not_started |
+| A41 | Storm-drainage sink (parameterised, ASSUMPTION), calibrated on 2015 | A | A39 | running |
 | A42 | Astronomical tide boundary at the Adyar, Cooum, Ennore and Kovalam outlets | A | A41 | not_started |
 | B87 | Reservoir releases: ingest CFM-DSS outflow or surplus if published, else keep the labelled A28 rule | B | — | done_with_caveats |
 | A43 | v1.2 Phase 1: final report and paper update | A | A37, A38, A39, A40, A41, A42, A47, B78, B81, B82, B83, B84, B85, B86, B87, B99 | not_started |
@@ -265,7 +265,7 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | B90 | Evacuation planner in the UI - ui session | B | B89, B82 | not_started |
 | B91 | Alert rule engine with an outbox and pluggable notifiers | B | — | done |
 | B92 | Alert log panel in the UI - ui session | B | B91 | ready |
-| B93 | Citizen flood reports: POST, local store, moderation, map layer, model comparison | B | — | ready |
+| B93 | Citizen flood reports: POST, local store, moderation, map layer, model comparison | B | — | running |
 | B94 | Citizen reports in the UI (map layer, submit form, moderation view) - ui session | B | B93 | not_started |
 | B95a | Phone layout (375 px) for the existing 9 tabs - ui session | B | — | done_with_caveats |
 | B95b | Mobile field-team features at 375 px (nearest shelter, safe route, flooded roads, alerts) - ui session | B | B82, B90, B92, B95a | not_started |
@@ -283,13 +283,13 @@ Some lane reports live with their owned code, because their lanes do not own `do
 | M14 | CFM-DSS outflow: allow a once-daily read of the dashboard history route, and confirm what 'Total Outflow' means | M | — | parked |
 | A46 | Optional: Dec 2023 extent check with cloud-screened Sentinel-2 MNDWI (labelled, not SAR) | A | A39 | not_started |
 | A47 | New 72 h Dec 2023 canonical replay on citywide_30m_v2 (OD-2026-11-29c) | A | A40 | done |
-| B99 | Switch the 2023 canonical to the A47 72 h run; label 2ea578e2 superseded (OD-2026-11-29c) | B | A47 | ready |
+| B99 | Switch the 2023 canonical to the A47 72 h run; label 2ea578e2 superseded (OD-2026-11-29c) | B | A47 | done |
 | A48 | IMERG verification window extraction (17-28 Nov and onward) for B85 forecast skill | A | A40 | done |
 | B100 | Routing latency: build policy matrices lazily; new frame/profile route under 1.5 s | B | B81 | done |
 | A49 | Daily IMERG archive refresh (opt-in command and runbook; scheduling is the coordinator's call) | A | A48 | done |
-| B101 | Wire the A38 GPU child process as default (gpu_worker: no torch warmup; per-grid rule) (OD-2026-11-30) | B | A38 | not_started |
+| B101 | Wire the A38 GPU child process as default (gpu_worker: no torch warmup; per-grid rule) (OD-2026-11-30) | B | A38 | ready |
 | B102 | Daily IMERG refresh from the AI service live loop (subprocess; no OS scheduled task) | B | A49, B84 | done |
-| B103 | Live retention archives instead of deleting; forecast-skill history file (OD-2026-11-30b) | B | B77, B85 | running |
+| B103 | Live retention archives instead of deleting; forecast-skill history file (OD-2026-11-30b) | B | B77, B85 | done |
 | B104 | Free alert notifiers: Telegram bot, own SMTP email, ntfy (B91 follow-up, OD-2026-12-02) | B | B91 | ready |
 | B105 | Browser notifications for new alerts in the UI (B92 follow-up, OD-2026-12-02) - ui session | B | B92 | not_started |
 | B106 | Free map fallback: MapLibre with free no-key tiles when no Mapbox token; hide the Google 3D Tiles layer - ui session | B | B82 | ready |

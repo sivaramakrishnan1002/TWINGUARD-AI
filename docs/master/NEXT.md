@@ -12,7 +12,6 @@
 
 ## Ready tasks by lane A
 
-- **A41 — Storm-drainage sink (parameterised, ASSUMPTION), calibrated on 2015** (not_started)
 - **A44 — City-agnostic pipeline: Chennai constants moved into a city config** (not_started)
 - **A46 — Optional: Dec 2023 extent check with cloud-screened Sentinel-2 MNDWI (labelled, not SAR)** (not_started)
 
@@ -21,10 +20,8 @@
 - **B86 — Observed rainfall and forecast skill in the UI - ui session** (not_started)
 - **B89 — Evacuation planner: capacity vs exposure per ward, time-dependent safe routes, evacuation order** (ready)
 - **B92 — Alert log panel in the UI - ui session** (ready)
-- **B93 — Citizen flood reports: POST, local store, moderation, map layer, model comparison** (ready)
 - **B97 — Deployment readiness: GPU Docker image and a cloud deployment guide** (ready)
-- **B99 — Switch the 2023 canonical to the A47 72 h run; label 2ea578e2 superseded (OD-2026-11-29c)** (ready)
-- **B101 — Wire the A38 GPU child process as default (gpu_worker: no torch warmup; per-grid rule) (OD-2026-11-30)** (not_started)
+- **B101 — Wire the A38 GPU child process as default (gpu_worker: no torch warmup; per-grid rule) (OD-2026-11-30)** (ready)
 - **B104 — Free alert notifiers: Telegram bot, own SMTP email, ntfy (B91 follow-up, OD-2026-12-02)** (ready)
 
 ## Ready tasks by lane I
@@ -40,7 +37,8 @@
 ## Running tasks
 
 - **B82 — R1: citywide road states and routing in the UI - ui session** (running)
-- **B103 — Live retention archives instead of deleting; forecast-skill history file (OD-2026-11-30b)** (running)
+- **A41 — Storm-drainage sink (parameterised, ASSUMPTION), calibrated on 2015** (running)
+- **B93 — Citizen flood reports: POST, local store, moderation, map layer, model comparison** (running)
 
 ## Next gate
 

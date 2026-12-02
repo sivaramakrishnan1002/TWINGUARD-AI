@@ -1167,3 +1167,13 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-12-02 19:04:11 Finished A38: done
 
 - 2026-12-02 19:04:34 B106: remove the Google 3D Tiles layer entirely (coordinator); B88 notes the removal.
+
+- 2026-12-02 19:04:40 Claimed A41 by Lane A
+
+- 2026-12-02 19:05:23 Finished B99: done
+
+- 2026-12-02 19:05:23 Finished B103: done
+
+- 2026-12-02 19:06:07 Claimed B93 by Lane B
+
+- 2026-12-02 19:06:18 A38 verified (f9c111d); B101 ready.

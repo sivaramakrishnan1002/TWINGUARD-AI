@@ -367,7 +367,7 @@ See [CR-014](CR-014_OPEN_METEO_WEATHER_CONTEXT.md) for endpoint fields, timestam
 - **Handbook:** each dependency's free basis is documented in the handbook (B88), with anything not free flagged.
 - **Mapbox:** free tier of 50,000 map loads a month; add a usage note.
 - **MapLibre fallback:** a MapLibre GL fallback with free, no-key tiles when no Mapbox token is set (B106).
-- **Google Photorealistic 3D Tiles:** Google Maps Platform needs a billing account with a card, so the optional Google layer is removed or hidden unless the owner supplies their own key (B106).
+- **Google Photorealistic 3D Tiles:** Google Maps Platform needs a billing account with a card, so the layer is REMOVED entirely (UI option and all key handling; coordinator clarification, 2026-12-02), with no own-key option (B106). The handbook table records the removal.
 - **Free, with terms to state:** Cesium ion community, Earth Engine non-commercial, Open-Meteo non-commercial, Google Open Buildings (CC BY 4.0), OSM (ODbL), GPM IMERG, ERA5.
 
 **Unchanged:** M12 and M13 (official MoUs and data access) stay; they cost nothing.

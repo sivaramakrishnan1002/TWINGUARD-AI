@@ -24,6 +24,7 @@
 - **B93 — Citizen flood reports: POST, local store, moderation, map layer, model comparison** (ready)
 - **B97 — Deployment readiness: GPU Docker image and a cloud deployment guide** (ready)
 - **B99 — Switch the 2023 canonical to the A47 72 h run; label 2ea578e2 superseded (OD-2026-11-29c)** (ready)
+- **B101 — Wire the A38 GPU child process as default (gpu_worker: no torch warmup; per-grid rule) (OD-2026-11-30)** (not_started)
 - **B104 — Free alert notifiers: Telegram bot, own SMTP email, ntfy (B91 follow-up, OD-2026-12-02)** (ready)
 
 ## Ready tasks by lane I
@@ -39,7 +40,6 @@
 ## Running tasks
 
 - **B82 — R1: citywide road states and routing in the UI - ui session** (running)
-- **A38 — Engine worker peak private memory below 2 GB (v1.1 limitation 3)** (running)
 - **B103 — Live retention archives instead of deleting; forecast-skill history file (OD-2026-11-30b)** (running)
 
 ## Next gate

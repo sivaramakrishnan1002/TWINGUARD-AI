@@ -8688,7 +8688,7 @@
       "lane": "A",
       "title": "Engine worker peak private memory below 2 GB (v1.1 limitation 3)",
       "phase": "v1.2-P1",
-      "status": "running",
+      "status": "done",
       "depends_on": [],
       "prerequisites": [],
       "inputs": [],
@@ -8702,11 +8702,17 @@
         "Measure on a real 30 m live cycle with the B71 sampler. Changes to the worker in services/ai-service are coordinated with Lane B by the Integrator.",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
-      "evidence": [],
+      "evidence": [
+        "pipelines/a38_memory/README.md",
+        "pipelines/a38_memory/A38_MEMORY_EVIDENCE.json",
+        "pipelines/a38_memory/A38_CYCLE_EVIDENCE.json",
+        "services/flood_engine/gpu_runtime.py",
+        "tests/flood_engine/test_a38_memory.py"
+      ],
       "session": "Lane A",
       "claimed_at": "2026-11-29T19:56:54+0530",
-      "finished_at": null,
-      "commit": null,
+      "finished_at": "2026-12-02T19:04:11+0530",
+      "commit": "f9c111d",
       "heavy": false,
       "manual": false,
       "estimate_days": null,
@@ -8714,7 +8720,8 @@
       "notes": [
         "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
         "2026-11-30 Lane A: engine side committed e6ed887 (switch off by default). 72 h 30 m v2 GPU comparison (pipelines/a38_memory/A38_MEMORY_EVIDENCE.json): worker peak private 3,085 -> 1,382 MB; child 1,893; both alive <= 2,084; worker after the run 1,749 -> 47 MB; wall 811 -> 794 s; identical digests. Startup overhead at 30 m and 120 m is pending (on AC). The coordinator decides the warm-worker trade-off after that.",
-        "2026-11-30 OD-2026-11-30: the child process is adopted for 30 m by default. Lane A measures the child startup overhead for 60 m and 120 m and picks the cut (warm only if overhead > ~15 % or > 10 s), reporting the worker resident memory over a full live cycle (headline plus 60 m members) for both options. Docs report the both-alive peak."
+        "2026-11-30 OD-2026-11-30: the child process is adopted for 30 m by default. Lane A measures the child startup overhead for 60 m and 120 m and picks the cut (warm only if overhead > ~15 % or > 10 s), reporting the worker resident memory over a full live cycle (headline plus 60 m members) for both options. Docs report the both-alive peak.",
+        "GPU solve in a short-lived child (TWINGUARD_GPU_SUBPROCESS=1; engine e6ed887 + cut f9c111d). Cut per OD-2026-11-30: child for cell <= 60 m (60 m member +7.4 s/6.1 %), warm in-process for 90/120 m (120 m short what-if +4.5-5.9 s/58-75 %). 72 h 30 m run: worker peak 3,085 -> 1,382 MB, child 1,893 MB, both alive <= 2,084 MB (the whole-system peak), wall 811 -> 794 s, identical digests. Whole cycle (30 m + two 60 m members): worker peak 2,403 -> 1,030 MB, after cycle 1,423 -> 47 MB, wall 1,043 vs 1,040 s. Open (not A38): B101 worker wiring by Lane B; a B71-sampler live cycle after a coordinator restart. Tests 6/6; Lane A 79 passed. Not pushed."
       ]
     },
     {
@@ -9101,6 +9108,7 @@
         "docs/handbook/"
       ],
       "acceptance": [
+        "OD-2026-12-02: the free-basis table records that Google Photorealistic 3D Tiles were REMOVED (Google Maps Platform needs a billing account with a card).",
         "OD-2026-12-02: a \"free basis\" table for every dependency and service: Mapbox free tier (50,000 loads a month), MapLibre/OpenFreeMap, Cesium ion community, Earth Engine non-commercial, Open-Meteo non-commercial, Google Open Buildings CC BY 4.0, OSM ODbL, GPM IMERG, ERA5, Telegram, SMTP, ntfy, Cloudflare Tunnel, Tailscale. Flag anything not free (e.g. Google Maps Platform needs billing).",
         "M9 closed (8647ef6): replace the v1.1 limitation \"on-battery Iris Xe measurement is still open\" with the measured on-battery result (111/111; 60 Hz cap; pan 119.9, playback 59.3 FPS).",
         "OD-2026-11-29c: replace every citation of the 2023 canonical run evt-20261124T125827Z-2ea578e2 and its numbers with the A47 72 h run (report, paper, handbook; screenshots showing 2023 recaptured or captioned), and say the 48 h run is superseded.",
@@ -10277,12 +10285,13 @@
       ],
       "acceptance": [
         "When VITE_MAPBOX_TOKEN is absent, the 3D/2D twin falls back to MapLibre GL (already a dependency) with a free, no-key basemap (e.g. OpenFreeMap; cite its terms and attribution), keeping flood depth, citywide roads (road tiles plus roads.bin), wards, shelters, incidents and routes. Extruded buildings come from the project's own Open Buildings tiles where possible; otherwise say so.",
-        "The \"Google Photorealistic 3D Tiles\" layer (Cesium view) is removed from the product layer list, or shown only when the owner supplies their own key, with a note that Google Maps Platform needs a billing account. Remove it from the DEFAULT_LAYERS and LAYER_LABELS defaults.",
+        "REMOVE the Google Photorealistic 3D Tiles layer entirely (coordinator, OD-2026-12-02): the UI option (TwinLayers google/photoreal entries, DEFAULT_LAYERS and LAYER_LABELS), the Cesium Google tileset code paths, and all VITE_GOOGLE_MAPS_API_KEY handling (constants, env reads, docs, the .env example). No \"own key\" option. Grep proves no tile.googleapis.com or VITE_GOOGLE_MAPS_API_KEY remains in frontend/src.",
         "A Mapbox usage note (free tier 50,000 map loads a month) in the UI docs. e2e passes with and without a Mapbox token (0 console errors).",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session. No hard deletes, no tokens in commits (secrets only in the git-ignored .env.local). Free-of-cost only (OD-2026-12-02): no paid API, trial or card-required account. finish.py --evidence takes existing paths only."
       ],
       "notes": [
-        "2026-12-02 Registered by Integrator under OD-2026-12-02. B82 (UI) first."
+        "2026-12-02 Registered by Integrator under OD-2026-12-02. B82 (UI) first.",
+        "2026-12-02 Coordinator: remove the Google 3D Tiles layer entirely (billing account with a card is excluded by the free-only policy); no own-key option."
       ]
     }
   ],

@@ -1179,3 +1179,5 @@ Verified A07 is done_with_caveats, A08 has no additional prerequisites, acceptan
 - 2026-12-02 19:06:18 A38 verified (f9c111d); B101 ready.
 
 - 2026-12-02 19:07:33 B99 promoted; B103 verified in code.
+
+- 2026-12-02 19:08:16 B93 contract drafted; B94 scope adjusted (no moderation UI).

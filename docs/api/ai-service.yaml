@@ -10091,9 +10091,10 @@
             "STATIC_REFERENCE",
             "OBSERVED_SATELLITE",
             "REANALYSIS",
-            "DERIVED"
+            "DERIVED",
+            "CITIZEN_REPORT"
           ],
-          "description": "SIMULATED = flood-engine output; MODEL_FORECAST = Open-Meteo numerical weather model; PUBLISHED_SNAPSHOT = CFM-DSS public dashboard read; SCENARIO_INPUT = owner-set value; REPLAY = archived historical record; STATIC_REFERENCE = OSM/ward/boundary data. No value with a non-observed mode may be shown as observed. OBSERVED_SATELLITE = satellite precipitation estimate (GPM IMERG; not gauges); REANALYSIS = ERA5 reanalysis (Open-Meteo archive; model-assimilated, not an observation); DERIVED = statistics computed by TwinGuard from other sources. (B84/B85, v1.2.)"
+          "description": "SIMULATED = flood-engine output; MODEL_FORECAST = Open-Meteo numerical weather model; PUBLISHED_SNAPSHOT = CFM-DSS public dashboard read; SCENARIO_INPUT = owner-set value; REPLAY = archived historical record; STATIC_REFERENCE = OSM/ward/boundary data. No value with a non-observed mode may be shown as observed. OBSERVED_SATELLITE = satellite precipitation estimate (GPM IMERG; not gauges); REANALYSIS = ERA5 reanalysis (Open-Meteo archive; model-assimilated, not an observation); DERIVED = statistics computed by TwinGuard from other sources. (B84/B85, v1.2.) CITIZEN_REPORT = public submission, unverified; never an observation (B93)."
         },
         "LonLat": {
           "type": "object",
@@ -15455,12 +15456,401 @@
               "const": "DERIVED"
             }
           }
+        },
+        "CitizenReportCreate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lon",
+            "lat",
+            "water_level_class"
+          ],
+          "description": "DRAFT (B93, v1.2; not yet mounted). No personal fields are accepted (extra fields are rejected), so no name, phone or email.",
+          "properties": {
+            "lon": {
+              "type": "number"
+            },
+            "lat": {
+              "type": "number"
+            },
+            "water_level_class": {
+              "type": "string",
+              "enum": [
+                "no_water",
+                "ankle",
+                "knee",
+                "waist",
+                "chest_or_above"
+              ],
+              "description": "no_water; ankle < 0.15 m; knee 0.15-0.5 m; waist 0.5-1.0 m; chest_or_above > 1.0 m."
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Not in the future, at most 72 h old; defaults to the receive time."
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 280,
+              "description": "Stored for the moderator, never served publicly."
+            },
+            "photo_base64": {
+              "type": "string",
+              "description": "Optional JPEG or PNG (magic bytes plus decode check), <= 5 MB decoded; re-encoded as JPEG without metadata (EXIF and GPS stripped), max 2048 px."
+            }
+          }
+        },
+        "CitizenReportAccepted": {
+          "type": "object",
+          "required": [
+            "report_id",
+            "state",
+            "disclaimer"
+          ],
+          "description": "DRAFT (B93).",
+          "properties": {
+            "report_id": {
+              "type": "string",
+              "pattern": "^rpt-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}$"
+            },
+            "state": {
+              "const": "pending"
+            },
+            "disclaimer": {
+              "const": "Citizen report - unverified; not an observation and not an official record"
+            }
+          }
+        },
+        "CitizenReport": {
+          "type": "object",
+          "description": "DRAFT (B93). An APPROVED report only. Unverified.",
+          "required": [
+            "report_id",
+            "location",
+            "water_level_class",
+            "observed_at",
+            "source_mode",
+            "verified",
+            "has_photo",
+            "model_comparison"
+          ],
+          "properties": {
+            "report_id": {
+              "type": "string"
+            },
+            "location": {
+              "type": "object",
+              "properties": {
+                "lon": {
+                  "type": "number"
+                },
+                "lat": {
+                  "type": "number"
+                }
+              },
+              "description": "Rounded to 0.001 deg (~100 m) for privacy."
+            },
+            "water_level_class": {
+              "type": "string",
+              "enum": [
+                "no_water",
+                "ankle",
+                "knee",
+                "waist",
+                "chest_or_above"
+              ]
+            },
+            "depth_range_m": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "has_photo": {
+              "type": "boolean"
+            },
+            "photo_url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source_mode": {
+              "const": "CITIZEN_REPORT"
+            },
+            "verified": {
+              "const": false
+            },
+            "model_comparison": {
+              "type": "object",
+              "properties": {
+                "run_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "frame_index": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "valid_time_utc": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "model_depth_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "agreement": {
+                  "type": "string",
+                  "enum": [
+                    "consistent",
+                    "model_higher",
+                    "model_lower",
+                    "no_model_cell",
+                    "no_run"
+                  ]
+                }
+              },
+              "description": "Live headline whose window contains observed_at; nearest frame; full-resolution cell at the exact (unrounded) point; consistent when the model depth lies in the class range."
+            }
+          }
+        },
+        "CitizenReportList": {
+          "type": "object",
+          "required": [
+            "reports",
+            "disclaimer"
+          ],
+          "description": "DRAFT (B93).",
+          "properties": {
+            "reports": {
+              "type": "array",
+              "items": {
+                "$ref": "#/x-c4-v3-product-api/components/schemas/CitizenReport"
+              }
+            },
+            "next_cursor": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "disclaimer": {
+              "const": "Citizen report - unverified; not an observation and not an official record"
+            }
+          }
         }
       }
     },
     "proposed_paths": {},
     "proposed_paths_rule": "Stages. (0) `draft_paths`: approved, recorded contract that is not mounted yet; no test reads it. (1) `planned_paths` and (2) `proposed_paths`: B47's tests read both and require the operations to be mounted, so only mounted operations may sit there. (3) `paths` plus top-level `paths`: promoted by the Integrator after the parity tests pass. When a lane mounts a draft operation, it tells the Integrator, who moves it from `draft_paths` straight to `paths` after a runtime-parity check.",
     "planned_paths": {},
-    "draft_paths": {}
+    "draft_paths": {
+      "/v3/reports": {
+        "post": {
+          "operationId": "v3CreateReport",
+          "summary": "DRAFT (B93). Submit a citizen flood report (pending moderation). Rate-limited.",
+          "tags": [
+            "c4-v3"
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-c4-v3-product-api/components/schemas/CitizenReportCreate"
+                }
+              }
+            }
+          },
+          "responses": {
+            "202": {
+              "description": "Accepted, pending",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/CitizenReportAccepted"
+                  }
+                }
+              }
+            },
+            "413": {
+              "description": "Body too large",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            },
+            "415": {
+              "description": "Unsupported image type",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            },
+            "422": {
+              "description": "Invalid",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            },
+            "429": {
+              "description": "Rate limited (retry_after_s)",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "get": {
+          "operationId": "v3ListReports",
+          "summary": "DRAFT (B93). Approved citizen reports only, newest first.",
+          "tags": [
+            "c4-v3"
+          ],
+          "parameters": [
+            {
+              "name": "bbox",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "string",
+                "pattern": "^-?[0-9.]+,-?[0-9.]+,-?[0-9.]+,-?[0-9.]+$"
+              }
+            },
+            {
+              "name": "since",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            {
+              "name": "limit",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200,
+                "default": 50
+              }
+            },
+            {
+              "name": "cursor",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Approved reports",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/CitizenReportList"
+                  }
+                }
+              }
+            },
+            "422": {
+              "description": "Invalid",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v3/reports/{report_id}/photo.jpg": {
+        "get": {
+          "operationId": "v3GetReportPhoto",
+          "summary": "DRAFT (B93). Photo of an APPROVED report (metadata-free JPEG); 404 otherwise.",
+          "tags": [
+            "c4-v3",
+            "binary"
+          ],
+          "parameters": [
+            {
+              "name": "report_id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "pattern": "^rpt-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}$"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "JPEG",
+              "content": {
+                "image/jpeg": {
+                  "schema": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Not found",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/x-c4-v3-product-api/components/schemas/ApiError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
   }
 }

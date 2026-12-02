@@ -9327,7 +9327,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "2026-12-02 Contract drafted with corrections (rate limit trusts the address only when trustworthy; global cap always; UI privacy notice)."
       ]
     },
     {
@@ -9346,7 +9347,7 @@
         "tests/ui/product/reports.test.mjs"
       ],
       "acceptance": [
-        "Submit form, a map layer of approved reports with the model depth beside each, and a moderation view. Unverified labelling. e2e check.",
+        "Submit form (map pick or GPS with the user's permission, water-level class, optional photo, optional note) with a notice: unverified; do not photograph faces or number plates; no personal details are collected. Shows the pending state after 202. A map layer of APPROVED reports (rounded locations) with the model depth and agreement beside each, labelled CITIZEN_REPORT (unverified). No moderation view in v1.2 (moderation is CLI only). Unit tests and an e2e check (submit to 202, approved layer renders).",
         "Keep the live 3 h cycle and the canonical runs working. Never restart :8000 from a lane session; ask the coordinator through the Integrator. No hard deletes, no Docker volume operations, no tokens in commits. finish.py --evidence takes existing paths only (descriptions go in --note)."
       ],
       "evidence": [],
@@ -9359,7 +9360,8 @@
       "estimate_days": null,
       "target_day": null,
       "notes": [
-        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme)."
+        "2026-11-29 Registered by Integrator under OD-2026-11-29 (v1.2 programme).",
+        "2026-12-02 Integrator: the moderation view is removed from B94 (B93 moderation is CLI-only, no auth surface in v1.2)."
       ]
     },
     {

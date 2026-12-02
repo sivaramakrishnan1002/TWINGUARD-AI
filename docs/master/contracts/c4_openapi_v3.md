@@ -237,3 +237,15 @@ B47 moves an operation from `x-c4-v3-product-api.paths` into the top-level `path
   - **Canonical switch:** 2023-12-03 now points to evt-20261130T064333Z-bda747ad. evt-20261124T125827Z-2ea578e2 is kept and protected from archiving.
 - **2026-11-30 B103 drafted:** `SystemInfo.storage` {runs_archive {runs, bytes}, live_retention {keep_last, keep_frames}} is optional and computed on read (OD-2026-11-30b visibility).
 - **2026-12-02 B99 mounted:** superseded fields committed in 19087f0. Integrator checked :8000: 2ea578e2 carries superseded (by bda747ad), and the catalogue map has its label. SystemInfo.storage (B103) is promoted after the next restart.
+- **2026-12-02 B93 citizen reports drafted (Lane B proposal, Integrator review):**
+  - **In `draft_paths`:**
+    - `v3CreateReport` `POST /v3/reports`: JSON with an optional base64 photo; no personal fields; returns 202 pending.
+    - `v3ListReports` `GET /v3/reports`: approved only.
+    - `v3GetReportPhoto`.
+  - **New schemas:** `CitizenReportCreate`, `CitizenReportAccepted`, `CitizenReport` and `CitizenReportList`.
+  - **SourceMode** gains `CITIZEN_REPORT`.
+  - **Moderation:** CLI only; nothing is deleted.
+  - **Integrator corrections:**
+    1. **Rate limit:** behind the Vite proxy or a tunnel every client shares one address. The per-address limit is used only where the client address is trustworthy (a direct connection, or a proxy header such as CF-Connecting-IP when the owner explicitly enables it). The 200 a day global cap always applies and is reported in the 429.
+    2. **No UI moderation in v1.2:** B94 drops its moderation view and shows a pending-submission notice.
+    3. **Privacy notice:** the submit form tells the user not to photograph faces or number plates, and that reports are unverified.
